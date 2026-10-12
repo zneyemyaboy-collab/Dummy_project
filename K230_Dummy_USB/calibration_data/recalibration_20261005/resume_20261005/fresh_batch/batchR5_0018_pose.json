@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "corner_refinement": "apriltag",
+  "length_unit": "mm",
+  "transform_convention": "column_vector; p_camera=T_camera_board*p_board",
+  "T_camera_board": [
+    [
+      -0.01756998298851271,
+      0.9998199250535054,
+      0.007170297329022281,
+      -133.8278057165589
+    ],
+    [
+      -0.9946867809090225,
+      -0.01820643793691691,
+      0.10132489083386961,
+      75.93516824294343
+    ],
+    [
+      0.1014371903328842,
+      -0.005351923360101728,
+      0.9948275495450043,
+      289.2602674158032
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_board_camera": [
+    [
+      -0.017569982988512707,
+      -0.9946867809090223,
+      0.10143719033288418,
+      43.8386069859307
+    ],
+    [
+      0.9998199250535051,
+      -0.01820643793691691,
+      -0.005351923360101736,
+      136.7343143917814
+    ],
+    [
+      0.0071702973290222695,
+      0.1013248908338696,
+      0.9948275495450041,
+      -294.4986204887855
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "rvec": [
+    -0.08489371974105671,
+    -0.07501786827809384,
+    -1.5872342513881514
+  ],
+  "tvec_mm": [
+    -133.8278057165589,
+    75.93516824294343,
+    289.2602674158032
+  ],
+  "quality": {
+    "accepted": true,
+    "reprojection_rms_px": 0.8313183663154573,
+    "inlier_ratio": 0.9642857142857143,
+    "inlier_points": 27,
+    "total_points": 28,
+    "unique_markers": 7,
+    "minimum_markers_required": 6,
+    "max_frame_translation_delta_mm": 3.0319801277720085e-09,
+    "max_frame_rotation_delta_deg": 0.0,
+    "thresholds": {
+      "reprojection_rms_px": 1.5,
+      "point_inlier_ratio": 0.8,
+      "frame_translation_delta_mm": 2.0,
+      "frame_rotation_delta_deg": 0.5
+    }
+  },
+  "frames": [
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0018.jpg",
+      "sha256": "e7204f47046943e295b037191b682cedaf848e4ef0903fa80484ed4bca29b97b",
+      "markers": 7,
+      "reprojection_rms_px": 0.8313183663154573,
+      "rvec": [
+        -0.08489371883026933,
+        -0.07501786813966528,
+        -1.5872342513867428
+      ],
+      "tvec_mm": [
+        -133.8278057144762,
+        75.93516824306346,
+        289.260267413603
+      ],
+      "translation_delta_mm": 3.0319801277720085e-09,
+      "rotation_delta_deg": 0.0
+    }
+  ],
+  "intrinsics": {
+    "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\camera_intrinsics_candidate.json",
+    "sha256": "76d33f947f352e0e5af3ec4fb229188780e51760fbf8554a7116fa78d4b48725",
+    "model": "opencv_pinhole_k1_k2"
+  },
+  "board": {
+    "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board\\apriltag_36h11_5x6_a4.json",
+    "sha256": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785",
+    "coordinate_system": {
+      "origin": "top-left outer corner of marker first_id",
+      "x_axis": "right along printed board",
+      "y_axis": "down along printed board",
+      "z_axis": "right-handed +X cross +Y",
+      "length_unit": "mm"
+    }
+  }
+}

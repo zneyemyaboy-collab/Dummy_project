@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T19:06:09.242107+00:00",
+  "color": "RED",
+  "mode": "operator_override_unverified",
+  "requested_place_board_xy_mm": [
+    10.0,
+    10.0
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "观察位目标锁定",
+  "error": "GraspPreflightError: 放置方块会超出 182x220 mm 标定板；中心范围 X=12.5~169.5、Y=12.5~207.5",
+  "motion_commands_sent": 2
+}

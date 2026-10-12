@@ -1,0 +1,88 @@
+{
+  "index": 9,
+  "role": "fit",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0009.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0009.json",
+  "motion": {
+    "start_joints_deg": [
+      5.12564,
+      20.33996,
+      63.1402,
+      18.21699,
+      55.16705,
+      0.0
+    ],
+    "target_joints_deg": [
+      -5.994,
+      23.302,
+      61.802,
+      21.656,
+      64.914,
+      0.0
+    ],
+    "segments": 4,
+    "waypoints": [
+      [
+        2.3457299999999996,
+        21.080470000000002,
+        62.80565,
+        19.076742499999998,
+        57.6037875,
+        0.0
+      ],
+      [
+        -0.43418000000000045,
+        21.82098,
+        62.4711,
+        19.936495,
+        60.040525,
+        0.0
+      ],
+      [
+        -3.2140899999999997,
+        22.56149,
+        62.13655,
+        20.7962475,
+        62.4772625,
+        0.0
+      ],
+      [
+        -5.994,
+        23.302,
+        61.802,
+        21.656,
+        64.914,
+        0.0
+      ]
+    ],
+    "max_total_joint_delta_deg": 11.11964,
+    "max_segment_joint_delta_deg": 2.77991,
+    "minimum_predicted_board_clearance_mm": 138.23208195833186,
+    "predicted_target_tip_board_mm": [
+      29.685119159860037,
+      71.32863987545787,
+      -138.23208195833186
+    ],
+    "achieved_joints_deg": [
+      -5.99414,
+      23.30222,
+      61.80201,
+      21.65583,
+      64.91348,
+      -0.0703125
+    ],
+    "max_final_tracking_error_deg": 0.0703125
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 9,
+    "blur_score": 1070.0044971597222,
+    "coverage": 0.4935416579246521,
+    "usable": true
+  },
+  "temporary_fingertip_clearance_mm": 145.50300543352307,
+  "joint_drift_deg": 0.028124999999999997,
+  "camera_mount_joint_drift_deg": 0.00042100000000022675,
+  "capture_accepted": true
+}

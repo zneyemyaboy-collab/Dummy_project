@@ -1,0 +1,91 @@
+{
+  "timestamp_utc": "2026-10-05T16:09:16.552426+00:00",
+  "scope": "final_read_only_observer_deployment_no_motion",
+  "offline_tests": {
+    "auto_grasp": 15,
+    "grasp_observer": 3,
+    "cli": 17,
+    "cli_rpc": 5,
+    "vision_service": "passed",
+    "safety_scan": "passed"
+  },
+  "joints_before": [
+    -11.48175,
+    11.41673,
+    116.9007,
+    2.742188,
+    9.999844,
+    0.0
+  ],
+  "gripper_before": {
+    "pulse_range_us": [
+      700,
+      2000
+    ],
+    "backend": "k230_pca9685_ch0",
+    "initialized": true,
+    "state": "pulse=1300us",
+    "pwm_active": true,
+    "last_cli_angle_deg": 13.84615,
+    "angle_range_deg": [
+      0.0,
+      30.0
+    ],
+    "last_cli_pulse_us": 1300
+  },
+  "observer_sha256": "3a049f2b3269680d8c063b59c14ecfe9e276150b2318d249706bbed2f833da8e",
+  "five_color_read_only_api": {
+    "RED": {
+      "api_ok": true,
+      "target_found": false,
+      "scene_schema_ok": null
+    },
+    "BLUE": {
+      "api_ok": true,
+      "target_found": false,
+      "scene_schema_ok": null
+    },
+    "SKIN": {
+      "api_ok": true,
+      "target_found": false,
+      "scene_schema_ok": null
+    },
+    "YELLOW": {
+      "api_ok": true,
+      "target_found": false,
+      "scene_schema_ok": null
+    },
+    "GREEN": {
+      "api_ok": true,
+      "target_found": false,
+      "scene_schema_ok": null
+    }
+  },
+  "joints_after": [
+    -11.48175,
+    11.41673,
+    116.9007,
+    2.742609,
+    10.00041,
+    0.0
+  ],
+  "gripper_after": {
+    "pulse_range_us": [
+      700,
+      2000
+    ],
+    "backend": "k230_pca9685_ch0",
+    "initialized": true,
+    "state": "pulse=1300us",
+    "pwm_active": true,
+    "last_cli_angle_deg": 13.84615,
+    "angle_range_deg": [
+      0.0,
+      30.0
+    ],
+    "last_cli_pulse_us": 1300
+  },
+  "controller_after": "READY",
+  "max_joint_change_deg": 0.0005660000000009546,
+  "gripper_unchanged": true
+}

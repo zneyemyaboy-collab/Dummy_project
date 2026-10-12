@@ -1,0 +1,58 @@
+{
+  "source_image": "post_restart_low_repeat/fresh_batch/batchR5_0033.jpg",
+  "target_board_gripper_center_mm": [
+    106.49034713511222,
+    108.11826694185704,
+    -140.0
+  ],
+  "target_base_gripper_center_mm": [
+    382.00346328312094,
+    14.664154811513125,
+    129.82466420079604
+  ],
+  "gripper_tcp_offset_tool_mm": [
+    0,
+    0,
+    125
+  ],
+  "fingertip_axial_extension_mm": 15,
+  "predicted_fingertip_board_clearance_mm": 125,
+  "start_joints_deg": [
+    0.0,
+    -25.0,
+    140.0,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "target_joints_deg": [
+    1.9530329249038136,
+    23.841228754431587,
+    90.81747549118214,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "ik_error_mm": 5.588191626940009e-12,
+  "motion_preflight": {
+    "start_joints_deg": [
+      0.0,
+      -25.0,
+      140.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    "target_joints_deg": [
+      1.9530329249038136,
+      23.841228754431587,
+      90.81747549118214,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    "minimum_old_board_clearance_mm": 123.15337505877422,
+    "minimum_new_board_clearance_mm": 128.44575218041348,
+    "prediction_note": "Tip-only geometric prediction, not a full collision certification"
+  }
+}

@@ -1,0 +1,3 @@
+VendorID=1209
+ProductID=0D32
+BaudRate=115200

@@ -1,0 +1,2247 @@
+{
+  "images": [
+    {
+      "name": "postlift_0001",
+      "file": "calibration_data\\grasp_runs\\post_lift_capture\\postlift_0001.jpg",
+      "time": "2026-10-04T23:35:17.250057",
+      "joints_deg": [
+        -0.3054375,
+        29.30508,
+        88.32656,
+        2.742609,
+        31.25939,
+        1.596094
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.3179138659864013,
+      "model_rms_px": 57.90249386290768,
+      "target_shift_base_mm": [
+        -12.651811772998315,
+        -14.19718973448235,
+        -39.63416239631755
+      ],
+      "board_rotation_deg": 8.157559071630413,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.747353269979247,
+        "rms_px": 42.101124617302276
+      },
+      "offset_corrected_rms_px": 42.10737589959607
+    },
+    {
+      "name": "grasp_diag_0001",
+      "file": "calibration_data\\grasp_runs\\diagnosis_20261005\\grasp_diag_0001.jpg",
+      "time": "2026-10-05T09:48:01.591138",
+      "joints_deg": [
+        -1.734469,
+        -78.25195,
+        180.5376,
+        0.0241875,
+        -0.3947344,
+        -6.419531
+      ],
+      "tags": 6,
+      "pnp_rms_px": 0.38947390179367464,
+      "model_rms_px": 26.112742186628378,
+      "target_shift_base_mm": [
+        0.15794998301038277,
+        -0.8034314441397896,
+        11.679139553238983
+      ],
+      "board_rotation_deg": 5.381140819743768,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 2.76376067169438,
+        "rms_px": 25.230097431154878
+      },
+      "offset_corrected_rms_px": 27.125255913733614
+    },
+    {
+      "name": "resume_cal_0001",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\frames\\resume_cal_0001.jpg",
+      "time": "2026-10-05T15:50:16.143040",
+      "joints_deg": [
+        2.8000550000000004,
+        32.50001,
+        71.00002,
+        -11.70007,
+        56.40005,
+        0.0
+      ],
+      "tags": 4,
+      "pnp_rms_px": 0.27510807732939596,
+      "model_rms_px": 2.09520373293117,
+      "target_shift_base_mm": [
+        0.9303028999204912,
+        -1.6035567681748404,
+        -1.0972671380530983
+      ],
+      "board_rotation_deg": 0.890066614135066,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.14998738217180854,
+        "rms_px": 1.5477689420931287
+      },
+      "offset_corrected_rms_px": 63.27759728580938
+    },
+    {
+      "name": "batchR5_0001",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0001.jpg",
+      "time": "2026-10-05T15:56:04.630801",
+      "joints_deg": [
+        5.376024,
+        32.39995,
+        63.48024,
+        -13.19287,
+        54.936,
+        0.084375
+      ],
+      "tags": 7,
+      "pnp_rms_px": 0.7161568986617646,
+      "model_rms_px": 0.7763281605646064,
+      "target_shift_base_mm": [
+        0.21805018563162548,
+        -0.32312037360696877,
+        0.4769314340537285
+      ],
+      "board_rotation_deg": 0.23414667234578868,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.012911219035186633,
+        "rms_px": 0.7673101423217179
+      },
+      "offset_corrected_rms_px": 63.264653547555326
+    },
+    {
+      "name": "batchR5_0002",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0002.jpg",
+      "time": "2026-10-05T15:58:28.160534",
+      "joints_deg": [
+        6.545953,
+        25.72294,
+        52.57293,
+        -13.02975,
+        54.72816,
+        -0.02109375
+      ],
+      "tags": 6,
+      "pnp_rms_px": 0.1465534009078525,
+      "model_rms_px": 2.415591761030609,
+      "target_shift_base_mm": [
+        0.1222274120414113,
+        -0.8556616754170676,
+        -0.8974335240130742
+      ],
+      "board_rotation_deg": 0.8117626389686153,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.019887686891492874,
+        "rms_px": 2.4086498421029314
+      },
+      "offset_corrected_rms_px": 63.29354964221141
+    },
+    {
+      "name": "batchR5_0003",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0003.jpg",
+      "time": "2026-10-05T15:59:04.979923",
+      "joints_deg": [
+        -4.362047,
+        21.63989,
+        56.12076,
+        -11.17083,
+        64.54308,
+        -1.02304675
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.23848299869850123,
+      "model_rms_px": 3.3170435994945873,
+      "target_shift_base_mm": [
+        -9.727990999408576e-05,
+        -2.337519457374654,
+        -0.40196561924874175
+      ],
+      "board_rotation_deg": 0.5097466173327524,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.28735783511065677,
+        "rms_px": 1.6580684926206342
+      },
+      "offset_corrected_rms_px": 64.43487190036991
+    },
+    {
+      "name": "batchR5_0004",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0004.jpg",
+      "time": "2026-10-05T16:02:57.238612",
+      "joints_deg": [
+        -1.555734,
+        21.937245,
+        57.039114999999995,
+        5.245031,
+        63.075019999999995,
+        -0.2074219
+      ],
+      "tags": 9,
+      "pnp_rms_px": 0.5535108170577425,
+      "model_rms_px": 1.0696410164966719,
+      "target_shift_base_mm": [
+        -0.22956957216877072,
+        -0.07259078784312578,
+        -1.0901411058845092
+      ],
+      "board_rotation_deg": 0.10425167238974842,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.022834383289808705,
+        "rms_px": 1.0455030269681023
+      },
+      "offset_corrected_rms_px": 67.78093661909566
+    },
+    {
+      "name": "batchR5_0005",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0005.jpg",
+      "time": "2026-10-05T16:03:29.766150",
+      "joints_deg": [
+        0.7308984000000001,
+        27.51113,
+        66.40903,
+        9.496828,
+        64.8166,
+        -0.1125
+      ],
+      "tags": 7,
+      "pnp_rms_px": 0.25130908567411875,
+      "model_rms_px": 0.8378546278215734,
+      "target_shift_base_mm": [
+        0.05182838725232841,
+        0.06533268734561659,
+        1.428847789629387
+      ],
+      "board_rotation_deg": 0.168505044196624,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.014786992193186497,
+        "rms_px": 0.8241804581192971
+      },
+      "offset_corrected_rms_px": 70.32926365785198
+    },
+    {
+      "name": "batchR5_0006",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0006.jpg",
+      "time": "2026-10-05T16:04:05.006520",
+      "joints_deg": [
+        5.230969,
+        21.21682,
+        65.20493,
+        -0.7778671500000001,
+        64.90294,
+        0.140625
+      ],
+      "tags": 9,
+      "pnp_rms_px": 0.5557158274539128,
+      "model_rms_px": 1.7213399860924228,
+      "target_shift_base_mm": [
+        -0.09237384685582128,
+        -0.2467667074711528,
+        -2.935760368349964
+      ],
+      "board_rotation_deg": 1.0144119853294948,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.026182461905850034,
+        "rms_px": 1.7013872452995091
+      },
+      "offset_corrected_rms_px": 69.01148253593107
+    },
+    {
+      "name": "batchR5_0007",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0007.jpg",
+      "time": "2026-10-05T16:04:40.007473",
+      "joints_deg": [
+        6.112687,
+        22.81889,
+        54.25411,
+        3.915141,
+        53.94994,
+        -0.0703125
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.11923653838084035,
+      "model_rms_px": 1.2012016620457449,
+      "target_shift_base_mm": [
+        -0.2557326971518705,
+        0.07855238887128735,
+        -1.1024877499710648
+      ],
+      "board_rotation_deg": 0.44119420461419456,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.037164717436320244,
+        "rms_px": 1.1530038810215189
+      },
+      "offset_corrected_rms_px": 62.25822437801588
+    },
+    {
+      "name": "batchR5_0008",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0008.jpg",
+      "time": "2026-10-05T16:05:16.840248",
+      "joints_deg": [
+        5.125851,
+        20.33996,
+        63.139995,
+        18.21699,
+        55.166835000000006,
+        -0.0421875
+      ],
+      "tags": 6,
+      "pnp_rms_px": 0.16773104542197287,
+      "model_rms_px": 1.8897844468883505,
+      "target_shift_base_mm": [
+        -0.16918020346355434,
+        1.0670705131071117,
+        0.9091358100989382
+      ],
+      "board_rotation_deg": 0.29341893229191107,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.19789943413772637,
+        "rms_px": 0.6031493382169472
+      },
+      "offset_corrected_rms_px": 65.51366625852181
+    },
+    {
+      "name": "batchR5_0009",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0009.jpg",
+      "time": "2026-10-05T16:05:50.944364",
+      "joints_deg": [
+        -5.9939295,
+        23.30201,
+        61.80201,
+        21.65583,
+        64.9139,
+        -0.05625
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.5837011962868193,
+      "model_rms_px": 1.312684181748889,
+      "target_shift_base_mm": [
+        0.1059948939605988,
+        -0.1058553325600684,
+        -0.10918047600578262
+      ],
+      "board_rotation_deg": 0.3748881307883934,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.1016660657963997,
+        "rms_px": 0.8493527663964417
+      },
+      "offset_corrected_rms_px": 67.04557457458901
+    },
+    {
+      "name": "batchR5_0010",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0010.jpg",
+      "time": "2026-10-05T16:06:30.271530",
+      "joints_deg": [
+        -5.565867,
+        34.213795000000005,
+        65.65401,
+        19.44309,
+        45.05597,
+        0.0
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.1945625220679849,
+      "model_rms_px": 4.761706625776046,
+      "target_shift_base_mm": [
+        1.258190377376252,
+        0.19855878957648088,
+        3.100603712698401
+      ],
+      "board_rotation_deg": 0.5071318657298799,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.2987748480035317,
+        "rms_px": 4.060820430379205
+      },
+      "offset_corrected_rms_px": 59.33640741250826
+    },
+    {
+      "name": "batchR5_0011",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0011.jpg",
+      "time": "2026-10-05T16:07:05.410890",
+      "joints_deg": [
+        -5.688844,
+        31.012755,
+        60.81609,
+        7.143047,
+        42.59503,
+        0.1792969
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.17371586348842585,
+      "model_rms_px": 3.1212917363360955,
+      "target_shift_base_mm": [
+        1.1735150080539825,
+        0.05207940100856945,
+        2.390189241696465
+      ],
+      "board_rotation_deg": 0.1955317564089013,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.052915228851495494,
+        "rms_px": 3.0923147391452304
+      },
+      "offset_corrected_rms_px": 55.95424701129458
+    },
+    {
+      "name": "batchR5_0012",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0012.jpg",
+      "time": "2026-10-05T16:07:41.758365",
+      "joints_deg": [
+        6.654937,
+        31.222925,
+        66.36192,
+        1.548,
+        42.79191,
+        0.0703125
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.18963511907321565,
+      "model_rms_px": 2.1783164505261605,
+      "target_shift_base_mm": [
+        0.06276100753194669,
+        0.08188402847582665,
+        2.764764691558806
+      ],
+      "board_rotation_deg": 0.8777765635439052,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.14950768218061067,
+        "rms_px": 1.833927289477033
+      },
+      "offset_corrected_rms_px": 55.2075500924115
+    },
+    {
+      "name": "batchR5_0013",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0013.jpg",
+      "time": "2026-10-05T16:08:13.812625",
+      "joints_deg": [
+        -4.5948519999999995,
+        33.51497,
+        62.17692,
+        -0.5758594,
+        54.73392,
+        0.1089844
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.9287834997717715,
+      "model_rms_px": 2.9945327137901208,
+      "target_shift_base_mm": [
+        1.5579087530325637,
+        -0.43026783400152624,
+        -3.0185053278310683
+      ],
+      "board_rotation_deg": 1.7599948093012592,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.20892659610661699,
+        "rms_px": 2.2857211239562045
+      },
+      "offset_corrected_rms_px": 61.58402556069781
+    },
+    {
+      "name": "batchR5_0014",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0014.jpg",
+      "time": "2026-10-05T16:09:20.484153",
+      "joints_deg": [
+        -1.500187,
+        23.99986,
+        58.999995,
+        3.000094,
+        59.99998,
+        -0.02109375
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.6111604876188018,
+      "model_rms_px": 0.6506356493339884,
+      "target_shift_base_mm": [
+        -0.22668428468051616,
+        -0.04924989433411042,
+        0.478594488033675
+      ],
+      "board_rotation_deg": 0.3114574799350586,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.017338992925715963,
+        "rms_px": 0.6288394428098799
+      },
+      "offset_corrected_rms_px": 66.41107272744772
+    },
+    {
+      "name": "batchR5_0015",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0015.jpg",
+      "time": "2026-10-05T16:09:52.092266",
+      "joints_deg": [
+        0.0,
+        25.99998,
+        61.99973,
+        4.999992499999999,
+        54.99984,
+        -0.02109375
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.8020004129005903,
+      "model_rms_px": 1.6402578052498764,
+      "target_shift_base_mm": [
+        0.12643823794945774,
+        0.1820053932561052,
+        1.772753518131502
+      ],
+      "board_rotation_deg": 0.5824910627614152,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.08000138484607615,
+        "rms_px": 1.4559626778531534
+      },
+      "offset_corrected_rms_px": 65.91983175047072
+    },
+    {
+      "name": "batchR5_0016",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0016.jpg",
+      "time": "2026-10-05T16:10:22.638602",
+      "joints_deg": [
+        -1.9999685,
+        24.99998,
+        59.99977,
+        9.999844,
+        59.99977,
+        -0.17226565
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.5747207711472831,
+      "model_rms_px": 1.7970607116360084,
+      "target_shift_base_mm": [
+        0.29997037086292266,
+        0.34203068022748084,
+        1.622711921990419
+      ],
+      "board_rotation_deg": 0.4717235994746799,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.0699315864696684,
+        "rms_px": 1.6630721282706442
+      },
+      "offset_corrected_rms_px": 67.56925725169006
+    },
+    {
+      "name": "batchR5_0017",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0017.jpg",
+      "time": "2026-10-05T16:10:52.613364",
+      "joints_deg": [
+        0.9998437,
+        22.99987,
+        59.00021,
+        7.999875,
+        59.99977,
+        -0.1265625
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.8101082567676443,
+      "model_rms_px": 0.8566047682032174,
+      "target_shift_base_mm": [
+        -0.36999053650123415,
+        0.13991705498955298,
+        0.4548337787526613
+      ],
+      "board_rotation_deg": 0.7011456503958813,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.021640190148002326,
+        "rms_px": 0.8305239874034539
+      },
+      "offset_corrected_rms_px": 66.60579775211302
+    },
+    {
+      "name": "batchR5_0018",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0018.jpg",
+      "time": "2026-10-05T16:11:23.408587",
+      "joints_deg": [
+        -3.000094,
+        25.99998,
+        60.00018,
+        4.999782,
+        61.999880000000005,
+        -0.0421875
+      ],
+      "tags": 7,
+      "pnp_rms_px": 0.8305950683126301,
+      "model_rms_px": 1.5358863929312427,
+      "target_shift_base_mm": [
+        0.011750701371909145,
+        -0.034263197277496715,
+        1.7019250274333828
+      ],
+      "board_rotation_deg": 1.0447168190198606,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.018671867960263783,
+        "rms_px": 1.5248810539760753
+      },
+      "offset_corrected_rms_px": 67.71204225436209
+    },
+    {
+      "name": "batchR5_0019",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0019.jpg",
+      "time": "2026-10-05T16:14:47.453755",
+      "joints_deg": [
+        -2.00025,
+        22.00003,
+        59.999975,
+        10.000057,
+        59.99977,
+        -0.17226565
+      ],
+      "tags": 9,
+      "pnp_rms_px": 0.5128553614556115,
+      "model_rms_px": 1.0604253349803094,
+      "target_shift_base_mm": [
+        0.08634171130086088,
+        0.5326084413057544,
+        0.491568356002027
+      ],
+      "board_rotation_deg": 0.4073927183786199,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.0575266261280944,
+        "rms_px": 0.9009694125056554
+      },
+      "offset_corrected_rms_px": 67.72108117835646
+    },
+    {
+      "name": "batchR5_0020",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\grasp_orientation_checks\\fresh_batch\\batchR5_0020.jpg",
+      "time": "2026-10-05T16:21:13.095766",
+      "joints_deg": [
+        0.0,
+        -0.0001907349,
+        120.0001,
+        2.742609,
+        9.999844,
+        -0.02109375
+      ],
+      "tags": 9,
+      "pnp_rms_px": 0.5509458443671164,
+      "model_rms_px": 4.253319457064412,
+      "target_shift_base_mm": [
+        0.5405942418894369,
+        -0.9836956531533474,
+        3.0314292409449735
+      ],
+      "board_rotation_deg": 0.5633420156364319,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.5994966440539097,
+        "rms_px": 3.861133550013354
+      },
+      "offset_corrected_rms_px": 19.11284888934991
+    },
+    {
+      "name": "batchR5_0021",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\grasp_orientation_checks\\fresh_batch\\batchR5_0021.jpg",
+      "time": "2026-10-05T16:21:50.258511",
+      "joints_deg": [
+        0.0,
+        15.00014,
+        110.0003,
+        2.742609,
+        9.999844,
+        -0.0421875
+      ],
+      "tags": 4,
+      "pnp_rms_px": 0.9682288556632274,
+      "model_rms_px": 5.895804885911911,
+      "target_shift_base_mm": [
+        0.5673348747348541,
+        -1.0657859366260993,
+        4.549241131678347
+      ],
+      "board_rotation_deg": 0.717384016719435,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.790558526016131,
+        "rms_px": 5.2714569307138355
+      },
+      "offset_corrected_rms_px": 21.053482313948333
+    },
+    {
+      "name": "batchR5_0022",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0022.jpg",
+      "time": "2026-10-05T16:24:59.310392",
+      "joints_deg": [
+        0.0,
+        -25.000005,
+        140.0001,
+        2.742609,
+        9.999844,
+        -0.02109375
+      ],
+      "tags": 13,
+      "pnp_rms_px": 0.40472278181286586,
+      "model_rms_px": 0.913085794639487,
+      "target_shift_base_mm": [
+        0.03948789887914472,
+        -0.26404580950827494,
+        0.47537968819612786
+      ],
+      "board_rotation_deg": 0.1873550610363436,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.1552652272180644,
+        "rms_px": 0.7590498422741608
+      },
+      "offset_corrected_rms_px": 21.978336402376648
+    },
+    {
+      "name": "batchR5_0023",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0023.jpg",
+      "time": "2026-10-05T16:25:30.608170",
+      "joints_deg": [
+        -4.000008,
+        -29.99972,
+        144.9997,
+        -5.999765,
+        19.9999,
+        0.16875
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.28106229229073204,
+      "model_rms_px": 0.8188438369446466,
+      "target_shift_base_mm": [
+        -0.04143467506531806,
+        -0.044715485475464334,
+        -1.1531534502914482
+      ],
+      "board_rotation_deg": 0.4444081624434202,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.0038675298068716973,
+        "rms_px": 0.8186676714021488
+      },
+      "offset_corrected_rms_px": 29.96769394019255
+    },
+    {
+      "name": "batchR5_0024",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0024.jpg",
+      "time": "2026-10-05T16:26:12.547029",
+      "joints_deg": [
+        4.000078,
+        -35.0002,
+        150.0002,
+        9.999844,
+        4.999782,
+        -0.101953125
+      ],
+      "tags": 16,
+      "pnp_rms_px": 0.40997614294482454,
+      "model_rms_px": 0.4342310213977921,
+      "target_shift_base_mm": [
+        -0.1666632337829128,
+        -0.0629387891106461,
+        0.27562129926529977
+      ],
+      "board_rotation_deg": 0.11995436119811201,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.015305956385884232,
+        "rms_px": 0.43230323687088135
+      },
+      "offset_corrected_rms_px": 18.354507795105285
+    },
+    {
+      "name": "batchR5_0025",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0025.jpg",
+      "time": "2026-10-05T16:26:53.133662",
+      "joints_deg": [
+        1.999828,
+        -19.99995,
+        135.0001,
+        6.99989,
+        15.00019,
+        0.028125
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.3500324362194294,
+      "model_rms_px": 1.5989151086514668,
+      "target_shift_base_mm": [
+        -0.059725496483110874,
+        0.4276210881042317,
+        1.6535014601990987
+      ],
+      "board_rotation_deg": 0.3299703936077016,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.22859020842746045,
+        "rms_px": 1.3135284784454042
+      },
+      "offset_corrected_rms_px": 28.409244447753032
+    },
+    {
+      "name": "batchR5_0026",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0026.jpg",
+      "time": "2026-10-05T16:27:31.038421",
+      "joints_deg": [
+        -2.9998829999999996,
+        -34.99999,
+        150.0,
+        0.9999844,
+        12.00023,
+        0.038671875
+      ],
+      "tags": 11,
+      "pnp_rms_px": 0.4632266575002265,
+      "model_rms_px": 0.6566633340823425,
+      "target_shift_base_mm": [
+        0.0034390113246445253,
+        0.4124811047230281,
+        -0.59406792889747
+      ],
+      "board_rotation_deg": 0.3630963893494393,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.0275611854786782,
+        "rms_px": 0.6494623621108861
+      },
+      "offset_corrected_rms_px": 24.199205877499434
+    },
+    {
+      "name": "batchR5_0027",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0027.jpg",
+      "time": "2026-10-05T16:28:13.492285",
+      "joints_deg": [
+        0.0,
+        -10.00003,
+        124.99995000000001,
+        3.000094,
+        19.99969,
+        -0.02109375
+      ],
+      "tags": 6,
+      "pnp_rms_px": 0.6614135461184382,
+      "model_rms_px": 2.3144842016768368,
+      "target_shift_base_mm": [
+        0.5752315994463402,
+        0.34621849380785363,
+        1.7337919567583917
+      ],
+      "board_rotation_deg": 0.36853805316839905,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.19761945786550747,
+        "rms_px": 2.1265870229837875
+      },
+      "offset_corrected_rms_px": 32.797574427128765
+    },
+    {
+      "name": "batchR5_0028",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\repeat_anchor\\fresh_batch\\batchR5_0028.jpg",
+      "time": "2026-10-05T16:30:34.465034",
+      "joints_deg": [
+        -1.999687,
+        25.000194999999998,
+        59.999975,
+        9.999844,
+        59.99977,
+        -0.101953125
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.5588571494754041,
+      "model_rms_px": 1.6969571059672302,
+      "target_shift_base_mm": [
+        0.32158948862485204,
+        0.39091128821571886,
+        1.3122807001790164
+      ],
+      "board_rotation_deg": 0.4422102852199645,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.06878769640368435,
+        "rms_px": 1.5591798461282944
+      },
+      "offset_corrected_rms_px": 67.55914558336009
+    },
+    {
+      "name": "batchR5_0029",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\post_restart_anchor\\fresh_batch\\batchR5_0029.jpg",
+      "time": "2026-10-05T21:25:15.366849",
+      "joints_deg": [
+        -2.00025,
+        24.99998,
+        59.999975,
+        9.999844,
+        59.99977,
+        -0.17226565
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.5326362992782403,
+      "model_rms_px": 0.8711311658938786,
+      "target_shift_base_mm": [
+        0.05199199643260499,
+        0.34292281901372235,
+        0.41275726663750945
+      ],
+      "board_rotation_deg": 0.4128192130864318,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.04465163727618473,
+        "rms_px": 0.7548228916193264
+      },
+      "offset_corrected_rms_px": 67.32634497928098
+    },
+    {
+      "name": "batchR5_0030",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\midpoint_check\\fresh_batch\\batchR5_0030.jpg",
+      "time": "2026-10-05T21:32:29.391293",
+      "joints_deg": [
+        0.0,
+        2.288815e-05,
+        100.0003,
+        4.999782,
+        34.999880000000005,
+        0.0
+      ],
+      "tags": 11,
+      "pnp_rms_px": 0.5469359478133579,
+      "model_rms_px": 2.7507990020736597,
+      "target_shift_base_mm": [
+        0.17558439582063556,
+        1.4010962326792225,
+        0.9395379617570612
+      ],
+      "board_rotation_deg": 0.47344437510340115,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.38278461181621143,
+        "rms_px": 0.6581353140769396
+      },
+      "offset_corrected_rms_px": 50.7993655190039
+    },
+    {
+      "name": "batchR5_0031",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\wrist_isolation\\fresh_batch\\batchR5_0031.jpg",
+      "time": "2026-10-05T21:34:45.254580",
+      "joints_deg": [
+        0.0,
+        2.288815e-05,
+        100.0003,
+        4.999782,
+        24.99982,
+        -0.0703125
+      ],
+      "tags": 5,
+      "pnp_rms_px": 0.34646245881513393,
+      "model_rms_px": 2.0547565401291648,
+      "target_shift_base_mm": [
+        0.9789490438868711,
+        0.7572945433060028,
+        1.001174308800703
+      ],
+      "board_rotation_deg": 0.5076237595480222,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.26065987307974137,
+        "rms_px": 1.363665049042651
+      },
+      "offset_corrected_rms_px": 41.85435517501516
+    },
+    {
+      "name": "batchR5_0032",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\wrist_isolation\\fresh_batch\\batchR5_0032.jpg",
+      "time": "2026-10-05T21:35:18.336596",
+      "joints_deg": [
+        0.0,
+        2.288815e-05,
+        99.9997,
+        4.999782,
+        45.0,
+        -0.05625
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.28640881816514346,
+      "model_rms_px": 3.067623050105467,
+      "target_shift_base_mm": [
+        0.3383299169283305,
+        1.4207473716458168,
+        0.7051074799380288
+      ],
+      "board_rotation_deg": 0.29557836234230056,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.3648251547964005,
+        "rms_px": 0.5982003280154345
+      },
+      "offset_corrected_rms_px": 60.25405868236233
+    },
+    {
+      "name": "batchR5_0033",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\post_restart_low_repeat\\fresh_batch\\batchR5_0033.jpg",
+      "time": "2026-10-05T21:41:29.049737",
+      "joints_deg": [
+        0.0,
+        -25.00022,
+        140.0001,
+        2.742188,
+        9.999844,
+        -0.0421875
+      ],
+      "tags": 14,
+      "pnp_rms_px": 0.4170834657323857,
+      "model_rms_px": 0.6033974610779845,
+      "target_shift_base_mm": [
+        -0.08774307670029202,
+        -0.0986710523462051,
+        -0.39427079316896396
+      ],
+      "board_rotation_deg": 0.132753635206505,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.06984514689492331,
+        "rms_px": 0.560436888634149
+      },
+      "offset_corrected_rms_px": 21.787503630267466
+    },
+    {
+      "name": "grasp2O_0001",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\second_grasp\\initial_observation\\grasp2O_0001.jpg",
+      "time": "2026-10-05T23:13:07.736264",
+      "joints_deg": [
+        0.0,
+        -25.00022,
+        140.0001,
+        2.742609,
+        9.999844,
+        0.0
+      ],
+      "tags": 16,
+      "pnp_rms_px": 0.24165084357862027,
+      "model_rms_px": 1.1889325278317664,
+      "target_shift_base_mm": [
+        0.20493330088783068,
+        -0.20846895114745223,
+        0.747064029336105
+      ],
+      "board_rotation_deg": 0.25892929125069797,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.12913642939811484,
+        "rms_px": 1.116258158437864
+      },
+      "offset_corrected_rms_px": 21.39243805590751
+    },
+    {
+      "name": "grasp2C_0001",
+      "file": "calibration_data\\recalibration_20261005\\resume_20261005\\second_grasp\\clear_observation\\grasp2C_0001.jpg",
+      "time": "2026-10-05T23:18:43.478631",
+      "joints_deg": [
+        -7.999945,
+        -34.99999,
+        149.9998,
+        0.9999844,
+        12.00002,
+        0.0
+      ],
+      "tags": 7,
+      "pnp_rms_px": 0.2817437247885865,
+      "model_rms_px": 1.1327961103356223,
+      "target_shift_base_mm": [
+        0.42126872976831464,
+        0.2147468166440092,
+        -0.8140675469171512
+      ],
+      "board_rotation_deg": 0.6472083165225361,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.016699057711768987,
+        "rms_px": 1.1313035925702584
+      },
+      "offset_corrected_rms_px": 23.605975180545457
+    },
+    {
+      "name": "camera_frame_1",
+      "file": "calibration_data\\grasp_runs\\pose6d\\front_observation_live_image_20261011\\camera_frame_1.png",
+      "time": "2026-10-11T02:49:31.866893",
+      "joints_deg": [
+        10.000057,
+        -40.00005,
+        150.0,
+        2.742609,
+        9.999844,
+        0.0
+      ],
+      "tags": 16,
+      "pnp_rms_px": 0.27230058033582133,
+      "model_rms_px": 3.233924683815866,
+      "target_shift_base_mm": [
+        -1.3970919448178165,
+        1.8749233330267856,
+        0.11807609203919256
+      ],
+      "board_rotation_deg": 0.5980129230396748,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.9125638940564368,
+        "rms_px": 1.4740666967218032
+      },
+      "offset_corrected_rms_px": 24.715745534542023
+    },
+    {
+      "name": "camera_frame_1",
+      "file": "calibration_data\\grasp_runs\\pose6d\\full_board_view_2_image_20261011\\camera_frame_1.png",
+      "time": "2026-10-11T03:01:14.840978",
+      "joints_deg": [
+        14.99991,
+        -34.99999,
+        150.0,
+        2.742609,
+        10.000126999999999,
+        0.0
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.22072832501219167,
+      "model_rms_px": 3.9182132899572197,
+      "target_shift_base_mm": [
+        -1.8094697523184209,
+        2.2175766587342736,
+        1.6989371266659035
+      ],
+      "board_rotation_deg": 1.0304581325411384,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -1.071214269590122,
+        "rms_px": 1.847122518865026
+      },
+      "offset_corrected_rms_px": 25.8670628468837
+    },
+    {
+      "name": "camera_frame_1",
+      "file": "calibration_data\\grasp_runs\\pose6d\\full_board_view_3_image_20261011\\camera_frame_1.png",
+      "time": "2026-10-11T03:03:04.086861",
+      "joints_deg": [
+        -10.00012,
+        -34.99999,
+        150.0002,
+        2.7423985,
+        10.000126999999999,
+        0.0
+      ],
+      "tags": 11,
+      "pnp_rms_px": 0.2723801332367057,
+      "model_rms_px": 2.8788284197280665,
+      "target_shift_base_mm": [
+        -0.3891713516593427,
+        1.5631155476193186,
+        0.6240569291617994
+      ],
+      "board_rotation_deg": 0.8309463717935718,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.453229755152673,
+        "rms_px": 2.4874875717015925
+      },
+      "offset_corrected_rms_px": 23.38687367618342
+    },
+    {
+      "name": "camera_frame_1",
+      "file": "calibration_data\\grasp_runs\\pose6d\\full_board_view_4_image_20261011\\camera_frame_1.png",
+      "time": "2026-10-11T03:04:40.518856",
+      "joints_deg": [
+        0.0,
+        -44.999975000000006,
+        155.0,
+        2.742609,
+        9.999844,
+        -0.010546875
+      ],
+      "tags": 19,
+      "pnp_rms_px": 0.32226196965352477,
+      "model_rms_px": 2.989989079681386,
+      "target_shift_base_mm": [
+        -1.685357747039177,
+        1.9700160314154402,
+        -0.6978888062675246
+      ],
+      "board_rotation_deg": 0.37948628463088807,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.5026619181365357,
+        "rms_px": 2.51433302102515
+      },
+      "offset_corrected_rms_px": 23.81935128661368
+    },
+    {
+      "name": "graspEdge_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\diagnosis_green_edge_20261011\\graspEdge_0001.jpg",
+      "time": "2026-10-11T03:57:09.541646",
+      "joints_deg": [
+        -10.0,
+        -35.0,
+        150.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.22660470309469657,
+      "model_rms_px": 21.623842491292766,
+      "target_shift_base_mm": [
+        -9.07093128416335,
+        -4.4652283704072175,
+        -18.430653069978227
+      ],
+      "board_rotation_deg": 7.903509815560456,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.794847347306511,
+        "rms_px": 3.3162295508435635
+      },
+      "offset_corrected_rms_px": 3.3244951050305227
+    },
+    {
+      "name": "tableview_0001",
+      "file": "calibration_data\\grasp_runs\\pose6d\\tabletop_observation_5_m50_150_image\\tableview_0001.jpg",
+      "time": "2026-10-11T04:06:13.256346",
+      "joints_deg": [
+        5.0,
+        -50.0,
+        150.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "tags": 12,
+      "pnp_rms_px": 0.3841856694593481,
+      "model_rms_px": 27.289779687726984,
+      "target_shift_base_mm": [
+        0.36618889590943127,
+        -16.895059779307516,
+        -7.095888341132927
+      ],
+      "board_rotation_deg": 7.110221948330592,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.792774204508183,
+        "rms_px": 1.4724376978184017
+      },
+      "offset_corrected_rms_px": 1.5047453645806725
+    },
+    {
+      "name": "tablefront_0001",
+      "file": "calibration_data\\grasp_runs\\pose6d\\tabletop_observation_m5_m45_150_image\\tablefront_0001.jpg",
+      "time": "2026-10-11T04:07:43.518997",
+      "joints_deg": [
+        -5.0,
+        -45.0,
+        150.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "tags": 14,
+      "pnp_rms_px": 0.2479842500717145,
+      "model_rms_px": 25.789302585998662,
+      "target_shift_base_mm": [
+        -4.835258259847933,
+        -13.734411418678107,
+        -16.444180958840874
+      ],
+      "board_rotation_deg": 7.692483957872611,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.140357146819361,
+        "rms_px": 0.8491196254585996
+      },
+      "offset_corrected_rms_px": 1.2905821680090888
+    },
+    {
+      "name": "greencheck_0001",
+      "file": "calibration_data\\grasp_runs\\diagnostic_20261011_green\\greencheck_0001.jpg",
+      "time": "2026-10-11T14:25:29.112855",
+      "joints_deg": [
+        -10.00012,
+        -35.0002,
+        150.0002,
+        2.742609,
+        9.999844,
+        0.0
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.18382925382596377,
+      "model_rms_px": 21.96331540749619,
+      "target_shift_base_mm": [
+        -9.310806233993162,
+        -4.562273927522398,
+        -18.90961762527821
+      ],
+      "board_rotation_deg": 7.934215661501395,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.92175751520917,
+        "rms_px": 2.7333200497663808
+      },
+      "offset_corrected_rms_px": 2.738089857102787
+    },
+    {
+      "name": "cornerdiag_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerdiag_0001.jpg",
+      "time": "2026-10-12T08:32:22.942959",
+      "joints_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        -0.02109375
+      ],
+      "tags": 9,
+      "pnp_rms_px": 0.3545865265195854,
+      "model_rms_px": 17.28224261888292,
+      "target_shift_base_mm": [
+        -3.805825232110635,
+        -5.933520036229666,
+        -15.90459003366368
+      ],
+      "board_rotation_deg": 7.827369188654356,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.757005184543405,
+        "rms_px": 4.849284143857464
+      },
+      "offset_corrected_rms_px": 5.207289270330691
+    },
+    {
+      "name": "cornerhigh_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerhigh_0001.jpg",
+      "time": "2026-10-12T08:38:48.911490",
+      "joints_deg": [
+        10.000057,
+        -40.00005,
+        150.0002,
+        2.742188,
+        9.999844,
+        -0.0703125
+      ],
+      "tags": 13,
+      "pnp_rms_px": 0.3368732400934729,
+      "model_rms_px": 21.131552472439903,
+      "target_shift_base_mm": [
+        0.023374672893794468,
+        -7.2487051025206455,
+        -0.8901812415384356
+      ],
+      "board_rotation_deg": 6.759552707549633,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.607846514055549,
+        "rms_px": 0.7604091825770963
+      },
+      "offset_corrected_rms_px": 1.1347875885804277
+    },
+    {
+      "name": "cornerreturn_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerreturn_0001.jpg",
+      "time": "2026-10-12T08:40:06.502872",
+      "joints_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tags": 14,
+      "pnp_rms_px": 0.3567760885044942,
+      "model_rms_px": 18.14021658256074,
+      "target_shift_base_mm": [
+        -4.016871637962993,
+        -5.938760053782644,
+        -15.72938946239195
+      ],
+      "board_rotation_deg": 7.812967483565984,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.826930356699805,
+        "rms_px": 4.935627374153716
+      },
+      "offset_corrected_rms_px": 5.377460583639325
+    },
+    {
+      "name": "cornerhi2_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerhi2_0001.jpg",
+      "time": "2026-10-12T08:46:16.839684",
+      "joints_deg": [
+        14.99991,
+        -34.99999,
+        150.0,
+        2.7423985,
+        9.999844,
+        -0.0421875
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.9179108439058818,
+      "model_rms_px": 20.127189839897003,
+      "target_shift_base_mm": [
+        1.7375377758876311,
+        -1.1030607287961232,
+        3.5513053144585456
+      ],
+      "board_rotation_deg": 6.353872259401671,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.298274834677661,
+        "rms_px": 1.7062473846012602
+      },
+      "offset_corrected_rms_px": 2.50377653702805
+    },
+    {
+      "name": "cornerhi3_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerhi3_0001.jpg",
+      "time": "2026-10-12T08:47:13.283813",
+      "joints_deg": [
+        0.0,
+        -45.00019,
+        155.0,
+        2.7423985,
+        9.999844,
+        -0.0421875
+      ],
+      "tags": 14,
+      "pnp_rms_px": 0.31320891924626887,
+      "model_rms_px": 21.84003208435469,
+      "target_shift_base_mm": [
+        -4.7690579573717855,
+        -7.121929830597452,
+        -11.505271739520254
+      ],
+      "board_rotation_deg": 7.380127214597019,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.968660132959014,
+        "rms_px": 1.6039056830829352
+      },
+      "offset_corrected_rms_px": 1.6332586147785595
+    },
+    {
+      "name": "cornerhi4_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerhi4_0001.jpg",
+      "time": "2026-10-12T08:48:05.068918",
+      "joints_deg": [
+        -9.9999115,
+        -35.0002,
+        149.9998,
+        2.742609,
+        10.000126999999999,
+        -0.0703125
+      ],
+      "tags": 11,
+      "pnp_rms_px": 0.24680629008883262,
+      "model_rms_px": 21.927795931275522,
+      "target_shift_base_mm": [
+        -9.632800462616217,
+        -4.421134061727599,
+        -18.43243932577517
+      ],
+      "board_rotation_deg": 7.864816099541954,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.921138796185126,
+        "rms_px": 2.7690182300563375
+      },
+      "offset_corrected_rms_px": 2.7736111607101654
+    },
+    {
+      "name": "cornerj510_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerj510_0001.jpg",
+      "time": "2026-10-12T08:52:48.817894",
+      "joints_deg": [
+        10.000057,
+        -40.00005,
+        150.0,
+        2.742609,
+        9.999844,
+        0.0
+      ],
+      "tags": 12,
+      "pnp_rms_px": 0.37721736097337205,
+      "model_rms_px": 21.526819235415953,
+      "target_shift_base_mm": [
+        -0.02529811013539529,
+        -7.270429424198895,
+        -0.5909678873994473
+      ],
+      "board_rotation_deg": 6.711065080599981,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.629325664027737,
+        "rms_px": 0.7011317782637497
+      },
+      "offset_corrected_rms_px": 1.0531148237443795
+    },
+    {
+      "name": "cornerj500_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerj500_0001.jpg",
+      "time": "2026-10-12T08:53:34.690768",
+      "joints_deg": [
+        10.00027,
+        -40.00005,
+        150.0,
+        2.7423985,
+        0.0,
+        -0.0421875
+      ],
+      "tags": 4,
+      "pnp_rms_px": 0.2978173254945197,
+      "model_rms_px": 19.95702069563268,
+      "target_shift_base_mm": [
+        0.219947391038545,
+        -8.771752084871466,
+        -1.1817799870776042
+      ],
+      "board_rotation_deg": 7.141667491364916,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.326667197633283,
+        "rms_px": 0.9592166039740415
+      },
+      "offset_corrected_rms_px": 1.571415192248825
+    },
+    {
+      "name": "cornerhi3repeat_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerhi3repeat_0001.jpg",
+      "time": "2026-10-12T08:59:54.005464",
+      "joints_deg": [
+        0.0,
+        -45.00019,
+        155.0002,
+        2.7423985,
+        10.000126999999999,
+        -0.0421875
+      ],
+      "tags": 14,
+      "pnp_rms_px": 0.32466040926300815,
+      "model_rms_px": 21.93134857449787,
+      "target_shift_base_mm": [
+        -4.759933615072043,
+        -7.191666608347575,
+        -11.687253654172316
+      ],
+      "board_rotation_deg": 7.381817319792971,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.992212913724914,
+        "rms_px": 1.7307063659139887
+      },
+      "offset_corrected_rms_px": 1.772360085840171
+    },
+    {
+      "name": "cornerhi3j500_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerhi3j500_0001.jpg",
+      "time": "2026-10-12T09:00:48.772111",
+      "joints_deg": [
+        0.0,
+        -44.99976,
+        155.0002,
+        2.7423985,
+        0.0,
+        -0.02109375
+      ],
+      "tags": 11,
+      "pnp_rms_px": 0.31603671043115783,
+      "model_rms_px": 19.32936796333203,
+      "target_shift_base_mm": [
+        -4.439366576441159,
+        -8.827339664003958,
+        -12.788826105520059
+      ],
+      "board_rotation_deg": 7.637805484438975,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.698011136584586,
+        "rms_px": 1.9565899533050883
+      },
+      "offset_corrected_rms_px": 2.8471562865768023
+    },
+    {
+      "name": "cornermidj500_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornermidj500_0001.jpg",
+      "time": "2026-10-12T09:01:39.708046",
+      "joints_deg": [
+        0.0,
+        -40.00026,
+        155.0,
+        2.7423985,
+        0.0,
+        -0.0421875
+      ],
+      "tags": 11,
+      "pnp_rms_px": 0.31137189996663367,
+      "model_rms_px": 14.75590083289912,
+      "target_shift_base_mm": [
+        -5.543110966991833,
+        -4.168931936624247,
+        -11.177783187638898
+      ],
+      "board_rotation_deg": 7.53217905158823,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.698319343951001,
+        "rms_px": 0.888682815788185
+      },
+      "offset_corrected_rms_px": 1.8204794095178023
+    },
+    {
+      "name": "cornerj6base_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerj6base_0001.jpg",
+      "time": "2026-10-12T09:12:29.383680",
+      "joints_deg": [
+        9.999844,
+        -40.00026,
+        150.0002,
+        2.7423985,
+        10.000126999999999,
+        -0.02109375
+      ],
+      "tags": 11,
+      "pnp_rms_px": 0.3931595556578094,
+      "model_rms_px": 21.99519970002621,
+      "target_shift_base_mm": [
+        -0.05263367150718068,
+        -7.301978107024894,
+        -0.5796661130732588
+      ],
+      "board_rotation_deg": 6.693014937547089,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.645103056742691,
+        "rms_px": 0.7126848511868035
+      },
+      "offset_corrected_rms_px": 1.0335927244231522
+    },
+    {
+      "name": "cornerj6plus10_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\corner_projection_check_20261012_083203\\cornerj6plus10_0001.jpg",
+      "time": "2026-10-12T09:13:22.915347",
+      "joints_deg": [
+        9.999844,
+        -40.00005,
+        150.0,
+        2.7423985,
+        9.999844,
+        10.0125
+      ],
+      "tags": 12,
+      "pnp_rms_px": 0.366021252236686,
+      "model_rms_px": 21.580250758400368,
+      "target_shift_base_mm": [
+        -0.025316807047431666,
+        -7.275468176032149,
+        -0.5243501636524002
+      ],
+      "board_rotation_deg": 6.7305325308452035,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.646928713568535,
+        "rms_px": 0.6905550495449029
+      },
+      "offset_corrected_rms_px": 1.0035703830858
+    },
+    {
+      "name": "heldcube_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\gripper_held_cube_static_20261012\\heldcube_0001.jpg",
+      "time": "2026-10-12T09:36:29.426756",
+      "joints_deg": [
+        0.0,
+        -74.99978999999999,
+        180.0,
+        0.0,
+        0.0,
+        -0.031640625000000006
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.37162276237502334,
+      "model_rms_px": 19.862152562778494,
+      "target_shift_base_mm": [
+        -3.827714777126971,
+        -5.693217971911096,
+        -16.030693895706655
+      ],
+      "board_rotation_deg": 7.892726506091076,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 8.797325957038634,
+        "rms_px": 4.401392258105284
+      },
+      "offset_corrected_rms_px": 6.0978262060669115
+    },
+    {
+      "name": "emptyopen_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\gripper_held_cube_static_20261012\\emptyopen_0001.jpg",
+      "time": "2026-10-12T09:39:05.885013",
+      "joints_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        -0.010546875
+      ],
+      "tags": 15,
+      "pnp_rms_px": 0.34687980845011196,
+      "model_rms_px": 18.316160587184235,
+      "target_shift_base_mm": [
+        -3.9593309014001647,
+        -5.940976798922989,
+        -15.78041666870552
+      ],
+      "board_rotation_deg": 7.810309578060832,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.753624863370217,
+        "rms_px": 4.931216093235751
+      },
+      "offset_corrected_rms_px": 5.325819426167831
+    },
+    {
+      "name": "empty1700_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\gripper_held_cube_static_20261012\\empty1700_0001.jpg",
+      "time": "2026-10-12T09:40:36.206149",
+      "joints_deg": [
+        0.0,
+        -74.99978999999999,
+        180.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "tags": 13,
+      "pnp_rms_px": 0.31671855024071655,
+      "model_rms_px": 18.52706465643933,
+      "target_shift_base_mm": [
+        -4.027880786657818,
+        -6.043058744163105,
+        -16.41222534729321
+      ],
+      "board_rotation_deg": 7.817480444415079,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.925949004814041,
+        "rms_px": 5.666732421314085
+      },
+      "offset_corrected_rms_px": 6.134430640287914
+    },
+    {
+      "name": "tapedfinger_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\gripper_held_cube_static_20261012\\tapedfinger_0001.jpg",
+      "time": "2026-10-12T13:15:36.758128",
+      "joints_deg": [
+        0.0008437499,
+        -78.27445,
+        180.2807,
+        0.001265625,
+        0.04303125,
+        -6.602344
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.29393332492392277,
+      "model_rms_px": 19.58569438349378,
+      "target_shift_base_mm": [
+        -2.71321052891642,
+        -8.961232840941406,
+        -17.609794380681187
+      ],
+      "board_rotation_deg": 7.924377805781001,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 7.8760411956799885,
+        "rms_px": 6.113881749817669
+      },
+      "offset_corrected_rms_px": 6.559971478838441
+    }
+  ],
+  "joint_offset_deg": [
+    0.0,
+    0.0,
+    0.0,
+    6.87,
+    0.0,
+    0.0
+  ],
+  "fit": {
+    "board_moved": {
+      "parameters": {
+        "rx": -5.584,
+        "ry": 1.898,
+        "rz": -0.922,
+        "x": 4.926,
+        "y": 14.45,
+        "z": 22.327
+      },
+      "fit_rms_px": 9.06902026132217,
+      "fit_max_image_rms_px": 16.752827373734092,
+      "loo_max_image_rms_px": 18.410288248509197,
+      "per_image_rms_px": {
+        "graspEdge_0001": 11.418569895126824,
+        "tableview_0001": 11.290900736408185,
+        "tablefront_0001": 10.503734588357776,
+        "greencheck_0001": 12.03269635054456,
+        "cornerdiag_0001": 5.518462391319252,
+        "cornerhigh_0001": 10.931793728915574,
+        "cornerreturn_0001": 4.903364223464284,
+        "cornerhi2_0001": 16.752827373734092,
+        "cornerhi3_0001": 4.979298975911078,
+        "cornerhi4_0001": 11.716709480963122,
+        "cornerj510_0001": 11.258392402776831,
+        "cornerj500_0001": 9.797721864081938,
+        "cornerhi3repeat_0001": 5.030417149383457,
+        "cornerhi3j500_0001": 4.2939098376871625,
+        "cornermidj500_0001": 6.008021172502624,
+        "cornerj6base_0001": 11.31091186305431,
+        "cornerj6plus10_0001": 11.348151732316065,
+        "heldcube_0001": 7.141861820896954,
+        "emptyopen_0001": 4.786662706261784,
+        "empty1700_0001": 5.472219971352398,
+        "tapedfinger_0001": 5.730123023157334
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 15.119352012085862,
+        "greencheck_0001": 15.758431360179788,
+        "cornerhi4_0001": 15.545879388219292,
+        "tableview_0001": 12.072540052702962,
+        "tablefront_0001": 11.229388295655083,
+        "cornerdiag_0001": 7.923778847742685,
+        "cornerreturn_0001": 7.143499702404691,
+        "heldcube_0001": 9.960050434174537,
+        "emptyopen_0001": 6.907251853488505,
+        "empty1700_0001": 7.854237302924809,
+        "cornerhigh_0001": 14.638807859081862,
+        "cornerj510_0001": 14.908955192519729,
+        "cornerj6base_0001": 14.909210141246888,
+        "cornerj6plus10_0001": 14.999294996790677,
+        "cornerhi2_0001": 18.410288248509197,
+        "cornerhi3_0001": 5.638924116080705,
+        "cornerhi3repeat_0001": 5.690376842834775,
+        "cornerj500_0001": 10.053871760799197,
+        "cornerhi3j500_0001": 4.415485764272296,
+        "cornermidj500_0001": 6.336299702032888,
+        "tapedfinger_0001": 6.031259233083117
+      }
+    },
+    "camera_mount_moved": {
+      "parameters": {
+        "rx": 1.09,
+        "ry": -1.017,
+        "rz": 6.012,
+        "x": -7.352,
+        "y": 7.927,
+        "z": 1.671
+      },
+      "fit_rms_px": 4.980619258258644,
+      "fit_max_image_rms_px": 6.749813882515583,
+      "loo_max_image_rms_px": 8.635502086361281,
+      "per_image_rms_px": {
+        "graspEdge_0001": 4.209933098052977,
+        "tableview_0001": 6.083940522423542,
+        "tablefront_0001": 6.749813882515583,
+        "greencheck_0001": 3.938403986720638,
+        "cornerdiag_0001": 5.351329459267699,
+        "cornerhigh_0001": 3.146476142243578,
+        "cornerreturn_0001": 6.126555996624262,
+        "cornerhi2_0001": 1.7712793062383032,
+        "cornerhi3_0001": 3.916966749670254,
+        "cornerhi4_0001": 3.698409365188877,
+        "cornerj510_0001": 3.18333905283238,
+        "cornerj500_0001": 5.948825150588023,
+        "cornerhi3repeat_0001": 4.014171077685927,
+        "cornerhi3j500_0001": 4.777465330458428,
+        "cornermidj500_0001": 6.4003995117697325,
+        "cornerj6base_0001": 3.178144048083188,
+        "cornerj6plus10_0001": 3.2392075916343295,
+        "heldcube_0001": 6.086663257013645,
+        "emptyopen_0001": 6.267715480609162,
+        "empty1700_0001": 6.392663185672074,
+        "tapedfinger_0001": 5.235348931553894
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 6.072156244907809,
+        "greencheck_0001": 5.758881274199993,
+        "cornerhi4_0001": 5.501276079362834,
+        "tableview_0001": 6.99353537459343,
+        "tablefront_0001": 7.506417602109717,
+        "cornerdiag_0001": 7.779340737258383,
+        "cornerreturn_0001": 8.18286794912464,
+        "heldcube_0001": 8.635502086361281,
+        "emptyopen_0001": 8.209737951635212,
+        "empty1700_0001": 8.52740601866136,
+        "cornerhigh_0001": 4.251499676500394,
+        "cornerj510_0001": 4.324401017357762,
+        "cornerj6base_0001": 4.3332669632009955,
+        "cornerj6plus10_0001": 4.381393751226056,
+        "cornerhi2_0001": 1.874489089199213,
+        "cornerhi3_0001": 4.408836918786057,
+        "cornerhi3repeat_0001": 4.510253738910617,
+        "cornerj500_0001": 6.119687150103245,
+        "cornerhi3j500_0001": 5.05870204214479,
+        "cornermidj500_0001": 6.719190189169294,
+        "tapedfinger_0001": 5.460332332286274
+      }
+    },
+    "joint_zero_J1": {
+      "parameters": {
+        "dJ1": 1.702
+      },
+      "fit_rms_px": 12.729684387957407,
+      "fit_max_image_rms_px": 16.09107586436597,
+      "loo_max_image_rms_px": 16.39178351640853,
+      "per_image_rms_px": {
+        "graspEdge_0001": 12.196310662348504,
+        "tableview_0001": 14.558946948923564,
+        "tablefront_0001": 13.888300597340018,
+        "greencheck_0001": 12.54770576953128,
+        "cornerdiag_0001": 14.048558851068346,
+        "cornerhigh_0001": 11.3203122508361,
+        "cornerreturn_0001": 12.513311144192022,
+        "cornerhi2_0001": 12.408982813073939,
+        "cornerhi3_0001": 13.024801205306982,
+        "cornerhi4_0001": 12.457760142605837,
+        "cornerj510_0001": 11.685149972274488,
+        "cornerj500_0001": 8.9390644695193,
+        "cornerhi3repeat_0001": 13.060060318686897,
+        "cornerhi3j500_0001": 10.531807186602375,
+        "cornermidj500_0001": 12.626367654969847,
+        "cornerj6base_0001": 12.134241016902548,
+        "cornerj6plus10_0001": 11.746208237847421,
+        "heldcube_0001": 16.09107586436597,
+        "emptyopen_0001": 12.27711474563057,
+        "empty1700_0001": 13.104141378129903,
+        "tapedfinger_0001": 12.799618498224573
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 12.2001576470244,
+        "greencheck_0001": 12.552875704112672,
+        "cornerhi4_0001": 12.463721862470145,
+        "tableview_0001": 14.818825598805587,
+        "tablefront_0001": 14.058383054253282,
+        "cornerdiag_0001": 14.47738306149902,
+        "cornerreturn_0001": 12.787979881560355,
+        "heldcube_0001": 16.39178351640853,
+        "emptyopen_0001": 12.522183573594564,
+        "empty1700_0001": 13.370015042096883,
+        "cornerhigh_0001": 11.355693000974126,
+        "cornerj510_0001": 11.727200902675998,
+        "cornerj6base_0001": 12.182945285397842,
+        "cornerj6plus10_0001": 11.788757886857656,
+        "cornerhi2_0001": 12.413537142051446,
+        "cornerhi3_0001": 13.030135210938413,
+        "cornerhi3repeat_0001": 13.06607590634238,
+        "cornerj500_0001": 8.943559801767808,
+        "cornerhi3j500_0001": 10.53196918511336,
+        "cornermidj500_0001": 12.823365825027011,
+        "tapedfinger_0001": 12.803710655339103
+      }
+    },
+    "joint_zero_J2": {
+      "parameters": {
+        "dJ2": -0.17
+      },
+      "fit_rms_px": 20.925343179454615,
+      "fit_max_image_rms_px": 27.313338300664256,
+      "loo_max_image_rms_px": 27.31576731789869,
+      "per_image_rms_px": {
+        "graspEdge_0001": 21.29302570433822,
+        "tableview_0001": 27.313338300664256,
+        "tablefront_0001": 25.62187887333963,
+        "greencheck_0001": 21.589981453305622,
+        "cornerdiag_0001": 17.0162309247679,
+        "cornerhigh_0001": 21.487536067165458,
+        "cornerreturn_0001": 17.864966892167196,
+        "cornerhi2_0001": 20.60978661932771,
+        "cornerhi3_0001": 21.767078851692233,
+        "cornerhi4_0001": 21.644545634682014,
+        "cornerj510_0001": 21.945333047319146,
+        "cornerj500_0001": 20.17615578669003,
+        "cornerhi3repeat_0001": 21.847174589006645,
+        "cornerhi3j500_0001": 19.26902697428362,
+        "cornermidj500_0001": 15.042927849576666,
+        "cornerj6base_0001": 22.42472167373019,
+        "cornerj6plus10_0001": 22.00358240031007,
+        "heldcube_0001": 18.953485940081926,
+        "emptyopen_0001": 18.09434151372913,
+        "empty1700_0001": 18.139698893014632,
+        "tapedfinger_0001": 19.210588037099594
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 21.41415607464104,
+        "greencheck_0001": 21.728577919374725,
+        "cornerhi4_0001": 21.746705627428323,
+        "tableview_0001": 27.31576731789869,
+        "tablefront_0001": 25.633691645278137,
+        "cornerdiag_0001": 17.267684594716318,
+        "cornerreturn_0001": 18.12546659887385,
+        "heldcube_0001": 19.820522572721007,
+        "emptyopen_0001": 18.303765584649412,
+        "empty1700_0001": 18.507521002341193,
+        "cornerhigh_0001": 21.992434162058235,
+        "cornerj510_0001": 22.513508417236956,
+        "cornerj6base_0001": 23.001563216332332,
+        "cornerj6plus10_0001": 22.57661307763271,
+        "cornerhi2_0001": 20.700465931264635,
+        "cornerhi3_0001": 21.767894149344148,
+        "cornerhi3repeat_0001": 21.848393989099076,
+        "cornerj500_0001": 20.18751086901966,
+        "cornerhi3j500_0001": 19.26903533776323,
+        "cornermidj500_0001": 15.086851334715044,
+        "tapedfinger_0001": 19.241355458590988
+      }
+    },
+    "joint_zero_J3": {
+      "parameters": {
+        "dJ3": -0.114
+      },
+      "fit_rms_px": 20.93023961697603,
+      "fit_max_image_rms_px": 27.307622899939318,
+      "loo_max_image_rms_px": 27.3094834184156,
+      "per_image_rms_px": {
+        "graspEdge_0001": 21.334362718978426,
+        "tableview_0001": 27.307622899939318,
+        "tablefront_0001": 25.6448890488119,
+        "greencheck_0001": 21.631409946540007,
+        "cornerdiag_0001": 17.03269420926026,
+        "cornerhigh_0001": 21.45773592738161,
+        "cornerreturn_0001": 17.879697494262512,
+        "cornerhi2_0001": 20.59197211335649,
+        "cornerhi3_0001": 21.77075362923649,
+        "cornerhi4_0001": 21.68117499968225,
+        "cornerj510_0001": 21.9108288387339,
+        "cornerj500_0001": 20.15183731812413,
+        "cornerhi3repeat_0001": 21.85127465922787,
+        "cornerhi3j500_0001": 19.264989029623333,
+        "cornermidj500_0001": 15.01389919800765,
+        "cornerj6base_0001": 22.389300774469728,
+        "cornerj6plus10_0001": 21.968955828484937,
+        "heldcube_0001": 19.02767784533065,
+        "emptyopen_0001": 18.107026749076834,
+        "empty1700_0001": 18.162522783420908,
+        "tapedfinger_0001": 19.24712957303182
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 21.434275122916098,
+        "greencheck_0001": 21.74801693886877,
+        "cornerhi4_0001": 21.76468198201621,
+        "tableview_0001": 27.3094834184156,
+        "tablefront_0001": 25.654275354942694,
+        "cornerdiag_0001": 17.27463414998184,
+        "cornerreturn_0001": 18.132404389612862,
+        "heldcube_0001": 19.840490744645553,
+        "emptyopen_0001": 18.3096279296369,
+        "empty1700_0001": 18.516723945977958,
+        "cornerhigh_0001": 21.935096413450772,
+        "cornerj510_0001": 22.448710369077723,
+        "cornerj6base_0001": 22.935733146276544,
+        "cornerj6plus10_0001": 22.511689921692348,
+        "cornerhi2_0001": 20.686132566099243,
+        "cornerhi3_0001": 21.77162749001557,
+        "cornerhi3repeat_0001": 21.852569803445558,
+        "cornerj500_0001": 20.161852925992605,
+        "cornerhi3j500_0001": 19.26508231929551,
+        "cornermidj500_0001": 15.052825956149364,
+        "tapedfinger_0001": 19.275580023856776
+      }
+    },
+    "joint_zero_J4": {
+      "parameters": {
+        "dJ4": 7.057
+      },
+      "fit_rms_px": 3.4751288548575596,
+      "fit_max_image_rms_px": 6.41292112647734,
+      "loo_max_image_rms_px": 6.42620848526105,
+      "per_image_rms_px": {
+        "graspEdge_0001": 3.4155056901479792,
+        "tableview_0001": 1.815315083831816,
+        "tablefront_0001": 0.9002683734277386,
+        "greencheck_0001": 2.7657757243868306,
+        "cornerdiag_0001": 5.075130761761288,
+        "cornerhigh_0001": 1.6318569666021256,
+        "cornerreturn_0001": 5.225813853186291,
+        "cornerhi2_0001": 2.971347089995037,
+        "cornerhi3_0001": 1.6275547190012554,
+        "cornerhi4_0001": 2.8013278566777626,
+        "cornerj510_0001": 1.5631030054952062,
+        "cornerj500_0001": 1.2082300340598275,
+        "cornerhi3repeat_0001": 1.7425632253578034,
+        "cornerhi3j500_0001": 2.5280506508164544,
+        "cornermidj500_0001": 1.5174088817776565,
+        "cornerj6base_0001": 1.545843573125543,
+        "cornerj6plus10_0001": 1.5068947388355205,
+        "heldcube_0001": 5.821342313067561,
+        "emptyopen_0001": 5.179921422476886,
+        "empty1700_0001": 5.987333378239213,
+        "tapedfinger_0001": 6.41292112647734
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 3.439728358813086,
+        "greencheck_0001": 2.782069626365745,
+        "cornerhi4_0001": 2.8174704692756976,
+        "tableview_0001": 1.8829960671341612,
+        "tablefront_0001": 0.9104154813903268,
+        "cornerdiag_0001": 5.1862299516388175,
+        "cornerreturn_0001": 5.353504145126231,
+        "heldcube_0001": 6.056412063055934,
+        "emptyopen_0001": 5.30258205871931,
+        "empty1700_0001": 6.111353682541401,
+        "cornerhigh_0001": 2.0519429075596904,
+        "cornerj510_0001": 1.9938360301973037,
+        "cornerj6base_0001": 1.9828730008372184,
+        "cornerj6plus10_0001": 1.9360747212500304,
+        "cornerhi2_0001": 3.0561455059920983,
+        "cornerhi3_0001": 1.6343071568202132,
+        "cornerhi3repeat_0001": 1.7473043570603184,
+        "cornerj500_0001": 1.2148992243982875,
+        "cornerhi3j500_0001": 2.563908418974283,
+        "cornermidj500_0001": 1.537760511280106,
+        "tapedfinger_0001": 6.42620848526105
+      }
+    },
+    "joint_zero_J5": {
+      "parameters": {
+        "dJ5": -0.134
+      },
+      "fit_rms_px": 20.931852976241267,
+      "fit_max_image_rms_px": 27.321896663038302,
+      "loo_max_image_rms_px": 27.325251781310328,
+      "per_image_rms_px": {
+        "graspEdge_0001": 21.37720427688433,
+        "tableview_0001": 27.321896663038302,
+        "tablefront_0001": 25.668781025916825,
+        "greencheck_0001": 21.6754402589017,
+        "cornerdiag_0001": 17.005701540051433,
+        "cornerhigh_0001": 21.45071640025441,
+        "cornerreturn_0001": 17.849043201782045,
+        "cornerhi2_0001": 20.571703508541365,
+        "cornerhi3_0001": 21.783029946985465,
+        "cornerhi4_0001": 21.718335230403586,
+        "cornerj510_0001": 21.90169283563128,
+        "cornerj500_0001": 20.16040767314059,
+        "cornerhi3repeat_0001": 21.863764653654624,
+        "cornerhi3j500_0001": 19.283457527642366,
+        "cornermidj500_0001": 15.011328022002774,
+        "cornerj6base_0001": 22.379703092873147,
+        "cornerj6plus10_0001": 21.95977048154009,
+        "heldcube_0001": 19.03025176354501,
+        "emptyopen_0001": 18.071934546923345,
+        "empty1700_0001": 18.13748806236951,
+        "tapedfinger_0001": 19.2122248073089
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 21.448971069365264,
+        "greencheck_0001": 21.761235195386732,
+        "cornerhi4_0001": 21.77782395539565,
+        "tableview_0001": 27.325251781310328,
+        "tablefront_0001": 25.674599534191877,
+        "cornerdiag_0001": 17.311545319604264,
+        "cornerreturn_0001": 18.17051913707894,
+        "heldcube_0001": 19.93800950757027,
+        "emptyopen_0001": 18.34237214100456,
+        "empty1700_0001": 18.565719458636234,
+        "cornerhigh_0001": 21.92660271582597,
+        "cornerj510_0001": 22.436874412369537,
+        "cornerj6base_0001": 22.92317463109438,
+        "cornerj6plus10_0001": 22.499829326129827,
+        "cornerhi2_0001": 20.660694844054394,
+        "cornerhi3_0001": 21.783295615179785,
+        "cornerhi3repeat_0001": 21.86428276406277,
+        "cornerj500_0001": 20.171439970860032,
+        "cornerhi3j500_0001": 19.283461605160472,
+        "cornermidj500_0001": 15.049767725242848,
+        "tapedfinger_0001": 19.249534311640044
+      }
+    },
+    "joint_zero_J1_J5": {
+      "parameters": {
+        "dJ1": 0.225,
+        "dJ2": -4.587,
+        "dJ3": 4.998,
+        "dJ4": 7.261,
+        "dJ5": -2.268
+      },
+      "fit_rms_px": 2.5325817137903086,
+      "fit_max_image_rms_px": 3.4316232443996495,
+      "loo_max_image_rms_px": 4.840159364015534,
+      "per_image_rms_px": {
+        "graspEdge_0001": 3.417907225673305,
+        "tableview_0001": 2.329249616652765,
+        "tablefront_0001": 2.8153414827318897,
+        "greencheck_0001": 2.8246734974153798,
+        "cornerdiag_0001": 2.1622030549158824,
+        "cornerhigh_0001": 2.0334575324537703,
+        "cornerreturn_0001": 2.8283073903331424,
+        "cornerhi2_0001": 2.938413430432625,
+        "cornerhi3_0001": 1.5799120940598361,
+        "cornerhi4_0001": 2.801418323608198,
+        "cornerj510_0001": 1.9912770134837903,
+        "cornerj500_0001": 1.8777400692512336,
+        "cornerhi3repeat_0001": 1.586899289209577,
+        "cornerhi3j500_0001": 2.372361143982314,
+        "cornermidj500_0001": 2.5796585555195204,
+        "cornerj6base_0001": 1.9257092755243752,
+        "cornerj6plus10_0001": 1.9972613622148359,
+        "heldcube_0001": 2.918415101218448,
+        "emptyopen_0001": 2.830789470194572,
+        "empty1700_0001": 3.4316232443996495,
+        "tapedfinger_0001": 2.821272155291976
+      },
+      "loo_rms_px": {
+        "graspEdge_0001": 4.340901278411655,
+        "greencheck_0001": 3.6802470161748526,
+        "cornerhi4_0001": 3.6503248504101165,
+        "tableview_0001": 2.6250179701131917,
+        "tablefront_0001": 3.092582971733775,
+        "cornerdiag_0001": 3.6462197799010787,
+        "cornerreturn_0001": 4.128663123267588,
+        "heldcube_0001": 4.55029078747619,
+        "emptyopen_0001": 4.106888024228389,
+        "empty1700_0001": 4.840159364015534,
+        "cornerhigh_0001": 2.2975581146593123,
+        "cornerj510_0001": 2.244458234765436,
+        "cornerj6base_0001": 2.1761709991608535,
+        "cornerj6plus10_0001": 2.247795233081825,
+        "cornerhi2_0001": 3.0461529609361064,
+        "cornerhi3_0001": 1.7351514654794737,
+        "cornerhi3repeat_0001": 1.746941544002507,
+        "cornerj500_0001": 1.904281636078269,
+        "cornerhi3j500_0001": 2.4799719337009094,
+        "cornermidj500_0001": 2.7019723845875854,
+        "tapedfinger_0001": 3.0201812626787583
+      }
+    }
+  },
+  "fit_images": [
+    "graspEdge_0001",
+    "tableview_0001",
+    "tablefront_0001",
+    "greencheck_0001",
+    "cornerdiag_0001",
+    "cornerhigh_0001",
+    "cornerreturn_0001",
+    "cornerhi2_0001",
+    "cornerhi3_0001",
+    "cornerhi4_0001",
+    "cornerj510_0001",
+    "cornerj500_0001",
+    "cornerhi3repeat_0001",
+    "cornerhi3j500_0001",
+    "cornermidj500_0001",
+    "cornerj6base_0001",
+    "cornerj6plus10_0001",
+    "heldcube_0001",
+    "emptyopen_0001",
+    "empty1700_0001",
+    "tapedfinger_0001"
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T20:08:44.027298+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "相机搜索目标",
+  "error": "CubeLocalizationError: 25 mm 立方体轮廓拟合误差 3.31 px，拒绝抓取",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 0
+}

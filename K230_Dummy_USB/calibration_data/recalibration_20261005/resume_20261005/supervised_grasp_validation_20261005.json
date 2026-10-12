@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-05",
+  "status": "supervised_single_cube_grasp_verified",
+  "target": "25 mm yellow cube on fixed AprilTag board",
+  "first_attempt": {
+    "result": "failed_cube_remained_on_board",
+    "reason": "1700us inner gap 45-50 mm, finger/cube fore-aft mismatch",
+    "record": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\grasp_descent_preflight\\trial_progress.json"
+  },
+  "physical_checks": {
+    "high_hover_tip_gap_mm": "about 125, user onsite",
+    "pregrasp_tip_gap_mm": "about 45, user onsite",
+    "failed_low_tip_gap_mm": "about 15-20, user onsite",
+    "aligned_low_tip_gap_mm": "about 10-15 before final 2 mm descent, user onsite",
+    "gripper_gap_1700us_mm": "about 45-50",
+    "gripper_gap_1600us_mm": ">35",
+    "gripper_gap_1400us_mm": "about 25-30",
+    "gripper_gap_1300us_mm": "about 20-25, normal motion"
+  },
+  "successful_attempt": {
+    "commanded_board_grasp_center_mm": [
+      116.49,
+      108.12,
+      -28.0
+    ],
+    "actual_low_joints_deg": [
+      1.85611,
+      51.43664,
+      77.70164,
+      2.74219,
+      9.99984,
+      -0.1125
+    ],
+    "closure_pulse_us": 1300,
+    "actual_lift_joints_deg": [
+      1.84992,
+      36.78605,
+      84.51,
+      2.74219,
+      9.99984,
+      -0.14062
+    ],
+    "single_movej_for_final_2mm_descent": true,
+    "single_movej_for_lift": true,
+    "user_onsite_verdict": "已稳定夹起，悬空",
+    "post_lift_image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\grasp_descent_preflight\\second_lift_capture\\graspV2_0001.jpg",
+    "post_lift_image_sha256": "f6c69efed42a04aa5b1ac3b736287e304a9891e864eb2305d27614be92a8cc1f"
+  },
+  "scope": "one supervised grasp at this board location and J5=10 degrees; no full collision-envelope certification"
+}

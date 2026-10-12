@@ -1,0 +1,169 @@
+{
+  "status": "diagnostic_only",
+  "T_wrist_camera": [
+    [
+      -0.03201206462247774,
+      0.9401352367106021,
+      0.33929480457812317,
+      -69.68752043230485
+    ],
+    [
+      -0.9981394648242737,
+      -0.012445558021960235,
+      -0.059688498438430604,
+      0.7483432367298387
+    ],
+    [
+      -0.05189254743138766,
+      -0.3405742867284941,
+      0.938784490040424,
+      -10.65704856703718
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_board": [
+    [
+      0.9951635366798276,
+      -0.04089425616951445,
+      0.08931514471376133,
+      294.3365714951961
+    ],
+    [
+      -0.042416554659419736,
+      -0.9989841942597865,
+      0.015212347286006466,
+      126.90429612159201
+    ],
+    [
+      0.08860232025021951,
+      -0.018927214044009207,
+      -0.9958872372988873,
+      -9.516510852948086
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "samples": [
+    {
+      "name": "batchR5_0001",
+      "role": "fit",
+      "translation_error_mm": 3.2230701041426375,
+      "rotation_error_deg": 0.4889117660806991,
+      "board_corner_max_error_mm": 4.568882998826874
+    },
+    {
+      "name": "batchR5_0002",
+      "role": "fit",
+      "translation_error_mm": 3.9607868440694216,
+      "rotation_error_deg": 0.9178801915187402,
+      "board_corner_max_error_mm": 5.7537585213121565
+    },
+    {
+      "name": "batchR5_0004",
+      "role": "fit",
+      "translation_error_mm": 2.634519177191366,
+      "rotation_error_deg": 0.8121867727229635,
+      "board_corner_max_error_mm": 5.262944414150695
+    },
+    {
+      "name": "batchR5_0005",
+      "role": "fit",
+      "translation_error_mm": 3.0861278151550438,
+      "rotation_error_deg": 0.7646154232549389,
+      "board_corner_max_error_mm": 5.192774705524182
+    },
+    {
+      "name": "batchR5_0006",
+      "role": "fit",
+      "translation_error_mm": 4.34481555141911,
+      "rotation_error_deg": 1.2673893284153097,
+      "board_corner_max_error_mm": 7.179386172213034
+    },
+    {
+      "name": "batchR5_0008",
+      "role": "fit",
+      "translation_error_mm": 1.6245793249215867,
+      "rotation_error_deg": 0.37128302830613785,
+      "board_corner_max_error_mm": 2.2204917692386843
+    },
+    {
+      "name": "batchR5_0009",
+      "role": "fit",
+      "translation_error_mm": 1.142241555479433,
+      "rotation_error_deg": 0.7335524310597931,
+      "board_corner_max_error_mm": 4.4309075692942
+    },
+    {
+      "name": "batchR5_0012",
+      "role": "check",
+      "translation_error_mm": 1.7743050429057199,
+      "rotation_error_deg": 0.8274451602013518,
+      "board_corner_max_error_mm": 2.262727178192536
+    },
+    {
+      "name": "batchR5_0014",
+      "role": "fit",
+      "translation_error_mm": 2.113056015324539,
+      "rotation_error_deg": 0.7964089559413725,
+      "board_corner_max_error_mm": 4.556254420542319
+    },
+    {
+      "name": "batchR5_0016",
+      "role": "fit",
+      "translation_error_mm": 1.6012625856576945,
+      "rotation_error_deg": 0.8425537320655075,
+      "board_corner_max_error_mm": 4.6793571110401215
+    },
+    {
+      "name": "batchR5_0017",
+      "role": "check",
+      "translation_error_mm": 2.3381425764025887,
+      "rotation_error_deg": 0.9981186964836085,
+      "board_corner_max_error_mm": 4.142060549921015
+    },
+    {
+      "name": "batchR5_0018",
+      "role": "check",
+      "translation_error_mm": 2.0211066040233097,
+      "rotation_error_deg": 1.3836450039532129,
+      "board_corner_max_error_mm": 5.894786314906938
+    },
+    {
+      "name": "batchR5_0019",
+      "role": "fit",
+      "translation_error_mm": 1.7717128071040926,
+      "rotation_error_deg": 0.7988133924738752,
+      "board_corner_max_error_mm": 4.594945746107219
+    },
+    {
+      "name": "batchR5_0022",
+      "role": "fit",
+      "translation_error_mm": 7.552132920939257,
+      "rotation_error_deg": 2.003245193670402,
+      "board_corner_max_error_mm": 14.244067773209514
+    },
+    {
+      "name": "batchR5_0023",
+      "role": "fit",
+      "translation_error_mm": 6.280333535259794,
+      "rotation_error_deg": 1.6190225019548656,
+      "board_corner_max_error_mm": 10.826594730594
+    },
+    {
+      "name": "batchR5_0024",
+      "role": "fit",
+      "translation_error_mm": 8.61595423414363,
+      "rotation_error_deg": 2.310077240963851,
+      "board_corner_max_error_mm": 17.527032998754994
+    }
+  ]
+}

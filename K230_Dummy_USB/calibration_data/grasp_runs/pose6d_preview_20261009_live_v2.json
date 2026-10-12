@@ -1,0 +1,603 @@
+{
+  "captured_at": "2026-10-09T04:43:27.127216+00:00",
+  "source": "live",
+  "samples": [
+    {
+      "pose_age_ms": 164,
+      "joint_window_ms": 114,
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 993604,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "joints_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "dummy_state": "READY",
+      "vision_state": "RUNNING",
+      "joint_pose_skew_ms": 97,
+      "cube_pose_error": null,
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 993604,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6705,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      }
+    },
+    {
+      "pose_age_ms": 179,
+      "joint_window_ms": 191,
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 994419,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "joints_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "dummy_state": "READY",
+      "vision_state": "RUNNING",
+      "joint_pose_skew_ms": 176,
+      "cube_pose_error": null,
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 994419,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6712,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      }
+    },
+    {
+      "pose_age_ms": 178,
+      "joint_window_ms": 189,
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 995189,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "joints_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "dummy_state": "READY",
+      "vision_state": "RUNNING",
+      "joint_pose_skew_ms": 175,
+      "cube_pose_error": null,
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 995189,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6719,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      }
+    },
+    {
+      "pose_age_ms": 183,
+      "joint_window_ms": 180,
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 995989,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "joints_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "dummy_state": "READY",
+      "vision_state": "RUNNING",
+      "joint_pose_skew_ms": 166,
+      "cube_pose_error": null,
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 995989,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6726,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      }
+    },
+    {
+      "pose_age_ms": 180,
+      "joint_window_ms": 179,
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 996756,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "joints_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "dummy_state": "READY",
+      "vision_state": "RUNNING",
+      "joint_pose_skew_ms": 165,
+      "cube_pose_error": null,
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 996756,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6733,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      }
+    }
+  ],
+  "preview": {
+    "schema_version": 1,
+    "mode": "pose6d_geometry_preview_only",
+    "preview_valid": true,
+    "execution_allowed": false,
+    "actuation_enabled": false,
+    "exposure_synchronized": false,
+    "sample_count": 5,
+    "block_reasons": [],
+    "execution_block_reasons": [
+      "仅几何预览，未求解 IK 或验证碰撞路径",
+      "夹爪闭合轴到工具坐标系的映射未标定",
+      "6D 到基座的绝对位置与姿态精度尚未实物验收",
+      "估计方块包络穿过板面，需复核模型或现场摆位",
+      "当前夹爪 TCP 仍标记为碰板后未重新验收"
+    ],
+    "stability": {
+      "position_span_mm": 0.0,
+      "rotation_span_deg": 3.41967239672969e-15,
+      "joint_span_deg": 0.0
+    },
+    "tag_id": 0,
+    "cube_size_mm": 25.0,
+    "T_base_cube": [
+      [
+        -0.2523660791324445,
+        -0.9655627542812599,
+        -0.0632450620744636,
+        340.1653333371564
+      ],
+      [
+        0.9662784883037518,
+        -0.2549300012563,
+        0.0362875116798931,
+        22.789778662576527
+      ],
+      [
+        -0.05116096532936399,
+        -0.05195455413406884,
+        0.997338095268532,
+        -5.8160913274773804
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_board_cube": [
+      [
+        -0.29353254631008385,
+        -0.9559343932791458,
+        0.005299458895241788,
+        54.97443149526771
+      ],
+      [
+        -0.9552649457171248,
+        0.29310824089974286,
+        -0.03945437005635825,
+        102.42319331185482
+      ],
+      [
+        0.03616250778743547,
+        -0.016643573946410195,
+        -0.9992073188650381,
+        -7.604584623324374
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "cube_center_base_mm": [
+      340.1653333371564,
+      22.789778662576527,
+      -5.8160913274773804
+    ],
+    "top_base_mm": [
+      339.3747700612256,
+      23.243372558575192,
+      6.6506348633792705
+    ],
+    "top_board_mm": [
+      55.04067473145818,
+      101.93001368615033,
+      -20.094676109137357
+    ],
+    "top_height_mm": 20.094676109137357,
+    "estimated_support_height_mm": -5.545582884161673,
+    "tilt_deg": 2.2814743147137513,
+    "proposed_grasp_center_base_mm": [
+      339.3115249991511,
+      23.279660070255087,
+      7.647972958647802
+    ],
+    "pregrasp_base_mm": [
+      335.16642297534673,
+      23.067740294290438,
+      66.5026103371472
+    ],
+    "grasp_offset_above_marked_face_mm": 1.0,
+    "pregrasp_above_top_mm": 60.0,
+    "candidates": [
+      {
+        "cube_axis": "X",
+        "closing_axis_base": [
+          -0.2523660791324445,
+          0.9662784883037518,
+          -0.05116096532936399
+        ],
+        "closing_yaw_board_deg_mod180": 72.91892330286429,
+        "T_base_grasp_frame": [
+          [
+            -0.2523660791324445,
+            0.9655628511507643,
+            0.0632450620744636,
+            339.3115249991511
+          ],
+          [
+            0.9662784883037518,
+            0.25492998310038495,
+            -0.0362875116798931,
+            23.279660070255087
+          ],
+          [
+            -0.05116096532936399,
+            0.05195460592986223,
+            -0.997338095268532,
+            7.647972958647802
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "frame_definition": "X=closing, Z=approach; NOT calibrated tool frame"
+      },
+      {
+        "cube_axis": "Y",
+        "closing_axis_base": [
+          -0.9655627542812599,
+          -0.2549300012563,
+          -0.05195455413406884
+        ],
+        "closing_yaw_board_deg_mod180": 162.95343289649875,
+        "T_base_grasp_frame": [
+          [
+            -0.9655627542812599,
+            -0.252366100389799,
+            0.0632450620744636,
+            339.3115249991511
+          ],
+          [
+            -0.2549300012563,
+            0.9662783872183697,
+            -0.0362875116798931,
+            23.279660070255087
+          ],
+          [
+            -0.05195455413406884,
+            -0.05116093347774875,
+            -0.997338095268532,
+            7.647972958647802
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "frame_definition": "X=closing, Z=approach; NOT calibrated tool frame"
+      }
+    ],
+    "tcp_reference": {
+      "config_status": "blocked_after_second_table_contact",
+      "orientation_source": "current_tool_orientation_only_not_candidate",
+      "firmware_origin_base_mm": [
+        217.61799234226598,
+        23.287416160844902,
+        36.20815589452349
+      ],
+      "offset_applied_once_mm": [
+        0.0,
+        0.0,
+        125.0
+      ]
+    },
+    "legacy_comparison": {
+      "available": false,
+      "tag_top_pixel": [
+        151.1758380364947,
+        178.99797829242206
+      ],
+      "identity_confirmed": false,
+      "reason": "无唯一同帧、完整且覆盖码中心的颜色目标；不比较其他物块"
+    },
+    "calibration_sha256": {
+      "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\vision_calibration_active.json": "87e548683b1142869a9f1da83b8eca12242c7128454a7b7d06ebeadfae490c20",
+      "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\gripper_tcp_active.json": "8f69ba46a90554ada6fd86229630d9ffd37a329e3b3ec5014fc3d9ca512b0f85"
+    }
+  }
+}

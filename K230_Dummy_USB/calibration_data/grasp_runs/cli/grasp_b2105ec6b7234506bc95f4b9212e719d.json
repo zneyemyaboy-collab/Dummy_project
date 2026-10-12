@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T16:15:23.298503+00:00",
+  "color": "YELLOW",
+  "mode": "preview",
+  "status": "aborted",
+  "error": "GraspPreflightError: 关节反馈无效或超限",
+  "motion_commands_sent": 0
+}

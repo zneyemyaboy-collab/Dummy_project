@@ -1,0 +1,88 @@
+{
+  "index": 7,
+  "role": "fit",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0007.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0007.json",
+  "motion": {
+    "start_joints_deg": [
+      5.230969,
+      21.21703,
+      65.20515,
+      -0.7780781,
+      64.90294,
+      0.0
+    ],
+    "target_joints_deg": [
+      6.113,
+      22.819,
+      54.254,
+      3.915,
+      53.95,
+      0.0
+    ],
+    "segments": 4,
+    "waypoints": [
+      [
+        5.45147675,
+        21.6175225,
+        62.4673625,
+        0.39519142500000004,
+        62.164705,
+        0.0
+      ],
+      [
+        5.671984500000001,
+        22.018015,
+        59.729575,
+        1.56846095,
+        59.42647,
+        0.0
+      ],
+      [
+        5.89249225,
+        22.4185075,
+        56.9917875,
+        2.741730475,
+        56.688235000000006,
+        0.0
+      ],
+      [
+        6.113,
+        22.819,
+        54.254,
+        3.915,
+        53.95,
+        0.0
+      ]
+    ],
+    "max_total_joint_delta_deg": 10.952939999999998,
+    "max_segment_joint_delta_deg": 2.738235000000003,
+    "minimum_predicted_board_clearance_mm": 119.2165092686455,
+    "predicted_target_tip_board_mm": [
+      77.46957571006817,
+      70.54875039006407,
+      -184.815300788818
+    ],
+    "achieved_joints_deg": [
+      6.113109,
+      22.81889,
+      54.25411,
+      3.914719,
+      53.94994,
+      -0.0703125
+    ],
+    "max_final_tracking_error_deg": 0.0703125
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 5,
+    "blur_score": 1066.5985689425997,
+    "coverage": 0.17116667330265045,
+    "usable": false
+  },
+  "temporary_fingertip_clearance_mm": 131.54689348613988,
+  "joint_drift_deg": 0.0,
+  "camera_mount_joint_drift_deg": 0.0,
+  "capture_accepted": false
+}

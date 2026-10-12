@@ -1,0 +1,14 @@
+{
+  "cube_state": "FOUND",
+  "authorization": {
+    "maintenance_armed": false,
+    "motion_armed": false
+  },
+  "fps": 5.415078,
+  "vision": "RUNNING",
+  "pose_error": null,
+  "error": null,
+  "temporary_globals": [],
+  "process_restored": true,
+  "dummy": "READY"
+}

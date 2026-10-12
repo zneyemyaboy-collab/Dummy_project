@@ -1,0 +1,38 @@
+{
+  "capture_uptime_ms": 2451544,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "joints_deg": [
+    -9.9999115,
+    -35.0002,
+    149.9998,
+    2.742609,
+    10.000126999999999,
+    -0.0703125
+  ],
+  "joints_before": [
+    -9.999703,
+    -35.0002,
+    149.9998,
+    2.742609,
+    10.00041,
+    -0.0703125
+  ],
+  "joints_after": [
+    -10.00012,
+    -35.0002,
+    149.9998,
+    2.742609,
+    9.999844,
+    -0.0703125
+  ],
+  "synchronization": "actual encoder readings bracketing exposure"
+}

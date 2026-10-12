@@ -1,0 +1,150 @@
+{
+  "schema_version": 1,
+  "model": "opencv_pinhole_k1_k2",
+  "model_constraints": {
+    "estimated": [
+      "fx",
+      "fy",
+      "cx",
+      "cy",
+      "k1",
+      "k2"
+    ],
+    "fixed_zero": [
+      "p1",
+      "p2",
+      "k3"
+    ],
+    "opencv_flags": 136
+  },
+  "image": {
+    "width": 400,
+    "height": 240,
+    "rotate_180": true,
+    "channel": 2,
+    "pixel_format": "RGB565"
+  },
+  "camera_matrix": [
+    [
+      480.28770506877856,
+      0.0,
+      201.26032768435985
+    ],
+    [
+      0.0,
+      510.9139573748457,
+      124.33632777167162
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_coeffs": [
+    0.06468748761732028,
+    -0.1287376390610667,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "rms_px": 0.6899771960302766,
+  "quality": {
+    "accepted": true,
+    "max_view_rms_px": 0.8273258671975694,
+    "thresholds": {
+      "overall_rms_px": 1.0,
+      "max_view_rms_px": 1.5
+    }
+  },
+  "valid_frames": 12,
+  "rejected_frames": [],
+  "per_view": [
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0001.jpg",
+      "markers": 8,
+      "points": 32,
+      "rms_px": 0.6958345960464746
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0002.jpg",
+      "markers": 11,
+      "points": 44,
+      "rms_px": 0.6891149064114853
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0003.jpg",
+      "markers": 6,
+      "points": 24,
+      "rms_px": 0.6954050538259284
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0004.jpg",
+      "markers": 9,
+      "points": 36,
+      "rms_px": 0.6796865572868036
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0005.jpg",
+      "markers": 11,
+      "points": 44,
+      "rms_px": 0.7159581903792244
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0006.jpg",
+      "markers": 8,
+      "points": 32,
+      "rms_px": 0.5934201880526736
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0007.jpg",
+      "markers": 7,
+      "points": 28,
+      "rms_px": 0.6627172419806587
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0008.jpg",
+      "markers": 7,
+      "points": 28,
+      "rms_px": 0.7740544257360831
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0009.jpg",
+      "markers": 7,
+      "points": 28,
+      "rms_px": 0.5769706232701365
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0010.jpg",
+      "markers": 7,
+      "points": 28,
+      "rms_px": 0.7228405279323813
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0011.jpg",
+      "markers": 6,
+      "points": 24,
+      "rms_px": 0.6190220331159356
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\fresh_views\\freshcal_0012.jpg",
+      "markers": 6,
+      "points": 24,
+      "rms_px": 0.8273258671975694
+    }
+  ],
+  "board_manifest": {
+    "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board\\apriltag_36h11_5x6_a4.json",
+    "sha256": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785",
+    "config": {
+      "dictionary": "DICT_APRILTAG_36h11",
+      "columns": 5,
+      "rows": 6,
+      "first_id": 0,
+      "marker_length_mm": 30.0,
+      "marker_separation_mm": 8.0,
+      "board_width_mm": 182.0,
+      "board_height_mm": 220.0
+    }
+  }
+}

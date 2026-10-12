@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T19:25:14.653224+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "requested_place_board_xy_mm": [
+    12.5,
+    12.5
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "运动前目标复核",
+  "error": "GraspPreflightError: 接近前目标移动超过 2 mm",
+  "motion_commands_sent": 1
+}

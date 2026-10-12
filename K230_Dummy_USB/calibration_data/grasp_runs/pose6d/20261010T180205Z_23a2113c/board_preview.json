@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "mode": "pose6d_board_geometry_preview_only",
+  "preview_valid": false,
+  "execution_allowed": false,
+  "actuation_enabled": false,
+  "calibration_changed": false,
+  "source_directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c",
+  "base_coordinate_status": "candidate_from_existing_T_base_board",
+  "same_frame_reference": true,
+  "height_snapped_to_plane": false,
+  "proposal_policy": "diagnostic_top_plus_1mm_and_pregrasp_plus_60mm; not auto_grasp parameters",
+  "board_corner_method": "apriltag",
+  "block_reasons": [
+    "纸面空间留出误差过大"
+  ],
+  "execution_block_reasons": [
+    "6D 到绝对基座坐标的精度尚未完成实物验收",
+    "夹爪闭合轴到工具坐标系的映射未标定",
+    "夹爪碰撞包络和碰撞路径未测量验收",
+    "本入口只输出离线几何预览，不求解或执行运动"
+  ],
+  "configuration_sha256": {
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\vision_calibration_active.json": "87e548683b1142869a9f1da83b8eca12242c7128454a7b7d06ebeadfae490c20",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\camera_intrinsics.json": "76d33f947f352e0e5af3ec4fb229188780e51760fbf8554a7116fa78d4b48725",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board\\apriltag_36h11_5x6_a4.json": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\canmv\\cube_pose_config.py": "854c4a531e57553b4e44f4c0400b9c7be1eda2def283096ba580312c22557d10",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\canmv\\vision_geometry.py": "d955932b4ce146a1b2afaaa28e3bec35f872d2252ee2032156a00d3c8596b0df",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\gripper_tcp_active.json": "8f69ba46a90554ada6fd86229630d9ffd37a329e3b3ec5014fc3d9ca512b0f85"
+  },
+  "input_sha256": {
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\joints.json": "0101e24e90819de9867656119067dc5cd4578a479a11dad33b771d55e8e85ace",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\heightrepeat_20261010_180205_325103_0001.pgm": "4cd218990f9ae0d6d71fe50f33da96539785d5eb4df2829e652dfb5d3ba315f5",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\heightrepeat_20261010_180205_325103_0001.json": "9a89312d064a24050a2c11fb89d1e2bd7da36ea83b435d01105ec52d78f91bb8",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\heightrepeat_20261010_180205_325103_0002.pgm": "45c2868a9f1be79c3ad0c37c34b8de9e0389916e359e17f8ab2b4153603a0ad3",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\heightrepeat_20261010_180205_325103_0002.json": "528a23bf3ae3a5c5c29b4ecafc0c1ed0cfb29c0576481a1dba8759d0c5d69007",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\heightrepeat_20261010_180205_325103_0003.pgm": "8dba1e505761fe5de851add2347e23eec716f987e13bb41bd7af87301c0bb440",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\heightrepeat_20261010_180205_325103_0003.json": "58600fe1fe64264feb0643436c7848a9f2e3275ec515c48555958b845c37a2ea"
+  },
+  "deployment_provenance": "verified_capture_manifest",
+  "eligible_for_live_preview": true,
+  "capture_manifest_sha256": "7aa236c447ebd1c972a06b74ccafd39b15a467ce3d5e949810f4f6496cd7cc1a",
+  "capture_manifest": {
+    "schema_version": 1,
+    "status": "complete",
+    "captured_at_utc": "2026-10-10T18:02:05.325103+00:00",
+    "execution_allowed": false,
+    "deployment_sha256": {
+      "cube_pose_config.py": "854c4a531e57553b4e44f4c0400b9c7be1eda2def283096ba580312c22557d10",
+      "vision_geometry.py": "d955932b4ce146a1b2afaaa28e3bec35f872d2252ee2032156a00d3c8596b0df",
+      "cube_pose_runtime.py": "6c70ed1234fa091bbd09d44739977355e9f9c2cb58491a514e50aa3380670712",
+      "marker_pose.py": "a280609aa07077f6d9b40dc5965a30d4a1ac8d13aaf644e38d57c230c7e1e7fa"
+    },
+    "files": {
+      "heightrepeat_20261010_180205_325103_0001.json": "9a89312d064a24050a2c11fb89d1e2bd7da36ea83b435d01105ec52d78f91bb8",
+      "heightrepeat_20261010_180205_325103_0001.pgm": "4cd218990f9ae0d6d71fe50f33da96539785d5eb4df2829e652dfb5d3ba315f5",
+      "heightrepeat_20261010_180205_325103_0002.json": "528a23bf3ae3a5c5c29b4ecafc0c1ed0cfb29c0576481a1dba8759d0c5d69007",
+      "heightrepeat_20261010_180205_325103_0002.pgm": "45c2868a9f1be79c3ad0c37c34b8de9e0389916e359e17f8ab2b4153603a0ad3",
+      "heightrepeat_20261010_180205_325103_0003.json": "58600fe1fe64264feb0643436c7848a9f2e3275ec515c48555958b845c37a2ea",
+      "heightrepeat_20261010_180205_325103_0003.pgm": "8dba1e505761fe5de851add2347e23eec716f987e13bb41bd7af87301c0bb440",
+      "joints.json": "0101e24e90819de9867656119067dc5cd4578a479a11dad33b771d55e8e85ace"
+    },
+    "calibration_sha256": {
+      "vision_calibration_active.json": "87e548683b1142869a9f1da83b8eca12242c7128454a7b7d06ebeadfae490c20",
+      "camera_intrinsics.json": "76d33f947f352e0e5af3ec4fb229188780e51760fbf8554a7116fa78d4b48725",
+      "apriltag_36h11_5x6_a4.json": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785"
+    },
+    "runtime_configuration": {
+      "dist_coeffs": [
+        0.1140057,
+        -0.2787787,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "marker_size_mm": 20.0,
+      "tag_id": 0,
+      "marker_offset_mm": [
+        0.0,
+        0.0
+      ],
+      "tag_family": "TAG16H5",
+      "cube_size_mm": 25.0,
+      "marker_face": "+Z",
+      "marker_inplane_rot_deg": 0,
+      "corner_order": [
+        1,
+        0,
+        3,
+        2
+      ],
+      "image": [
+        400,
+        240,
+        true
+      ],
+      "camera_matrix": [
+        [
+          501.4022,
+          0.0,
+          199.9734
+        ],
+        [
+          0.0,
+          534.7,
+          120.9533
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  },
+  "health_after": {
+    "cube_state": "FOUND",
+    "authorization": {
+      "maintenance_armed": false,
+      "motion_armed": false
+    },
+    "fps": 6.163715,
+    "vision": "RUNNING",
+    "pose_error": null,
+    "error": null,
+    "temporary_globals": [],
+    "process_restored": true,
+    "dummy": "READY"
+  },
+  "source": "live_capture",
+  "report_path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T180205Z_23a2113c\\board_preview.json"
+}

@@ -1,0 +1,8 @@
+{
+  "schema_version": 1,
+  "active": true,
+  "created_at_local": "2026-10-12",
+  "reason": "多姿态实拍确认旧坐标链失准；新固定外参候选留一姿态误差最高 6.76 mm，且夹爪 TCP 未实测验收",
+  "evidence": "calibration_data/grasp_runs/cli/corner_projection_check_20261012_083203/diagnosis.md",
+  "release_condition": "现场建立纸面到 Base 的物理锚点并测量夹爪实际中心，新的视觉及抓取链通过独立姿态留出验证后，才可将 active 设为 false"
+}

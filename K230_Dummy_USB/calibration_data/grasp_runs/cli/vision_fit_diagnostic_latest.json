@@ -1,0 +1,190 @@
+{
+  "time_utc": "2026-10-05T20:10:55.160153+00:00",
+  "diagnostic": "vision_only_no_motion",
+  "controller_state": "READY",
+  "joints_deg": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "target": {
+    "color": "YELLOW",
+    "bbox_area": 1755,
+    "confirmation_hits": 18,
+    "visible_bounding_box": [
+      279,
+      66,
+      39,
+      45
+    ],
+    "center_y": 88.0,
+    "center_is_estimated": false,
+    "orientation_rad": 1.661021,
+    "pixel_speed_px_s": 0.0,
+    "last_observed_timestamp_ms": 25236954,
+    "center_x": 299.0,
+    "lab": [
+      53.0,
+      -16.0,
+      56.0
+    ],
+    "quality_verified": true,
+    "last_full_observed_timestamp_ms": 25236954,
+    "observation_age_ms": 99,
+    "schema_version": 2,
+    "image_coordinate_frame": "400x240_rgb565_rotated180",
+    "center_definition": "visible_color_region_centroid",
+    "class_margin": 1.479247,
+    "track_id": 1,
+    "top_face_center_verified": false,
+    "frame_seq": 18,
+    "height": 45,
+    "cx": 299.0,
+    "cy": 88.0,
+    "actuation_enabled": false,
+    "source": "lab_blob",
+    "area": 1432,
+    "pixels": 1432,
+    "eligible_for_selection": true,
+    "solidity": 0.8888889,
+    "components": 1.0,
+    "color_distance": 0.4849662,
+    "confidence": 0.8543938,
+    "statistics_complete": true,
+    "geometry": {
+      "joint_timestamp_ms": 25237297,
+      "actuation_enabled": false,
+      "reference_command_board_mm": null,
+      "frame_timestamp_ms": 25236954,
+      "grasp_verified": false,
+      "inside_validated_region": false,
+      "coordinate_frame": "dummy_base_mm",
+      "calibration_model": "effective_camera_mount_pose_linear_in_j5",
+      "base_mm": [
+        424.5018,
+        -82.66157,
+        17.24286
+      ],
+      "camera_mm": [
+        75.65582,
+        -23.60832,
+        384.7296
+      ],
+      "camera_origin_base_mm": [
+        97.76192,
+        8.005949,
+        215.5318
+      ],
+      "surface_height_prior_mm": 25.0,
+      "height_measured": false,
+      "pixel": [
+        299.0,
+        88.0
+      ],
+      "inside_board": true,
+      "pixel_source": "k230_strict_multiframe_median",
+      "projection_model": "ray_intersection_with_known_height_plane",
+      "board_surface_mm": [
+        144.8421,
+        204.3328,
+        -25.00004
+      ],
+      "pose_quality_valid": true,
+      "reference_command_z_mm": null,
+      "joints_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "base_coordinates_mm": [
+      424.5018,
+      -82.66157,
+      17.24286
+    ],
+    "grasp_ready": false,
+    "strict_window": {
+      "track_id": 1,
+      "pixel_span": [
+        0.0,
+        0.0
+      ],
+      "bbox_span": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint_span_deg": 0.0,
+      "unique_frames": 6,
+      "timeout_ms": 4000,
+      "accepted_frames": 6
+    },
+    "timestamp_kind": "snapshot_return",
+    "scene_objects": [
+      {
+        "color": "YELLOW",
+        "track_id": 1,
+        "bounding_box": [
+          279.0,
+          66.0,
+          39.0,
+          45.0
+        ],
+        "strict": true
+      }
+    ],
+    "h": 45,
+    "confidence_is_probability": false,
+    "color_purity": 1.0,
+    "w": 39,
+    "bounding_box": [
+      279.0,
+      66.0,
+      39.0,
+      45.0
+    ],
+    "illumination_jump": false,
+    "quality_scores": {
+      "color": 0.8248734,
+      "absolute_color": 0.7305744,
+      "shape": 0.8666667,
+      "contour": 0.8888889,
+      "class_separation": 1.0,
+      "uniformity": 0.6666666,
+      "purity": 1.0
+    },
+    "selection_hysteresis_active": true,
+    "aspect_ratio": 0.8666667,
+    "object_type": "color_block",
+    "full_observation_age_ms": 0,
+    "stability_score": 1.0,
+    "raw_center_x": 299.0,
+    "y": 66,
+    "x": 279,
+    "width": 39,
+    "visible_center_x": 299.0,
+    "visible_center_y": 88.0,
+    "is_partial": false,
+    "partial_observation_hits": 0,
+    "fill_ratio": 0.8159544,
+    "jitter_rms_px": 0.0,
+    "planning_ready": true,
+    "frame_timestamp_ms": 25236954,
+    "stable_state": "TRACK",
+    "roi_truncated_sides": [],
+    "raw_center_y": 88.0,
+    "fresh": true,
+    "missed_frames": 0,
+    "confidence_smoothed": 0.8553582,
+    "object_type_verified": false
+  },
+  "fit_error": "CubeLocalizationError: 旋转后的物块角点超出标定板范围",
+  "vision_stop_confirmed": true
+}

@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "status": "accepted",
+  "length_unit": "mm",
+  "input_frame": "physical_board",
+  "output_frame": "model_board_command",
+  "purpose": "Board-plane robot command correction. For vision, first convert the target with a valid Eye-in-Hand T_wrist_camera, then apply this correction before T_base_board/IK. This result does not validate or modify any camera extrinsic.",
+  "transform": {
+    "xy_rule": "[x_cmd, y_cmd] = [x, y, 1] @ command_xy_matrix_for_row_vector_xy1",
+    "command_xy_matrix_for_row_vector_xy1": [
+      [1.0576498344944605, -0.09757494771468139],
+      [0.03441167127423834, 0.9591622349030482],
+      [-8.484996801793637, 5.6929116332271565]
+    ],
+    "z_rule": "z_cmd = z + [x, y, 1] dot command_z_offset_coeff_for_row_vector_xy1",
+    "command_z_offset_coeff_for_row_vector_xy1": [
+      -0.024904472416897493,
+      -0.0367289180609419,
+      2.3047772761149594
+    ]
+  },
+  "quality": {
+    "accepted": true,
+    "fit_points": 4,
+    "fit_rms_command_mm": 0.8859194914961797,
+    "fit_max_command_mm": 1.1497209513436555,
+    "independent_check_points": 1,
+    "independent_check_result": "ID17 position and height confirmed correct by physical measurement"
+  },
+  "fit_point_names": [
+    "center_after_empirical_correction",
+    "id6_after_final_forward_trim",
+    "id7_after_right_trim",
+    "id13_after_local_trim"
+  ],
+  "independent_validation": {
+    "name": "id17_independent_four_point_affine_check",
+    "desired_physical_board_mm": [91.0, 129.0, -30.0],
+    "commanded_board_mm": [92.20024373, 120.54551969, -34.69956014],
+    "result": "position_and_height_passed"
+  },
+  "validated_physical_region_board_mm": {
+    "x": [53.0, 129.0],
+    "y": [53.0, 129.0],
+    "reference_z": -30.0
+  },
+  "outside_region_policy": "reject by default; allow extrapolation only for supervised validation",
+  "operational_revalidation_after_pointer_reseat": {
+    "accepted": true,
+    "active_tool_tip": "calibration_data/results/tool_tip_tcp_active.json",
+    "fit_point": "ID17 position and height perfect",
+    "independent_check_point": "ID7 position and height all correct",
+    "note": "The board correction coefficients were unchanged; the active pointer TCP was updated after the pointer drop."
+  },
+  "sources": {
+    "board_in_base": "calibration_data/results/board_in_base.json",
+    "physical_validation": {
+      "path": "calibration_data/results/eye_to_hand_physical_validation.json",
+      "sha256": "629832adb2db63840923ed3f47ed74c571c2a147e0cc86c983db278374c86013"
+    }
+  },
+  "invalidation_conditions": [
+    "AprilTag board moved relative to the robot base",
+    "tool or pointer TCP changed",
+    "robot kinematics or command convention changed"
+  ]
+}

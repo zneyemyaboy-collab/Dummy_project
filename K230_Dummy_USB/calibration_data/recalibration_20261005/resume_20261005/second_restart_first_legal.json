@@ -1,0 +1,30 @@
+{
+  "start_joints_deg": [
+    -0.004640625,
+    -78.24056,
+    180.5067,
+    -0.0008437499,
+    0.04485938,
+    0.4007813
+  ],
+  "target_joints_deg": [
+    0.0,
+    -72.5,
+    177.5,
+    0.0,
+    0.0,
+    0.4
+  ],
+  "final_joints_deg": [
+    0.0,
+    -72.50039,
+    177.4998,
+    0.0,
+    0.0,
+    0.3515625
+  ],
+  "old_predicted_clearance_mm": 131.953937975361,
+  "new_predicted_clearance_mm": 139.53181488169,
+  "speed_deg_s": 1,
+  "acceleration_percent": 1
+}

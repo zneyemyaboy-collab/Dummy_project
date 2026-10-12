@@ -1,0 +1,49 @@
+{
+  "status": "diagnostic_only_not_activated",
+  "source_images": [
+    "cornerj6base_0001.jpg",
+    "cornerj6plus10_0001.jpg",
+    "cornerhoverprobe_0001.jpg"
+  ],
+  "j6_isolation": {
+    "camera_board_translation_delta_mm": 0.133,
+    "camera_board_rotation_delta_deg": 0.132,
+    "finger_midline_u_px_approx_range": [
+      185,
+      195
+    ]
+  },
+  "hover_probe": {
+    "joints_command_deg": [
+      9.91,
+      -52.56,
+      155.83,
+      2.742609,
+      0,
+      0
+    ],
+    "motion": "high_clearance_only_no_grasp",
+    "cube_visible_between_open_fingers": true,
+    "apriltag_count": 4,
+    "formal_board_pose_accepted": false
+  },
+  "tcp_lateral_hint": {
+    "assumed_grasp_center_image_v_px": 200,
+    "assumed_camera_depth_from_unaccepted_125mm_tcp_mm": 135.08,
+    "old_center_projected_u_px_by_models": [
+      233.65,
+      237.16
+    ],
+    "image_midline_u_px_approx_range": [
+      185,
+      195
+    ],
+    "inferred_tool_y_offset_mm_approx_range": [
+      10,
+      14
+    ],
+    "other_axes": "not determined",
+    "warning": "Finger midline and tip depth are not independently measured; do not activate this candidate or descend based on it."
+  },
+  "actuation_enabled": false
+}

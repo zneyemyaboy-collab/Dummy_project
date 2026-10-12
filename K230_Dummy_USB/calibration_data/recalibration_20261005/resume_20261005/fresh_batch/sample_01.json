@@ -1,0 +1,82 @@
+{
+  "index": 1,
+  "role": "fit",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0001.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0001.json",
+  "motion": {
+    "start_joints_deg": [
+      2.800266,
+      32.4998,
+      71.00002,
+      -11.69986,
+      56.40005,
+      0.0
+    ],
+    "target_joints_deg": [
+      5.376,
+      32.4,
+      63.48,
+      -13.193,
+      54.936,
+      0.0
+    ],
+    "segments": 3,
+    "waypoints": [
+      [
+        3.658844,
+        32.46653333333333,
+        68.49334666666667,
+        -12.197573333333333,
+        55.91203333333333,
+        0.0
+      ],
+      [
+        4.517422,
+        32.43326666666667,
+        65.98667333333333,
+        -12.695286666666666,
+        55.42401666666667,
+        0.0
+      ],
+      [
+        5.376,
+        32.4,
+        63.48,
+        -13.193,
+        54.936,
+        0.0
+      ]
+    ],
+    "max_total_joint_delta_deg": 7.5200200000000095,
+    "max_segment_joint_delta_deg": 2.506673333333339,
+    "minimum_predicted_board_clearance_mm": 62.80935175244579,
+    "predicted_target_tip_board_mm": [
+      57.392147797541156,
+      142.0004631041623,
+      -93.94537245007595
+    ],
+    "achieved_joints_deg": [
+      5.375813,
+      32.39995,
+      63.48024,
+      -13.19287,
+      54.936,
+      0.4007813
+    ],
+    "max_final_tracking_error_deg": 0.4007813
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 7,
+    "blur_score": 827.4780753905164,
+    "coverage": 0.4847395718097687,
+    "usable": false
+  },
+  "temporary_fingertip_clearance_mm": 77.63924508436344,
+  "joint_drift_deg": 0.16875,
+  "capture_accepted": true,
+  "original_all_six_axis_capture_accepted": false,
+  "camera_mount_joint_drift_deg": 0.0004220000000003665,
+  "review_note": "J1-J5 govern wrist-before-J6 camera pose; rejected J6-only settling has no camera extrinsic effect; original six-axis drift retained."
+}

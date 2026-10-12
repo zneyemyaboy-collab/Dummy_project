@@ -1,0 +1,22 @@
+{
+  "capture_uptime_ms": 3420421,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "joints_deg": [
+    5.828204,
+    30.31912,
+    59.09049,
+    -0.5938594,
+    53.98116,
+    -136.8984
+  ],
+  "synchronization": "joints supplied for this single stationary frame"
+}

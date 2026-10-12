@@ -1,0 +1,56 @@
+{
+  "capture_uptime_ms": 161046,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "joints_deg": [
+    0.0008437499,
+    -78.27445,
+    180.2807,
+    0.001265625,
+    0.04303125,
+    -6.602344
+  ],
+  "joints_before": [
+    0.0008437499,
+    -78.27445,
+    180.2807,
+    0.001265625,
+    0.04303125,
+    -6.602344
+  ],
+  "joints_after": [
+    0.0008437499,
+    -78.27445,
+    180.2807,
+    0.001265625,
+    0.04303125,
+    -6.602344
+  ],
+  "gripper_status_at_capture": {
+    "pulse_range_us": [
+      700,
+      2000
+    ],
+    "backend": "k230_pca9685_ch0",
+    "initialized": false,
+    "state": "uninitialized",
+    "pwm_active": false,
+    "last_cli_angle_deg": null,
+    "angle_range_deg": [
+      0.0,
+      30.0
+    ],
+    "last_cli_pulse_us": null
+  },
+  "fixture": "operator taped original 25 mm cube to inner contact surface of one finger; visually inspect placement before using for measurement",
+  "synchronization": "actual encoder readings bracketing exposure",
+  "tcp_calibration_usable": false,
+  "tcp_calibration_rejection_reason": "pending visual inspection; gripper reports uninitialized and arm is no longer at prior resting posture"
+}

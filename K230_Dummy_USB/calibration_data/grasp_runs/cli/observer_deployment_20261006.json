@@ -1,0 +1,27 @@
+{
+  "timestamp_utc": "2026-10-05T16:02:00.392476+00:00",
+  "scope": "read_only_observer_hot_deploy_no_motion",
+  "joints_before": [
+    -11.48175,
+    11.41631,
+    116.9007,
+    2.742609,
+    9.999844,
+    0.0
+  ],
+  "gripper_before": "{'pulse_range_us': (700, 2000), 'backend': 'k230_pca9685_ch0', 'initialized': True, 'state': 'pulse=1300us', 'pwm_active': True, 'last_cli_angle_deg': 13.84615, 'angle_range_deg': (0.0, 30.0), 'last_cli_pulse_us': 1300}",
+  "controller_before": "READY",
+  "schema_check": "(True, False)",
+  "joints_after": [
+    -11.48217,
+    11.41673,
+    116.9007,
+    2.742188,
+    9.999844,
+    -0.02109375
+  ],
+  "gripper_after": "{'pulse_range_us': (700, 2000), 'backend': 'k230_pca9685_ch0', 'initialized': True, 'state': 'pulse=1300us', 'pwm_active': True, 'last_cli_angle_deg': 13.84615, 'angle_range_deg': (0.0, 30.0), 'last_cli_pulse_us': 1300}",
+  "controller_after": "READY",
+  "max_joint_change_deg": 0.02109375,
+  "gripper_unchanged": true
+}

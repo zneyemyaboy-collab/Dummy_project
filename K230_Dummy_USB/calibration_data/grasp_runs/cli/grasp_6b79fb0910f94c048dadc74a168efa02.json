@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T18:25:09.196248+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "error": "GraspPreflightError: 运动目标无效或变化超过 50 度",
+  "motion_commands_sent": 1
+}

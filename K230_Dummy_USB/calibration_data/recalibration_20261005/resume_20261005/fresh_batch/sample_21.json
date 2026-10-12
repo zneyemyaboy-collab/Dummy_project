@@ -1,0 +1,88 @@
+{
+  "index": 21,
+  "role": "fit",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0023.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0023.json",
+  "motion": {
+    "start_joints_deg": [
+      0.0,
+      -25.00022,
+      139.9996,
+      2.742188,
+      9.999844,
+      -0.02109375
+    ],
+    "target_joints_deg": [
+      -4.0,
+      -30.0,
+      145.0,
+      -6.0,
+      20.0,
+      0.0
+    ],
+    "segments": 4,
+    "waypoints": [
+      [
+        -1.0,
+        -26.250165,
+        141.2497,
+        0.5566409999999999,
+        12.499883,
+        -0.015820312500000003
+      ],
+      [
+        -2.0,
+        -27.50011,
+        142.4998,
+        -1.6289060000000002,
+        14.999922,
+        -0.010546875
+      ],
+      [
+        -3.0,
+        -28.750055,
+        143.7499,
+        -3.8144530000000008,
+        17.499961,
+        -0.005273437499999999
+      ],
+      [
+        -4.0,
+        -30.0,
+        145.0,
+        -6.0,
+        20.0,
+        0.0
+      ]
+    ],
+    "max_total_joint_delta_deg": 10.000156,
+    "max_segment_joint_delta_deg": 2.500039000000001,
+    "minimum_predicted_board_clearance_mm": 86.80782540077186,
+    "predicted_target_tip_board_mm": [
+      -33.62574734022195,
+      156.19109845100655,
+      -86.80782540077186
+    ],
+    "achieved_joints_deg": [
+      -4.000219,
+      -29.99972,
+      145.0003,
+      -5.999765,
+      19.99969,
+      0.1898438
+    ],
+    "max_final_tracking_error_deg": 0.1898438
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 8,
+    "blur_score": 731.4573549787326,
+    "coverage": 0.40328124165534973,
+    "usable": true
+  },
+  "temporary_fingertip_clearance_mm": 107.50899665331184,
+  "joint_drift_deg": 0.0004220000000003665,
+  "camera_mount_joint_drift_deg": 0.0004220000000003665,
+  "capture_accepted": true
+}

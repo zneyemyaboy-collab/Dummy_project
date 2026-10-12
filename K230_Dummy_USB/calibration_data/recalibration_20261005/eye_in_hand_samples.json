@@ -1,0 +1,180 @@
+{
+  "schema_version": 1,
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "minimum_markers_per_pose": 6,
+  "collection_rule": "Each image is bound to joints_deg from the same fully stopped pose; the board remains fixed while the robot-mounted camera moves.",
+  "intrinsics": "calibration_data\\recalibration_20261005\\camera_intrinsics_candidate.json",
+  "board": "calibration_data\\board\\apriltag_36h11_5x6_a4.json",
+  "samples": [
+    {
+      "name": "freshcal_0001",
+      "role": "fit",
+      "joints_deg": [
+        -2.922047,
+        30.31912,
+        65.43534,
+        7.228125,
+        54.62057,
+        -0.0703125
+      ],
+      "image": "fresh_views/freshcal_0001.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0001_board_pose.json"
+    },
+    {
+      "name": "freshcal_0002",
+      "role": "fit",
+      "joints_deg": [
+        -0.7551563,
+        30.1792,
+        60.64046,
+        8.312625,
+        50.31886,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0002.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0002_board_pose.json"
+    },
+    {
+      "name": "freshcal_0003",
+      "role": "fit",
+      "joints_deg": [
+        2.675391,
+        30.31912,
+        57.60378,
+        3.28036,
+        56.59509,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0003.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0003_board_pose.json"
+    },
+    {
+      "name": "freshcal_0004",
+      "role": "fit",
+      "joints_deg": [
+        -4.5,
+        30.0,
+        63.0,
+        8.0,
+        52.0,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0004.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0004_board_pose.json"
+    },
+    {
+      "name": "freshcal_0005",
+      "role": "fit",
+      "joints_deg": [
+        -2.5,
+        27.0,
+        63.0,
+        8.0,
+        52.0,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0005.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0005_board_pose.json"
+    },
+    {
+      "name": "freshcal_0006",
+      "role": "fit",
+      "joints_deg": [
+        -2.5,
+        33.0,
+        63.0,
+        8.0,
+        52.0,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0006.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0006_board_pose.json"
+    },
+    {
+      "name": "freshcal_0007",
+      "role": "fit",
+      "joints_deg": [
+        -2.5,
+        30.0,
+        63.0,
+        2.0,
+        52.0,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0007.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0007_board_pose.json"
+    },
+    {
+      "name": "freshcal_0008",
+      "role": "fit",
+      "joints_deg": [
+        -2.5,
+        30.0,
+        63.0,
+        14.0,
+        52.0,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0008.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0008_board_pose.json"
+    },
+    {
+      "name": "freshcal_0009",
+      "role": "fit",
+      "joints_deg": [
+        -2.5,
+        30.0,
+        63.0,
+        8.0,
+        46.0,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0009.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0009_board_pose.json"
+    },
+    {
+      "name": "freshcal_0010",
+      "role": "fit",
+      "joints_deg": [
+        -2.5,
+        30.0,
+        63.0,
+        8.0,
+        58.0,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0010.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0010_board_pose.json"
+    },
+    {
+      "name": "freshcal_0011",
+      "role": "check",
+      "joints_deg": [
+        2.17,
+        20.95,
+        53.53,
+        -10.01,
+        55.16,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0011.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0011_board_pose.json"
+    },
+    {
+      "name": "freshcal_0012",
+      "role": "check",
+      "joints_deg": [
+        2.8,
+        32.5,
+        71.0,
+        -11.7,
+        56.4,
+        0.0
+      ],
+      "image": "fresh_views/freshcal_0012.jpg",
+      "board_pose": "eye_in_hand_poses/freshcal_0012_board_pose.json"
+    }
+  ]
+}

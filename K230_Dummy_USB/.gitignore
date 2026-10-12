@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+build/
+*.o
+*.obj
+*.exe
+*.log
+.DS_Store
+Thumbs.db
+firmware/*.img
+firmware/*.img.gz
+firmware/*.kdimg
+firmware/*.kdimg.gz
+

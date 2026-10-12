@@ -1,0 +1,100 @@
+{
+  "date_local": "2026-10-06",
+  "purpose": "Check the fingertip geometry responsible for the previous table-contact false negative",
+  "measurement_state": "fingertip_distances_measured_reference_mapping_pending",
+  "robot_joint_pose_deg": [0.0, -75.0, 180.0, 0.0, 0.0, 0.0],
+  "gripper_pulse_us": 2000,
+  "motion_authorization_after_open": false,
+  "reference_plane": "same gripper mounting face used for the earlier approximately 125 mm mounting-face-to-grasp-center measurement",
+  "measure_along": "gripper extension direction, from the reference plane to the furthest physical point of each fingertip",
+  "previous_model_tip_distance_mm": 140.0,
+  "left_fingertip_distance_mm": 128.0,
+  "right_fingertip_distance_mm": 128.0,
+  "grasp_contact_center_distance_mm": 116.0,
+  "contact_center_to_fingertip_extension_mm": 12.0,
+  "physical_open_confirmed": true,
+  "resting_fingertip_to_table_vertical_gap_mm": {
+    "left": 137.0,
+    "right": 131.5
+  },
+  "resting_model_fingertip_to_board_plane_gap_mm": {
+    "left": 129.09,
+    "right": 128.98
+  },
+  "resting_left_right_gap_difference_mm": 5.5,
+  "resting_gap_note": "Physical measurement uses tabletop; model uses calibration board plane, so the difference also includes board thickness",
+  "second_pose": {
+    "pose_deg": [0.0, -40.0, 140.0, 0.0, 0.0, 0.0],
+    "achieved_pose_deg": [0.0, -39.99984, 140.0001, 0.0, 0.0, -0.0421875],
+    "motion_commands_sent": 1,
+    "motion_record": "high_clearance_pose_20261006.json",
+    "model_fingertip_to_board_plane_gap_mm": {"left": 228.16, "right": 228.06},
+    "actual_fingertip_to_table_vertical_gap_mm": {"left_range": [232.0, 235.0], "right_range": [223.0, 226.0]},
+    "actual_left_right_gap_difference_range_mm": [6.0, 12.0],
+    "interpretation": "At this pose the model predicts only about 0.1 mm left-right gap difference; the measured difference is at least 6 mm. Do not accept the old symmetric finger boxes."
+  },
+  "third_pose": {
+    "pose_deg": [0.0, 5.0, 120.0, 0.0, 0.0, 0.0],
+    "achieved_pose_deg": [0.0, 4.99987, 120.0001, 0.0, 0.0, -0.0421875],
+    "motion_commands_sent": 1,
+    "motion_record": "lower_recheck_pose_20261006.json",
+    "model_fingertip_to_board_plane_gap_mm": {"left": 118.47, "right": 118.36},
+    "actual_fingertip_to_table_vertical_gap_mm": {"left_range": [120.0, 124.0], "right_range": [119.0, 119.0]}
+  },
+  "grasp_hover_pose": {
+    "pose_deg": [-11.481930257858586, 11.416685416200911, 116.9007131352229, 2.742609, 10.0, 0.0],
+    "achieved_pose_deg": [-11.48217, 11.41631, 116.9007, 2.742609, 10.00041, -0.0703125],
+    "motion_commands_sent": 1,
+    "motion_record": "grasp_hover_recheck_pose_20261006.json",
+    "model_fingertip_to_board_plane_gap_mm": {"left": 74.66, "right": 75.33},
+    "actual_fingertip_to_table_vertical_gap_mm": {"left": 72.0, "right": 72.0},
+    "board_thickness_user_report": "negligible",
+    "model_overprediction_mm": {"left": 2.66, "right": 3.33}
+  },
+  "mid_descent_probe": {
+    "board_and_table_cleared_by_user": true,
+    "joint_path_alpha": 0.5,
+    "achieved_pose_deg": [-11.38894, 20.53121, 113.3557, 2.742609, 9.999422, -0.02109375],
+    "motion_record": "mid_descent_probe_20261006.json",
+    "model_fingertip_to_board_plane_gap_mm": {"left": 43.94, "right": 44.50},
+    "actual_fingertip_to_board_plane_gap_mm": {"left": 48.0, "right": 48.0},
+    "lowest_component_user_report": "fingertips",
+    "any_board_contact_user_report": false,
+    "model_underprediction_mm": {"left": 4.06, "right": 3.50}
+  },
+  "near_descent_probe": {
+    "board_and_table_cleared_by_user": true,
+    "joint_path_alpha": 0.8,
+    "achieved_pose_deg": [-11.33297, 25.99954, 111.2286, 2.742609, 10.00041, 0.140625],
+    "motion_record": "near_descent_probe_20261006.json",
+    "model_fingertip_to_board_plane_gap_mm": {"left": 24.93, "right": 25.41},
+    "actual_fingertip_to_board_plane_gap_mm": {"left": 28.0, "right": 29.0},
+    "lowest_component_user_report": "fingertips",
+    "any_board_contact_user_report": false,
+    "model_underprediction_mm": {"left": 3.07, "right": 3.59}
+  },
+  "low_descent_probe": {
+    "board_and_table_cleared_by_user": true,
+    "joint_path_alpha": 1.0,
+    "achieved_pose_deg": [-11.29613, 29.64483, 109.8105, 2.742188, 10.00041, 0.0],
+    "motion_record": "low_descent_probe_20261006.json",
+    "model_fingertip_to_board_plane_gap_mm": {"left": 12.08, "right": 12.51},
+    "actual_fingertip_to_board_plane_gap_mm": {"left": 17.0, "right": 17.0},
+    "lowest_component_user_report": "fingertips",
+    "any_board_contact_user_report": false,
+    "model_underprediction_mm": {"left": 4.92, "right": 4.49}
+  },
+  "difference_from_previous_model_mm": -12.0,
+  "interpretation": "Do not subtract 12 mm from the model yet: both the physical contact center and fingertip are 9-12 mm shorter than the model offsets, while their relative extension differs by only 3 mm. The mounting face has not been tied to the firmware TCP origin, and a shorter fingertip alone cannot explain the prior false-negative table contact",
+  "prior_contact_component_user_report": "fingertip",
+  "prior_false_negative_predicted_clearance_mm_approx": 10.2,
+  "four_pose_analysis": {
+    "height_model_error_is_orientation_dependent": true,
+    "hover_model_overprediction_mm": {"left": 2.66, "right": 3.33},
+    "prior_table_contact_model_overprediction_at_least_mm": 10.2,
+    "unconstrained_four_pose_point_fit_condition_number": 914.65,
+    "fit_rejected_reason": "Four mostly similar tool orientations produce an ill-conditioned fingertip-coordinate fit; the mathematical solution implies physically impossible hundreds-of-millimetres lateral offsets",
+    "collision_profile_can_be_accepted": false
+  },
+  "profile_status": "invalidated_after_second_table_contact"
+}

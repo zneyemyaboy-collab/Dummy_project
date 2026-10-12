@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "mode": "yellow_front_observation_first_live_review",
+  "recorded_at_utc": "2026-10-10T18:50:47.435158+00:00",
+  "yellow_primary_joints_deg": [
+    10.0,
+    -40.0,
+    150.0,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "yellow_host_route_changed": true,
+  "secondary_front_view_not_deployed": true,
+  "achieved_joints_deg": [
+    9.999844,
+    -39.99984,
+    150.0002,
+    2.742609,
+    9.999844,
+    0.0
+  ],
+  "motion_record": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\front_observation_first_live_20261011.json",
+  "motion_record_sha256": "2636ae2d0a8d0b8bb9ba6a025a6b40e1a5be0583e334045ae781c10993e32d69",
+  "raw_frame": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\front_observation_live_image_20261011\\camera_frame_1.png",
+  "raw_frame_sha256": "fe4d6a3acc9d21e9dc6df2ad78419f7c211277977f3e7e0c8a9f123f88d72bf4",
+  "detected_marker_ids": {
+    "board36h11": [
+      11,
+      6,
+      1,
+      12,
+      2,
+      7,
+      23,
+      18,
+      13,
+      8,
+      3,
+      24,
+      19,
+      14,
+      9,
+      4
+    ],
+    "cube16h5": []
+  },
+  "vision": {
+    "state": "RUNNING",
+    "fps": 6.034528,
+    "frames": 1522,
+    "stable_state": "SEARCH",
+    "detections": 0,
+    "last_error": null,
+    "cube_pose_error": null,
+    "actuation_enabled": false
+  },
+  "cube_pose_state": "LOST",
+  "authorization": {
+    "maintenance_armed": false,
+    "motion_armed": false
+  },
+  "grasp_execution_allowed": false,
+  "observation_motion_commands_sent": 1,
+  "limitations": [
+    "当前照片无黄块，因此无法从此帧评价黄色识别或6D精度",
+    "观察位高净空检查沿用失效的旧工具包络数学模型，未完成完整实物包络验收",
+    "当前完成单次到位；第二观察位尚未实物测试"
+  ]
+}

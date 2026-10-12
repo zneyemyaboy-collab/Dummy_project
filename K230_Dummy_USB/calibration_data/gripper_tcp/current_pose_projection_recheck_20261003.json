@@ -1,0 +1,82 @@
+{
+  "validation_type": "current_frame_pixel_to_board_corner_crosscheck_read_only",
+  "frame_q": [
+    8.583328,
+    53.43886,
+    48.90121,
+    2.751609,
+    45.86822,
+    1.188281
+  ],
+  "tags": 6,
+  "corners": 24,
+  "rms_xy_mm": 25.233583684727588,
+  "max_xy_mm": 30.67147848588611,
+  "historical_runtime_threshold_rms_mm": 10,
+  "historical_runtime_threshold_max_mm": 18,
+  "within_historical_tolerance": false,
+  "per_tag": [
+    {
+      "id": 13,
+      "corner_errors_xy_mm": [
+        19.081401229066568,
+        23.016163387336302,
+        23.25871979265856,
+        19.061207043133702
+      ]
+    },
+    {
+      "id": 8,
+      "corner_errors_xy_mm": [
+        19.42908238263643,
+        23.69182034539644,
+        23.459048731979586,
+        19.367917102519286
+      ]
+    },
+    {
+      "id": 19,
+      "corner_errors_xy_mm": [
+        24.20967198156359,
+        28.105166708066623,
+        28.98957426364698,
+        24.828635925641912
+      ]
+    },
+    {
+      "id": 14,
+      "corner_errors_xy_mm": [
+        24.28879754535127,
+        28.206399066041573,
+        28.55697014057506,
+        24.40822587895589
+      ]
+    },
+    {
+      "id": 9,
+      "corner_errors_xy_mm": [
+        24.760540642757267,
+        28.8856582638457,
+        28.97940396784395,
+        24.297286249700715
+      ]
+    },
+    {
+      "id": 4,
+      "corner_errors_xy_mm": [
+        26.019134614376192,
+        30.67147848588611,
+        29.581163386431502,
+        24.882728235173598
+      ]
+    }
+  ],
+  "new_calibration_written": false,
+  "date": "2026-10-03",
+  "status": "failed",
+  "quality": {
+    "accepted": false
+  },
+  "historical_accepted_calibrations_preserved": true,
+  "actuation_enabled": false
+}

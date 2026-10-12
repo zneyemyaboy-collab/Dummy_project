@@ -1,0 +1,56 @@
+{
+  "schema_version": 1,
+  "mode": "pose6d_board_geometry_preview_only",
+  "preview_valid": false,
+  "execution_allowed": false,
+  "actuation_enabled": false,
+  "calibration_changed": false,
+  "source_directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0",
+  "base_coordinate_status": "candidate_from_existing_T_base_board",
+  "same_frame_reference": true,
+  "height_snapped_to_plane": false,
+  "proposal_policy": "diagnostic_top_plus_1mm_and_pregrasp_plus_60mm; not auto_grasp parameters",
+  "board_corner_method": "apriltag",
+  "block_reasons": [
+    "采集时运行内存中的位姿配置与本地参数不一致"
+  ],
+  "execution_block_reasons": [
+    "6D 到绝对基座坐标的精度尚未完成实物验收",
+    "夹爪闭合轴到工具坐标系的映射未标定",
+    "夹爪碰撞包络和碰撞路径未测量验收",
+    "本入口只输出离线几何预览，不求解或执行运动"
+  ],
+  "configuration_sha256": {
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\vision_calibration_active.json": "87e548683b1142869a9f1da83b8eca12242c7128454a7b7d06ebeadfae490c20",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\camera_intrinsics.json": "76d33f947f352e0e5af3ec4fb229188780e51760fbf8554a7116fa78d4b48725",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board\\apriltag_36h11_5x6_a4.json": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\canmv\\cube_pose_config.py": "854c4a531e57553b4e44f4c0400b9c7be1eda2def283096ba580312c22557d10",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\canmv\\vision_geometry.py": "d955932b4ce146a1b2afaaa28e3bec35f872d2252ee2032156a00d3c8596b0df",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\gripper_tcp_active.json": "8f69ba46a90554ada6fd86229630d9ffd37a329e3b3ec5014fc3d9ca512b0f85"
+  },
+  "input_sha256": {
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\joints.json": "a9ff3cebe06c9f27d578364aa5bb8e2abb47aec053f896868d6778e4d5f89ca1",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\heightrepeat_20261010_175450_884269_0001.pgm": "71a9c64ad0ec56305807c1d99e7ba6c5ef05cc0a1a17d021823f27070538973f",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\heightrepeat_20261010_175450_884269_0001.json": "862d13f863d31fb93aecf6fd9c80785ea06cedfbb688d77746d06f88a37cffa6",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\heightrepeat_20261010_175450_884269_0002.pgm": "9e2a87e26f3f8e44decef63e75d673c52e360f25fc74843e204f863e17a79de4",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\heightrepeat_20261010_175450_884269_0002.json": "ee0e7f6a220c7ea456d1b66ace2ca8764c757ceabc912c635322c15d8d1ab952",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\heightrepeat_20261010_175450_884269_0003.pgm": "463179217b041c40efe5abd0ae66767634e9268ceb909723f4822da4e2243235",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\heightrepeat_20261010_175450_884269_0003.json": "866fd71e8b9495a28b174d2ed2b0eb66eb99739d38a36a03c8f1e9dfd927a546"
+  },
+  "health_after": {
+    "cube_state": "FOUND",
+    "authorization": {
+      "maintenance_armed": false,
+      "motion_armed": false
+    },
+    "fps": 4.383772,
+    "vision": "RUNNING",
+    "pose_error": null,
+    "error": null,
+    "temporary_globals": [],
+    "process_restored": true,
+    "dummy": "READY"
+  },
+  "source": "live_capture",
+  "report_path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0\\board_preview.json"
+}

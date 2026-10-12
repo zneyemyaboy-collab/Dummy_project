@@ -1,0 +1,162 @@
+{
+  "schema_version": 1,
+  "model": "opencv_pinhole_k1_k2",
+  "corner_refinement": "apriltag",
+  "model_constraints": {
+    "estimated": [
+      "fx",
+      "fy",
+      "cx",
+      "cy",
+      "k1",
+      "k2"
+    ],
+    "fixed_zero": [
+      "p1",
+      "p2",
+      "k3"
+    ],
+    "opencv_flags": 136
+  },
+  "image": {
+    "width": 400,
+    "height": 240,
+    "rotate_180": true,
+    "channel": 2,
+    "pixel_format": "RGB565"
+  },
+  "camera_matrix": [
+    [
+      501.4022588861393,
+      0.0,
+      199.97335953984359
+    ],
+    [
+      0.0,
+      534.7000536980048,
+      120.95327221161313
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_coeffs": [
+    0.11400572281937274,
+    -0.27877869833461455,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "rms_px": 0.48226942033923237,
+  "quality": {
+    "accepted": true,
+    "max_view_rms_px": 0.7370219313724073,
+    "thresholds": {
+      "overall_rms_px": 1.0,
+      "max_view_rms_px": 1.5
+    }
+  },
+  "valid_frames": 13,
+  "rejected_frames": [
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0015.jpg",
+      "reason": "仅识别到 5 个有效标签"
+    }
+  ],
+  "per_view": [
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0001.jpg",
+      "markers": 7,
+      "points": 28,
+      "rms_px": 0.7370219313724073
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0002.jpg",
+      "markers": 6,
+      "points": 24,
+      "rms_px": 0.14606363909280876
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0004.jpg",
+      "markers": 9,
+      "points": 36,
+      "rms_px": 0.5564908010060087
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0005.jpg",
+      "markers": 7,
+      "points": 28,
+      "rms_px": 0.2500585993991962
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0006.jpg",
+      "markers": 9,
+      "points": 36,
+      "rms_px": 0.5559682432511903
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0008.jpg",
+      "markers": 6,
+      "points": 24,
+      "rms_px": 0.16867745394224207
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0009.jpg",
+      "markers": 8,
+      "points": 32,
+      "rms_px": 0.5840711497262823
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0014.jpg",
+      "markers": 8,
+      "points": 32,
+      "rms_px": 0.6122799614350667
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0016.jpg",
+      "markers": 10,
+      "points": 40,
+      "rms_px": 0.575337520306021
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0019.jpg",
+      "markers": 9,
+      "points": 36,
+      "rms_px": 0.5129937747332214
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0022.jpg",
+      "markers": 13,
+      "points": 52,
+      "rms_px": 0.4059033749092582
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0023.jpg",
+      "markers": 8,
+      "points": 32,
+      "rms_px": 0.2789394519181179
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0024.jpg",
+      "markers": 16,
+      "points": 64,
+      "rms_px": 0.4108464564432096
+    }
+  ],
+  "board_manifest": {
+    "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board\\apriltag_36h11_5x6_a4.json",
+    "sha256": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785",
+    "config": {
+      "dictionary": "DICT_APRILTAG_36h11",
+      "columns": 5,
+      "rows": 6,
+      "first_id": 0,
+      "marker_length_mm": 30.0,
+      "marker_separation_mm": 8.0,
+      "board_width_mm": 182.0,
+      "board_height_mm": 220.0
+    }
+  }
+}

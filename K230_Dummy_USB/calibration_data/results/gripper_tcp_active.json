@@ -1,0 +1,45 @@
+{
+  "schema_version": 3,
+  "status": "blocked_after_second_table_contact",
+  "activated_at": "2026-10-05",
+  "tool": "two_finger_gripper_physical_grasp_center",
+  "calibration_method": "direct_measured_tool_axis",
+  "length_unit": "mm",
+  "angle_unit": "degree",
+  "transform_convention": "column_vector; p_base=T_base_firmware_tcp*[offset_tool_mm,1]",
+  "gripper_tcp_offset_tool_mm": [0.0, 0.0, 125.0],
+  "direct_measurement": {
+    "source": "user_physical_measurement_2026-10-05",
+    "flange_to_gripper_center_mm": 125.0,
+    "axis_in_tool_frame": "+Z",
+    "lateral_offset_assumed_mm": [0.0, 0.0],
+    "six_pose_tcp_fit_used": false,
+    "user_requested_direct_first_grasp_test": true
+  },
+  "joint_zero_correction_deg": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0],
+  "transfer": {
+    "method": "direct_physical_axis_measurement",
+    "camera_to_base_unchanged": true,
+    "hand_eye_recalibrated": false,
+    "aruco_data_recollected": false,
+    "visual_target_coordinate_compensation_mm": 0.0
+  },
+  "usage": {
+    "default_tcp": "gripper_center",
+    "ik_target": "gripper_center_tcp",
+    "motion_target": "firmware_tcp_pose_derived_from_gripper_center_target",
+    "apply_offset_exactly_once": true,
+    "grasp_j5_deg": 10.0,
+    "camera_safe_j6_deg": 0.0
+  },
+  "safety": {
+    "first_grasp_requires_stable_vision": true,
+    "first_grasp_requires_table_z_guard": true,
+    "first_grasp_requires_collision_path_check": true,
+    "first_grasp_low_speed_only": true,
+    "previous_rejected_tcp_candidates_must_not_be_composed": true,
+    "blocked_reason": "2026-10-05 direct 125 mm TCP test physically contacted the table while the model predicted about 10.2 mm minimum clearance",
+    "automatic_motion_forbidden": true,
+    "requires_camera_intrinsic_and_hand_eye_revalidation": true
+  }
+}

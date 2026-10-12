@@ -1,0 +1,72 @@
+{
+  "index": 15,
+  "role": "fit",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0015.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0015.json",
+  "motion": {
+    "start_joints_deg": [
+      -1.500187,
+      23.99986,
+      59.00021,
+      2.999672,
+      59.99977,
+      0.0
+    ],
+    "target_joints_deg": [
+      0.0,
+      26.0,
+      62.0,
+      5.0,
+      55.0,
+      0.0
+    ],
+    "segments": 2,
+    "waypoints": [
+      [
+        -0.7500935,
+        24.99993,
+        60.500105000000005,
+        3.999836,
+        57.499885,
+        0.0
+      ],
+      [
+        0.0,
+        26.0,
+        62.0,
+        5.0,
+        55.0,
+        0.0
+      ]
+    ],
+    "max_total_joint_delta_deg": 4.999769999999998,
+    "max_segment_joint_delta_deg": 2.499884999999999,
+    "minimum_predicted_board_clearance_mm": 128.91186372888495,
+    "predicted_target_tip_board_mm": [
+      61.28375163582592,
+      105.49038179651419,
+      -128.91186372888495
+    ],
+    "achieved_joints_deg": [
+      0.0,
+      25.99998,
+      62.00016,
+      4.999782,
+      54.99942,
+      -0.02109375
+    ],
+    "max_final_tracking_error_deg": 0.02109375
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 6,
+    "blur_score": 1251.8949691510416,
+    "coverage": 0.4675833284854889,
+    "usable": false
+  },
+  "temporary_fingertip_clearance_mm": 138.8351209362255,
+  "joint_drift_deg": 0.00042100000000022675,
+  "camera_mount_joint_drift_deg": 0.00042100000000022675,
+  "capture_accepted": true
+}

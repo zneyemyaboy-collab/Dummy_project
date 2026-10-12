@@ -1,0 +1,13 @@
+{
+  "schema_version": 1,
+  "length_unit": "degree",
+  "instructions": "每个姿态都让同一支指针的尖端轻触同一个固定凹点，只改变末端方向；每次静止后读取六轴角度。",
+  "samples": [
+    {"name": "pivot_pose_1", "joints_deg": null},
+    {"name": "pivot_pose_2", "joints_deg": null},
+    {"name": "pivot_pose_3", "joints_deg": null},
+    {"name": "pivot_pose_4", "joints_deg": null},
+    {"name": "pivot_pose_5", "joints_deg": null},
+    {"name": "pivot_pose_6", "joints_deg": null}
+  ]
+}

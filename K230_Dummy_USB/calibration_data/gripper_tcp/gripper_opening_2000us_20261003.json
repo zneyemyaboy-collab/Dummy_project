@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-03",
+  "user_authorization": "扩大到2000us",
+  "controller": "K230_local_PCA9685",
+  "result": {
+    "mechanical_maximum_confirmed": false,
+    "new_communication_failures": 0,
+    "target_pulse_us": 2000,
+    "authorization_before": {
+      "maintenance_armed": false,
+      "motion_armed": false
+    },
+    "step_interval_ms": 80,
+    "pwm_before": {
+      "on": 0,
+      "all_off": false,
+      "off": 348,
+      "channel_off": false
+    },
+    "start_pulse_us": 1700,
+    "pwm_readback_matches": true,
+    "arm_motion_commands_sent": false,
+    "persistent_open_configuration_changed": false,
+    "joints_after": [
+      8.58375,
+      53.43886,
+      48.90079,
+      2.751609,
+      45.86864,
+      1.146094
+    ],
+    "authorization_after": {
+      "maintenance_armed": false,
+      "motion_armed": false
+    },
+    "max_joint_drift_deg": 0.0004272461,
+    "ok": true,
+    "software_state": "pulse=2000us",
+    "pwm_after": {
+      "on": 0,
+      "all_off": false,
+      "off": 410,
+      "channel_off": false
+    },
+    "joints_before": [
+      8.583328,
+      53.43886,
+      48.90121,
+      2.751609,
+      45.86864,
+      1.146094
+    ],
+    "robot_enable_changed": false,
+    "steps_us": [
+      1720,
+      1740,
+      1760,
+      1780,
+      1800,
+      1820,
+      1840,
+      1860,
+      1880,
+      1900,
+      1920,
+      1940,
+      1960,
+      1980,
+      2000
+    ]
+  },
+  "operator_physical_opening_confirmation_pending": true,
+  "automatic_grasp_execution_allowed": false,
+  "offline_program_kept_disabled": true
+}

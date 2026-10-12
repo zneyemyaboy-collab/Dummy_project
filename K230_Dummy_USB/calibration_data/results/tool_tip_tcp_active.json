@@ -1,0 +1,65 @@
+{
+  "schema_version": 2,
+  "status": "accepted",
+  "activated_at": "2026-10-04",
+  "tool": "current_clamped_calibration_pointer",
+  "calibration_type": "six_pose_same_fixed_point_tcp_pivot",
+  "length_unit": "mm",
+  "angle_unit": "degree",
+  "transform_convention": "p_base=T_base_tcp*p_tcp",
+  "tool_tip_offset_tool_mm": [
+    21.60519,
+    -1.568501,
+    177.4692
+  ],
+  "joint_zero_correction_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "fitted_length_mm": 178.7863,
+  "nominal_measured_length_mm": 182.5,
+  "length_difference_mm": -3.713684,
+  "quality": {
+    "accepted": true,
+    "geometry_accepted": true,
+    "length_consistent": true,
+    "samples": 6,
+    "matrix_rank": 6,
+    "orientation_spread_deg": 20.87197,
+    "condition_number_estimate": 36.36891,
+    "normal_matrix_smallest_pivot": 0.05321312,
+    "residual_rms_mm": 0.005542006,
+    "residual_max_mm": 0.009249554
+  },
+  "verification": {
+    "status": "waived_by_user",
+    "independent_samples": 0,
+    "waived_at": "2026-10-04",
+    "reason": "user_time_limited",
+    "claim": "not_independently_verified"
+  },
+  "activation": {
+    "status": "active",
+    "scope": "pointer_tcp_coordinate_conversion",
+    "motion_side_effect": false
+  },
+  "physical_training_confirmation": {
+    "all_six_training_poses_confirmed_same_fixed_dimple_by_user": true,
+    "automatic_path_joint_zero_correction_deg": [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  },
+  "deprecated_candidate": {
+    "status": "rejected_by_user_zero_compensation_removed",
+    "joint_zero_correction_deg": [0.0, -2.1377, 0.4369, 3.4756, -1.5499, 0.0],
+    "activation": "not_applied_to_motion_or_global_kinematics"
+  },
+  "supersedes": "calibration_data/results/tool_tip_tcp_active_before_raw_recal_20261004.json",
+  "invalidation_conditions": [
+    "pointer_moved_or_reseated",
+    "clamp_changed",
+    "robot_kinematics_changed"
+  ]
+}

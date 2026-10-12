@@ -1,0 +1,20 @@
+[
+  {
+    "Status": "OK",
+    "Class": "USBDevice",
+    "FriendlyName": "REF 1.0 Native Interface",
+    "InstanceId": "USB\\VID_1209&PID_0D32&MI_02\\7&2AD6A89&0&0002"
+  },
+  {
+    "Status": "OK",
+    "Class": "Ports",
+    "FriendlyName": "USB 串行设备 (COM8)",
+    "InstanceId": "USB\\VID_1209&PID_0D32&MI_00\\7&2AD6A89&0&0000"
+  },
+  {
+    "Status": "OK",
+    "Class": "USB",
+    "FriendlyName": "USB Composite Device",
+    "InstanceId": "USB\\VID_1209&PID_0D32\\315934803433"
+  }
+]

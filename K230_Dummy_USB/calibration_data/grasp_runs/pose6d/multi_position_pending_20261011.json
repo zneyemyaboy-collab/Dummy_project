@@ -1,0 +1,155 @@
+{
+  "mode": "multi_position_paper_diagnostic",
+  "execution_allowed": false,
+  "actuation_enabled": false,
+  "physical_positions_verified": false,
+  "block_reasons": [
+    "物块未形成三个相隔至少 10 mm 的独立纸面位置"
+  ],
+  "positions": [
+    {
+      "directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\cube_pose\\height_diagnosis_clear_cube_20261009",
+      "evidence_kind": "missing_offline_only",
+      "raw_image_sha256": [
+        "3f5414e0c4b7fa9a955edc31762b2838be3c89848d968fdb56d6f1d49016f8e7",
+        "8ac6fa5a172ce4ecd6ff9c6ad6c6333e52ad29a3962f1660dddae339b148dc90",
+        "fb46a3e291ac6fd6a48774d14297da8eecdc604c9299e9b3388b34ac690a829e"
+      ],
+      "board_xy_mm": [
+        84.48634034895015,
+        113.06472948976611
+      ],
+      "board_bottom_center_mm": {
+        "none": {
+          "min": -1.3986590212253098,
+          "max": -1.0977174015314723,
+          "mean": -1.2094723242017562
+        },
+        "subpix": {
+          "min": -1.443694446877597,
+          "max": -1.1181508616476261,
+          "mean": -1.2349805020204034
+        },
+        "apriltag": {
+          "min": -1.2312949679238514,
+          "max": -0.9539772675599298,
+          "mean": -1.0849631480811464
+        }
+      },
+      "old_chain_bottom_center_mm": {
+        "min": -5.54541270389813,
+        "max": -5.328586761984997,
+        "mean": -5.420586897953373
+      },
+      "frame_count": 3,
+      "paper_markers_per_frame": [
+        11,
+        12,
+        11
+      ],
+      "maximum_spatial_holdout_rms_px": 0.5461773371573632,
+      "maximum_plane_disagreement_mm": 0.9277416412298312
+    },
+    {
+      "directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175450Z_cc089fd0",
+      "evidence_kind": "verified_capture_manifest",
+      "raw_image_sha256": [
+        "71a9c64ad0ec56305807c1d99e7ba6c5ef05cc0a1a17d021823f27070538973f",
+        "9e2a87e26f3f8e44decef63e75d673c52e360f25fc74843e204f863e17a79de4",
+        "463179217b041c40efe5abd0ae66767634e9268ceb909723f4822da4e2243235"
+      ],
+      "board_xy_mm": [
+        68.46626311327624,
+        121.5736066949529
+      ],
+      "board_bottom_center_mm": {
+        "none": {
+          "min": -1.0157182748997222,
+          "max": -0.686716630933633,
+          "mean": -0.8983197302054258
+        },
+        "subpix": {
+          "min": -1.0986909534058285,
+          "max": -0.8865073851033767,
+          "mean": -1.0159340758066193
+        },
+        "apriltag": {
+          "min": -1.2761882571837901,
+          "max": -1.0963740379022227,
+          "mean": -1.1997896366363723
+        }
+      },
+      "old_chain_bottom_center_mm": {
+        "min": -6.124696029498498,
+        "max": -5.8708790260544035,
+        "mean": -5.988724720912742
+      },
+      "frame_count": 3,
+      "paper_markers_per_frame": [
+        12,
+        12,
+        12
+      ],
+      "maximum_spatial_holdout_rms_px": 0.4862311856946251,
+      "maximum_plane_disagreement_mm": 0.3852472670614626
+    },
+    {
+      "directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175744Z_711db076",
+      "evidence_kind": "verified_capture_manifest",
+      "raw_image_sha256": [
+        "864a9ab75ded5d6dad8770ad24dd2d3a5ebe5b744bac522c2ffa3b0932f3bd01",
+        "5ecb97d0054a6bc3a4e9917bee347d555f1333ddb6ac63ef02871356e74d5001",
+        "81006c8a5b0d5b6848a075cd46ecab51088932a9e119f8522f82010c024f2087"
+      ],
+      "board_xy_mm": [
+        69.0064814529291,
+        121.57244869900526
+      ],
+      "board_bottom_center_mm": {
+        "none": {
+          "min": -1.9640796724948686,
+          "max": -1.3894446467541517,
+          "mean": -1.604756240040081
+        },
+        "subpix": {
+          "min": -1.9423938732542183,
+          "max": -1.5415186177107394,
+          "mean": -1.6953622970410447
+        },
+        "apriltag": {
+          "min": -1.9181356395176472,
+          "max": -1.6132892664643688,
+          "mean": -1.7596342922390935
+        }
+      },
+      "old_chain_bottom_center_mm": {
+        "min": -6.260170178825668,
+        "max": -5.956094190672603,
+        "mean": -6.109007633512227
+      },
+      "frame_count": 3,
+      "paper_markers_per_frame": [
+        12,
+        12,
+        12
+      ],
+      "maximum_spatial_holdout_rms_px": 0.5062225281539747,
+      "maximum_plane_disagreement_mm": 0.4144355455430401
+    }
+  ],
+  "limitations": [
+    "纸面接触来自现场摆位说明，图像不能独立测出真实接触高度",
+    "共用相机内参与打印尺度，纸面相对误差不等于基座或 TCP 绝对误差",
+    "目前未核验工具闭合轴、完整碰撞包络和运动路径"
+  ],
+  "distinct_positions": [
+    [
+      84.48634034895015,
+      113.06472948976611
+    ],
+    [
+      68.46626311327624,
+      121.5736066949529
+    ]
+  ]
+}

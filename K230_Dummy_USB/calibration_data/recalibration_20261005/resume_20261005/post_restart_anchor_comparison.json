@@ -1,0 +1,12 @@
+{
+  "anchor_before_restart": "fresh_batch/batchR5_0016.jpg",
+  "anchor_repeat_before_restart": "repeat_anchor/fresh_batch/batchR5_0028.jpg",
+  "anchor_after_restart": "post_restart_anchor/fresh_batch/batchR5_0029.jpg",
+  "j1_to_j5_max_difference_deg": 0.0002815,
+  "same_session_translation_delta_mm": 0.223709,
+  "same_session_rotation_delta_deg": 0.0310464,
+  "restart_translation_delta_mm": 1.09873,
+  "restart_rotation_delta_deg": 0.0803497,
+  "restart_common_tag_corner_mean_shift_px": 1.01409,
+  "interpretation": "Repeatability after restart is within about 1 mm, far smaller than the 8-10 mm cross-posture error. Prior batch remains useful for diagnosis, but hand-eye precision gate remains failed. No runtime calibration activated."
+}

@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T19:46:47.196479+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "相机搜索目标",
+  "error": "GraspPreflightError: 放置位的方块包络超出标定板",
+  "motion_commands_sent": 0
+}

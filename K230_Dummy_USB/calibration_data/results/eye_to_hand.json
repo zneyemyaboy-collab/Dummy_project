@@ -1,0 +1,278 @@
+{
+  "schema_version": 2,
+  "status": "invalidated",
+  "calibration_type": "legacy_fixed_camera_eye_to_hand",
+  "invalidated_reason": "The camera is mounted on the robot end effector, so T_base_camera is not constant. This legacy fixed-camera result must not be used for runtime coordinate conversion.",
+  "do_not_use_for_runtime": true,
+  "length_unit": "mm",
+  "transform_convention": "column_vector",
+  "T_base_camera": [
+    [
+      -0.0768632627154018,
+      -0.6145538372945165,
+      0.7851214045683174,
+      117.40134159779859
+    ],
+    [
+      -0.996922558895325,
+      0.059541282943178016,
+      -0.050992618986264865,
+      -8.596910459336172
+    ],
+    [
+      -0.01540942602244116,
+      -0.7866246987554264,
+      -0.6172391213278641,
+      201.684785517845
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_camera_base": [
+    [
+      -0.0768632627154018,
+      -0.9969225588953243,
+      -0.01540942602244122,
+      3.5612429709459854
+    ],
+    [
+      -0.6145538372945168,
+      0.059541282943177974,
+      -0.7866246987554261,
+      231.3115497120756
+    ],
+    [
+      0.785121404568318,
+      -0.05099261898626495,
+      -0.6172391213278642,
+      31.875054605252878
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_board": [
+    [
+      0.999274234289224,
+      -0.03807388502042397,
+      -0.0011764204758338242,
+      287.5984856954168
+    ],
+    [
+      -0.03808052092698742,
+      -0.9992550889289074,
+      -0.006256290882864005,
+      124.26708473696742
+    ],
+    [
+      -0.0009373428474686239,
+      0.0062965489860135155,
+      -0.9999797372243365,
+      -44.85996812280814
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "quality": {
+    "accepted": false,
+    "historical_fixed_camera_fit_accepted": true,
+    "fit_points": 4,
+    "check_points": 2,
+    "fit_rms_mm": 2.6529893147567156,
+    "check_median_mm": 3.716337246170513,
+    "check_max_mm": 4.542810168611711,
+    "thresholds": {
+      "fit_rms_mm": 3.0,
+      "check_median_mm": 5.0,
+      "check_max_mm": 10.0
+    }
+  },
+  "tool_tip_offset_tool_mm": [
+    -0.5002443962831055,
+    5.970224357254884,
+    175.11199751222924
+  ],
+  "samples": [
+    {
+      "name": "fit_marker0_tl",
+      "role": "fit",
+      "board_point_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "base_point_mm": [
+        286.14921155861254,
+        121.64350273890469,
+        -44.658151228915926
+      ],
+      "base_point_source": "fk_from_joints",
+      "predicted_base_point_mm": [
+        287.5984856954168,
+        124.26708473696742,
+        -44.85996812280814
+      ],
+      "error_vector_mm": [
+        1.449274136804263,
+        2.6235819980627326,
+        -0.20181689389221447
+      ],
+      "error_mm": 3.00404861525723
+    },
+    {
+      "name": "fit_marker4_tr",
+      "role": "fit",
+      "board_point_mm": [
+        182.0,
+        0.0,
+        0.0
+      ],
+      "base_point_mm": [
+        470.596671325761,
+        116.24335345819944,
+        -45.208753162548426
+      ],
+      "base_point_source": "fk_from_joints",
+      "predicted_base_point_mm": [
+        469.4663963360556,
+        117.33642992825571,
+        -45.03056452104743
+      ],
+      "error_vector_mm": [
+        -1.1302749897054127,
+        1.0930764700562747,
+        0.178188641500995
+      ],
+      "error_mm": 1.58243132985423
+    },
+    {
+      "name": "fit_marker25_bl",
+      "role": "fit",
+      "board_point_mm": [
+        0.0,
+        220.0,
+        0.0
+      ],
+      "base_point_mm": [
+        277.4880857447906,
+        -92.60971994878238,
+        -43.67489960926699
+      ],
+      "base_point_source": "fk_from_joints",
+      "predicted_base_point_mm": [
+        279.22223099092355,
+        -95.5690348273922,
+        -43.47472734588517
+      ],
+      "error_vector_mm": [
+        1.7341452461329254,
+        -2.959314878609817,
+        0.20017226338181615
+      ],
+      "error_mm": 3.435822058907338
+    },
+    {
+      "name": "fit_marker29_br",
+      "role": "fit",
+      "board_point_mm": [
+        182.0,
+        220.0,
+        0.0
+      ],
+      "base_point_mm": [
+        463.14328602479395,
+        -101.74234604659475,
+        -43.46877973313384
+      ],
+      "base_point_source": "fk_from_joints",
+      "predicted_base_point_mm": [
+        461.0901416315623,
+        -102.4996896361039,
+        -43.645323744124454
+      ],
+      "error_vector_mm": [
+        -2.053144393231662,
+        -0.7573435895091478,
+        -0.1765440109906109
+      ],
+      "error_mm": 2.1954814961292346
+    },
+    {
+      "name": "check_marker12_tl",
+      "role": "check",
+      "board_point_mm": [
+        76.0,
+        76.0,
+        0.0
+      ],
+      "base_point_mm": [
+        362.91159355876607,
+        44.67252079041227,
+        -42.821082570479646
+      ],
+      "base_point_source": "fk_from_joints",
+      "predicted_base_point_mm": [
+        360.6497122398456,
+        45.42957838791942,
+        -44.45266845627873
+      ],
+      "error_vector_mm": [
+        -2.261881318920473,
+        0.7570575975071492,
+        -1.6315858857990833
+      ],
+      "error_mm": 2.8898643237293156
+    },
+    {
+      "name": "check_marker17_br",
+      "role": "check",
+      "board_point_mm": [
+        106.0,
+        144.0,
+        0.0
+      ],
+      "base_point_mm": [
+        386.0217914086578,
+        -19.665450362116815,
+        -44.8236371721929
+      ],
+      "base_point_source": "fk_from_joints",
+      "predicted_base_point_mm": [
+        388.0389150871335,
+        -23.662183287055896,
+        -44.052623410653865
+      ],
+      "error_vector_mm": [
+        2.0171236784756843,
+        -3.9967329249390815,
+        0.771013761539038
+      ],
+      "error_mm": 4.542810168611711
+    }
+  ],
+  "sources": {
+    "touch_points": {
+      "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\eye_to_hand\\touch_points.json",
+      "sha256": "222e4b3f84475438c584ed51ef8febd0c71b330b2c8c8d3b4d581ffb1389b0fb"
+    },
+    "board_pose": {
+      "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\board_pose_camera.json",
+      "sha256": "39c76023e053889f7778cdad2838c2bf0632af131e6a453f08b0b67731fe17fe"
+    },
+    "intrinsics": {
+      "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\camera_intrinsics.json",
+      "sha256": "89d904020670a7d43d1b4743d932e77775545638346dc99cc19a8d98774292df"
+    }
+  }
+}

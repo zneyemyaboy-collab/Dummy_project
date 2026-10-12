@@ -1,0 +1,42 @@
+{
+  "schema_version": 2,
+  "date": "2026-10-05",
+  "restoration": "completed_after_restart",
+  "current_motion_state": "arm_enabled_holding_yellow_cube_at_lift_pose",
+  "current_joints_deg": [
+    1.84992,
+    36.78605,
+    84.51,
+    2.74219,
+    9.99984,
+    -0.14062
+  ],
+  "motion_authorization_armed": false,
+  "gripper_pwm_us": 1300,
+  "physical_grasp_verified": true,
+  "physical_grasp_record": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\supervised_grasp_validation_20261005.json",
+  "old_historical_handeye_samples_reused_for_fit": false,
+  "same_pose_restart_repeat": {
+    "translation_mm": 1.1,
+    "rotation_deg": 0.08
+  },
+  "new_intrinsics_rms_px": 0.48226942033923237,
+  "new_pose_dependent_handeye_independent_max_translation_mm": 3.2607961022006644,
+  "k230_vision_geometry_deployed": true,
+  "k230_remote_projection_check_board_mm": [
+    118.2406,
+    108.8887,
+    -25.00002
+  ],
+  "automatic_grasp_allowed": false,
+  "reason_automatic_grasp_blocked": "Full gripper collision envelope was previously invalidated by table contact; one supervised grasp does not certify all trajectories.",
+  "k230_vision_service_smoke_test": {
+    "started": true,
+    "state": "RUNNING",
+    "frames_after_3s": 44,
+    "actuation_enabled": false,
+    "target_occluded_by_held_cube": true,
+    "stopped_cleanly": true
+  },
+  "current_vision_service_state": "stopped_after_smoke_test"
+}

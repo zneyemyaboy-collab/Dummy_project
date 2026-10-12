@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T19:31:21.066364+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "requested_place_board_xy_mm": [
+    12.5,
+    12.5
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "相机搜索目标",
+  "error": "CubeLocalizationError: 旋转后的物块角点超出标定板范围",
+  "motion_commands_sent": 0
+}

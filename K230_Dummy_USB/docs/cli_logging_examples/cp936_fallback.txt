@@ -1,0 +1,16 @@
+[SYSTEM] → YELLOW 抓取开始
+[SAFETY] [!] YELLOW 尚未完成全工作空间实测，当前为操作者临时放行
+         执行期间 Ctrl+C 可中止后续动作
+[VISION] [OK] YELLOW 已锁定 | XYZ=[129.36, 202.07, -25.00] mm | 轮廓误差=2.63 px
+[SAFETY] [!] 放置位位于已标定区域之外
+         已校验：机械臂与已知板面的净空
+         未校验：外部接收区域；需现场确认
+[MOTION] → 接近悬停位 | MoveJ
+[MOTION] → 下降到抓取位 | MoveJ
+[GRIPPER] [OK] 闭合指令已确认（夹持未验证）
+[MOTION] → 抓取后抬升 | MoveJ
+[MOTION] → 带物搬运到 MoveJ 放置位 | MoveJ
+[GRIPPER] [OK] 松爪指令已确认（落位未验证）
+[MOTION] → 松爪后返回 resting | MoveJ
+[SYSTEM] [OK] YELLOW 抓取序列完成
+         Robot:RESTING | Vision:STOPPED | 记录:grasp_demo.json | 实物未验证

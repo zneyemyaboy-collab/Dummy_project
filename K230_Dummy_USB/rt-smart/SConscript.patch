@@ -1,0 +1,11 @@
+--- a/kernel/bsp/maix3/components/canmv_usb/SConscript
++++ b/kernel/bsp/maix3/components/canmv_usb/SConscript
+@@ -24,6 +24,8 @@ if GetDepend(['ENABLE_CHERRY_USB_DEVICE']) or GetDepend(['ENABLE_CHERRY_USB_OTG']):
+ if GetDepend(['ENABLE_CHERRY_USB_HOST']) or GetDepend(['ENABLE_CHERRY_USB_OTG']):
++    # Dummy V2 Native Fibre, VID:PID 1209:0D32, interface 2 only.
++    src += Glob('usbh_dummy_fibre.c')
+ 
+     if GetDepend(['CHERRY_USB_HOST_ENABLE_CLASS_NET_RTL8152']):
+         src += Glob('usbh_net_rtl8152.c')
+ 
+     if GetDepend(['CHERRY_USB_HOST_ENABLE_CLASS_CDC_ACM']):

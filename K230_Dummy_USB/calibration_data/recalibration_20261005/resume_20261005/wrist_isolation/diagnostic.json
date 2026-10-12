@@ -1,0 +1,35 @@
+[
+  {
+    "j5_deg": 34.999880000000005,
+    "accepted_capture": true,
+    "markers": 11,
+    "pnp_rms_px": 0.547243647981587,
+    "name": "batchR5_0030",
+    "role": "check",
+    "translation_error_mm": 2.672303341867334,
+    "rotation_error_deg": 1.0698321205147745,
+    "board_corner_max_error_mm": 6.363109943782176
+  },
+  {
+    "j5_deg": 24.99982,
+    "accepted_capture": false,
+    "markers": 5,
+    "pnp_rms_px": 0.3464629019326873,
+    "name": "batchR5_0031",
+    "role": "check",
+    "translation_error_mm": 3.8865082231212176,
+    "rotation_error_deg": 1.5761070275418223,
+    "board_corner_max_error_mm": 8.351212039553804
+  },
+  {
+    "j5_deg": 45.0,
+    "accepted_capture": true,
+    "markers": 8,
+    "pnp_rms_px": 0.2864285916002944,
+    "name": "batchR5_0032",
+    "role": "check",
+    "translation_error_mm": 1.964159525999049,
+    "rotation_error_deg": 0.6784836211688741,
+    "board_corner_max_error_mm": 3.9747649865217367
+  }
+]

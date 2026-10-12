@@ -1,0 +1,169 @@
+{
+  "mode": "multi_position_paper_diagnostic",
+  "execution_allowed": false,
+  "actuation_enabled": false,
+  "physical_positions_verified": true,
+  "block_reasons": [],
+  "positions": [
+    {
+      "directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\cube_pose\\height_diagnosis_clear_cube_20261009",
+      "evidence_kind": "missing_offline_only",
+      "raw_image_sha256": [
+        "3f5414e0c4b7fa9a955edc31762b2838be3c89848d968fdb56d6f1d49016f8e7",
+        "8ac6fa5a172ce4ecd6ff9c6ad6c6333e52ad29a3962f1660dddae339b148dc90",
+        "fb46a3e291ac6fd6a48774d14297da8eecdc604c9299e9b3388b34ac690a829e"
+      ],
+      "board_xy_mm": [
+        84.48634034895015,
+        113.06472948976611
+      ],
+      "board_bottom_center_mm": {
+        "none": {
+          "min": -1.3986590212253098,
+          "max": -1.0977174015314723,
+          "mean": -1.2094723242017562
+        },
+        "subpix": {
+          "min": -1.443694446877597,
+          "max": -1.1181508616476261,
+          "mean": -1.2349805020204034
+        },
+        "apriltag": {
+          "min": -1.2312949679238514,
+          "max": -0.9539772675599298,
+          "mean": -1.0849631480811464
+        }
+      },
+      "old_chain_bottom_center_mm": {
+        "min": -5.54541270389813,
+        "max": -5.328586761984997,
+        "mean": -5.420586897953373
+      },
+      "frame_count": 3,
+      "paper_markers_per_frame": [
+        11,
+        12,
+        11
+      ],
+      "maximum_spatial_holdout_rms_px": 0.5461773371573632,
+      "maximum_plane_disagreement_mm": 0.9277416412298312
+    },
+    {
+      "directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T175744Z_711db076",
+      "evidence_kind": "verified_capture_manifest",
+      "raw_image_sha256": [
+        "864a9ab75ded5d6dad8770ad24dd2d3a5ebe5b744bac522c2ffa3b0932f3bd01",
+        "5ecb97d0054a6bc3a4e9917bee347d555f1333ddb6ac63ef02871356e74d5001",
+        "81006c8a5b0d5b6848a075cd46ecab51088932a9e119f8522f82010c024f2087"
+      ],
+      "board_xy_mm": [
+        69.0064814529291,
+        121.57244869900526
+      ],
+      "board_bottom_center_mm": {
+        "none": {
+          "min": -1.9640796724948686,
+          "max": -1.3894446467541517,
+          "mean": -1.604756240040081
+        },
+        "subpix": {
+          "min": -1.9423938732542183,
+          "max": -1.5415186177107394,
+          "mean": -1.6953622970410447
+        },
+        "apriltag": {
+          "min": -1.9181356395176472,
+          "max": -1.6132892664643688,
+          "mean": -1.7596342922390935
+        }
+      },
+      "old_chain_bottom_center_mm": {
+        "min": -6.260170178825668,
+        "max": -5.956094190672603,
+        "mean": -6.109007633512227
+      },
+      "frame_count": 3,
+      "paper_markers_per_frame": [
+        12,
+        12,
+        12
+      ],
+      "maximum_spatial_holdout_rms_px": 0.5062225281539747,
+      "maximum_plane_disagreement_mm": 0.4144355455430401
+    },
+    {
+      "directory": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T181021Z_e5e1f4ca",
+      "evidence_kind": "verified_capture_manifest",
+      "raw_image_sha256": [
+        "db93e8f5acf15356c619ee6e5b16a5b8e06b232da2f7f7fda771ff858004c12e",
+        "54e598a9b6bdfee6d214ce27b135498827769294988bbdd6e6ca15ef324d7f0c",
+        "c9c1e9c8f2cd7409184d80ccf8e4f2fb47d14b78f29c59b5f185b9d81f4a16bf"
+      ],
+      "board_xy_mm": [
+        110.22875692227746,
+        119.16511206185645
+      ],
+      "board_bottom_center_mm": {
+        "none": {
+          "min": -1.869240322028304,
+          "max": -1.5967216286393153,
+          "mean": -1.756196154167786
+        },
+        "subpix": {
+          "min": -1.9126930958640536,
+          "max": -1.6656236930348296,
+          "mean": -1.8143223342068115
+        },
+        "apriltag": {
+          "min": -1.7668331017618542,
+          "max": -1.5781740717673376,
+          "mean": -1.6878721877566594
+        }
+      },
+      "old_chain_bottom_center_mm": {
+        "min": -5.947327061438319,
+        "max": -5.735143333502874,
+        "mean": -5.864274404393704
+      },
+      "frame_count": 3,
+      "paper_markers_per_frame": [
+        13,
+        13,
+        13
+      ],
+      "maximum_spatial_holdout_rms_px": 0.6662623632903515,
+      "maximum_plane_disagreement_mm": 1.2033611733311669
+    }
+  ],
+  "limitations": [
+    "纸面接触来自现场摆位说明，图像不能独立测出真实接触高度",
+    "共用相机内参与打印尺度，纸面相对误差不等于基座或 TCP 绝对误差",
+    "目前未核验工具闭合轴、完整碰撞包络和运动路径"
+  ],
+  "distinct_positions": [
+    [
+      84.48634034895015,
+      113.06472948976611
+    ],
+    [
+      69.0064814529291,
+      121.57244869900526
+    ],
+    [
+      110.22875692227746,
+      119.16511206185645
+    ]
+  ],
+  "largest_triangle_area_mm2": 156.7211567004189,
+  "paper_camera_between_positions": {
+    "position_span_mm": 0.4091590905138489,
+    "rotation_span_deg": 0.09169713405844294
+  },
+  "paper_relative_bottom_center_mm": {
+    "min": -1.7596342922390935,
+    "max": -1.0849631480811464,
+    "mean": -1.5108232093589666,
+    "span": 0.6746711441579472
+  },
+  "verified_scope": "三处不同纸面摆位的相对几何重复性；不包含基座绝对精度或抓取放行"
+}

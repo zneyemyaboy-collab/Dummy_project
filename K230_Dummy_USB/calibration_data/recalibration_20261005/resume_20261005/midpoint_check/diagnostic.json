@@ -1,0 +1,36 @@
+{
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\midpoint_check\\fresh_batch\\batchR5_0030.jpg",
+  "joints_deg": [
+    0.0,
+    2.288815e-05,
+    100.0003,
+    4.999782,
+    34.999880000000005,
+    0.0
+  ],
+  "pnp_quality": {
+    "accepted": true,
+    "reprojection_rms_px": 0.547243647981587,
+    "inlier_ratio": 0.9772727272727273,
+    "inlier_points": 43,
+    "total_points": 44,
+    "unique_markers": 11,
+    "minimum_markers_required": 6,
+    "max_frame_translation_delta_mm": 0.0,
+    "max_frame_rotation_delta_deg": 0.0,
+    "thresholds": {
+      "reprojection_rms_px": 1.5,
+      "point_inlier_ratio": 0.8,
+      "frame_translation_delta_mm": 2.0,
+      "frame_rotation_delta_deg": 0.5
+    }
+  },
+  "candidate_model_error": {
+    "name": "batchR5_0030",
+    "role": "check",
+    "translation_error_mm": 2.672303341867334,
+    "rotation_error_deg": 1.0698321205147745,
+    "board_corner_max_error_mm": 6.363109943782176
+  },
+  "candidate_runtime_active": false
+}

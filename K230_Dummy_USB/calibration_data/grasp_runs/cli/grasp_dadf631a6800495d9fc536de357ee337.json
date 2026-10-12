@@ -1,0 +1,409 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-11T06:29:38.971017+00:00",
+  "color": "GREEN",
+  "mode": "preview",
+  "requested_place_joints_deg": null,
+  "full_physical_envelope_accepted": null,
+  "status": "completed",
+  "target": {
+    "color": "GREEN",
+    "bbox_area": 3621,
+    "confirmation_hits": 19,
+    "visible_bounding_box": [
+      239,
+      131,
+      51,
+      71
+    ],
+    "center_y": 162.0101,
+    "center_is_estimated": false,
+    "orientation_rad": 1.428,
+    "pixel_speed_px_s": 0.1315151,
+    "last_observed_timestamp_ms": 3029816,
+    "center_x": 266.0,
+    "lab": [
+      39.0,
+      -43.0,
+      28.0
+    ],
+    "quality_verified": true,
+    "last_full_observed_timestamp_ms": 3029816,
+    "observation_age_ms": 159,
+    "schema_version": 2,
+    "image_coordinate_frame": "400x240_rgb565_rotated180",
+    "center_definition": "visible_color_region_centroid",
+    "class_margin": 1.673114,
+    "track_id": 1,
+    "top_face_center_verified": false,
+    "frame_seq": 19,
+    "height": 71,
+    "cx": 266.0,
+    "cy": 162.0,
+    "actuation_enabled": false,
+    "source": "lab_blob",
+    "area": 2374,
+    "pixels": 2374,
+    "eligible_for_selection": true,
+    "solidity": 0.7897539,
+    "components": 1.0,
+    "color_distance": 0.5494835,
+    "confidence": 0.7844756,
+    "statistics_complete": true,
+    "geometry": {
+      "joint_timestamp_ms": 3030273,
+      "actuation_enabled": false,
+      "reference_command_board_mm": null,
+      "frame_timestamp_ms": 3029816,
+      "grasp_verified": false,
+      "inside_validated_region": false,
+      "coordinate_frame": "dummy_base_mm",
+      "calibration_model": "effective_camera_mount_pose_linear_in_j5",
+      "base_mm": [
+        297.95036427533955,
+        -92.36614311857994,
+        8.316183816076943
+      ],
+      "camera_mm": [
+        36.98778406871779,
+        18.23725087215854,
+        275.88872834398643
+      ],
+      "camera_origin_base_mm": [
+        167.256,
+        -24.97819,
+        245.3671
+      ],
+      "surface_height_prior_mm": 25.0,
+      "height_measured": false,
+      "pixel": [
+        266.0,
+        162.0
+      ],
+      "inside_board": true,
+      "pixel_source": "projected_25mm_cuboid_bbox_fit",
+      "projection_model": "ray_intersection_with_known_height_plane",
+      "board_surface_mm": [
+        18.46209675946981,
+        219.07206844961627,
+        -25.0
+      ],
+      "pose_quality_valid": true,
+      "reference_command_z_mm": null,
+      "joints_deg": [
+        -10.00012,
+        -34.99978,
+        150.0002,
+        2.742188,
+        9.999844,
+        0.0
+      ]
+    },
+    "base_coordinates_mm": [
+      294.9587,
+      -90.83391,
+      8.110306
+    ],
+    "grasp_ready": false,
+    "strict_window": {
+      "track_id": 1,
+      "pixel_span": [
+        0.0,
+        3.0
+      ],
+      "bbox_span": [
+        1.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "joint_span_deg": 0.0004272461,
+      "unique_frames": 6,
+      "timeout_ms": 4000,
+      "accepted_frames": 6
+    },
+    "timestamp_kind": "snapshot_return",
+    "scene_objects": [
+      {
+        "color": "GREEN",
+        "track_id": 1,
+        "bounding_box": [
+          239.0,
+          131.0,
+          51.0,
+          71.0
+        ],
+        "strict": true
+      }
+    ],
+    "h": 71,
+    "confidence_is_probability": false,
+    "color_purity": 1.0,
+    "w": 51,
+    "bounding_box": [
+      239.0,
+      131.0,
+      51.0,
+      71.0
+    ],
+    "illumination_jump": false,
+    "quality_scores": {
+      "color": 0.8015754,
+      "absolute_color": 0.6947313,
+      "shape": 0.7183099,
+      "contour": 0.7897539,
+      "class_separation": 1.0,
+      "uniformity": 0.4814815,
+      "purity": 1.0
+    },
+    "selection_hysteresis_active": true,
+    "aspect_ratio": 0.7183099,
+    "object_type": "color_block",
+    "full_observation_age_ms": 0,
+    "stability_score": 0.5635083,
+    "raw_center_x": 266.0,
+    "y": 131,
+    "x": 239,
+    "width": 51,
+    "visible_center_x": 266.0,
+    "visible_center_y": 162.0,
+    "is_partial": false,
+    "partial_observation_hits": 0,
+    "fill_ratio": 0.65562,
+    "jitter_rms_px": 0.7745967,
+    "planning_ready": true,
+    "frame_timestamp_ms": 3029816,
+    "stable_state": "TRACK",
+    "roi_truncated_sides": [],
+    "raw_center_y": 162.0,
+    "fresh": true,
+    "missed_frames": 0,
+    "confidence_smoothed": 0.7907944,
+    "object_type_verified": false,
+    "cube_fit": {
+      "board_top_center_mm": [
+        18.46209675946981,
+        219.07206844961627,
+        -25.0
+      ],
+      "base_top_center_mm": [
+        297.95036427533955,
+        -92.36614311857994,
+        8.316183816076943
+      ],
+      "camera_top_center_mm": [
+        36.98778406871779,
+        18.23725087215854,
+        275.88872834398643
+      ],
+      "top_center_pixel": [
+        267.35711792270297,
+        156.3840128373569
+      ],
+      "observed_bbox_xyxy": [
+        239.0,
+        290.0,
+        131.0,
+        202.0
+      ],
+      "fitted_bbox_xyxy": [
+        237.93669922751963,
+        291.0242098478666,
+        132.20740416761296,
+        200.79738509056955
+      ],
+      "bbox_residual_px": 2.2547110213013606,
+      "nominal_bbox_residual_px": 2.2547110213013606,
+      "visible_silhouette_side_mm": 25.0,
+      "cube_yaw_deg": -74.44376369050134,
+      "cube_size_mm": 25.0,
+      "footprint_inside_board": false,
+      "outside_board_margin_mm": 30.0,
+      "tabletop_y_plus_margin_mm": 50.0,
+      "tabletop_bounds_board_mm": [
+        -30.0,
+        212.0,
+        -30.0,
+        270.0
+      ],
+      "method": "projected_25mm_cuboid_bbox_fit"
+    }
+  },
+  "plan": {
+    "pregrasp": {
+      "joints_deg": [
+        -17.81381762103416,
+        8.296202446203882,
+        120.63743731144076,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "position_error_mm": 6.51223174224333e-14,
+      "joint_travel_norm_deg": 52.89427349127079
+    },
+    "descent": [
+      {
+        "joints_deg": [
+          -17.53754276926434,
+          27.249840537650655,
+          113.35706064061476,
+          2.742609,
+          10.0,
+          0.0
+        ],
+        "position_error_mm": 4.618527782440651e-14,
+        "joint_travel_norm_deg": 20.305679234252917
+      }
+    ],
+    "lift": {
+      "joints_deg": [
+        -17.81381762103416,
+        8.296202446203882,
+        120.63743731144076,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "position_error_mm": 6.51223174224333e-14,
+      "joint_travel_norm_deg": 52.89427349127079
+    },
+    "motion_implementation": "one_direct_MoveJ_per_phase"
+  },
+  "targets": {
+    "top_board_mm": [
+      18.46209675946981,
+      219.07206844961627,
+      -25.0
+    ],
+    "physical_board_mm": {
+      "cube_center": [
+        18.46209675946981,
+        219.07206844961627,
+        -12.5
+      ],
+      "grasp": [
+        18.46209675946981,
+        219.07206844961627,
+        -28.0
+      ],
+      "pregrasp": [
+        18.46209675946981,
+        219.07206844961627,
+        -90.0
+      ],
+      "lift": [
+        18.46209675946981,
+        219.07206844961627,
+        -90.0
+      ]
+    },
+    "physical_base_mm": {
+      "cube_center": [
+        298.8271032515643,
+        -92.32955306352062,
+        -4.152977740958043
+      ],
+      "grasp": [
+        297.73994692104566,
+        -92.37492473179418,
+        11.30878258976534
+      ],
+      "pregrasp": [
+        293.3913215989708,
+        -92.55641140488842,
+        73.15582391265887
+      ],
+      "lift": [
+        293.3913215989708,
+        -92.55641140488842,
+        73.15582391265887
+      ]
+    },
+    "command_board_mm": {
+      "cube_center": [
+        18.46209675946981,
+        219.07206844961627,
+        -12.5
+      ],
+      "grasp": [
+        18.46209675946981,
+        219.07206844961627,
+        -28.0
+      ],
+      "pregrasp": [
+        18.46209675946981,
+        219.07206844961627,
+        -90.0
+      ],
+      "lift": [
+        18.46209675946981,
+        219.07206844961627,
+        -90.0
+      ]
+    },
+    "command_base_mm": {
+      "cube_center": [
+        298.8271032515643,
+        -92.32955306352062,
+        -4.152977740958043
+      ],
+      "grasp": [
+        297.73994692104566,
+        -92.37492473179418,
+        11.30878258976534
+      ],
+      "pregrasp": [
+        293.3913215989708,
+        -92.55641140488842,
+        73.15582391265887
+      ],
+      "lift": [
+        293.3913215989708,
+        -92.55641140488842,
+        73.15582391265887
+      ]
+    },
+    "inside_empirical_correction_region": false,
+    "pointer_empirical_correction_applied": false,
+    "pointer_empirical_correction_disabled_reason": "tool_tcp_changed_to_gripper",
+    "command_model": "accepted_T_base_board_with_gripper_tcp",
+    "geometry_uncertainty_mm": 4.6
+  },
+  "execution_evidence": {
+    "execution_allowed": false,
+    "block_reasons": [
+      "夹爪 TCP 仍标记为碰板后失效，自动抓取未解锁",
+      "碰撞包络尚未实测；两次监督抓取成功不等于全工作区验收"
+    ],
+    "operator_override_available": true,
+    "operator_override_note": "全域实物包络尚未验收；仅显式 grasp override <颜色> <J1> <J2> <J3> <J4> <J5> <J6> 可用",
+    "operator_override_block_reason": null,
+    "colors": [
+      "RED",
+      "BLUE",
+      "SKIN",
+      "YELLOW",
+      "GREEN"
+    ],
+    "cube_size_mm": 25,
+    "tcp_config": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\gripper_tcp_active.json",
+    "collision_profile": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\gripper_tcp\\first_grasp_conservative_profile.json"
+  },
+  "physical_grasp_verified": false,
+  "physical_place_verified": null,
+  "grasp_verdict": "unknown",
+  "place_verdict": "unknown",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 0,
+  "timeline_s": [
+    [
+      "vision_stop_start",
+      10.703
+    ],
+    [
+      "vision_stop_done",
+      12.437
+    ]
+  ]
+}

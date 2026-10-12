@@ -1,0 +1,451 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-03",
+  "status": "aborted_on_j6_tracking_deviation_holding_current_pose",
+  "restoration_completed": false,
+  "post_abort_j6_micro_test_record": "j6_micro_test_20261003.json",
+  "post_abort_readonly_check": {
+    "operator_did_not_observe_prior_j6_motion": true,
+    "sample_count": 6,
+    "joint_ranges_deg": [0, 0, 0, 0, 0, 0],
+    "stable_feedback_joints_deg": [4.480313, -36.59166, 142.2593, -1.026984, 14.78222, 1.708594],
+    "controller_state": "READY",
+    "communication_failures": 0,
+    "motion_armed": false,
+    "maintenance_armed": false,
+    "offline_markers": [],
+    "vision_state": "RUNNING",
+    "vision_fps": 13.01928,
+    "vision_actuation_enabled": false,
+    "additional_motion_sent": false,
+    "motor_enable_changes_sent": false,
+    "gripper_commands_sent": false,
+    "cause": "undetermined_from_static_feedback",
+    "reference_firmware_read_is_not_proof_of_installed_binary": true,
+    "next_check": "操作者确认J6线缆松弛并能观察末端后，仅进行从当前1.708594度至认可参考1.188281度的低速校正，其他五轴保持；这不是已执行的动作。"
+  },
+  "user_authorization": "继续任务，手动摆回resting且重启过机械臂和K230；板和黄色块未动；确认运动区域空出、手已离开",
+  "reference_sample_id": "id7_manual_grasp_center_check_20261001",
+  "offline_disabled": true,
+  "gripper_commands_sent": false,
+  "motors_disabled": false,
+  "k230_reset_sent": false,
+  "start_joint_samples_deg": [
+    [
+      2.821781,
+      -72.98639,
+      183.9817,
+      -2.554875,
+      2.215828,
+      -6.623437
+    ],
+    [
+      2.821781,
+      -72.98639,
+      183.9817,
+      -2.554875,
+      2.215828,
+      -6.623437
+    ]
+  ],
+  "legalize_j3": {
+    "feedback": [
+      2.821781,
+      -72.98639,
+      180,
+      -2.554875,
+      2.215828,
+      -6.623437
+    ],
+    "completed": true,
+    "elapsed_ms": 5767,
+    "failures": 0,
+    "start": [
+      2.821781,
+      -72.98639,
+      183.9817,
+      -2.554875,
+      2.215828,
+      -6.623437
+    ]
+  },
+  "high_observation_plan": {
+    "start_joints_deg": [
+      2.821781,
+      -72.98639,
+      180,
+      -2.554875,
+      2.215828,
+      -6.623437
+    ],
+    "target_joints_deg": [
+      8.58350363885594,
+      53.43886,
+      48.90099303070844,
+      2.751609,
+      45.868600065627334,
+      1.188281
+    ],
+    "waypoint_count": 66,
+    "speed_deg_s": 3,
+    "acceleration_percent": 3,
+    "model_grasp_center_lift_from_old_alignment_mm": 80,
+    "model_minimum_axial_tip_board_clearance_mm": 78.07898319626464,
+    "model_does_not_prove_full_tool_collision_clearance": true,
+    "full_measured_collision_envelope_available": false,
+    "automatic_final_descent_allowed": false
+  },
+  "high_observation_execution": {
+    "confirmed_completed_waypoints": 18,
+    "guard_triggered_waypoint": 19,
+    "chunks": [
+      {
+        "elapsed_ms": 17193,
+        "authorization_after": {
+          "maintenance_armed": false,
+          "motion_armed": false
+        },
+        "motors_disabled": false,
+        "first": 1,
+        "completed": true,
+        "last": 8,
+        "steps": [
+          {
+            "step": 1,
+            "feedback": [
+              2.908687,
+              -71.07136,
+              178.0135,
+              -2.474437,
+              2.878172,
+              -6.602344
+            ],
+            "max_error_deg": 0.09726667
+          },
+          {
+            "step": 2,
+            "feedback": [
+              2.996297,
+              -69.15534,
+              176.0273,
+              -2.394141,
+              3.537703,
+              -6.489843
+            ],
+            "max_error_deg": 0.1031251
+          },
+          {
+            "step": 3,
+            "feedback": [
+              3.083906,
+              -67.24017,
+              174.041,
+              -2.313422,
+              4.201172,
+              -6.370313
+            ],
+            "max_error_deg": 0.101954
+          },
+          {
+            "step": 4,
+            "feedback": [
+              3.170672,
+              -65.32416,
+              172.0544,
+              -2.232984,
+              4.860984,
+              -6.215625
+            ],
+            "max_error_deg": 0.06562567
+          },
+          {
+            "step": 5,
+            "feedback": [
+              3.258,
+              -63.40899,
+              170.0688,
+              -2.152969,
+              5.523047,
+              -6.053906
+            ],
+            "max_error_deg": 0.02226591
+          },
+          {
+            "step": 6,
+            "feedback": [
+              3.345469,
+              -61.49353,
+              168.082,
+              -2.072672,
+              6.183844,
+              -5.920312
+            ],
+            "max_error_deg": 0.007031918
+          },
+          {
+            "step": 7,
+            "feedback": [
+              3.432938,
+              -59.57738,
+              166.0957,
+              -1.991813,
+              6.845625,
+              -5.807813
+            ],
+            "max_error_deg": 0.01289129
+          },
+          {
+            "step": 8,
+            "feedback": [
+              3.519844,
+              -57.6622,
+              164.1089,
+              -1.911797,
+              7.507406,
+              -5.702343
+            ],
+            "max_error_deg": 0.02578163
+          }
+        ],
+        "gripper_sent": false,
+        "feedback": [
+          3.519844,
+          -57.6622,
+          164.1089,
+          -1.911797,
+          7.507406,
+          -5.702343
+        ],
+        "failures": 0
+      },
+      {
+        "elapsed_ms": 17183,
+        "authorization_after": {
+          "maintenance_armed": false,
+          "motion_armed": false
+        },
+        "motors_disabled": false,
+        "first": 9,
+        "completed": true,
+        "last": 16,
+        "steps": [
+          {
+            "step": 9,
+            "feedback": [
+              3.607453,
+              -55.74661,
+              162.1232,
+              -1.831219,
+              8.168063,
+              -5.653125
+            ],
+            "max_error_deg": 0.09492207
+          },
+          {
+            "step": 10,
+            "feedback": [
+              3.694359,
+              -53.83102,
+              160.1369,
+              -1.750641,
+              8.830406,
+              -5.498437
+            ],
+            "max_error_deg": 0.05859423
+          },
+          {
+            "step": 11,
+            "feedback": [
+              3.781969,
+              -51.91584,
+              158.1503,
+              -1.670203,
+              9.493032,
+              -5.280469
+            ],
+            "max_error_deg": 0.04101515
+          },
+          {
+            "step": 12,
+            "feedback": [
+              3.869297,
+              -50.00025,
+              156.1638,
+              -1.590047,
+              10.15537,
+              -5.252344
+            ],
+            "max_error_deg": 0.04921913
+          },
+          {
+            "step": 13,
+            "feedback": [
+              3.956625,
+              -48.08424,
+              154.1776,
+              -1.50975,
+              10.81434,
+              -5.189063
+            ],
+            "max_error_deg": 0.1042972
+          },
+          {
+            "step": 14,
+            "feedback": [
+              4.043953,
+              -46.16906,
+              152.191,
+              -1.429172,
+              11.47838,
+              -4.830469
+            ],
+            "max_error_deg": 0.1359372
+          },
+          {
+            "step": 15,
+            "feedback": [
+              4.130859,
+              -44.25347,
+              150.2048,
+              -1.349016,
+              12.13819,
+              -4.879687
+            ],
+            "max_error_deg": 0.03164101
+          },
+          {
+            "step": 16,
+            "feedback": [
+              4.218469,
+              -42.3376,
+              148.2186,
+              -1.268156,
+              12.79786,
+              -4.830469
+            ],
+            "max_error_deg": 0.1007814
+          }
+        ],
+        "gripper_sent": false,
+        "feedback": [
+          4.218469,
+          -42.3376,
+          148.2186,
+          -1.268156,
+          12.79786,
+          -4.830469
+        ],
+        "failures": 0
+      },
+      {
+        "failures": 0,
+        "steps": [
+          {
+            "step": 17,
+            "feedback": [
+              4.305516,
+              -40.42256,
+              146.2317,
+              -1.188141,
+              13.4595,
+              -4.6125
+            ],
+            "max_error_deg": 0.001172543
+          },
+          {
+            "step": 18,
+            "feedback": [
+              4.393406,
+              -38.50697,
+              144.246,
+              -1.107281,
+              14.12184,
+              -4.542188
+            ],
+            "max_error_deg": 0.04921913
+          }
+        ],
+        "error": "RuntimeError('joint feedback departed reviewed corridor',)",
+        "gripper_sent": false,
+        "completed": false,
+        "last": 24,
+        "elapsed_ms": 7564,
+        "authorization_after": {
+          "maintenance_armed": false,
+          "motion_armed": false
+        },
+        "feedback": [
+          4.480313,
+          -36.59123,
+          142.2598,
+          -1.026984,
+          14.78306,
+          1.954688
+        ],
+        "abort_hold_accepted": true,
+        "abort_hold_target": [
+          4.480313,
+          -36.59166,
+          142.2593,
+          -1.026984,
+          14.78222,
+          1.729688
+        ],
+        "motors_disabled": false,
+        "first": 17
+      }
+    ],
+    "expected_waypoint19_joints_deg": [
+      4.480458729367619,
+      -36.59124227272727,
+      142.25937678156757,
+      -1.027250818181818,
+      14.782535109801808,
+      -4.374609090909091
+    ],
+    "observed_j6_at_guard_deg": 1.954688,
+    "j6_deviation_from_waypoint19_deg": 6.329297090909091,
+    "hold_command_accepted": true,
+    "physical_hold_verified_by_repeated_feedback": true
+  },
+  "final_joint_samples_deg": [
+    [
+      4.480313,
+      -36.59166,
+      142.2593,
+      -1.026984,
+      14.78222,
+      1.708594
+    ],
+    [
+      4.480313,
+      -36.59166,
+      142.2593,
+      -1.026984,
+      14.78222,
+      1.708594
+    ]
+  ],
+  "authorization_after": {
+    "motion_armed": false,
+    "maintenance_armed": false
+  },
+  "communication_failures": 0,
+  "vision": {
+    "state": "RUNNING",
+    "fps_last_read": 12.80224,
+    "actuation_enabled": false,
+    "initial_yellow_track_id": 2,
+    "initial_yellow_stable_state": "TRACK",
+    "target_color_selection_still_required": true
+  },
+  "temporary_motion_helper_removed": true,
+  "source_controller_scheduler_uploaded": false,
+  "independent_validation_completed_this_turn": false,
+  "new_calibration_sample_recorded": false,
+  "near_board_model_issue": {
+    "old_alignment_predicted_axial_tip_board_z_mm": 1.275354263956416,
+    "meaning": "候选模型指尖穿过板面约1.3mm，与此前操作者实物对齐反馈不一致，必须核查工具参考及碰撞几何，不能自动恢复最终夹持点"
+  },
+  "next_action": "保持当前电机使能和位置，不重新启用脱机程序、不闭爪。先确认J6异常是否伴随实物旋转或线缆拉扯，再决定恢复路径；不得仅为提速放宽轨迹偏差门限。"
+}

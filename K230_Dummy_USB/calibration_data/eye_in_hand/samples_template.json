@@ -1,0 +1,23 @@
+{
+  "schema_version": 1,
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "collection_rule": "Each image and joints_deg must be captured at the same fully stopped pose. Keep the board fixed. Move the robot-mounted camera between poses.",
+  "intrinsics": "calibration_data/results/camera_intrinsics.json",
+  "board": "calibration_data/board/apriltag_36h11_5x6_a4.json",
+  "samples": [
+    {
+      "name": "fit_pose_01",
+      "role": "fit",
+      "joints_deg": [0, 0, 0, 0, 0, 0],
+      "board_pose": "poses/fit_pose_01.json"
+    },
+    {
+      "name": "check_pose_01",
+      "role": "check",
+      "joints_deg": [0, 0, 0, 0, 0, 0],
+      "board_pose": "poses/check_pose_01.json"
+    }
+  ]
+}

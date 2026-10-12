@@ -1,0 +1,101 @@
+{
+  "schema_version": 1,
+  "status": "rejected_by_physical_high_hover_validation",
+  "created_at": "2026-10-05",
+  "tool": "two_finger_gripper_visual_enclosure_center",
+  "calibration_method": "six_pose_same_fixed_point_25mm_cube_enclosure",
+  "length_unit": "mm",
+  "angle_unit": "degree",
+  "transform_convention": "p_base=T_base_tcp*p_tcp",
+  "gripper_tcp_offset_tool_mm": [
+    4.149881,
+    -9.73897,
+    111.543
+  ],
+  "fitted_length_mm": 112.0443,
+  "nominal_length_mm": 133.3,
+  "length_difference_mm": -21.25574,
+  "quality": {
+    "samples": 6,
+    "matrix_rank": 6,
+    "orientation_spread_deg": 26.47124,
+    "condition_number_estimate": 25.36844,
+    "residual_rms_mm": 3.083417,
+    "residual_max_mm": 3.498335,
+    "strict_geometry_accepted": false,
+    "rough_candidate": true
+  },
+  "residuals_mm": [
+    3.248171,
+    3.498335,
+    3.399709,
+    2.278477,
+    3.403667,
+    2.43339
+  ],
+  "physical_method": {
+    "reference": "25 mm yellow cube",
+    "gripper_pulse_us": 1700,
+    "contact_mode": "visual_equal-gap_enclosure_without_clamping",
+    "all_six_poses_confirmed_aligned_by_user": true,
+    "joint_zero_correction_deg": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "activation": {
+    "active": false,
+    "reason": "rough cube enclosure failed strict fit and showed about 30 mm rear / 7 mm left physical high-hover error",
+    "required_next_step": "discard this candidate and restart six-pose calibration with prescribed poses"
+  },
+  "high_hover_refinement": {
+    "status": "pending_second_physical_confirmation",
+    "hover_above_cube_top_mm": 80.0,
+    "user_to_base_axis_mapping": "user right=Base +X; user forward=Base +Y; user up=Base +Z",
+    "observed_object_relative_to_gripper_mm": {
+      "user_left": 7.0,
+      "user_back": 30.0
+    },
+    "observed_actual_gripper_minus_visual_target_base_mm": [
+      7.0,
+      30.0,
+      0.0
+    ],
+    "first_mapping_attempt": {
+      "status": "rejected_by_user_direction_reversed",
+      "tcp_correction_tool_mm": [
+        -2.677260295290716,
+        30.18251084673615,
+        5.5541260606790654
+      ],
+      "attempted_tcp_offset_tool_mm": [
+        1.4726207047092839,
+        20.44354084673615,
+        117.09712606067907
+      ]
+    },
+    "tcp_correction_tool_mm": [
+      2.677260295290716,
+      -30.18251084673615,
+      -5.5541260606790654
+    ],
+    "provisional_refined_tcp_offset_tool_mm": [
+      6.827141295290716,
+      -39.92148084673615,
+      105.98887393932094
+    ],
+    "provisional_refined_length_mm": 113.46354432233927,
+    "visual_target_coordinates_modified": false,
+    "motion_scope": "high-clearance lateral validation only"
+  },
+  "safety": {
+    "previous_table_contact_block_remains_active": true,
+    "automatic_grasp_descent_allowed": false,
+    "high_clearance_validation_only": false,
+    "candidate_use_for_motion_forbidden": true
+  }
+}

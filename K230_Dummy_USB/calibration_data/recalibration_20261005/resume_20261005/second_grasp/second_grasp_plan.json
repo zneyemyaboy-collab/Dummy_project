@@ -1,0 +1,147 @@
+{
+  "time_utc": "2026-10-05T15:26:07.999141+00:00",
+  "source_image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\second_grasp\\clear_observation\\grasp2C_0001.jpg",
+  "source_image_sha256": "1c3c0082b9f9494c52735c63555557c5e3a3a860626eb28174ab8f8272a488f8",
+  "image_joints_deg": [
+    -7.999945,
+    -34.99999,
+    149.9998,
+    0.9999844,
+    12.00002,
+    0.0
+  ],
+  "top_face_corners_px": [
+    [
+      199,
+      93
+    ],
+    [
+      244,
+      93
+    ],
+    [
+      244,
+      137
+    ],
+    [
+      198,
+      138
+    ]
+  ],
+  "top_face_corners_board_mm": [
+    [
+      49.08387951847729,
+      176.20403145397944,
+      -25.00000000000001
+    ],
+    [
+      47.704483766374175,
+      201.81431904156307,
+      -24.999999999999954
+    ],
+    [
+      21.637259864312536,
+      198.32444238513227,
+      -25.00000000000002
+    ],
+    [
+      22.566713642332072,
+      173.25781341993428,
+      -24.999999999999982
+    ]
+  ],
+  "cube_top_center_board_mm": [
+    35.24808419787402,
+    187.40015157515228,
+    -24.999999999999993
+  ],
+  "cube_size_mm": 25,
+  "hover_joints_deg": [
+    -11.481930257858586,
+    11.416685416200911,
+    116.9007131352229,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "grasp_joints_deg": [
+    -11.296039994392242,
+    29.645223443352602,
+    109.81052060089894,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "view_to_hover_preflight": {
+    "component_minima_mm": {
+      "left_finger": 74.65503631765415,
+      "right_finger": 75.325222523333,
+      "gripper_body": 79.56327575875508,
+      "camera": 156.03502274231047
+    },
+    "fingertip_min_clearance_mm": 78.14531911050678,
+    "max_tcp_line_deviation_mm": 10.910451814278597,
+    "first_cube_overlap": null,
+    "nonfinger_cube_overlap": false
+  },
+  "hover_to_grasp_preflight": {
+    "component_minima_mm": {
+      "left_finger": 12.076491441844821,
+      "right_finger": 12.506932790575748,
+      "gripper_body": 26.711778718348377,
+      "camera": 101.63202425038698
+    },
+    "fingertip_min_clearance_mm": 14.593081874896342,
+    "max_tcp_line_deviation_mm": 1.9202603055250054,
+    "first_cube_overlap": [
+      0.706,
+      "left_finger"
+    ],
+    "nonfinger_cube_overlap": false
+  },
+  "collision_profile_evidence_level": "invalidated_after_second_table_contact",
+  "hover_achieved_joints_deg": [
+    -11.48217,
+    11.41631,
+    116.9007,
+    2.742609,
+    9.999422,
+    -0.0703125
+  ],
+  "hover_max_error_deg": 0.0703125,
+  "grasp_achieved_joints_deg": [
+    -11.29613,
+    29.64525,
+    109.8105,
+    2.742188,
+    9.999844,
+    0.028125
+  ],
+  "grasp_max_error_deg": 0.028125,
+  "lift_achieved_joints_deg": [
+    -11.48175,
+    11.41673,
+    116.9007,
+    2.742609,
+    9.999844,
+    -0.0421875
+  ],
+  "lift_max_error_deg": 0.0421875,
+  "gripper_closure": "1300us_pwm_active",
+  "lift_time_utc": "2026-10-05T15:30:31.535078+00:00",
+  "user_confirmed_second_grasp": "已稳定夹起并悬空",
+  "user_confirmed_low_pose": "对齐，约 10–15 mm，未碰板",
+  "final_check_time_utc": "2026-10-05T15:31:22.973615+00:00",
+  "final_joints_deg": [
+    -11.48175,
+    11.41631,
+    116.9007,
+    2.742188,
+    9.999844,
+    0.0
+  ],
+  "final_stationary_max_span_deg": 0.00042099999999978266,
+  "final_controller_state": "READY",
+  "final_gripper_state": "{'pulse_range_us': (700, 2000), 'backend': 'k230_pca9685_ch0', 'initialized': True, 'state': 'pulse=1300us', 'pwm_active': True, 'last_cli_angle_deg': 13.84615, 'angle_range_deg': (0.0, 30.0), 'last_cli_pulse_us': 1300}",
+  "outcome": "second_supervised_grasp_success"
+}

@@ -1,0 +1,117 @@
+{
+  "physical_confirmation": {
+    "high_hover_gap_report": "约125mm，基本对准",
+    "pregrasp_gap_report": "约45mm，对准",
+    "source": "user direct visual/ruler check"
+  },
+  "calibration_model": "pose_dependent_eye_in_hand_candidate.json",
+  "stages": [
+    {
+      "phase": "descent",
+      "preflight": {
+        "phase": "descent",
+        "minimum_board_clearance_mm": 16.136159675240087,
+        "component_minima_mm": {
+          "left_finger": 16.136159675240087,
+          "right_finger": 17.35156546625594,
+          "gripper_body": 22.762904744365642,
+          "camera": 98.78390030644722
+        },
+        "max_tcp_line_deviation_mm": 0.3295618972847321,
+        "finger_cube_intersection_count": 741
+      },
+      "actual_joints_deg": [
+        1.961156,
+        47.33321,
+        82.87257,
+        2.742609,
+        9.999844,
+        0.140625
+      ],
+      "motion_commands_sent": 1
+    },
+    {
+      "phase": "gripper_close",
+      "status": {
+        "pulse_range_us": [
+          700,
+          2000
+        ],
+        "backend": "k230_pca9685_ch0",
+        "initialized": true,
+        "state": "pulse=1700us",
+        "pwm_active": true,
+        "last_cli_angle_deg": 23.07692,
+        "angle_range_deg": [
+          0.0,
+          30.0
+        ],
+        "last_cli_pulse_us": 1700
+      }
+    },
+    {
+      "phase": "lift",
+      "preflight": {
+        "phase": "lift",
+        "minimum_board_clearance_mm": 16.136159675240087,
+        "component_minima_mm": {
+          "left_finger": 16.136159675240087,
+          "right_finger": 17.35156546625594,
+          "gripper_body": 22.762904744365642,
+          "camera": 98.78390030644722
+        },
+        "max_tcp_line_deviation_mm": 1.3527321658300655,
+        "finger_cube_intersection_count": 355
+      },
+      "actual_joints_deg": [
+        1.956938,
+        33.46828,
+        89.00099,
+        2.742609,
+        9.999844,
+        -0.1125
+      ],
+      "motion_commands_sent": 1
+    }
+  ],
+  "grasp_verified": false,
+  "physical_result": {
+    "reported_by": "user onsite",
+    "observation": "黄块未夹起",
+    "interpretation": "grasp attempt failed; cause pending finger/cube contact check"
+  },
+  "failure_diagnosis": {
+    "physical_tip_board_clearance_at_low_mm": "about 15-20",
+    "model_tip_board_clearance_at_low_mm": 16.136159675240087,
+    "cube_relative_to_finger_center": "forward (user onsite)",
+    "gripper_inner_gap_1700us_mm": "about 45-50 (user onsite)",
+    "gripper_inner_gap_1600us_mm": ">35, no cube contact (user onsite)",
+    "first_attempt_cause": "fingers did not contact cube; opening too wide and cube forward of gripper",
+    "cube_lifted": false
+  },
+  "second_attempt_preparation": {
+    "cube_forward_offset_user_estimate_mm": 10,
+    "proposed_target_board_grasp_center_mm": [
+      116.49,
+      108.12,
+      -30.0
+    ],
+    "proposed_target_joints_deg": [
+      1.85565613,
+      50.9159041,
+      78.00305634,
+      2.742609,
+      9.999844,
+      -0.1125
+    ],
+    "direct_path_preflight": {
+      "minimum_finger_clearance_mm_model": 14.25866330854032,
+      "minimum_gripper_body_clearance_mm_model": 19.750475396832954,
+      "first_conservative_cube_overlap_fraction": 0.831
+    },
+    "gripper_gap_1400us_mm": "about 25-30, user onsite, normal action",
+    "gripper_gap_1300us_mm": "about 20-25, user onsite, normal action"
+  },
+  "overall_supervised_grasp_verified": true,
+  "successful_attempt_record": "supervised_grasp_validation_20261005.json"
+}

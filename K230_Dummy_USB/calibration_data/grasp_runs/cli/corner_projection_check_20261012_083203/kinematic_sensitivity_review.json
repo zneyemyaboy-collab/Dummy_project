@@ -1,0 +1,251 @@
+{
+  "status": "diagnostic_only_not_activated",
+  "models": {
+    "joint_offsets": {
+      "converged": true,
+      "scaled_jacobian_condition": 217.75719948309077,
+      "joint2_offset_deg": 3.957176599759263,
+      "joint3_offset_deg": -2.4796811411807163,
+      "arm_length_delta_mm": 0.0,
+      "forearm_length_delta_mm": 0.0,
+      "fit": {
+        "cornerdiag": {
+          "corner_max_mm": 2.6622784358847946,
+          "model_rms_px": 1.991255760192871
+        },
+        "cornerhigh": {
+          "corner_max_mm": 3.382538295990097,
+          "model_rms_px": 2.1736900806427
+        },
+        "cornerhi3": {
+          "corner_max_mm": 1.563486234625568,
+          "model_rms_px": 2.127612352371216
+        },
+        "cornerhi4": {
+          "corner_max_mm": 2.392426363943879,
+          "model_rms_px": 2.1145825386047363
+        },
+        "cornerhi3j500": {
+          "corner_max_mm": 0.9475025156797894,
+          "model_rms_px": 1.1424241065979004
+        },
+        "cornermidj500": {
+          "corner_max_mm": 2.2327394446364766,
+          "model_rms_px": 2.6815812587738037
+        }
+      },
+      "independent": {
+        "cornerreturn": {
+          "corner_max_mm": 2.6686546796680015,
+          "model_rms_px": 2.1946239471435547
+        },
+        "cornerhi2": {
+          "corner_max_mm": 3.8574428197144197,
+          "model_rms_px": 3.232090950012207
+        },
+        "cornerj510": {
+          "corner_max_mm": 3.4586782432229257,
+          "model_rms_px": 2.248368740081787
+        },
+        "cornerj500": {
+          "corner_max_mm": 6.464421165393356,
+          "model_rms_px": 4.239624500274658
+        },
+        "cornerhi3repeat": {
+          "corner_max_mm": 1.5018719082909673,
+          "model_rms_px": 2.2313008308410645
+        }
+      },
+      "leave_one_out": {
+        "cornerdiag": {
+          "corner_max_mm": 4.199059813084257,
+          "model_rms_px": 3.310215473175049
+        },
+        "cornerhigh": {
+          "corner_max_mm": 6.735310071479247,
+          "model_rms_px": 5.587734699249268
+        },
+        "cornerhi3": {
+          "corner_max_mm": 1.9793651701347696,
+          "model_rms_px": 2.6946802139282227
+        },
+        "cornerhi4": {
+          "corner_max_mm": 2.8442845086773505,
+          "model_rms_px": 3.437086582183838
+        },
+        "cornerhi3j500": {
+          "corner_max_mm": 1.7013701316616603,
+          "model_rms_px": 1.7069790363311768
+        },
+        "cornermidj500": {
+          "corner_max_mm": 3.267075020549423,
+          "model_rms_px": 3.8481032848358154
+        }
+      }
+    },
+    "link_lengths": {
+      "converged": true,
+      "scaled_jacobian_condition": 93.92563023706109,
+      "joint2_offset_deg": 0.0,
+      "joint3_offset_deg": 0.0,
+      "arm_length_delta_mm": -5.539032334750754,
+      "forearm_length_delta_mm": -14.406798923409458,
+      "fit": {
+        "cornerdiag": {
+          "corner_max_mm": 2.990706429293558,
+          "model_rms_px": 2.0522711277008057
+        },
+        "cornerhigh": {
+          "corner_max_mm": 2.280555978556844,
+          "model_rms_px": 1.612840175628662
+        },
+        "cornerhi3": {
+          "corner_max_mm": 1.8098006058902427,
+          "model_rms_px": 2.214873790740967
+        },
+        "cornerhi4": {
+          "corner_max_mm": 1.2434263314776686,
+          "model_rms_px": 1.8688273429870605
+        },
+        "cornerhi3j500": {
+          "corner_max_mm": 0.860364564227835,
+          "model_rms_px": 0.8899851441383362
+        },
+        "cornermidj500": {
+          "corner_max_mm": 2.148187700272022,
+          "model_rms_px": 2.55075740814209
+        }
+      },
+      "independent": {
+        "cornerreturn": {
+          "corner_max_mm": 3.0719335020738665,
+          "model_rms_px": 2.120872974395752
+        },
+        "cornerhi2": {
+          "corner_max_mm": 3.453909346894715,
+          "model_rms_px": 2.4725422859191895
+        },
+        "cornerj510": {
+          "corner_max_mm": 2.6465819083154507,
+          "model_rms_px": 1.6733344793319702
+        },
+        "cornerj500": {
+          "corner_max_mm": 4.258463967037061,
+          "model_rms_px": 2.6139354705810547
+        },
+        "cornerhi3repeat": {
+          "corner_max_mm": 1.7335363094292995,
+          "model_rms_px": 2.3089356422424316
+        }
+      },
+      "leave_one_out": {
+        "cornerdiag": {
+          "corner_max_mm": 6.604740476517269,
+          "model_rms_px": 5.346210479736328
+        },
+        "cornerhigh": {
+          "corner_max_mm": 5.5875757029749735,
+          "model_rms_px": 4.16124963760376
+        },
+        "cornerhi3": {
+          "corner_max_mm": 2.3661025399294764,
+          "model_rms_px": 2.9186270236968994
+        },
+        "cornerhi4": {
+          "corner_max_mm": 4.176135290250646,
+          "model_rms_px": 5.632423400878906
+        },
+        "cornerhi3j500": {
+          "corner_max_mm": 1.596129729304652,
+          "model_rms_px": 1.1507824659347534
+        },
+        "cornermidj500": {
+          "corner_max_mm": 2.8667940514647503,
+          "model_rms_px": 3.3930115699768066
+        }
+      }
+    },
+    "joint_and_links": {
+      "converged": true,
+      "scaled_jacobian_condition": 253.13666911182418,
+      "joint2_offset_deg": 2.528012344934636,
+      "joint3_offset_deg": -3.4427945770832724,
+      "arm_length_delta_mm": -4.598129626973339,
+      "forearm_length_delta_mm": -8.309675997998076,
+      "fit": {
+        "cornerdiag": {
+          "corner_max_mm": 2.18066126614659,
+          "model_rms_px": 1.1911273002624512
+        },
+        "cornerhigh": {
+          "corner_max_mm": 2.3033883596762954,
+          "model_rms_px": 1.6948775053024292
+        },
+        "cornerhi3": {
+          "corner_max_mm": 1.5305199587640177,
+          "model_rms_px": 2.0291171073913574
+        },
+        "cornerhi4": {
+          "corner_max_mm": 1.7276987138914928,
+          "model_rms_px": 1.55374014377594
+        },
+        "cornerhi3j500": {
+          "corner_max_mm": 0.7064602184740225,
+          "model_rms_px": 0.8708038926124573
+        },
+        "cornermidj500": {
+          "corner_max_mm": 2.249443944977331,
+          "model_rms_px": 2.731060028076172
+        }
+      },
+      "independent": {
+        "cornerreturn": {
+          "corner_max_mm": 2.226727929077328,
+          "model_rms_px": 1.3592828512191772
+        },
+        "cornerhi2": {
+          "corner_max_mm": 3.6391673735234376,
+          "model_rms_px": 3.080935478210449
+        },
+        "cornerj510": {
+          "corner_max_mm": 2.678452827013565,
+          "model_rms_px": 1.7711697816848755
+        },
+        "cornerj500": {
+          "corner_max_mm": 5.181818579147013,
+          "model_rms_px": 3.071632146835327
+        },
+        "cornerhi3repeat": {
+          "corner_max_mm": 1.5351972140299095,
+          "model_rms_px": 2.1297550201416016
+        }
+      },
+      "leave_one_out": {
+        "cornerdiag": {
+          "corner_max_mm": 6.618964658173771,
+          "model_rms_px": 3.9130327701568604
+        },
+        "cornerhigh": {
+          "corner_max_mm": 5.530620247141993,
+          "model_rms_px": 4.578132629394531
+        },
+        "cornerhi3": {
+          "corner_max_mm": 2.1092567363909778,
+          "model_rms_px": 2.7852258682250977
+        },
+        "cornerhi4": {
+          "corner_max_mm": 3.5221482121228638,
+          "model_rms_px": 3.473717451095581
+        },
+        "cornerhi3j500": {
+          "corner_max_mm": 1.62923558752383,
+          "model_rms_px": 1.1529467105865479
+        },
+        "cornermidj500": {
+          "corner_max_mm": 3.2778615317209643,
+          "model_rms_px": 4.04455041885376
+        }
+      }
+    }
+  }
+}

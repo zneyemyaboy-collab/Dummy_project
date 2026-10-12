@@ -1,0 +1,171 @@
+{
+  "schema_version": 1,
+  "status": "rejected",
+  "rejection_reason": "四个角点的机器人空间距离与标定板几何尺寸严重不符；fit RMS 约 111.35 mm，不得用于求解",
+  "length_unit": "mm",
+  "board_coordinate_system": "origin=marker0 top-left; +X right; +Y down; +Z out of board",
+  "tool_tip_offset_tool_mm": [
+    0.0,
+    0.0,
+    96.0
+  ],
+  "collection_rule": "approach every point from the same board-normal direction; do not move camera or AprilTag board",
+  "samples": [
+    {
+      "name": "fit_marker0_tl",
+      "role": "fit",
+      "board_point_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joints_deg": [
+        -6.983297,
+        23.32907,
+        118.7166,
+        3.211031,
+        15.71569,
+        -1.153125
+      ],
+      "recorded_at": "2026-09-28T20:46:25.866714+00:00",
+      "source": "K230 COM11 dc.joint_angles(refresh=True)"
+    },
+    {
+      "name": "fit_marker4_tr",
+      "role": "fit",
+      "board_point_mm": [
+        182.0,
+        0.0,
+        0.0
+      ],
+      "joints_deg": [
+        -10.75795,
+        71.68159,
+        47.7076,
+        8.798625,
+        18.90816,
+        -4.000781
+      ],
+      "recorded_at": "2026-09-28T20:57:44.436002+00:00",
+      "source": "K230 COM11 dc.joint_angles(refresh=True)"
+    },
+    {
+      "name": "fit_marker25_bl",
+      "role": "fit",
+      "board_point_mm": [
+        0.0,
+        220.0,
+        0.0
+      ],
+      "joints_deg": [
+        18.98311,
+        32.66292,
+        101.4318,
+        8.840813,
+        25.76039,
+        -2.397656
+      ],
+      "recorded_at": "2026-09-28T21:01:03.078425+00:00",
+      "source": "K230 COM11 dc.joint_angles(refresh=True)"
+    },
+    {
+      "name": "fit_marker29_br",
+      "role": "fit",
+      "board_point_mm": [
+        182.0,
+        220.0,
+        0.0
+      ],
+      "joints_deg": [
+        -9.815063,
+        29.03958,
+        104.0304,
+        8.837859,
+        31.42716,
+        -100.6805
+      ],
+      "recorded_at": "2026-09-28T21:04:14.822076+00:00",
+      "source": "K230 COM11 dc.joint_angles(refresh=True)"
+    },
+    {
+      "name": "fit_marker12_tl",
+      "role": "fit",
+      "board_point_mm": [
+        76.0,
+        76.0,
+        0.0
+      ],
+      "joints_deg": null
+    },
+    {
+      "name": "fit_marker17_br",
+      "role": "fit",
+      "board_point_mm": [
+        106.0,
+        144.0,
+        0.0
+      ],
+      "joints_deg": null
+    },
+    {
+      "name": "check_marker2_tl",
+      "role": "check",
+      "board_point_mm": [
+        76.0,
+        0.0,
+        0.0
+      ],
+      "joints_deg": null
+    },
+    {
+      "name": "check_marker10_tl",
+      "role": "check",
+      "board_point_mm": [
+        0.0,
+        76.0,
+        0.0
+      ],
+      "joints_deg": null
+    },
+    {
+      "name": "check_marker14_tr",
+      "role": "check",
+      "board_point_mm": [
+        182.0,
+        76.0,
+        0.0
+      ],
+      "joints_deg": null
+    },
+    {
+      "name": "check_marker20_bl",
+      "role": "check",
+      "board_point_mm": [
+        0.0,
+        182.0,
+        0.0
+      ],
+      "joints_deg": null
+    },
+    {
+      "name": "check_marker24_br",
+      "role": "check",
+      "board_point_mm": [
+        182.0,
+        182.0,
+        0.0
+      ],
+      "joints_deg": null
+    },
+    {
+      "name": "check_marker27_tl",
+      "role": "check",
+      "board_point_mm": [
+        76.0,
+        190.0,
+        0.0
+      ],
+      "joints_deg": null
+    }
+  ]
+}

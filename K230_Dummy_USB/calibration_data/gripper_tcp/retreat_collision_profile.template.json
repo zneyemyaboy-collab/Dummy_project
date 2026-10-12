@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "note": "这是未实测模板，不是现场安全证明。照片不能自动推算可靠毫米间隙；所有坐标以固件TCP或J6前腕部为参考，所有半尺寸为毫米。禁止把未知数据直接改成已确认。",
+  "measured": false,
+  "measurement_source": null,
+  "workspace_clear_confirmed": false,
+  "arm_and_self_collision_reviewed": false,
+  "cube_stationary_confirmed": false,
+  "cube_bounds_board_mm": [78.5, 40.5, -25.0, 103.5, 65.5, 0.0],
+  "clearance_margin_mm": 1.0,
+  "geometry_uncertainty_mm": null,
+  "components": [
+    {"name": "left_finger", "frame": "tcp", "center_mm": null, "half_size_mm": null},
+    {"name": "right_finger", "frame": "tcp", "center_mm": null, "half_size_mm": null},
+    {"name": "gripper_body", "frame": "tcp", "center_mm": null, "half_size_mm": null},
+    {"name": "camera", "frame": "wrist_before_j6", "center_mm": null, "half_size_mm": null}
+  ]
+}

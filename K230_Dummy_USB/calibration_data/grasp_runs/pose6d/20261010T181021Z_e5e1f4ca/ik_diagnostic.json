@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "mode": "pose6d_xyz_ik_diagnostic_only",
+  "source_report": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\20261010T181021Z_e5e1f4ca\\board_preview.json",
+  "source_sha256": "67aa14e40fca1741edfe0d1afdae27e17eae57e900bdd82cebd905e389535b43",
+  "execution_allowed": false,
+  "actuation_enabled": false,
+  "orientation_accepted": false,
+  "collision_accepted": false,
+  "points": {
+    "grasp_center": {
+      "xyz_position_ik_found": true,
+      "position_error_mm": 8.961803878715e-14,
+      "reference_seed_travel_norm_deg": 13.731094858452371
+    },
+    "pregrasp": {
+      "xyz_position_ik_found": true,
+      "position_error_mm": 1.2710652443581576e-13,
+      "reference_seed_travel_norm_deg": 16.486176779374023
+    }
+  },
+  "block_reasons": [
+    "使用的是失效 TCP 的假设长度，不能形成运动目标",
+    "当前关节反馈超出软件限位",
+    "仅测试既有固定腕姿的 XYZ 可达性，未实现 6D 闭合轴映射",
+    "未检查当前姿态到预抓取、下降及抬升的完整碰撞路径",
+    "纸面到基座的绝对精度未完成独立实物验收"
+  ],
+  "tcp_assumption_mm": [
+    0.0,
+    0.0,
+    125.0
+  ],
+  "tcp_status": "blocked_after_second_table_contact",
+  "current_joint_out_of_range": [
+    2,
+    3
+  ],
+  "fixed_wrist_assumption_deg": [
+    2.742609,
+    10.0,
+    0.0
+  ]
+}

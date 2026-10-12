@@ -1,0 +1,104 @@
+{
+  "index": 4,
+  "role": "fit",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0004.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0004.json",
+  "motion": {
+    "start_joints_deg": [
+      -4.362047,
+      21.63989,
+      56.12076,
+      -11.17083,
+      64.54266,
+      0.0
+    ],
+    "target_joints_deg": [
+      -1.556,
+      21.937,
+      57.039,
+      5.245,
+      63.075,
+      0.0
+    ],
+    "segments": 6,
+    "waypoints": [
+      [
+        -3.8943725,
+        21.689408333333333,
+        56.273799999999994,
+        -8.434858333333334,
+        64.29805,
+        0.0
+      ],
+      [
+        -3.426698,
+        21.738926666666668,
+        56.42684,
+        -5.6988866666666675,
+        64.05344,
+        0.0
+      ],
+      [
+        -2.9590235,
+        21.788445000000003,
+        56.57988,
+        -2.9629150000000006,
+        63.80883,
+        0.0
+      ],
+      [
+        -2.491349,
+        21.837963333333335,
+        56.73292,
+        -0.2269433333333346,
+        63.56422,
+        0.0
+      ],
+      [
+        -2.0236745,
+        21.887481666666666,
+        56.88596,
+        2.509028333333333,
+        63.319610000000004,
+        0.0
+      ],
+      [
+        -1.556,
+        21.937,
+        57.039,
+        5.245,
+        63.075,
+        0.0
+      ]
+    ],
+    "max_total_joint_delta_deg": 16.41583,
+    "max_segment_joint_delta_deg": 2.735971666666668,
+    "minimum_predicted_board_clearance_mm": 152.02293318917083,
+    "predicted_target_tip_board_mm": [
+      45.660327465443956,
+      112.83338639589746,
+      -152.4613012196946
+    ],
+    "achieved_joints_deg": [
+      -1.555734,
+      21.93746,
+      57.03933,
+      5.245031,
+      63.07481,
+      -0.253125
+    ],
+    "max_final_tracking_error_deg": 0.253125
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 10,
+    "blur_score": 1590.9160239427083,
+    "coverage": 0.5967708230018616,
+    "usable": true
+  },
+  "temporary_fingertip_clearance_mm": 164.05037074152546,
+  "joint_drift_deg": 0.04921880000000001,
+  "camera_mount_joint_drift_deg": 0.00043000000000148475,
+  "capture_accepted": true
+}

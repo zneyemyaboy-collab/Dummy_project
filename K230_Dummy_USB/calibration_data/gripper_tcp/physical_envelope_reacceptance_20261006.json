@@ -1,0 +1,40 @@
+{
+  "schema_version": 1,
+  "date_local": "2026-10-06",
+  "status": "scoped_descent_physically_verified_full_envelope_pending",
+  "scope": "empty-board, gripper-open replay of the 2026-10-05 second successful grasp hover-to-low joint line only",
+  "board_transform": "calibration_data/results/board_in_base_vision_active.json",
+  "tool_profile_under_review": "calibration_data/gripper_tcp/first_grasp_conservative_profile.json",
+  "tool_profile_remains_invalidated": true,
+  "automatic_grasp_remains_blocked": true,
+  "measured_path": {
+    "joint_start_deg": [-11.481930257858586, 11.416685416200911, 116.9007131352229, 2.742609, 10.0, 0.0],
+    "joint_low_deg": [-11.296039994392242, 29.645223443352602, 109.81052060089894, 2.742609, 10.0, 0.0],
+    "gripper_pulse_us": 2000,
+    "obstacles_removed_by_user": true,
+    "samples": [
+      {"fraction": 0.0, "predicted_left_mm": 74.66, "predicted_right_mm": 75.33, "measured_left_mm": 72.0, "measured_right_mm": 72.0},
+      {"fraction": 0.5, "predicted_left_mm": 43.94, "predicted_right_mm": 44.50, "measured_left_mm": 48.0, "measured_right_mm": 48.0},
+      {"fraction": 0.8, "predicted_left_mm": 24.93, "predicted_right_mm": 25.41, "measured_left_mm": 28.0, "measured_right_mm": 29.0},
+      {"fraction": 1.0, "predicted_left_mm": 12.08, "predicted_right_mm": 12.51, "measured_left_mm": 17.0, "measured_right_mm": 17.0}
+    ],
+    "user_reported_lowest_component": "fingertips",
+    "user_reported_any_board_contact": false,
+    "motion_commands_to_sample_and_retract": 4,
+    "retracted_to_hover": true,
+    "motion_authorization_after": false
+  },
+  "prior_contact_replay": {
+    "contact_joint_pose_deg": [0.5063906, 51.68316, 83.86158, 2.739094, 9.370546, -7.832813],
+    "superseded_board_predicted_finger_gap_mm": {"left": 22.27, "right": 20.86},
+    "current_board_predicted_finger_gap_mm": {"left": -11.55, "right": -13.06},
+    "current_board_would_reject_pose": true,
+    "interpretation": "The superseded board transform can explain the prior false-negative table contact; this is an inference, not a unique diagnosis of the physical tool geometry."
+  },
+  "pending": [
+    "measure gripper-body reach from the mounting face",
+    "measure camera and bracket forward reach and lateral extent",
+    "tie the physical mounting face to the firmware TCP origin or conservatively bound the difference",
+    "verify any wider autonomous grasp orientation and board region before declaring a global envelope"
+  ]
+}

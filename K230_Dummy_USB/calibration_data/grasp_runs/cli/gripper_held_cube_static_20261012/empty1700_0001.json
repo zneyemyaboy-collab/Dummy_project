@@ -1,0 +1,36 @@
+{
+  "capture_uptime_ms": 5604825,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "joints_deg": [
+    0.0,
+    -74.99978999999999,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "joints_before": [
+    0.0,
+    -74.99958,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "joints_after": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "gripper_pulse_us": 1700,
+  "capture_purpose": "empty-air gripper midpoint observation; no cube held"
+}

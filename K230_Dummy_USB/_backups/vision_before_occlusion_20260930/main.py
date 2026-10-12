@@ -1,0 +1,321 @@
+# ============================================================
+# K230 五色实体方块视觉主程序
+#
+# config.CALIBRATION_MODE = False：运行实时识别
+# config.CALIBRATION_MODE = True ：进入中心 ROI 阈值标定
+# ============================================================
+
+import gc
+import os
+import time
+
+import config
+from color_detect import ColorDetector
+from color_detect import get_detections
+from vision_pipeline import ticks_ms
+
+
+_runtime_status = {
+    "state": "STOPPED",
+    "frames": 0,
+    "fps": 0.0,
+    "detections": 0,
+    "target": None,
+    "last_error": None,
+    "actuation_enabled": False,
+    "stable_state": "SEARCH",
+    "diagnostics": {},
+}
+_active_bridge = None
+
+
+def set_target_color(color):
+    """运行时仅选择视觉目标颜色；ANY用None，不重新初始化相机。"""
+    from vision_bridge import normalize_target_color
+    color = normalize_target_color(color)
+    config.INTEGRATION_TARGET_COLOR = color
+    if _active_bridge is not None:
+        _active_bridge.set_target_color(color)
+    _set_runtime(target=None)
+    return color
+
+
+def _copy_value(value):
+    if isinstance(value, dict):
+        result = {}
+        for key in value:
+            result[key] = _copy_value(value[key])
+        return result
+    if isinstance(value, list):
+        return [_copy_value(item) for item in value]
+    if isinstance(value, tuple):
+        return tuple(_copy_value(item) for item in value)
+    return value
+
+
+def get_runtime_status():
+    """Return a thread-safe-enough shallow snapshot for vision_service."""
+    snapshot = _runtime_status  # 绑定一次，防止循环中跨帧读取新旧字段。
+    result = {}
+    for key in snapshot:
+        result[key] = _copy_value(snapshot[key])
+    now = ticks_ms()
+    target = result.get("target")
+    if target is not None:
+        stamp = target.get("last_observed_timestamp_ms")
+        if stamp is not None:
+            from vision_pipeline import ticks_diff
+            age = max(0, ticks_diff(now, stamp))
+            target["observation_age_ms"] = age
+            if age > config.TRACK_STALE_MAX_MS:
+                result["target"] = None
+        geometry = target.get("geometry")
+        if geometry is not None:
+            from vision_pipeline import ticks_diff
+            joint_age = max(0, ticks_diff(now, geometry["joint_timestamp_ms"]))
+            geometry["joint_age_ms"] = joint_age
+            if joint_age > config.VISION_MAX_GEOMETRY_JOINT_AGE_MS:
+                target["planning_ready"] = False
+                geometry["pose_quality_valid"] = False
+    result["target_fresh"] = result.get("target") is not None and result["state"] == "RUNNING"
+    return result
+
+
+def _set_runtime(**values):
+    global _runtime_status
+    snapshot = dict(_runtime_status)
+    snapshot.update(values)
+    # Vision remains observe-only until calibrated grasp is implemented.
+    snapshot["actuation_enabled"] = False
+    _runtime_status = snapshot
+
+
+def _start_dummy_bridge():
+    """Reuse the verified USB controller without sending a control command."""
+    try:
+        import dummy_controller
+        from vision_bridge import VisionBridge
+        from vision_geometry import VisionGeometry
+
+        dummy_controller.start()
+        controller = dummy_controller.get_controller()
+
+        def read_current_joints():
+            # 只走 RISK_READ 高层接口；不会解锁或发送运动请求。
+            return controller.robot_api().joint_angles(True, 30)
+
+        bridge = VisionBridge(
+            controller=controller,
+            logger=controller.logger,
+            target_color=config.INTEGRATION_TARGET_COLOR,
+            image_center=(config.PROC_W // 2, config.PROC_H // 2),
+            geometry=VisionGeometry(
+                surface_height_mm=config.VISION_OBJECT_SURFACE_HEIGHT_MM),
+            joint_provider=read_current_joints,
+            geometry_interval_ms=config.VISION_JOINT_SAMPLE_INTERVAL_MS,
+            max_joint_age_ms=config.VISION_MAX_GEOMETRY_JOINT_AGE_MS,
+            arm_static_tolerance_deg=config.VISION_ARM_STATIC_TOLERANCE_DEG,
+        )
+        controller.logger.info(
+            "VISION", "视觉桥已就绪 目标颜色=%s 坐标=Eye-in-Hand只读" %
+            (config.INTEGRATION_TARGET_COLOR or "ANY"))
+        return bridge
+    except Exception as error:
+        print("[VISION][WARN] Dummy 桥接不可用：%s" % repr(error))
+        return None
+
+
+def _print_debug(detector, detections, fps_value):
+    print("[VISION] 帧率=%.1f 原始候选=%d 过滤后=%d 稳定目标=%d" % (
+        fps_value,
+        detector.raw_candidate_count,
+        detector.filtered_candidate_count,
+        len(detections),
+    ))
+    print("  状态/过滤/耗时=%s" % str(detector.diagnostics()))
+
+    for item in detections:
+        print("  颜色=%s#%d 来源=%s 框=(%d,%d,%d,%d) 中心=(%d,%d) "
+              "像素=%d 填充率=%.2f LAB=%s 置信度=%.2f" % (
+                  item["color"], item["track_id"],
+                  item["source"],
+                  item["x"], item["y"], item["w"], item["h"],
+                  item["cx"], item["cy"], item["area"],
+                  item["fill_ratio"], str(item["lab"]),
+                  item["confidence"],
+              ))
+
+
+class VisionSession:
+    """在调用线程初始化硬件，随后在视觉工作线程运行识别循环。"""
+
+    def __init__(self):
+        self.detector = None
+        self.gripper_controller = None
+        self.bridge = None
+        self.prepared = False
+        self.closed = False
+        self._last_heap_free_bytes = None
+
+    def prepare(self):
+        """在调用线程完成 Sensor/Display/Media 初始化和曝光预热。"""
+        global _active_bridge
+        if self.prepared:
+            return self
+        _set_runtime(state="STARTING", frames=0, fps=0.0,
+                     detections=0, target=None, last_error=None)
+        try:
+            os.exitpoint(os.EXITPOINT_ENABLE)
+            self.bridge = _start_dummy_bridge()
+            _active_bridge = self.bridge
+
+            if config.GRIPPER_ENABLED and config.GRIPPER_OPEN_ON_START:
+                try:
+                    import gripper
+                    self.gripper_controller = gripper
+                    print("[GRIPPER] 正在初始化 PCA9685...")
+                    open_us = gripper.open()
+                    print("[GRIPPER] 已张开，脉宽=%dus，保持中" % open_us)
+                except Exception as error:
+                    print("[GRIPPER] 初始化或张开失败：%s" % error)
+                    if config.GRIPPER_REQUIRED:
+                        raise
+                    self.gripper_controller = None
+
+            print("[VISION] 正在调用线程初始化摄像头...")
+            self.detector = ColorDetector()
+            print("[VISION] 正在进行自动曝光预热，帧数=%d..." %
+                  config.WARMUP_FRAMES)
+            self.detector.warmup()
+            print("[VISION] 视觉硬件就绪，准备启动后台识别循环")
+            self.prepared = True
+            return self
+        except BaseException as error:
+            _set_runtime(
+                state="FAULT",
+                last_error="%s: %s" %
+                (type(error).__name__, str(error)))
+            self.close(fault=True)
+            raise
+
+    def close(self, fault=False):
+        global _active_bridge
+        if self.closed:
+            return
+        self.closed = True
+        if self.bridge is not None:
+            self.bridge.stopped()
+            if _active_bridge is self.bridge:
+                _active_bridge = None
+        if self.detector is not None:
+            self.detector.deinit()
+            self.detector = None
+        if self.gripper_controller is not None:
+            # 程序运行期间一直保持张开；仅在停止/异常退出时关闭 PWM。
+            self.gripper_controller.deinit()
+            self.gripper_controller = None
+            print("[GRIPPER] PWM 输出已关闭")
+        os.exitpoint(os.EXITPOINT_ENABLE_SLEEP)
+        time.sleep_ms(100)
+        if not fault:
+            _set_runtime(state="STOPPED", detections=0, target=None,
+                         stable_state="SEARCH", diagnostics={})
+
+    def run(self, stop_requested=None, ready_callback=None,
+            raise_errors=False):
+        """运行识别循环；prepare() 必须已在调用线程成功执行。"""
+        fault = None
+        frame = 0
+        try:
+            if not self.prepared:
+                raise RuntimeError("视觉硬件尚未在主线程准备")
+            _set_runtime(state="RUNNING")
+            if ready_callback is not None:
+                ready_callback()
+            print("[VISION] 视觉就绪：RED红 / BLUE蓝 / SKIN肉色 / YELLOW黄 / GREEN绿")
+            fps = time.clock()
+
+            while True:
+                if stop_requested is not None and stop_requested():
+                    print("[VISION] 收到后台停止请求")
+                    break
+                os.exitpoint()
+                fps.tick()
+
+                img = self.detector.snapshot()
+                frame_timestamp_ms = ticks_ms()
+                detections = self.detector.detect(img, frame_timestamp_ms)
+                diagnostics = self.detector.diagnostics()
+                self.detector.show(
+                    self.detector.draw(detections, fps.fps()))
+                img = None
+
+                if self.bridge is not None:
+                    target = self.bridge.update(detections, fps.fps(), diagnostics)
+                else:
+                    target = None
+
+                frame += 1
+                if frame % config.GC_EVERY == 0:
+                    gc.collect()
+                    mem_free = getattr(gc, "mem_free", None)
+                    if mem_free is not None:
+                        self._last_heap_free_bytes = mem_free()
+                diagnostics["heap_free_bytes"] = self._last_heap_free_bytes
+                _set_runtime(
+                    frames=frame,
+                    fps=float(fps.fps()),
+                    detections=len(detections),
+                    target=_copy_value(target),
+                    stable_state=diagnostics["stable_state"],
+                    diagnostics=diagnostics,
+                )
+                if (config.DEBUG and
+                        frame % config.SUMMARY_EVERY == 0):
+                    _print_debug(
+                        self.detector, detections, fps.fps())
+
+        except KeyboardInterrupt:
+            print("[VISION] 用户停止")
+        except BaseException as error:
+            fault = error
+            _set_runtime(
+                state="FAULT",
+                last_error="%s: %s" %
+                (type(error).__name__, str(error)))
+            import sys
+            print("[VISION] 致命错误：")
+            sys.print_exception(error)
+        finally:
+            self.close(fault=fault is not None)
+
+        if fault is not None and raise_errors:
+            raise fault
+
+
+def prepare_vision():
+    """由 vision_service.start() 在调用线程同步完成。"""
+    return VisionSession().prepare()
+
+
+def vision_main(stop_requested=None, ready_callback=None,
+                raise_errors=False):
+    session = prepare_vision()
+    return session.run(
+        stop_requested=stop_requested,
+        ready_callback=ready_callback,
+        raise_errors=raise_errors)
+
+
+def main():
+    if config.CALIBRATION_MODE:
+        print("[VISION] 标定模式：%s" %
+              config.CALIBRATION_COLOR)
+        from color_threshold_calib import main as calibration_main
+        calibration_main()
+    else:
+        vision_main()
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,7 @@
+{"duration_s": 30, "lines": 6, "vision_summaries": 3, "heartbeats": 3, "verbose_diagnostics": 0, "errors": 0}
+[00:06:04.767][STATUS][OK] K230运行 | Dummy在线 | READY(就绪) | ACK正常 | RGB未知 | 模式未知 | 计数102/102/0
+[00:06:09.957][VISION][INFO] FPS=10.6 目标=GREEN#2/OCCLUDED(仅视觉) Dummy=READY actuation=disabled
+[00:06:14.873][STATUS][OK] K230运行 | Dummy在线 | READY(就绪) | ACK正常 | RGB未知 | 模式未知 | 计数104/104/0
+[00:06:20.047][VISION][INFO] FPS=10.7 目标=GREEN#2/OCCLUDED(仅视觉) Dummy=READY actuation=disabled
+[00:06:24.925][STATUS][OK] K230运行 | Dummy在线 | READY(就绪) | ACK正常 | RGB未知 | 模式未知 | 计数106/106/0
+[00:06:30.078][VISION][INFO] FPS=10.8 目标=GREEN#2/OCCLUDED(仅视觉) Dummy=READY actuation=disabled

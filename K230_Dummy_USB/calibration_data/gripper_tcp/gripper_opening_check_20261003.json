@@ -1,0 +1,164 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-03",
+  "recorded_at_utc": "2026-10-03 14:06:59 UTC",
+  "user_authorization": [
+    "先让夹爪张开，0°还不是最大",
+    "当前张开角度还不是最大"
+  ],
+  "controller": "K230_local_PCA9685",
+  "actions": [
+    {
+      "authorization": {
+        "maintenance_armed": false,
+        "motion_armed": false
+      },
+      "pwm_on": 0,
+      "all_output_off": false,
+      "before_joints": [
+        8.583328,
+        53.43886,
+        48.90079,
+        2.751609,
+        45.86822,
+        1.167187
+      ],
+      "arm_motion_commands_sent": false,
+      "failures": 0,
+      "pwm_readback_matches": true,
+      "after_joints": [
+        8.583328,
+        53.43886,
+        48.90079,
+        2.751609,
+        45.86864,
+        1.167187
+      ],
+      "physical_opening_confirmed": false,
+      "gripper_command": "open",
+      "channel_output_off": false,
+      "max_joint_change_deg": 0.000415802,
+      "pwm_off": 307,
+      "pulse_us": 1500,
+      "controller": "K230_PCA9685",
+      "command_angle_deg": 90,
+      "software_state": "open",
+      "channel": 0,
+      "robot_enable_changed": false
+    },
+    {
+      "config_open_limit_changed": false,
+      "failures": 0,
+      "target_pulse_us": 1550,
+      "action": "small_opening_extension",
+      "pwm_after": 317,
+      "step_us": 10,
+      "software_state": "pulse=1550us",
+      "robot_enable_changed": false,
+      "pwm_before": 307,
+      "pwm_matches": true,
+      "start_pulse_us": 1500,
+      "end_joints": [
+        8.58375,
+        53.43886,
+        48.90121,
+        2.751609,
+        45.86864,
+        1.146094
+      ],
+      "max_joint_drift_deg": 0.02109373,
+      "start_joints": [
+        8.583328,
+        53.43886,
+        48.90121,
+        2.751609,
+        45.86864,
+        1.167187
+      ],
+      "arm_motion_commands_sent": false,
+      "mechanical_maximum_confirmed": false,
+      "authorization": {
+        "maintenance_armed": false,
+        "motion_armed": false
+      }
+    }
+  ],
+  "last_command_pulse_us": 1550,
+  "mechanical_maximum_confirmed": false,
+  "operator_confirmation_pending": true,
+  "persistent_open_configuration_changed": false,
+  "robot_joint_motion_commands_sent": false,
+  "robot_enable_changed": false,
+  "automatic_grasp_execution_allowed": false,
+  "offline_program_kept_disabled": true,
+  "vision_sample_after_1500us_before_1550us": {
+    "objects": [
+      {
+        "visible_center_y": 219,
+        "occlusion_reason": "roi_truncated",
+        "roi_truncated_sides": [
+          "bottom"
+        ],
+        "track_id": 20,
+        "color": "YELLOW",
+        "is_partial": true,
+        "center_y": 219,
+        "fresh": false,
+        "center_is_estimated": true,
+        "visible_bounding_box": [
+          120,
+          190,
+          27,
+          50
+        ],
+        "stable_state": "OCCLUDED",
+        "observation_age_ms": 279,
+        "confidence": 0.9429959,
+        "eligible_for_selection": false,
+        "planning_ready": false,
+        "bounding_box": [
+          120,
+          190,
+          27,
+          50
+        ],
+        "full_observation_age_ms": null,
+        "visible_center_x": 135,
+        "center_x": 135,
+        "grasp_ready": null
+      }
+    ],
+    "runtime": {
+      "stable_state": "OCCLUDED",
+      "actuation_enabled": false,
+      "observation_fresh": false,
+      "frames": 69657,
+      "target": null,
+      "last_error": null,
+      "state": "RUNNING",
+      "target_fresh": false,
+      "fps": 14.2202,
+      "detections": 1,
+      "observation_target": null,
+      "diagnostics": {
+        "statistics_calls": 3,
+        "occluded_tracks": 1,
+        "text_overlay": "bitmap",
+        "rejections": {
+          "roi_truncated": 4,
+          "area_large": 1
+        },
+        "raw_candidates": 5,
+        "partial_rescues": {
+          "roi_truncated": 1
+        },
+        "bottom_edge_tracks": 1,
+        "filtered_candidates": 1,
+        "partial_candidates": 1,
+        "heap_free_bytes": 3712864
+      }
+    }
+  },
+  "vision_after_1550us_resampled": false,
+  "next_action": "等待操作者确认1550us开口是否足够、是否接近机械挡块或出现持续嗡鸣；未确认前不继续增大、不修改持久张开参数。保持高位观察和自动抓取禁用。"
+}

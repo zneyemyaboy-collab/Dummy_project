@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T20:02:18.562088+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "接近悬停位",
+  "error": "GraspPreflightError: 接近悬停位：J3 从 180.000° 到 52.679°，单次变化 127.321° 超过 110.0°",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 0
+}

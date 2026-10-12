@@ -1,0 +1,36 @@
+{
+  "capture_uptime_ms": 5513967,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "joints_deg": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    -0.010546875
+  ],
+  "joints_before": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    -0.02109375
+  ],
+  "joints_after": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "gripper_pulse_us": 2000,
+  "capture_purpose": "verify hands and cube are outside gripper before authorized empty closing"
+}

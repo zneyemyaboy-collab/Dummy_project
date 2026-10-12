@@ -1,0 +1,186 @@
+[
+  {
+    "method": 1,
+    "result": {
+      "rms_px": 0.9020935723928992,
+      "camera_matrix": [
+        [
+          507.4806070744251,
+          0.0,
+          202.05048446175758
+        ],
+        [
+          0.0,
+          540.027704044088,
+          119.77111394865747
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist_coeffs": [
+        0.11751779030280651,
+        -0.3406022752041025,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_view": [
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0001.jpg",
+          "markers": 7,
+          "points": 28,
+          "rms_px": 1.1698544694591033
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0002.jpg",
+          "markers": 6,
+          "points": 24,
+          "rms_px": 0.380993609125749
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0004.jpg",
+          "markers": 10,
+          "points": 40,
+          "rms_px": 0.9059427661354513
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0005.jpg",
+          "markers": 7,
+          "points": 28,
+          "rms_px": 0.3393100406236487
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0006.jpg",
+          "markers": 9,
+          "points": 36,
+          "rms_px": 0.85513989123954
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0008.jpg",
+          "markers": 6,
+          "points": 24,
+          "rms_px": 0.2944147031174035
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0009.jpg",
+          "markers": 9,
+          "points": 36,
+          "rms_px": 1.3398570513273564
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0014.jpg",
+          "markers": 7,
+          "points": 28,
+          "rms_px": 0.30213138455757854
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0015.jpg",
+          "markers": 6,
+          "points": 24,
+          "rms_px": 1.3856267793649992
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0016.jpg",
+          "markers": 10,
+          "points": 40,
+          "rms_px": 0.8819999669003643
+        }
+      ],
+      "valid_frames": 10,
+      "image_width": 400,
+      "image_height": 240
+    }
+  },
+  {
+    "method": 3,
+    "result": {
+      "rms_px": 0.5224940466932935,
+      "camera_matrix": [
+        [
+          504.311102010014,
+          0.0,
+          199.94249557501837
+        ],
+        [
+          0.0,
+          537.6046663393545,
+          120.43488589568425
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "dist_coeffs": [
+        0.11952804460313746,
+        -0.27570713985593037,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "per_view": [
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0001.jpg",
+          "markers": 7,
+          "points": 28,
+          "rms_px": 0.7378797700971079
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0002.jpg",
+          "markers": 6,
+          "points": 24,
+          "rms_px": 0.14644778112455922
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0004.jpg",
+          "markers": 9,
+          "points": 36,
+          "rms_px": 0.5570036390397999
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0005.jpg",
+          "markers": 7,
+          "points": 28,
+          "rms_px": 0.24697634451734082
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0006.jpg",
+          "markers": 9,
+          "points": 36,
+          "rms_px": 0.5534530658137642
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0008.jpg",
+          "markers": 6,
+          "points": 24,
+          "rms_px": 0.16719465084469948
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0009.jpg",
+          "markers": 8,
+          "points": 32,
+          "rms_px": 0.5824328067810273
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0014.jpg",
+          "markers": 8,
+          "points": 32,
+          "rms_px": 0.6138120650163761
+        },
+        {
+          "file": "calibration_data\\recalibration_20261005\\resume_20261005\\intrinsic_fit_frames\\batchR5_0016.jpg",
+          "markers": 10,
+          "points": 40,
+          "rms_px": 0.5743107884143146
+        }
+      ],
+      "valid_frames": 9,
+      "image_width": 400,
+      "image_height": 240
+    }
+  }
+]

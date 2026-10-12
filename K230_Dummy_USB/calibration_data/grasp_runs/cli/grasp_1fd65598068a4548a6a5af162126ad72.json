@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T19:12:02.886762+00:00",
+  "color": "BLUE",
+  "mode": "operator_override_unverified",
+  "requested_place_board_xy_mm": [
+    12.5,
+    12.5
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "相机搜索目标",
+  "error": "GraspPreflightError: 其他物块被遮挡或定位不可靠，无法检查扫碰",
+  "motion_commands_sent": 0
+}

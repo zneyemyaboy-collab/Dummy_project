@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T16:32:04.913085+00:00",
+  "color": "YELLOW",
+  "mode": "preview",
+  "status": "aborted",
+  "error": "GraspPreflightError: 关节反馈超限：J2=-75.000° < 下限 -73.000°；六轴角度=[0.000, -75.000, 180.000, 0.000, 0.000, -0.113]°",
+  "motion_commands_sent": 0
+}

@@ -1,0 +1,597 @@
+{
+  "schema_version": 1,
+  "mode": "front_camera_observation_proposal",
+  "execution_allowed": false,
+  "actuation_enabled": false,
+  "active_observation_route_changed": false,
+  "color": "YELLOW",
+  "front_core_board_xy_mm": [
+    [
+      60.0,
+      90.0
+    ],
+    [
+      60.0,
+      110.0
+    ],
+    [
+      60.0,
+      130.0
+    ],
+    [
+      60.0,
+      150.0
+    ],
+    [
+      80.0,
+      90.0
+    ],
+    [
+      80.0,
+      110.0
+    ],
+    [
+      80.0,
+      130.0
+    ],
+    [
+      80.0,
+      150.0
+    ],
+    [
+      100.0,
+      90.0
+    ],
+    [
+      100.0,
+      110.0
+    ],
+    [
+      100.0,
+      130.0
+    ],
+    [
+      100.0,
+      150.0
+    ],
+    [
+      120.0,
+      90.0
+    ],
+    [
+      120.0,
+      110.0
+    ],
+    [
+      120.0,
+      130.0
+    ],
+    [
+      120.0,
+      150.0
+    ]
+  ],
+  "front_wide_board_xy_mm": [
+    [
+      40.0,
+      70.0
+    ],
+    [
+      40.0,
+      90.0
+    ],
+    [
+      40.0,
+      110.0
+    ],
+    [
+      40.0,
+      130.0
+    ],
+    [
+      40.0,
+      150.0
+    ],
+    [
+      40.0,
+      170.0
+    ],
+    [
+      60.0,
+      70.0
+    ],
+    [
+      60.0,
+      90.0
+    ],
+    [
+      60.0,
+      110.0
+    ],
+    [
+      60.0,
+      130.0
+    ],
+    [
+      60.0,
+      150.0
+    ],
+    [
+      60.0,
+      170.0
+    ],
+    [
+      80.0,
+      70.0
+    ],
+    [
+      80.0,
+      90.0
+    ],
+    [
+      80.0,
+      110.0
+    ],
+    [
+      80.0,
+      130.0
+    ],
+    [
+      80.0,
+      150.0
+    ],
+    [
+      80.0,
+      170.0
+    ],
+    [
+      100.0,
+      70.0
+    ],
+    [
+      100.0,
+      90.0
+    ],
+    [
+      100.0,
+      110.0
+    ],
+    [
+      100.0,
+      130.0
+    ],
+    [
+      100.0,
+      150.0
+    ],
+    [
+      100.0,
+      170.0
+    ],
+    [
+      120.0,
+      70.0
+    ],
+    [
+      120.0,
+      90.0
+    ],
+    [
+      120.0,
+      110.0
+    ],
+    [
+      120.0,
+      130.0
+    ],
+    [
+      120.0,
+      150.0
+    ],
+    [
+      120.0,
+      170.0
+    ],
+    [
+      140.0,
+      70.0
+    ],
+    [
+      140.0,
+      90.0
+    ],
+    [
+      140.0,
+      110.0
+    ],
+    [
+      140.0,
+      130.0
+    ],
+    [
+      140.0,
+      150.0
+    ],
+    [
+      140.0,
+      170.0
+    ]
+  ],
+  "real_sample_board_xy_mm": [
+    [
+      84.49,
+      113.06
+    ],
+    [
+      69.01,
+      121.57
+    ],
+    [
+      110.23,
+      119.17
+    ]
+  ],
+  "extra_roi_margin_px": 8.0,
+  "yellow_primary_quality_gate": {
+    "core_cells": 16,
+    "real_samples": 3,
+    "minimum_core_margin_after_extra_px": 12,
+    "minimum_real_margin_after_extra_px": 20,
+    "minimum_tag_edge_px": 20
+  },
+  "candidate_count": 504,
+  "primary": {
+    "joints_deg": [
+      10.0,
+      -40.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    "core": {
+      "visible": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "visible_count": 16,
+      "total": 16,
+      "minimum_margin_px": 24.229990085005767,
+      "minimum_tag_edge_px": 23.2905791453733
+    },
+    "wide": {
+      "visible": [
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        false
+      ],
+      "visible_count": 25,
+      "total": 36,
+      "minimum_margin_px": -11.375731091476894,
+      "minimum_tag_edge_px": 21.811327121456188
+    },
+    "observed": {
+      "visible": [
+        true,
+        true,
+        true
+      ],
+      "visible_count": 3,
+      "total": 3,
+      "minimum_margin_px": 42.30633692906447,
+      "minimum_tag_edge_px": 24.279235646359897
+    },
+    "resting_joint_travel_l1_deg": 87.742609,
+    "score": 1992.7138883076923,
+    "modeled_resting_path_clearance_mm": 108.01801856038013
+  },
+  "secondary": {
+    "joints_deg": [
+      0.0,
+      -40.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    "core": {
+      "visible": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "visible_count": 13,
+      "total": 16,
+      "minimum_margin_px": 24.529631649006788,
+      "minimum_tag_edge_px": 23.58463210760553
+    },
+    "wide": {
+      "visible": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "visible_count": 29,
+      "total": 36,
+      "minimum_margin_px": 1.2859360101544723,
+      "minimum_tag_edge_px": 22.135966439375014
+    },
+    "observed": {
+      "visible": [
+        true,
+        false,
+        true
+      ],
+      "visible_count": 2,
+      "total": 3,
+      "minimum_margin_px": 37.68961598677344,
+      "minimum_tag_edge_px": 24.34970028195562
+    },
+    "resting_joint_travel_l1_deg": 77.742609,
+    "score": 1694.6605563528096,
+    "modeled_primary_path_clearance_mm": 133.81513939744536,
+    "incremental_wide_cells": 9
+  },
+  "two_view_wide_coverage": 34,
+  "two_view_wide_total": 36,
+  "existing_first_view": {
+    "joints_deg": [
+      -8.0,
+      -35.0,
+      150.0,
+      1.0,
+      12.0,
+      0.0
+    ],
+    "core": {
+      "visible": [
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "visible_count": 8,
+      "total": 16,
+      "minimum_margin_px": -45.60045806286993,
+      "minimum_tag_edge_px": 26.439867718571026
+    },
+    "wide": {
+      "visible": [
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "visible_count": 15,
+      "total": 36,
+      "minimum_margin_px": -70.95401191971564,
+      "minimum_tag_edge_px": 24.92074532462656
+    }
+  },
+  "existing_second_view": {
+    "joints_deg": [
+      0.0,
+      -25.0,
+      140.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    "core": {
+      "visible": [
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "visible_count": 13,
+      "total": 16,
+      "minimum_margin_px": 17.166584829736763,
+      "minimum_tag_edge_px": 26.9868380577649
+    },
+    "wide": {
+      "visible": [
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "visible_count": 24,
+      "total": 36,
+      "minimum_margin_px": -9.586504302408883,
+      "minimum_tag_edge_px": 25.453063759229252
+    }
+  },
+  "source_sha256": {
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\vision_calibration_active.json": "87e548683b1142869a9f1da83b8eca12242c7128454a7b7d06ebeadfae490c20",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230\\_Color_Blocks\\config.py": "25781d3572ae101f72d55ae367f37e86c34b2acfcca209884eb50a3dbc26740e",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\gripper_tcp\\operator_override_profile_20261006.json": "466a2276a8d81fa905adaa47095d5487cc788557253bb872870142cb0f13dad4"
+  },
+  "limitations": [
+    "仅根据相机模型、检测 ROI 和旧包络近似计算；未实拍候选视角",
+    "旧包络未完成实物验收，数学净空不允许发送 MoveJ",
+    "当前关节反馈超限，不从当前姿态规划运动",
+    "未评估曝光、反光、实际夹爪遮挡和帧率"
+  ]
+}

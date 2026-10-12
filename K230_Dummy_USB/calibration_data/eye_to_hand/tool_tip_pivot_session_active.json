@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "status": "validation_only_complete",
+  "length_unit": "degree",
+  "tool_offset_seed_mm": [0.0, 0.0, 96.0],
+  "j2_init_pose_deg": -75.0,
+  "reference": "rigid fixed dimple; pencil clamped; light contact",
+  "result": {
+    "tool_tip_offset_tool_mm": [0.0, 0.0, 96.0],
+    "method": "physical_measurement_plus_small_angle_contact_validation",
+    "accepted_for_board_touch_calibration": true,
+    "precision_pivot_solution": false,
+    "limitation": "return-to-start produced slight lift despite matching joint readback; mechanical compliance/backlash limits precision"
+  },
+  "samples": [
+    {
+      "name": "pivot_00deg",
+      "relative_rotation_deg": [0.0, 0.0, 0.0],
+      "joints_deg": [0.0, -60.33591, 165.8793, 0.0, 11.1413, 0.0],
+      "contact_observation": "light_contact"
+    },
+    {
+      "name": "pivot_y_plus_02deg",
+      "relative_rotation_deg": [0.0, 2.0, 0.0],
+      "joints_deg": [0.0, -58.18589, 163.5068, 0.0, 13.36359, 0.0],
+      "contact_observation": "light_contact"
+    },
+    {
+      "name": "pivot_y_plus_04deg",
+      "relative_rotation_deg": [0.0, 4.0, 0.0],
+      "joints_deg": [0.0, -56.03109, 161.1294, 0.0, 15.58617, 0.0],
+      "contact_observation": "light_contact"
+    },
+    {
+      "name": "pivot_y_plus_04_z_plus_02deg",
+      "relative_rotation_deg": [0.0, 4.0, 2.0],
+      "joints_deg": [0.0, -56.03109, 161.1294, 0.0, 15.58575, 2.003906],
+      "contact_observation": "light_contact"
+    },
+    {
+      "name": "pivot_y_plus_04_z_plus_04deg",
+      "relative_rotation_deg": [0.0, 4.0, 4.0],
+      "joints_deg": [0.0, -56.03109, 161.1298, 0.0, 15.58575, 4.000781],
+      "contact_observation": "light_contact_after_timeout_readback"
+    }
+  ]
+}

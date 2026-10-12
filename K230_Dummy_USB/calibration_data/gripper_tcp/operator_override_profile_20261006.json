@@ -1,0 +1,28 @@
+{
+  "schema_version": 2,
+  "purpose": "Operator-authorized grasp after stopping full physical-envelope acceptance",
+  "measured": false,
+  "measurement_source": null,
+  "evidence_level": "operator_override_unverified_full_envelope",
+  "override_scope": "dummy_cli grasp override <color> <j1> <j2> <j3> <j4> <j5> <j6> only",
+  "limitations": [
+    "Full tool envelope has not passed physical acceptance",
+    "Finger front-to-back thickness remains unmeasured; box uses a conservative 24 mm estimate",
+    "Only the recorded successful grasp descent family was physically replayed on an empty board"
+  ],
+  "workspace_clear_confirmed": true,
+  "workspace_clear_source": "user confirmed table clear and requested no repeated question",
+  "arm_and_self_collision_reviewed": true,
+  "arm_and_self_collision_source": "direct MoveJ joint-family review with J5 near 10 degrees and J6 near 0 degrees",
+  "cube_stationary_confirmed": true,
+  "cube_stationary_source": "strict six-frame target lock immediately before motion",
+  "cube_bounds_board_mm": [0, 0, -25, 25, 25, 0],
+  "clearance_margin_mm": 2.0,
+  "geometry_uncertainty_mm": 8.0,
+  "components": [
+    {"name": "left_finger", "frame": "tcp", "center_mm": [0, -35.625, 88], "half_size_mm": [12, 7.375, 40]},
+    {"name": "right_finger", "frame": "tcp", "center_mm": [0, 35.625, 88], "half_size_mm": [12, 7.375, 40]},
+    {"name": "gripper_body", "frame": "tcp", "center_mm": [0, 0, 14.5], "half_size_mm": [55, 55, 44.5]},
+    {"name": "camera", "frame": "wrist_before_j6", "center_mm": [-60, 0, 15], "half_size_mm": [100, 95, 75]}
+  ]
+}

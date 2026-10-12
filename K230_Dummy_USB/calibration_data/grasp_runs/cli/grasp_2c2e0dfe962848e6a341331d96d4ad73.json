@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-06T06:00:09.536767+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "preflight",
+  "error": "GraspPreflightError: 夹爪必须已张开；当前可能夹着物体，不会自动松开",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 0
+}

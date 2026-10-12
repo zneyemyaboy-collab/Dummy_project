@@ -1,0 +1,1 @@
+{"pose": {"reproj_err_px": null, "reason": "TAG LOST", "frame_id": 1958, "valid": false, "ticks_ms": 470997, "ambiguity_ratio": null, "state": "LOST", "T_camera_cube": null, "coordinate_frame": "CAM", "tag_id": -1, "unit": "mm", "actuation_enabled": false}, "corners": null, "ticks_ms": 470997, "frame_id": 1958, "raw_cube": null}

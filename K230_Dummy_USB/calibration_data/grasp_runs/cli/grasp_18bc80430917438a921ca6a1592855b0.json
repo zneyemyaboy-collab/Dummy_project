@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-11T15:18:12.307333+00:00",
+  "color": "GREEN",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "相机搜索目标",
+  "error": "GraspPreflightError: 搜索全部可用观察位后未找到完整稳定的 GREEN 物块",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 0,
+  "timeline_s": [
+    [
+      "vision_start_begin",
+      2.266
+    ],
+    [
+      "vision_start_done",
+      5.875
+    ],
+    [
+      "vision_stop_start",
+      21.172
+    ],
+    [
+      "vision_stop_done",
+      22.703
+    ]
+  ],
+  "preferred_observation_pose": [
+    -10.0,
+    -35.0,
+    150.0,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "observation_diagnostics": [
+    {
+      "pose_joints_deg": [
+        0.0,
+        19.99978,
+        104.9998,
+        2.742609,
+        20.00011,
+        0.0703125
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    }
+  ]
+}

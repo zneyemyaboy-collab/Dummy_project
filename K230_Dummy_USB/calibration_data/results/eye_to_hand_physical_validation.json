@@ -1,0 +1,173 @@
+{
+  "schema_version": 1,
+  "status": "accepted",
+  "length_unit": "mm",
+  "board_coordinate_system": "origin=marker0 top-left; +X right; +Y down; +Z follows board definition; negative Z is above the printed board",
+  "desired_test_point_board_mm": [91.0, 110.0, -30.0],
+  "observations": [
+    {
+      "name": "center_before_empirical_correction",
+      "commanded_board_mm": [91.0, 110.0, -30.0],
+      "target_joints_deg": [-0.93040353, 35.62640863, 94.33288778, 16.52977713, 17.05526259, -146.18315758],
+      "measured_projection_offset_mm": {
+        "x": 0.0,
+        "y_toward_bottom_ruler": 7.5
+      },
+      "measured_clearance_mm": 26.0,
+      "accepted": false
+    },
+    {
+      "name": "center_after_empirical_correction",
+      "commanded_board_mm": [91.0, 102.5, -34.0],
+      "target_joints_deg": [0.8541566931, 35.3154740109, 93.0057927469, 12.173570283, 18.2999153144, -140.545207913],
+      "measured_result": "用户确认中心位置和高度均完美",
+      "accepted": true
+    },
+    {
+      "name": "id6_before_local_correction",
+      "desired_physical_board_mm": [53.0, 53.0, -30.0],
+      "commanded_board_mm": [53.0, 45.5, -34.0],
+      "achieved_joints_deg": [16.74478, 25.06749, 109.6398, -23.62205, 12.70983, -92.45391],
+      "measured_offset_robot_mm": {
+        "forward": 5.5,
+        "right": 2.5,
+        "height_actual": 33.0,
+        "height_target": 30.0
+      },
+      "accepted": false
+    },
+    {
+      "name": "id6_after_local_correction",
+      "commanded_board_mm": [47.4117303, 43.19374872, -31.00973146],
+      "applied_delta_robot_base_mm": [-5.5, 2.5, -3.0],
+      "target_joints_deg": [17.8269407975, 23.8484924669, 112.9490332069, -30.5256322924, 11.1888820608, -84.606136933],
+      "achieved_joints_deg": [17.82703, 23.84841, 112.9494, -30.52575, 11.18911, -84.61406],
+      "measured_offset_user_mm": {
+        "left": 2.5,
+        "forward": 10.0,
+        "height_correct": true
+      },
+      "accepted": false
+    },
+    {
+      "name": "id6_after_axis_mapping_correction",
+      "commanded_board_mm": [50.28967462, 53.09017768, -30.9499614],
+      "applied_delta_robot_base_mm": [2.5, -10.0, 0.0],
+      "user_to_base_axis_mapping": "user right=Base +X; user forward=Base +Y; user up=Base +Z",
+      "target_joints_deg": [15.0228230362, 23.6925701724, 113.1834943415, -23.7294676503, 10.2415911509, -93.5908100713],
+      "achieved_joints_deg": [15.02297, 23.69273, 113.1837, -23.7292, 10.24158, -93.62109],
+      "measured_offset_user_mm": {
+        "backward": 2.0,
+        "left_right_correct": true,
+        "height_correct": true
+      },
+      "accepted": false
+    },
+    {
+      "name": "id6_after_final_forward_trim",
+      "commanded_board_mm": [50.21389597, 51.0891937, -30.96435847],
+      "applied_delta_robot_base_mm": [0.0, 2.0, 0.0],
+      "target_joints_deg": [15.5481028631, 23.8835314775, 112.8955063256, -24.9196526177, 10.4775958545, -91.9794017209],
+      "achieved_joints_deg": [15.54778, 23.88371, 112.8953, -24.91959, 10.47769, -92.01797],
+      "measured_result": "用户确认 ID6 位置和高度全部正确",
+      "accepted": true
+    },
+    {
+      "name": "id7_initial_noncollinear_check",
+      "desired_physical_board_mm": [91.0, 53.0, -30.0],
+      "commanded_board_mm": [86.49153089, 48.08354762, -31.89840202],
+      "prediction_method": "2D similarity from accepted center and ID6 command correspondences; minimum-norm Z gradient",
+      "target_joints_deg": [13.6464972128, 37.4198790095, 90.5536236229, -10.5668124699, 18.5126709189, -108.1243835054],
+      "achieved_joints_deg": [13.64611, 37.41998, 90.55378, -10.56656, 18.51258, -108.1687],
+      "measured_offset_user_mm": {
+        "left": 2.0,
+        "forward_backward_assumed_correct": true,
+        "height_assumed_correct": true
+      },
+      "accepted": false
+    },
+    {
+      "name": "id7_after_right_trim",
+      "commanded_board_mm": [88.49211276, 48.00631538, -31.90474097],
+      "applied_delta_robot_base_mm": [2.0, 0.0, 0.0],
+      "target_joints_deg": [13.5376509272, 38.2350707326, 89.143012039, -10.0714549195, 19.0822380131, -108.7132314396],
+      "achieved_joints_deg": [13.53755, 38.23518, 89.14304, -10.07156, 19.08211, -108.6961],
+      "measured_result": "用户确认 ID7 位置和高度全部正确",
+      "accepted": true
+    },
+    {
+      "name": "id13_independent_affine_check",
+      "desired_physical_board_mm": [129.0, 91.0, -30.0],
+      "commanded_board_mm": [128.44225364, 81.2525593, -34.24196306],
+      "prediction_method": "candidate affine correction fitted from accepted center, ID6, and ID7",
+      "target_joints_deg": [4.7752123866, 55.2454760806, 56.6023396683, 2.8636639163, 34.2666197938, -127.8662249044],
+      "achieved_joints_deg": [4.775063, 55.24561, 56.60212, 2.863547, 34.26651, -127.7367],
+      "measured_offset_user_mm": {
+        "backward": 1.0,
+        "left": 3.5,
+        "height_correct": true
+      },
+      "accepted": false
+    },
+    {
+      "name": "id13_after_local_trim",
+      "desired_physical_board_mm": [129.0, 91.0, -30.0],
+      "commanded_board_mm": [131.9029269, 80.1216626, -34.25279726],
+      "applied_delta_robot_base_mm": [3.5, 1.0, 0.0],
+      "target_joints_deg": [4.9170203883, 58.0885386641, 51.0052764446, 2.5465486999, 37.0110964941, -127.4192717102],
+      "achieved_joints_deg": [4.916953, 58.08833, 51.00552, 2.546578, 37.01109, -127.4625],
+      "measured_result": "用户确认 ID13 位置和高度全部正确",
+      "accepted": true
+    },
+    {
+      "name": "id17_independent_four_point_affine_check",
+      "desired_physical_board_mm": [91.0, 129.0, -30.0],
+      "commanded_board_mm": [92.20024373, 120.54551969, -34.69956014],
+      "prediction_method": "four-point affine refit from accepted center, ID6, ID7, and ID13",
+      "target_joints_deg": [-3.4191477459, 35.6125631598, 92.1234056668, 18.5141496056, 19.7579898443, -149.8710399228],
+      "achieved_joints_deg": [-3.419016, 35.61225, 92.12344, 18.51413, 19.75781, -149.85],
+      "motion_note": "controller restart detected; robot re-enabled and moved from folded rest pose over a verified 32-segment path with per-segment joint feedback",
+      "measured_result": "用户确认 ID17 位置和高度全部正确",
+      "accepted": true
+    }
+  ],
+  "candidate_affine_correction": {
+    "input": "desired physical board point [x, y, z] in mm",
+    "output": "model command board point [x_cmd, y_cmd, z_cmd] in mm",
+    "xy_rule": "[x_cmd, y_cmd] = [x, y, 1] @ command_xy_matrix_for_row_vector_xy1",
+    "command_xy_matrix_for_row_vector_xy1": [
+      [1.0073214944736844, -0.0811283768421052],
+      [0.043998021754386, 0.9560295547368421],
+      [-5.5060383900877286, 4.719431271578948]
+    ],
+    "z_rule": "z_cmd = z + [x, y, 1] dot command_z_offset_coeff_for_row_vector_xy1",
+    "command_z_offset_coeff_for_row_vector_xy1": [-0.024746907894736804, -0.03675893035087721, 2.2954509570175423],
+    "fit_points": ["center_after_empirical_correction", "id6_after_final_forward_trim", "id7_after_right_trim"],
+    "validated": false,
+    "superseded_by": "four_point_affine_refit"
+  },
+  "four_point_affine_refit": {
+    "xy_rule": "[x_cmd, y_cmd] = [x, y, 1] @ command_xy_matrix_for_row_vector_xy1",
+    "command_xy_matrix_for_row_vector_xy1": [
+      [1.0576498344944605, -0.09757494771468139],
+      [0.03441167127423834, 0.9591622349030482],
+      [-8.484996801793637, 5.6929116332271565]
+    ],
+    "z_rule": "z_cmd = z + [x, y, 1] dot command_z_offset_coeff_for_row_vector_xy1",
+    "command_z_offset_coeff_for_row_vector_xy1": [-0.024904472416897493, -0.0367289180609419, 2.3047772761149594],
+    "fit_points": ["center_after_empirical_correction", "id6_after_final_forward_trim", "id7_after_right_trim", "id13_after_local_trim"],
+    "fit_rms_command_mm": 0.8859194914961797,
+    "fit_max_command_mm": 1.1497209513436555,
+    "validated": true,
+    "independent_validation_point": "id17_independent_four_point_affine_check",
+    "independent_validation_result": "position_and_height_passed"
+  },
+  "empirical_command_offset_board_mm": [0.0, -7.5, -4.0],
+  "application_rule": "use four_point_affine_refit; the earlier constant empirical_command_offset_board_mm is retained only as history and is superseded",
+  "validated_physical_region_board_mm": {
+    "x": [53.0, 129.0],
+    "y": [53.0, 129.0],
+    "reference_z": -30.0
+  },
+  "limitation": "中心、ID6、ID7、ID13 用于拟合，ID17 独立验证通过；超出 X=53～129 mm、Y=53～129 mm 的板面区域仍属于外推，正式自动抓取前应增加边缘验证点"
+}

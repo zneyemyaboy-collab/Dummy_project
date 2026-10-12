@@ -1,0 +1,185 @@
+{
+  "mode": "offline_submillimeter_camera_approach_preview_only",
+  "start": {
+    "joints_deg": [
+      8.590219,
+      53.43549,
+      48.90854,
+      2.751609,
+      45.86316,
+      1.146094
+    ],
+    "joint_delta_deg": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "firmware_tcp_base_mm": [
+      309.77982963533714,
+      49.30446394473187,
+      161.05038683726184
+    ],
+    "provisional_grasp_center_base_mm": [
+      374.59917911435934,
+      71.77031966333809,
+      46.16171337096068
+    ],
+    "temporary_local_camera_origin_base_mm": [
+      374.7335249108793,
+      9.325371383027289,
+      188.28488436648962
+    ],
+    "camera_to_id7_top_distance_mm": 216.0251165816693,
+    "firmware_tcp_to_id7_xy_distance_mm": 69.33167286345392,
+    "grasp_center_to_id7_xy_distance_mm": 4.244426086845126,
+    "temporary_local_top_center_pixel": [
+      106.61138766949308,
+      219.8761325862152
+    ],
+    "temporary_local_full_cube_pixel_bounds": [
+      75.78219964770585,
+      187.90189461485554,
+      148.64652561915082,
+      252.9107445297549
+    ],
+    "assumed_fingertip_board_clearance_mm": 78.07644159735939,
+    "execution_allowed": false
+  },
+  "height_targets_mm": [
+    161.05038683726184,
+    46.16171337096068
+  ],
+  "held_axes": [
+    2,
+    6
+  ],
+  "waypoints": [
+    [
+      8.458636866684298,
+      53.43549,
+      48.89946324738077,
+      3.001609,
+      45.91860528612375,
+      1.146094
+    ],
+    [
+      8.327054733368595,
+      53.43549,
+      48.89035423632957,
+      3.251609,
+      45.97574007697546,
+      1.146094
+    ],
+    [
+      8.195472600052893,
+      53.43549,
+      48.88121297498237,
+      3.501609,
+      46.03457667465718,
+      1.146094
+    ],
+    [
+      8.06389046673719,
+      53.43549,
+      48.87203946526046,
+      3.751609,
+      46.09512794510931,
+      1.146094
+    ],
+    [
+      7.9323083334214886,
+      53.43549,
+      48.86283370269248,
+      4.001609,
+      46.157407331858415,
+      1.146094
+    ],
+    [
+      7.800726200105786,
+      53.43549,
+      48.85359567622633,
+      4.251609,
+      46.22142887056291,
+      1.146094
+    ],
+    [
+      7.669144066790084,
+      53.43549,
+      48.8443253680304,
+      4.501609,
+      46.28720720439564,
+      1.146094
+    ],
+    [
+      7.5375619334743815,
+      53.43549,
+      48.8350227532838,
+      4.751609,
+      46.35475760030569,
+      1.146094
+    ]
+  ],
+  "target": {
+    "joints_deg": [
+      7.5375619334743815,
+      53.43549,
+      48.8350227532838,
+      4.751609,
+      46.35475760030569,
+      1.146094
+    ],
+    "joint_delta_deg": [
+      -1.0526570665256179,
+      0,
+      -0.07351724671620019,
+      2,
+      0.49159760030568833,
+      0
+    ],
+    "firmware_tcp_base_mm": [
+      309.9405659947323,
+      45.36465898357736,
+      161.05038683726184
+    ],
+    "provisional_grasp_center_base_mm": [
+      373.97486724094244,
+      69.97910604140203,
+      46.16171337096068
+    ],
+    "temporary_local_camera_origin_base_mm": [
+      374.16694679340605,
+      2.8934311792285,
+      186.15407274132184
+    ],
+    "camera_to_id7_top_distance_mm": 215.83305671705378,
+    "firmware_tcp_to_id7_xy_distance_mm": 70.34387604299648,
+    "grasp_center_to_id7_xy_distance_mm": 3.2444260868449866,
+    "temporary_local_top_center_pixel": [
+      107.2819297052949,
+      216.08838758896087
+    ],
+    "temporary_local_full_cube_pixel_bounds": [
+      77.64882037684977,
+      184.53023458393628,
+      150.03033110778938,
+      248.2695803838878
+    ],
+    "assumed_fingertip_board_clearance_mm": 78.03278491705896,
+    "execution_allowed": false
+  },
+  "max_joint_segment_deg": 0.25,
+  "camera_distance_is_monotonic_nonincreasing_with_tolerance_1e_minus7_mm": true,
+  "camera_distance_decrease_mm": 0.1920598646155156,
+  "max_interpolated_firmware_tcp_z_error_mm": 0.00013371697593811405,
+  "max_interpolated_grasp_center_z_error_mm": 0.00038635723393554144,
+  "minimum_assumed_fingertip_board_clearance_mm": 78.03278491705896,
+  "execution_allowed": false,
+  "hardware_commands_sent": false,
+  "automatic_grasp_enabled": false,
+  "complete_collision_verified": false,
+  "too_small_for_meaningful_distance_verification_with_current_calibration": true,
+  "note": "Only 0.19mm camera-distance gain; cube remains cropped. Not a recommended direct hardware route."
+}

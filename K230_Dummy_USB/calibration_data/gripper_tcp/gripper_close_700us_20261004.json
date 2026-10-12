@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-04",
+  "user_request": "先让我的夹爪闭合；dummy_cli hand angle 0或者30都没有让夹爪动作，已enable hand",
+  "diagnosis": "实体夹爪连接K230本地PCA9685 CH0，不是Dummy主控hand端点。K230重启后默认gripper对象不存在；读取到PCA通道FULL_OFF且预分频30，不是夹爪所需50Hz。Dummy hand enable/angle未控制该通道。",
+  "safety_precheck": {
+    "first_close_attempt_blocked_before_actuation": "Dummy运动授权仍解锁",
+    "authorization_lock": {
+      "before": {
+        "state": "READY",
+        "joints": [
+          -3.098391,
+          -72.9113,
+          183.8163,
+          3.599719,
+          -2.694094,
+          -6.623437
+        ],
+        "failures": 0,
+        "authorization_before": {
+          "maintenance_armed": false,
+          "motion_armed": true
+        },
+        "offline": []
+      },
+      "lock": {
+        "disarmed": true,
+        "authorization_after": {
+          "maintenance_armed": false,
+          "motion_armed": false
+        }
+      }
+    },
+    "pca_read_only_before_initialization": {
+      "channel_off": true,
+      "all_off": false,
+      "scan": [
+        64,
+        112
+      ],
+      "prescale": 30,
+      "mode2": 4,
+      "on": 0,
+      "off": 0,
+      "mode1": 17
+    },
+    "offline_disabled": true
+  },
+  "result": {
+    "joints_after": [
+      -3.098391,
+      -72.9113,
+      183.8171,
+      3.599719,
+      -2.694094,
+      -6.623437
+    ],
+    "target_pulse_us": 700,
+    "pwm_after": {
+      "channel_off": false,
+      "frequency_hz": 50,
+      "off": 143,
+      "all_off": false,
+      "on": 0,
+      "prescale": 121
+    },
+    "ok": true,
+    "robot_enable_changed": false,
+    "applied_pulse_us": 700,
+    "software_state": "closed",
+    "pwm_readback_matches": true,
+    "new_communication_failures": 0,
+    "authorization_after": {
+      "maintenance_armed": false,
+      "motion_armed": false
+    },
+    "joints_before": [
+      -3.098812,
+      -72.91087,
+      183.8171,
+      3.599719,
+      -2.694094,
+      -6.623437
+    ],
+    "physical_closure_confirmed": false,
+    "dummy_hand_commands_sent": false,
+    "arm_motion_commands_sent": false,
+    "max_joint_drift_deg": 0.0004272461
+  },
+  "physical_closure_operator_confirmation_pending": true,
+  "gripper_control_path": "K230 I2C0 -> PCA9685 0x40 -> CH0 -> MG996R",
+  "dummy_hand_interface_controls_this_gripper": false,
+  "persistent_close_pulse_us": 700,
+  "persistent_configuration_changed": false,
+  "automatic_grasp_execution_allowed": false,
+  "notes": [
+    "PWM寄存器读回只证明命令输出正确，不证明夹爪实物已闭合或夹持力合适。",
+    "本次未发送机械臂MoveJ、未改变机器人电机使能、未发送Dummy hand命令。"
+  ]
+}

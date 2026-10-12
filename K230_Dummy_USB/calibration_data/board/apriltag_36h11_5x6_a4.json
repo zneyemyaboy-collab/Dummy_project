@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "board_type": "opencv_gridboard",
+  "board": {
+    "dictionary": "DICT_APRILTAG_36h11",
+    "columns": 5,
+    "rows": 6,
+    "first_id": 0,
+    "marker_length_mm": 30.0,
+    "marker_separation_mm": 8.0,
+    "board_width_mm": 182.0,
+    "board_height_mm": 220.0
+  },
+  "page": {
+    "name": "A4 portrait",
+    "width_mm": 210.0,
+    "height_mm": 297.0,
+    "top_margin_mm": 15.0,
+    "preview_dpi": 300
+  },
+  "coordinate_system": {
+    "origin": "top-left outer corner of marker first_id",
+    "x_axis": "right along printed board",
+    "y_axis": "down along printed board",
+    "z_axis": "right-handed +X cross +Y",
+    "length_unit": "mm"
+  },
+  "print": {
+    "primary_file": "apriltag_36h11_5x6_a4.svg",
+    "instruction": "Print SVG at 100 percent; disable fit-to-page",
+    "verify_scale_bar_mm": 100.0,
+    "expected_board_width_mm": 182.0,
+    "expected_board_height_mm": 220.0
+  },
+  "files": {
+    "svg": {
+      "name": "apriltag_36h11_5x6_a4.svg",
+      "sha256": "bb503051844c7fd43284faa69fa6e19a601716cdaef7f87bc9777d2bb11559b9"
+    },
+    "png_preview": {
+      "name": "apriltag_36h11_5x6_a4.png",
+      "sha256": "28b5310aa77661ca0861b9d50534ec962842194ee749a9b253346bf2c9df8c34"
+    }
+  }
+}

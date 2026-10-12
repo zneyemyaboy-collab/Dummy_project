@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "captured_at_utc": "2026-10-10T19:01:57.581510+00:00",
+  "frame_count": 1,
+  "execution_allowed": false,
+  "deployment_sha256": {
+    "cube_pose_config.py": "854c4a531e57553b4e44f4c0400b9c7be1eda2def283096ba580312c22557d10",
+    "vision_geometry.py": "d955932b4ce146a1b2afaaa28e3bec35f872d2252ee2032156a00d3c8596b0df",
+    "cube_pose_runtime.py": "6c70ed1234fa091bbd09d44739977355e9f9c2cb58491a514e50aa3380670712",
+    "marker_pose.py": "a280609aa07077f6d9b40dc5965a30d4a1ac8d13aaf644e38d57c230c7e1e7fa"
+  },
+  "files": {
+    "heightrepeat_20261010_190157_580501_0001.json": "f6d94801dc2fb5c972e7cff285916fb60340c4ae765cadfa0252ee52181fff02",
+    "heightrepeat_20261010_190157_580501_0001.pgm": "60d947b6a60c83ea4377d9ff3890f09284f770f884fa21b585e34a338aee53d5",
+    "joints.json": "532e8ed5efa6ef96014cfb0b61526edbefec6004486020bb6d4e5f8d51b34924"
+  },
+  "calibration_sha256": {
+    "vision_calibration_active.json": "87e548683b1142869a9f1da83b8eca12242c7128454a7b7d06ebeadfae490c20",
+    "camera_intrinsics.json": "76d33f947f352e0e5af3ec4fb229188780e51760fbf8554a7116fa78d4b48725",
+    "apriltag_36h11_5x6_a4.json": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785"
+  },
+  "runtime_configuration": {
+    "dist_coeffs": [
+      0.1140057,
+      -0.2787787,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "marker_size_mm": 20.0,
+    "tag_id": 0,
+    "marker_offset_mm": [
+      0.0,
+      0.0
+    ],
+    "tag_family": "TAG16H5",
+    "cube_size_mm": 25.0,
+    "marker_face": "+Z",
+    "marker_inplane_rot_deg": 0,
+    "corner_order": [
+      1,
+      0,
+      3,
+      2
+    ],
+    "image": [
+      400,
+      240,
+      true
+    ],
+    "camera_matrix": [
+      [
+        501.4022,
+        0.0,
+        199.9734
+      ],
+      [
+        0.0,
+        534.7,
+        120.9533
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  }
+}

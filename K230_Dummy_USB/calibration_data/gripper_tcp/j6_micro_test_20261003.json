@@ -1,0 +1,229 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-03",
+  "operator_authorization": "可以测试",
+  "scope": "只将J6从当前角度低速校正至认可参考1.188281度，其他五轴保持，不操作夹爪",
+  "result": {
+    "failures": 0,
+    "gripper_sent": false,
+    "speed_setting": 0.5,
+    "test": "J6_ONLY_CORRECTION",
+    "completed": true,
+    "target": [
+      4.480313,
+      -36.59166,
+      142.2593,
+      -1.026984,
+      14.78222,
+      1.188281
+    ],
+    "trace": [
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.617188,
+        "j6_error": 0.4289064,
+        "ms": 273
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.553906,
+        "j6_error": 0.3656253,
+        "ms": 556
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.504688,
+        "j6_error": 0.3164065,
+        "ms": 827
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.504688,
+        "j6_error": 0.3164065,
+        "ms": 1118
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.4625,
+        "j6_error": 0.2742189,
+        "ms": 1393
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.441406,
+        "j6_error": 0.2531252,
+        "ms": 1663
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.413281,
+        "j6_error": 0.2250001,
+        "ms": 1940
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.413281,
+        "j6_error": 0.2250001,
+        "ms": 2231
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.371094,
+        "j6_error": 0.1828127,
+        "ms": 2522
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.35,
+        "j6_error": 0.161719,
+        "ms": 2802
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.35,
+        "j6_error": 0.161719,
+        "ms": 3074
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.35,
+        "j6_error": 0.161719,
+        "ms": 3358
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.328906,
+        "j6_error": 0.1406252,
+        "ms": 3637
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.300781,
+        "j6_error": 0.1125002,
+        "ms": 3918
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.279688,
+        "j6_error": 0.09140646,
+        "ms": 4189
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.279688,
+        "j6_error": 0.09140646,
+        "ms": 4482
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.279688,
+        "j6_error": 0.09140646,
+        "ms": 4758
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.279688,
+        "j6_error": 0.09140646,
+        "ms": 5030
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.258594,
+        "j6_error": 0.07031262,
+        "ms": 5300
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.2375,
+        "j6_error": 0.04921889,
+        "ms": 5610
+      },
+      {
+        "other_axes_max_error": 0,
+        "j6": 1.2375,
+        "j6_error": 0.04921889,
+        "ms": 5882
+      }
+    ],
+    "motor_enable_changes_sent": false,
+    "feedback": [
+      4.480313,
+      -36.59166,
+      142.2593,
+      -1.026984,
+      14.78222,
+      1.2375
+    ],
+    "elapsed_ms": 5882,
+    "authorization_after": {
+      "maintenance_armed": false,
+      "motion_armed": false
+    },
+    "start": [
+      4.480313,
+      -36.59166,
+      142.2593,
+      -1.026984,
+      14.78222,
+      1.708594
+    ],
+    "motion_sent": true
+  },
+  "post_test_readonly": {
+    "samples": [
+      [
+        4.480313,
+        -36.59166,
+        142.2593,
+        -1.026984,
+        14.78222,
+        1.146094
+      ],
+      [
+        4.480313,
+        -36.59166,
+        142.2593,
+        -1.026984,
+        14.78222,
+        1.167187
+      ],
+      [
+        4.480313,
+        -36.59166,
+        142.2593,
+        -1.026984,
+        14.78222,
+        1.146094
+      ]
+    ],
+    "joint_ranges_deg": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0.02109373
+    ],
+    "max_j6_target_error_deg": 0.042187,
+    "controller_state": "READY",
+    "communication_failures": 0,
+    "authorization": {
+      "motion_armed": false,
+      "maintenance_armed": false
+    },
+    "offline_markers": [],
+    "vision": {
+      "state": "RUNNING",
+      "fps": 13.0285,
+      "actuation_enabled": false
+    }
+  },
+  "feedback_test_passed": true,
+  "operator_physical_observation_confirmed": true,
+  "operator_observation": "没有突然转动、明显抖动或线缆拉紧",
+  "previous_multi_axis_j6_deviation_cause": "not_determined",
+  "whole_restoration_completed": false,
+  "grasp_execution_allowed": false,
+  "additional_multi_axis_motion_sent": false,
+  "next_action": "询问操作者本次是否有突然转动、抖动或线缆拉扯；确认后再重新审查保持J6认可角度的高位恢复路线，不自动下降至方块旁。"
+}

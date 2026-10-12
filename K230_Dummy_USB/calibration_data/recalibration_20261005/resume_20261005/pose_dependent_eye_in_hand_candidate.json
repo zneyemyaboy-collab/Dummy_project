@@ -1,0 +1,356 @@
+{
+  "schema_version": 1,
+  "status": "candidate_validated_offline",
+  "model": "effective_camera_mount_pose_linear_in_j5",
+  "transform_convention": "T_base_wrist_before_j6 @ T_wrist_camera_at_j5_60 @ Delta(j5) @ T_camera_board = T_base_board",
+  "j5_pivot_deg": 60.0,
+  "j5_scale_deg": 50.0,
+  "T_wrist_camera_at_j5_60": [
+    [
+      -0.03221506493069509,
+      0.9327709411584152,
+      0.35902724259024615,
+      -67.52505792063768
+    ],
+    [
+      -0.9972191976078689,
+      -0.005844558446526593,
+      -0.07429477141012861,
+      2.4697195962185923
+    ],
+    [
+      -0.06720164814816099,
+      -0.3604222696601994,
+      0.9303653723237777,
+      -4.587278395059797
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_board": [
+    [
+      0.9967571329391077,
+      -0.039442642500822765,
+      0.07013911809798071,
+      289.9423968715496
+    ],
+    [
+      -0.03974550812753908,
+      -0.9992055474516025,
+      0.0029272044047458775,
+      127.33884849489738
+    ],
+    [
+      0.06996793922000219,
+      -0.005705426758422943,
+      -0.997532924562799,
+      -16.66399452057791
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "delta_rotation_slope_rotvec_deg": [
+    -0.6132045174150581,
+    1.4832265032215741,
+    2.340097146366849
+  ],
+  "delta_translation_slope_mm": [
+    4.422607161263157,
+    -1.2775916717041038,
+    2.8357271673358335
+  ],
+  "quality": {
+    "fit_samples": 13,
+    "independent_check_samples": 8,
+    "temporal_repeat_samples": 2,
+    "fit_translation_max_mm": 1.1033396586651514,
+    "fit_board_corner_max_error_mm": 3.537993654871892,
+    "check_translation_max_mm": 3.2607961022006644,
+    "check_board_corner_max_error_mm": 3.2607961022006644,
+    "check_rotation_max_deg": 1.035251472690392,
+    "check_pnp_max_rms_px": 0.8313183663154573,
+    "temporal_translation_max_mm": 0.804437789813942,
+    "scaled_jacobian_condition": 48.10480219489473,
+    "cross_posture_board_xy_max_mm": 2.9542366228457,
+    "candidate_gates_passed": true,
+    "thresholds": {
+      "fit_translation_max_mm": 5,
+      "fit_board_corner_max_error_mm": 5,
+      "check_translation_max_mm": 5,
+      "check_board_corner_max_error_mm": 5,
+      "check_rotation_max_deg": 1.5,
+      "check_pnp_max_rms_px": 1.5,
+      "temporal_translation_max_mm": 5,
+      "scaled_jacobian_condition": 100,
+      "cross_posture_board_xy_max_mm": 5
+    }
+  },
+  "intrinsics_path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\camera_intrinsics_candidate.json",
+  "intrinsics_sha256": "76d33f947f352e0e5af3ec4fb229188780e51760fbf8554a7116fa78d4b48725",
+  "fit": [
+    {
+      "name": "batchR5_0001",
+      "role": "fit",
+      "j5_deg": 54.936,
+      "translation_error_mm": 0.39918539456698066,
+      "rotation_error_deg": 0.2291956014822432,
+      "board_corner_max_error_mm": 0.7036650831817465,
+      "pnp_rms_px": 0.7370219313724073,
+      "image_sha256": "b224f60ee237c71c936dce6e72c55bad7d737757803844ee1aea48058a57b0f1"
+    },
+    {
+      "name": "batchR5_0002",
+      "role": "fit",
+      "j5_deg": 54.72816,
+      "translation_error_mm": 0.6503806525083776,
+      "rotation_error_deg": 0.8154365583906732,
+      "board_corner_max_error_mm": 3.4275252026720437,
+      "pnp_rms_px": 0.14606363909280876,
+      "image_sha256": "e75f724f1be6b4e5195e97b8f4e55dace2b5e96554257c862fa7385b2fff7cda"
+    },
+    {
+      "name": "batchR5_0004",
+      "role": "fit",
+      "j5_deg": 63.075019999999995,
+      "translation_error_mm": 0.9037819698924551,
+      "rotation_error_deg": 0.10182972562898647,
+      "board_corner_max_error_mm": 1.2445950538350967,
+      "pnp_rms_px": 0.5564908010060087,
+      "image_sha256": "7af5808347e93eaf2d24bd14b2c76b63dddd2782f911379beafff0c34cf933f2"
+    },
+    {
+      "name": "batchR5_0005",
+      "role": "fit",
+      "j5_deg": 64.8166,
+      "translation_error_mm": 1.1033396586651514,
+      "rotation_error_deg": 0.18000280675647992,
+      "board_corner_max_error_mm": 1.5643370316182632,
+      "pnp_rms_px": 0.2500585993991962,
+      "image_sha256": "d1ec8feaf5a55011e79a96dde7a7815d923d4731954b5685af410d3c90ba7fda"
+    },
+    {
+      "name": "batchR5_0006",
+      "role": "fit",
+      "j5_deg": 64.90294,
+      "translation_error_mm": 0.8484166310341819,
+      "rotation_error_deg": 1.0091677318300105,
+      "board_corner_max_error_mm": 3.537993654871892,
+      "pnp_rms_px": 0.5559682432511903,
+      "image_sha256": "75c43a07098f72fb5058ebaef0d6e523c909c14bd79ca60c6b7a9302f888cacd"
+    },
+    {
+      "name": "batchR5_0008",
+      "role": "fit",
+      "j5_deg": 55.166835000000006,
+      "translation_error_mm": 1.089748498408542,
+      "rotation_error_deg": 0.2872156098400748,
+      "board_corner_max_error_mm": 1.6091230883478866,
+      "pnp_rms_px": 0.16867745394224207,
+      "image_sha256": "f9d798760243227f1c5d9f141a7634c34333def249240329ad29293e010dbd2d"
+    },
+    {
+      "name": "batchR5_0009",
+      "role": "fit",
+      "j5_deg": 64.9139,
+      "translation_error_mm": 0.9168737500577612,
+      "rotation_error_deg": 0.3765549131558062,
+      "board_corner_max_error_mm": 1.5544763400932,
+      "pnp_rms_px": 0.5840711497262823,
+      "image_sha256": "f8367fbd02eaa550c89acf189a1af154c972c41bc6a7ff664dcc5b75c996b95c"
+    },
+    {
+      "name": "batchR5_0014",
+      "role": "fit",
+      "j5_deg": 59.99998,
+      "translation_error_mm": 0.3944511832284487,
+      "rotation_error_deg": 0.31000919205643995,
+      "board_corner_max_error_mm": 0.7283421520621327,
+      "pnp_rms_px": 0.6122799614350667,
+      "image_sha256": "a465ad3ded90c990fc14f06a52de7e9fbab03b93e69c0211cd60da0be8fd8064"
+    },
+    {
+      "name": "batchR5_0016",
+      "role": "fit",
+      "j5_deg": 59.99977,
+      "translation_error_mm": 0.6791672902819512,
+      "rotation_error_deg": 0.47155022764384386,
+      "board_corner_max_error_mm": 2.0575486602261113,
+      "pnp_rms_px": 0.575337520306021,
+      "image_sha256": "774da485edef169552304c761242dd119244878ad08407ef84db6a3a5ef714c0"
+    },
+    {
+      "name": "batchR5_0019",
+      "role": "fit",
+      "j5_deg": 59.99977,
+      "translation_error_mm": 0.6667554720613956,
+      "rotation_error_deg": 0.410161155503719,
+      "board_corner_max_error_mm": 1.5080623283693209,
+      "pnp_rms_px": 0.5129937747332214,
+      "image_sha256": "9e1899ef78f5151cca91fb8017fd9567247d338683188697b5874130def2e931"
+    },
+    {
+      "name": "batchR5_0022",
+      "role": "fit",
+      "j5_deg": 9.999844,
+      "translation_error_mm": 0.3078804235936341,
+      "rotation_error_deg": 0.19018170143378904,
+      "board_corner_max_error_mm": 0.9243682413263834,
+      "pnp_rms_px": 0.4059033749092582,
+      "image_sha256": "cc69a6428fd3776b9000586e7d31df408e87ae56f45d674e05f5155ddfe59560"
+    },
+    {
+      "name": "batchR5_0023",
+      "role": "fit",
+      "j5_deg": 19.9999,
+      "translation_error_mm": 0.28943188070952475,
+      "rotation_error_deg": 0.44047837216832264,
+      "board_corner_max_error_mm": 1.4152202126925912,
+      "pnp_rms_px": 0.2789394519181179,
+      "image_sha256": "5e799f508453efea5cb68024bce60b428e5584d38b43622303b724ad8d433941"
+    },
+    {
+      "name": "batchR5_0024",
+      "role": "fit",
+      "j5_deg": 4.999782,
+      "translation_error_mm": 0.11530917824701552,
+      "rotation_error_deg": 0.12219435373967502,
+      "board_corner_max_error_mm": 0.38105485908043313,
+      "pnp_rms_px": 0.4108464564432096,
+      "image_sha256": "11fc645a2ea02e2f3f687726d6a6e815ad1bc6c9486d1c4a488d7e87fb938e24"
+    }
+  ],
+  "independent_checks": [
+    {
+      "name": "batchR5_0012",
+      "role": "check",
+      "j5_deg": 42.79191,
+      "translation_error_mm": 3.2607961022006644,
+      "rotation_error_deg": 0.8777644376634016,
+      "board_corner_max_error_mm": 3.2607961022006644,
+      "pnp_rms_px": 0.18954349604053863,
+      "image_sha256": "c34bff237f1116cbd43e6f47e032a8b8bc3789b40508851f85fb4a4426b3814e"
+    },
+    {
+      "name": "batchR5_0017",
+      "role": "check",
+      "j5_deg": 59.99977,
+      "translation_error_mm": 1.3386010540125204,
+      "rotation_error_deg": 0.6829100387021773,
+      "board_corner_max_error_mm": 1.7379466383103495,
+      "pnp_rms_px": 0.8092144781170431,
+      "image_sha256": "848b7defb89558b9b176b17a3e13f1c9333d7fb3c07c4d13c052d88d2f674e22"
+    },
+    {
+      "name": "batchR5_0018",
+      "role": "check",
+      "j5_deg": 61.999880000000005,
+      "translation_error_mm": 1.3099387728576521,
+      "rotation_error_deg": 1.035251472690392,
+      "board_corner_max_error_mm": 2.6535270149127608,
+      "pnp_rms_px": 0.8313183663154573,
+      "image_sha256": "e7204f47046943e295b037191b682cedaf848e4ef0903fa80484ed4bca29b97b"
+    },
+    {
+      "name": "batchR5_0025",
+      "role": "check",
+      "j5_deg": 15.00019,
+      "translation_error_mm": 1.1344169489165385,
+      "rotation_error_deg": 0.330460527362355,
+      "board_corner_max_error_mm": 1.9089683376369837,
+      "pnp_rms_px": 0.35029917600612664,
+      "image_sha256": "4c2775d517145c2944a68431483e1aa193fc12113a9044dd8c5556f2ea719c1b"
+    },
+    {
+      "name": "batchR5_0026",
+      "role": "check",
+      "j5_deg": 12.00023,
+      "translation_error_mm": 0.29216533927484584,
+      "rotation_error_deg": 0.36782104502027474,
+      "board_corner_max_error_mm": 0.9839634492762949,
+      "pnp_rms_px": 0.46160412122280853,
+      "image_sha256": "05769ac87cb1717275d93dabe6a2533855ffa9f615f6936089c5e7d6ba506531"
+    },
+    {
+      "name": "batchR5_0027",
+      "role": "check",
+      "j5_deg": 19.99969,
+      "translation_error_mm": 2.747770319312678,
+      "rotation_error_deg": 0.3609009556787642,
+      "board_corner_max_error_mm": 2.747770319312678,
+      "pnp_rms_px": 0.6618169403186595,
+      "image_sha256": "9b00292d1c0c563df069076dd461fd56ecc77905b3cd92c76bfacf5ea6bc5a1b"
+    },
+    {
+      "name": "batchR5_0030",
+      "role": "check",
+      "j5_deg": 34.999880000000005,
+      "translation_error_mm": 1.9781497375158579,
+      "rotation_error_deg": 0.47340794508871437,
+      "board_corner_max_error_mm": 2.016325411765122,
+      "pnp_rms_px": 0.547243647981587,
+      "image_sha256": "18e52a4380094f47a6f0208c685623ca4e16e64c8b39d2f466c15aaa8c92d82b"
+    },
+    {
+      "name": "batchR5_0032",
+      "role": "check",
+      "j5_deg": 45.0,
+      "translation_error_mm": 2.0703751420736545,
+      "rotation_error_deg": 0.2955510830969341,
+      "board_corner_max_error_mm": 2.0703751420736545,
+      "pnp_rms_px": 0.2864285916002944,
+      "image_sha256": "52935f68da6cfe10993f90d20c720a946c9dfd66187b4d042c0687d85ad43209"
+    }
+  ],
+  "temporal_repeats": [
+    {
+      "name": "batchR5_0029",
+      "role": "temporal_repeat",
+      "j5_deg": 59.99977,
+      "translation_error_mm": 0.804437789813942,
+      "rotation_error_deg": 0.41418244550367034,
+      "board_corner_max_error_mm": 0.9322611499035234,
+      "pnp_rms_px": 0.5252031183141509,
+      "image_sha256": "e1eb62305a6d2ddae6604215343e8dadfa23b170eb1b5daff36500ba0d669690"
+    },
+    {
+      "name": "batchR5_0033",
+      "role": "temporal_repeat",
+      "j5_deg": 9.999844,
+      "translation_error_mm": 0.7212363507002749,
+      "rotation_error_deg": 0.13312636562685543,
+      "board_corner_max_error_mm": 0.7212363507002749,
+      "pnp_rms_px": 0.4188169447209445,
+      "image_sha256": "117a320a014dab837d676487557a0477f001e6fcb82bf9c39843d9d07cae7a07"
+    }
+  ],
+  "sparse_cross_posture_check": {
+    "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\hover_reference\\fresh_batch\\batchR5_0034.jpg",
+    "image_sha256": "8363c25c22d7654f3ad26ca8c88d1c622603ac97eed784b26d3868968f289e67",
+    "matched_tags": 2,
+    "board_xy_rms_mm": 2.615362041845769,
+    "board_xy_max_mm": 2.9542366228457
+  },
+  "activation": "deployed_for_read_only_vision_projection_20261005",
+  "limitation": "Empirical vision geometry; does not validate robot/gripper physical TCP or descent clearance",
+  "supervised_grasp_validation": {
+    "record": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\supervised_grasp_validation_20261005.json",
+    "verified": true,
+    "scope": "one stationary target at J5=10 degrees; empirical fore-aft and gripper closure corrections used"
+  },
+  "deployed_files": {
+    "k230_vision_geometry_sha256": "d955932b4ce146a1b2afaaa28e3bec35f872d2252ee2032156a00d3c8596b0df",
+    "k230_local_gripper_sha256": "07c51362bdd00f2084e542e2020388cda2ae450eba9a334395f5dc17206128a7",
+    "host_active_vision_calibration": "calibration_data/results/vision_calibration_active.json",
+    "host_active_vision_board": "calibration_data/results/board_in_base_vision_active.json",
+    "host_active_intrinsics": "calibration_data/results/camera_intrinsics.json"
+  },
+  "automatic_grasp_enabled": false
+}

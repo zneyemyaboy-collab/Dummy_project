@@ -1,0 +1,39 @@
+Mono path[0] = 'C:/Users/liaoliusheng/Desktop/Dummy project/1.Dummy V2任同学整理/1.Dummy V2任同学整理/3.Software/DummyStudio/DummyStudio_Data/Managed'
+Mono config path = 'C:/Users/liaoliusheng/Desktop/Dummy project/1.Dummy V2任同学整理/1.Dummy V2任同学整理/3.Software/DummyStudio/MonoBleedingEdge/etc'
+Initialize engine version: 2020.1.6f1 (fc477ca6df10)
+[Subsystems] Discovering subsystems at path C:/Users/liaoliusheng/Desktop/Dummy project/1.Dummy V2任同学整理/1.Dummy V2任同学整理/3.Software/DummyStudio/DummyStudio_Data/UnitySubsystems
+GfxDevice: creating device client; threaded=1
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: Intel(R) Iris(R) Xe Graphics (ID=0xa7a0)
+    Vendor:   
+    VRAM:     8052 MB
+    Driver:   31.0.101.4502
+Begin MonoManager ReloadAssembly
+- Completed reload, in  0.085 seconds
+D3D11 device created for Microsoft Media Foundation video decoding.
+<RI> Initializing input.
+<RI> Input initialized.
+<RI> Initialized touch support.
+UnloadTime: 0.490900 ms
+The set of the external file was applied. : C:/Users/liaoliusheng/Desktop/Dummy project/1.Dummy V2任同学整理/1.Dummy V2任同学整理/3.Software/DummyStudio/DummyStudio_Data/StreamingAssets/serial_config.txt 
+(Filename: C:\buildslave\unity\build\Runtime/Export/Debug/Debug.bindings.h Line: 35)
+
+ExternalConfig Apply! VendorID = 1209 
+(Filename: C:\buildslave\unity\build\Runtime/Export/Debug/Debug.bindings.h Line: 35)
+
+ExternalConfig Apply!BaudRate = 115200 
+(Filename: C:\buildslave\unity\build\Runtime/Export/Debug/Debug.bindings.h Line: 35)
+
+SerialPort UtilityPro attached to [连接机器人] is Open Error! 
+(Filename: C:\buildslave\unity\build\Runtime/Export/Debug/Debug.bindings.h Line: 35)
+
+The set of the external file was applied. : C:/Users/liaoliusheng/Desktop/Dummy project/1.Dummy V2任同学整理/1.Dummy V2任同学整理/3.Software/DummyStudio/DummyStudio_Data/StreamingAssets/serial_config.txt 
+(Filename: C:\buildslave\unity\build\Runtime/Export/Debug/Debug.bindings.h Line: 35)
+
+ExternalConfig Apply! VendorID = 1209 
+(Filename: C:\buildslave\unity\build\Runtime/Export/Debug/Debug.bindings.h Line: 35)
+
+ExternalConfig Apply!BaudRate = 115200 
+(Filename: C:\buildslave\unity\build\Runtime/Export/Debug/Debug.bindings.h Line: 35)
+

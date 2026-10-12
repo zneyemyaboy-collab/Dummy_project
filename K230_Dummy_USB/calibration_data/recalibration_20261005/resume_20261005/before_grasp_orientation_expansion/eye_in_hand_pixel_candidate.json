@@ -1,0 +1,155 @@
+{
+  "status": "candidate_only",
+  "fit_only_pixel_refinement": true,
+  "optimizer_success": true,
+  "scaled_jacobian_condition": 150.36464860280395,
+  "T_wrist_camera": [
+    [
+      -0.02591954325047857,
+      0.9399657748181127,
+      0.34028299905853626,
+      -64.67850548511063
+    ],
+    [
+      -0.9972145662953857,
+      -0.0004973343716778156,
+      -0.07458459242248769,
+      -1.9318501183370906
+    ],
+    [
+      -0.06993772977436735,
+      -0.3412683618929654,
+      0.937360453147507,
+      -7.967150165778
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_board": [
+    [
+      0.9957814397540401,
+      -0.046386544655925795,
+      0.07916825573583937,
+      292.38745221684513
+    ],
+    [
+      -0.046241476386565665,
+      -0.9989235648249017,
+      -0.0036657194521048904,
+      123.84087435100157
+    ],
+    [
+      0.07925307629967528,
+      -1.0601634423009843e-05,
+      -0.9968545278949399,
+      -15.838819536950336
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "fit_pixel_rms_before": 1.6190419272598395,
+  "fit_pixel_rms_after": 1.2542587506377374,
+  "handeye_translation_change_mm": 5.910042095817225,
+  "samples": [
+    {
+      "name": "batchR5_0001",
+      "role": "fit",
+      "translation_error_mm": 1.0840870993671208,
+      "rotation_error_deg": 1.007150755314799,
+      "board_corner_max_error_mm": 3.4206554129582467
+    },
+    {
+      "name": "batchR5_0002",
+      "role": "fit",
+      "translation_error_mm": 1.466469082112155,
+      "rotation_error_deg": 1.263657112258618,
+      "board_corner_max_error_mm": 4.19967400769635
+    },
+    {
+      "name": "batchR5_0004",
+      "role": "fit",
+      "translation_error_mm": 1.2788381956223942,
+      "rotation_error_deg": 0.7624304191483265,
+      "board_corner_max_error_mm": 3.290310738060851
+    },
+    {
+      "name": "batchR5_0005",
+      "role": "fit",
+      "translation_error_mm": 1.6388238228802567,
+      "rotation_error_deg": 0.923197636607543,
+      "board_corner_max_error_mm": 3.8808451914538016
+    },
+    {
+      "name": "batchR5_0006",
+      "role": "fit",
+      "translation_error_mm": 1.3183921202164082,
+      "rotation_error_deg": 0.6508318607881357,
+      "board_corner_max_error_mm": 2.5439630895925736
+    },
+    {
+      "name": "batchR5_0008",
+      "role": "fit",
+      "translation_error_mm": 1.5435117101382774,
+      "rotation_error_deg": 0.992459027404134,
+      "board_corner_max_error_mm": 4.602705776019404
+    },
+    {
+      "name": "batchR5_0009",
+      "role": "fit",
+      "translation_error_mm": 1.2455632830856425,
+      "rotation_error_deg": 0.6055167532582943,
+      "board_corner_max_error_mm": 1.8455689066918166
+    },
+    {
+      "name": "batchR5_0012",
+      "role": "check",
+      "translation_error_mm": 1.9882214244035246,
+      "rotation_error_deg": 1.6844515356737328,
+      "board_corner_max_error_mm": 5.455330240337017
+    },
+    {
+      "name": "batchR5_0014",
+      "role": "fit",
+      "translation_error_mm": 1.066682002913871,
+      "rotation_error_deg": 0.9907499233483495,
+      "board_corner_max_error_mm": 2.573271773164861
+    },
+    {
+      "name": "batchR5_0016",
+      "role": "fit",
+      "translation_error_mm": 0.9198228362562154,
+      "rotation_error_deg": 1.075806136024015,
+      "board_corner_max_error_mm": 2.537469017694236
+    },
+    {
+      "name": "batchR5_0017",
+      "role": "check",
+      "translation_error_mm": 2.2321821434955953,
+      "rotation_error_deg": 1.374500790336519,
+      "board_corner_max_error_mm": 4.51624858923835
+    },
+    {
+      "name": "batchR5_0018",
+      "role": "check",
+      "translation_error_mm": 1.6057617846958494,
+      "rotation_error_deg": 1.6493907508878927,
+      "board_corner_max_error_mm": 3.6004795740756066
+    },
+    {
+      "name": "batchR5_0019",
+      "role": "fit",
+      "translation_error_mm": 1.6498644102942917,
+      "rotation_error_deg": 0.9146686013567056,
+      "board_corner_max_error_mm": 2.4960863734306757
+    }
+  ],
+  "previous_solution": "calibration_data\\recalibration_20261005\\resume_20261005\\eye_in_hand_candidate.json"
+}

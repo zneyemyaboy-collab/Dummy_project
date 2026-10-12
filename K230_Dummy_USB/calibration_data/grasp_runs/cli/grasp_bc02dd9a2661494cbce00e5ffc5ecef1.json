@@ -1,0 +1,231 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-06T08:36:13.635570+00:00",
+  "color": "GREEN",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "观察位目标锁定",
+  "error": "GraspPreflightError: 搜索全部可用观察位后未找到完整稳定的 GREEN 物块",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 8,
+  "timeline_s": [
+    [
+      "move_start:相机观察位",
+      18.562
+    ],
+    [
+      "move_done:相机观察位",
+      27.437
+    ],
+    [
+      "move_start:相机观察位",
+      37.469
+    ],
+    [
+      "move_done:相机观察位",
+      42.203
+    ],
+    [
+      "move_start:相机观察位",
+      52.687
+    ],
+    [
+      "move_done:相机观察位",
+      58.078
+    ],
+    [
+      "move_start:相机观察位",
+      67.625
+    ],
+    [
+      "move_done:相机观察位",
+      73.422
+    ],
+    [
+      "move_start:相机观察位",
+      83.703
+    ],
+    [
+      "move_done:相机观察位",
+      87.437
+    ],
+    [
+      "move_start:相机观察位",
+      95.687
+    ],
+    [
+      "move_done:相机观察位",
+      101.219
+    ],
+    [
+      "move_start:相机观察位",
+      109.844
+    ],
+    [
+      "move_done:相机观察位",
+      116.031
+    ],
+    [
+      "move_start:相机观察位",
+      126.094
+    ],
+    [
+      "move_done:相机观察位",
+      134.562
+    ],
+    [
+      "vision_stop_start",
+      140.422
+    ],
+    [
+      "vision_stop_done",
+      142.078
+    ]
+  ],
+  "observation_diagnostics": [
+    {
+      "pose_joints_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        0.028125
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        -7.999734,
+        -35.0002,
+        150.0002,
+        0.9999844,
+        11.99981,
+        0.04921875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        0.0,
+        -25.00022,
+        140.0001,
+        2.742188,
+        10.00041,
+        0.04921875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        0.0,
+        -40.00026,
+        140.0001,
+        2.742188,
+        9.999844,
+        0.04921875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        20.00011,
+        -34.99978,
+        149.9998,
+        2.742609,
+        9.999844,
+        0.04921875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        19.99955,
+        -35.0002,
+        140.0001,
+        2.742609,
+        9.999844,
+        0.04921875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        0.0,
+        -20.00016,
+        149.9998,
+        2.742188,
+        9.999844,
+        0.04921875
+      ],
+      "reason": "目标只显示部分轮廓",
+      "detector_snapshot": [
+        {
+          "track_id": 5,
+          "stable_state": "OCCLUDED",
+          "fresh": true,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "quality_verified": true,
+          "missed_frames": 0,
+          "confidence": 0.8803566,
+          "bounding_box": [
+            195,
+            149,
+            63,
+            72
+          ],
+          "frame_seq": 1482,
+          "cx": 227,
+          "cy": 184,
+          "raw_center_x": 227.0,
+          "raw_center_y": 184.0,
+          "visible_center_x": 227.0,
+          "visible_center_y": 184.0,
+          "full_center_known": false,
+          "roi_truncated_sides": [],
+          "occlusion_reason": "robot_mask"
+        }
+      ]
+    },
+    {
+      "pose_joints_deg": [
+        20.00011,
+        -24.99979,
+        150.0002,
+        2.742609,
+        9.999844,
+        0.0703125
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        -19.99997,
+        -25.00022,
+        150.0002,
+        2.742188,
+        9.999844,
+        0.04921875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    }
+  ]
+}

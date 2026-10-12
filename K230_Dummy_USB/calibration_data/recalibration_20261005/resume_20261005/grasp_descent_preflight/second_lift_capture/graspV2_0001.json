@@ -1,0 +1,18 @@
+{
+  "capture_uptime_ms": 6011556,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "joints_deg": [
+    1.849922,
+    36.78605,
+    84.51,
+    2.742609,
+    9.999844,
+    -0.140625
+  ]
+}

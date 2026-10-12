@@ -1,0 +1,29 @@
+{
+  "index": 1,
+  "role": "check",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\post_restart_low_repeat\\fresh_batch\\batchR5_0033.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\post_restart_low_repeat\\fresh_batch\\batchR5_0033.json",
+  "motion": {
+    "mode": "stationary_no_motion",
+    "achieved_joints_deg": [
+      0.0,
+      -25.00022,
+      140.0001,
+      2.742188,
+      10.00041,
+      -0.0421875
+    ]
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 13,
+    "blur_score": 1299.3179718016493,
+    "coverage": 0.692354142665863,
+    "usable": true
+  },
+  "temporary_fingertip_clearance_mm": 135.4061015143702,
+  "joint_drift_deg": 0.0,
+  "camera_mount_joint_drift_deg": 0.0,
+  "capture_accepted": true
+}

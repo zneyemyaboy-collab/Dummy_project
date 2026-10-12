@@ -1,0 +1,86 @@
+[
+  {
+    "Status": "OK",
+    "Class": "USB",
+    "FriendlyName": "USB Composite Device",
+    "InstanceId": "USB\\VID_0C45&PID_800A\\6&3036032F&0&4"
+  },
+  {
+    "Status": "OK",
+    "Class": "HIDClass",
+    "FriendlyName": "USB 输入设备",
+    "InstanceId": "USB\\VID_0C45&PID_800A&MI_02\\7&183FFACE&0&0002"
+  },
+  {
+    "Status": "OK",
+    "Class": "USB",
+    "FriendlyName": "通用 USB 集线器",
+    "InstanceId": "USB\\VID_05E3&PID_0610\\5&9138C96&0&2"
+  },
+  {
+    "Status": "OK",
+    "Class": "USB",
+    "FriendlyName": "USB Composite Device",
+    "InstanceId": "USB\\VID_3196&PID_0244\\0X0001"
+  },
+  {
+    "Status": "OK",
+    "Class": "HIDClass",
+    "FriendlyName": "USB 输入设备",
+    "InstanceId": "USB\\VID_0C45&PID_800A&MI_03\\7&183FFACE&0&0003"
+  },
+  {
+    "Status": "OK",
+    "Class": "USB",
+    "FriendlyName": "USB 根集线器(USB 3.0)",
+    "InstanceId": "USB\\ROOT_HUB30\\4&8C2B91A&0&0"
+  },
+  {
+    "Status": "OK",
+    "Class": "Camera",
+    "FriendlyName": "HD Camera",
+    "InstanceId": "USB\\VID_3196&PID_0244&MI_00\\6&3A15B5A0&0&0000"
+  },
+  {
+    "Status": "OK",
+    "Class": "HIDClass",
+    "FriendlyName": "USB 输入设备",
+    "InstanceId": "USB\\VID_0C45&PID_800A&MI_00\\7&183FFACE&0&0000"
+  },
+  {
+    "Status": "OK",
+    "Class": "HIDClass",
+    "FriendlyName": "USB 输入设备",
+    "InstanceId": "USB\\VID_30FA&PID_1440&MI_00\\7&2D654C03&2&0000"
+  },
+  {
+    "Status": "OK",
+    "Class": "HIDClass",
+    "FriendlyName": "USB 输入设备",
+    "InstanceId": "USB\\VID_0C45&PID_800A&MI_01\\7&183FFACE&0&0001"
+  },
+  {
+    "Status": "OK",
+    "Class": "USB",
+    "FriendlyName": "USB 根集线器(USB 3.0)",
+    "InstanceId": "USB\\ROOT_HUB30\\4&2679A902&0&0"
+  },
+  {
+    "Status": "OK",
+    "Class": "HIDClass",
+    "FriendlyName": "USB 输入设备",
+    "InstanceId": "USB\\VID_30FA&PID_1440&MI_01\\7&2D654C03&2&0001"
+  },
+  {
+    "Status": "OK",
+    "Class": "Bluetooth",
+    "FriendlyName": "英特尔(R) 无线 Bluetooth(R)",
+    "InstanceId": "USB\\VID_8087&PID_0026\\5&9138C96&0&10"
+  },
+  {
+    "Status": "OK",
+    "Class": "USB",
+    "FriendlyName": "USB Composite Device",
+    "InstanceId": "USB\\VID_30FA&PID_1440\\6&3036032F&0&2"
+  }
+]

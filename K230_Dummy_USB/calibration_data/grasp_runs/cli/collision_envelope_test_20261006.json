@@ -1,0 +1,47 @@
+{
+  "date_local": "2026-10-06",
+  "test_type": "offline_collision_envelope_replay_and_live_limit_readback",
+  "motion_commands_sent": 0,
+  "source_grasp_record": "calibration_data/recalibration_20261005/resume_20261005/second_grasp/second_grasp_plan.json",
+  "source_profile": "calibration_data/gripper_tcp/first_grasp_conservative_profile.json",
+  "observed_successful_grasp_low_fingertip_gap_mm": "10-15, user onsite measurement",
+  "model_second_grasp_minimum_tool_board_clearance_mm": 12.076491441844821,
+  "sensitivity_probe": {
+    "change": "In-memory only: enlarge left_finger half_size_mm along tool Z by 10 mm",
+    "result": "collision path rejected: left_finger cube sweep",
+    "physical_profile_changed": false
+  },
+  "current_profile_gate": {
+    "result": "blocked",
+    "reason": "collision_envelope_not_measured_or_conservatively_verified",
+    "prior_contradiction": "Physical table contact occurred while the old profile predicted approximately 10.2 mm clearance",
+    "first_contact_component_user_report": "finger_tip"
+  },
+  "tcp_gate": "blocked_after_second_table_contact",
+  "j2_lower_limit_deg": -75.0,
+  "k230_readback_after_deployment": {
+    "controller_state": "READY",
+    "joints_deg": [0.0, -75.0, 180.0, 0.0, 0.0, 0.0],
+    "dummy_interface_j2_limit_deg": [-75.0, 90.0],
+    "dummy_robot_j2_limit_deg": [-75.0, 90.0],
+    "retreat_safety_j2_min_deg": -75.0,
+    "uploaded_files_sha256_match": true
+  },
+  "live_fingertip_geometry_recheck": {
+    "measurement_record": "calibration_data/gripper_tcp/finger_tip_measurement_20261006.json",
+    "motion_records": [
+      "calibration_data/gripper_tcp/high_clearance_pose_20261006.json",
+      "calibration_data/gripper_tcp/lower_recheck_pose_20261006.json",
+      "calibration_data/gripper_tcp/grasp_hover_recheck_pose_20261006.json"
+    ],
+    "motion_commands_sent": 3,
+    "last_pose_joints_deg": [-11.48175, 11.41673, 116.9007, 2.742609, 9.999844, 0.0],
+    "gripper_pulse_us": 2000,
+    "last_controller_state": "READY",
+    "motion_authorization_after": false,
+    "hover_model_fingertip_clearance_mm": {"left": 74.66, "right": 75.33},
+    "hover_physical_fingertip_clearance_mm": {"left": 72.0, "right": 72.0},
+    "profile_still_invalid": true
+  },
+  "conclusion": "Collision gate and mathematical sensitivity pass; four-pose physical recheck finds orientation-dependent fingertip errors, so the full envelope remains unvalidated and autonomous execution stays blocked"
+}

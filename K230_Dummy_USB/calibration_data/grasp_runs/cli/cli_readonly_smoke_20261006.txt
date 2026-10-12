@@ -1,0 +1,8 @@
+[INFO] 串口已连接；输入 help 查看命令，输入 repl cancel 清除 ... 状态
+[INFO] 结构化命令通道已就绪，协议版本=1
+[INFO] 支持 red/blue/skin/yellow/green，方块边长 25 mm
+[WARNING] 夹爪 TCP 仍标记为碰板后失效，自动抓取未解锁
+[WARNING] 碰撞包络尚未实测；两次监督抓取成功不等于全工作区验收
+[INFO] 只读预览 YELLOW；执行期间 Ctrl+C 可中止后续动作
+[INFO] [Record] C:\Users\liaoliusheng\Desktop\Dummy project\K230_Dummy_USB\calibration_data\grasp_runs\cli\grasp_03b7d289ed9d4c0898f4db34863ba3e7.json
+[ERROR] 抓取任务停止：未找到完整稳定的 YELLOW 物块；预览不会移动相机

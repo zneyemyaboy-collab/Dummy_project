@@ -1,0 +1,86 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-06T08:06:51.452194+00:00",
+  "color": "GREEN",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "观察位目标锁定",
+  "error": "GraspPreflightError: 搜索全部可用观察位后未找到完整稳定的 GREEN 物块",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 7,
+  "timeline_s": [
+    [
+      "move_start:相机观察位",
+      18.532
+    ],
+    [
+      "move_done:相机观察位",
+      22.657
+    ],
+    [
+      "move_start:相机观察位",
+      31.172
+    ],
+    [
+      "move_done:相机观察位",
+      36.391
+    ],
+    [
+      "move_start:相机观察位",
+      46.063
+    ],
+    [
+      "move_done:相机观察位",
+      52.391
+    ],
+    [
+      "move_start:相机观察位",
+      62.5
+    ],
+    [
+      "move_done:相机观察位",
+      67.047
+    ],
+    [
+      "move_start:相机观察位",
+      75.25
+    ],
+    [
+      "move_done:相机观察位",
+      81.938
+    ],
+    [
+      "move_start:相机观察位",
+      92.0
+    ],
+    [
+      "move_done:相机观察位",
+      98.985
+    ],
+    [
+      "move_start:相机观察位",
+      109.469
+    ],
+    [
+      "move_done:相机观察位",
+      119.141
+    ],
+    [
+      "vision_stop_start",
+      124.688
+    ],
+    [
+      "vision_stop_done",
+      126.344
+    ]
+  ]
+}

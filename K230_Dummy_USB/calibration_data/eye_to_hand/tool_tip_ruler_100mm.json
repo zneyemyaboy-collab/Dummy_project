@@ -1,0 +1,24 @@
+{
+  "schema_version": 1,
+  "status": "accepted",
+  "length_unit": "mm",
+  "reference_distance_mm": 100.0,
+  "tool_tip_offset_tool_mm": [0.0, 0.0, 168.0],
+  "samples": [
+    {
+      "name": "ruler_endpoint_a",
+      "joints_deg": [-20.07689, 27.76059, 122.8905, 9.108281, -4.611938, -72.98438],
+      "base_point_mm": [316.9307059, -119.0877044, -35.7376090]
+    },
+    {
+      "name": "ruler_endpoint_b",
+      "joints_deg": [-15.84422, 55.28737, 85.2975, 9.107859, -4.316906, -93.28359],
+      "base_point_mm": [416.6712832, -121.2260836, -37.2512130]
+    }
+  ],
+  "calculated_distance_mm": 99.774979,
+  "absolute_error_mm": 0.225021,
+  "relative_error_percent": 0.225021,
+  "acceptance_threshold_mm": 2.0,
+  "accepted": true
+}

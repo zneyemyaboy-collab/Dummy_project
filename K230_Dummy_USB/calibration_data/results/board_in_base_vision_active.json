@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "status": "accepted",
+  "purpose": "2026-10-05 eye-in-hand vision and supervised gripper planning only",
+  "T_base_board": [
+    [
+      0.9967571329391077,
+      -0.039442642500822765,
+      0.07013911809798071,
+      289.9423968715496
+    ],
+    [
+      -0.03974550812753908,
+      -0.9992055474516025,
+      0.0029272044047458775,
+      127.33884849489738
+    ],
+    [
+      0.06996793922000219,
+      -0.005705426758422943,
+      -0.997532924562799,
+      -16.66399452057791
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "quality": {
+    "accepted": true,
+    "independent_check_samples": 8,
+    "check_translation_max_mm": 3.2607961022006644,
+    "check_board_corner_max_error_mm": 3.2607961022006644
+  },
+  "source_vision_calibration": "vision_calibration_active.json",
+  "pointer_correction_valid": false
+}

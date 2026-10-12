@@ -1,0 +1,19 @@
+{
+  "diagnostic_includes_four_tag_rejected_frame": true,
+  "samples": [
+    {
+      "name": "batchR5_0020",
+      "role": "check",
+      "translation_error_mm": 10.008703160870827,
+      "rotation_error_deg": 2.7850558417306828,
+      "board_corner_max_error_mm": 17.793297951364714
+    },
+    {
+      "name": "batchR5_0021",
+      "role": "check",
+      "translation_error_mm": 9.722904524442193,
+      "rotation_error_deg": 2.7883799573310917,
+      "board_corner_max_error_mm": 17.300906170367
+    }
+  ]
+}

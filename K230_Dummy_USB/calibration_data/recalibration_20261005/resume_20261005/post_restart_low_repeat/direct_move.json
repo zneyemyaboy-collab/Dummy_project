@@ -1,0 +1,33 @@
+{
+  "start_joints_deg": [
+    0.0,
+    -0.0001907349,
+    100.0003,
+    5.000203,
+    45.0,
+    0.0
+  ],
+  "target_joints_deg": [
+    0.0,
+    -25.0,
+    140.0,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "minimum_old_board_clearance_mm": 114.24755731579864,
+  "minimum_new_board_clearance_mm": 129.68603492789285,
+  "prediction_note": "Tip-only geometric prediction, not a full collision certification",
+  "achieved_joints_deg": [
+    0.0,
+    -24.99979,
+    140.0001,
+    2.742609,
+    10.00167,
+    -0.0421875
+  ],
+  "max_final_error_deg": 0.0421875,
+  "speed_deg_s": 6,
+  "acceleration_percent": 5,
+  "motion_commands_sent": 1
+}

@@ -1,0 +1,371 @@
+{
+  "status": "predeclared_before_capture",
+  "T_base_board_temporary": [
+    [
+      0.9954624180479882,
+      -0.05920730935615415,
+      0.074492071879287,
+      293.5921594916224
+    ],
+    [
+      -0.06637956505255273,
+      -0.992988769246954,
+      0.097811336218541,
+      151.10451410132976
+    ],
+    [
+      0.0681786447320554,
+      -0.10231226059583196,
+      -0.992413156772067,
+      -2.399471326808026
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_wrist_camera_temporary": [
+    [
+      0.012879873507193607,
+      0.9382481944057535,
+      0.3457230604874484,
+      -63.10680711079732
+    ],
+    [
+      -0.9998027497911108,
+      0.006856442556824327,
+      0.018640029656630974,
+      4.765251110143232
+    ],
+    [
+      0.015118543864201472,
+      -0.34589494776567786,
+      0.9381514348662594,
+      1.1016676415357622
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "samples": [
+    {
+      "joints_deg": [
+        5.376,
+        32.4,
+        63.48,
+        -13.193,
+        54.936,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 10,
+      "predicted_tip_clearance_mm": 105.53490969292707
+    },
+    {
+      "joints_deg": [
+        6.546,
+        25.723,
+        52.573,
+        -13.03,
+        54.728,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 10,
+      "predicted_tip_clearance_mm": 185.4742808618281
+    },
+    {
+      "joints_deg": [
+        -4.362,
+        21.64,
+        56.121,
+        -11.171,
+        64.543,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 10,
+      "predicted_tip_clearance_mm": 176.05343980596973
+    },
+    {
+      "joints_deg": [
+        -1.556,
+        21.937,
+        57.039,
+        5.245,
+        63.075,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 21,
+      "predicted_tip_clearance_mm": 164.05181110606628
+    },
+    {
+      "joints_deg": [
+        0.731,
+        27.511,
+        66.409,
+        9.497,
+        64.817,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 10,
+      "predicted_tip_clearance_mm": 100.30737281028533
+    },
+    {
+      "joints_deg": [
+        5.231,
+        21.217,
+        65.205,
+        -0.778,
+        64.903,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 14,
+      "predicted_tip_clearance_mm": 131.5480589904797
+    },
+    {
+      "joints_deg": [
+        6.113,
+        22.819,
+        54.254,
+        3.915,
+        53.95,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 10,
+      "predicted_tip_clearance_mm": 188.1068718917374
+    },
+    {
+      "joints_deg": [
+        5.126,
+        20.34,
+        63.14,
+        18.217,
+        55.167,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 10,
+      "predicted_tip_clearance_mm": 165.3927734985641
+    },
+    {
+      "joints_deg": [
+        -5.994,
+        23.302,
+        61.802,
+        21.656,
+        64.914,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 11,
+      "predicted_tip_clearance_mm": 145.5037703658182
+    },
+    {
+      "joints_deg": [
+        -5.566,
+        34.214,
+        65.654,
+        19.443,
+        45.056,
+        0
+      ],
+      "role": "fit",
+      "predicted_tags": 12,
+      "predicted_tip_clearance_mm": 105.8196927580752
+    },
+    {
+      "joints_deg": [
+        -5.689,
+        31.013,
+        60.816,
+        7.143,
+        42.595,
+        0
+      ],
+      "role": "check",
+      "predicted_tags": 10,
+      "predicted_tip_clearance_mm": 146.92011255900547
+    },
+    {
+      "joints_deg": [
+        6.655,
+        31.223,
+        66.362,
+        1.548,
+        42.792,
+        0
+      ],
+      "role": "check",
+      "predicted_tags": 12,
+      "predicted_tip_clearance_mm": 113.55681227111869
+    },
+    {
+      "joints_deg": [
+        -4.595,
+        33.515,
+        62.177,
+        -0.576,
+        54.734,
+        0
+      ],
+      "role": "check",
+      "predicted_tags": 12,
+      "predicted_tip_clearance_mm": 102.67418216695962
+    },
+    {
+      "joints_deg": [
+        -1.5,
+        24,
+        59,
+        3,
+        60,
+        0
+      ],
+      "role": "fit",
+      "purpose": "replace rejected training view; chosen using visibility only before hand-eye evaluation"
+    },
+    {
+      "joints_deg": [
+        0,
+        26,
+        62,
+        5,
+        55,
+        0
+      ],
+      "role": "fit",
+      "purpose": "replace rejected training view; chosen using visibility only before hand-eye evaluation"
+    },
+    {
+      "joints_deg": [
+        -2,
+        25,
+        60,
+        10,
+        60,
+        0
+      ],
+      "role": "fit",
+      "purpose": "replace index 10 rejected on marker count; chosen before any hand-eye evaluation"
+    },
+    {
+      "joints_deg": [
+        1,
+        23,
+        59,
+        8,
+        60,
+        0
+      ],
+      "role": "check",
+      "purpose": "replace check index 11 rejected by tag count; fixed before solve"
+    },
+    {
+      "joints_deg": [
+        -3,
+        26,
+        60,
+        5,
+        62,
+        0
+      ],
+      "role": "check",
+      "purpose": "replace check index 13 rejected by tag count; fixed before solve"
+    },
+    {
+      "joints_deg": [
+        -2,
+        22,
+        60,
+        10,
+        60,
+        0
+      ],
+      "role": "fit",
+      "purpose": "replace index 15 with fewer than six tags under consistent AprilTag refinement; no check residuals evaluated yet"
+    },
+    {
+      "joints_deg": [
+        0,
+        -25,
+        140,
+        2.742609,
+        10,
+        0
+      ],
+      "role": "fit",
+      "purpose": "expand J5 coverage; role fixed before capture"
+    },
+    {
+      "joints_deg": [
+        -4,
+        -30,
+        145,
+        -6,
+        20,
+        0
+      ],
+      "role": "fit",
+      "purpose": "expand J5 coverage; role fixed before capture"
+    },
+    {
+      "joints_deg": [
+        4,
+        -35,
+        150,
+        10,
+        5,
+        0
+      ],
+      "role": "fit",
+      "purpose": "expand J5 coverage; role fixed before capture"
+    },
+    {
+      "joints_deg": [
+        2,
+        -20,
+        135,
+        7,
+        15,
+        0
+      ],
+      "role": "check",
+      "purpose": "expand J5 coverage; role fixed before capture"
+    },
+    {
+      "joints_deg": [
+        -3,
+        -35,
+        150,
+        1,
+        12,
+        0
+      ],
+      "role": "check",
+      "purpose": "expand J5 coverage; role fixed before capture"
+    },
+    {
+      "joints_deg": [
+        0,
+        -10,
+        125,
+        3,
+        20,
+        0
+      ],
+      "role": "check",
+      "purpose": "expand J5 coverage; role fixed before capture"
+    }
+  ],
+  "additions_note": "Original 13 pose roles unchanged. Extra fit poses replace indices 3 and 7 rejected by marker count."
+}

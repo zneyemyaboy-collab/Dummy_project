@@ -1,0 +1,29 @@
+{
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\grasp_descent_preflight\\post_lift_capture\\graspV1_0001.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\grasp_descent_preflight\\post_lift_capture\\graspV1_0001.json",
+  "before_joints_deg": [
+    1.956938,
+    33.46786,
+    89.00099,
+    2.742188,
+    9.999844,
+    -0.02109375
+  ],
+  "after_joints_deg": [
+    1.956938,
+    33.46828,
+    89.00058,
+    2.742609,
+    10.00041,
+    -0.02109375
+  ],
+  "camera_mount_drift_deg": 0.0005660000000009546,
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 4,
+    "blur_score": 425.87768488498267,
+    "coverage": 0.25197917222976685,
+    "usable": false
+  }
+}

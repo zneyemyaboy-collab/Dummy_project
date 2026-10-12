@@ -1,0 +1,96 @@
+{
+  "index": 11,
+  "role": "check",
+  "image": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0011.jpg",
+  "metadata": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\fresh_batch\\batchR5_0011.json",
+  "motion": {
+    "start_joints_deg": [
+      -5.566078,
+      34.21401,
+      65.65401,
+      19.44309,
+      45.05597,
+      -0.0703125
+    ],
+    "target_joints_deg": [
+      -5.689,
+      31.013,
+      60.816,
+      7.143,
+      42.595,
+      0.0
+    ],
+    "segments": 5,
+    "waypoints": [
+      [
+        -5.5906624,
+        33.573808,
+        64.686408,
+        16.983072,
+        44.563776000000004,
+        -0.05625
+      ],
+      [
+        -5.6152468,
+        32.933606000000005,
+        63.718806,
+        14.523054000000002,
+        44.071582,
+        -0.0421875
+      ],
+      [
+        -5.6398312,
+        32.293404,
+        62.751204,
+        12.063036,
+        43.579388,
+        -0.028124999999999997
+      ],
+      [
+        -5.6644156,
+        31.653202,
+        61.783602,
+        9.603018,
+        43.087194,
+        -0.014062499999999999
+      ],
+      [
+        -5.689,
+        31.013,
+        60.816,
+        7.143,
+        42.595,
+        0.0
+      ]
+    ],
+    "max_total_joint_delta_deg": 12.30009,
+    "max_segment_joint_delta_deg": 2.4600180000000016,
+    "minimum_predicted_board_clearance_mm": 99.277266326921,
+    "predicted_target_tip_board_mm": [
+      107.69986880044156,
+      138.4706180042928,
+      -137.71337753368834
+    ],
+    "achieved_joints_deg": [
+      -5.688844,
+      31.01297,
+      60.81609,
+      7.143047,
+      42.59461,
+      0.2109375
+    ],
+    "max_final_tracking_error_deg": 0.2109375
+  },
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 5,
+    "blur_score": 821.3227907482637,
+    "coverage": 0.29356250166893005,
+    "usable": false
+  },
+  "temporary_fingertip_clearance_mm": 105.82230356704085,
+  "joint_drift_deg": 0.021093799999999996,
+  "camera_mount_joint_drift_deg": 0.00042999999999793204,
+  "capture_accepted": false
+}

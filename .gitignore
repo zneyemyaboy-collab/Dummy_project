@@ -1,0 +1,26 @@
+# Python 缓存
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# 本地 Claude 配置
+.claude/settings.local.json
+
+# K230 固件镜像（单文件 >100MB，超出 GitHub 限制；见 firmware/README.md）
+K230_Dummy_USB/firmware/*.img
+K230_Dummy_USB/firmware/*.img.gz
+K230_Dummy_USB/firmware/*.kdimg.gz
+
+# 第三方烧录工具（可从官方重新下载）
+K230_Dummy_USB/tools/K230BurningTool-v2.2.5/
+K230_Dummy_USB/tools/*.zip
+
+# 第三方源码快照（自带 .git 的稀疏克隆）
+_archive/source_snapshots/
+
+# 系统文件
+Thumbs.db
+desktop.ini
+
+# Office/SolidWorks 临时锁文件
+~$*

@@ -1,0 +1,45 @@
+{
+  "purpose": "supervised physical fingertip measurement on a cleared board",
+  "start_joints_deg": [
+    -11.2957,
+    29.64525,
+    109.8105,
+    2.742609,
+    9.999844,
+    -0.02109375
+  ],
+  "target_joints_deg": [
+    -11.481930257858586,
+    11.416685416200911,
+    116.9007131352229,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "joint_path_alpha_start": 1.0,
+  "joint_path_alpha_target": 0.0,
+  "component_minimum_board_clearance_mm": {
+    "left_finger": 12.08041375970931,
+    "right_finger": 12.504927516319055,
+    "gripper_body": 26.71624034109785,
+    "camera": 101.63207959729243
+  },
+  "sampling_margin_mm": 0.15460001133311568,
+  "minimum_model_gap_mm": 11.5,
+  "empirical_error_reserve_mm": 15.0,
+  "minimum_gap_after_empirical_reserve_mm": -3.074186251623805,
+  "profile_status": "invalidated_after_second_table_contact",
+  "profile_cannot_be_activated_from_this_probe": true,
+  "observed_start_fingertip_gap_mm": 17.0,
+  "all_model_component_gaps_non_decreasing": true,
+  "motion_commands_sent": 1,
+  "achieved_joints_deg": [
+    -11.48611,
+    11.41631,
+    116.9007,
+    2.742609,
+    9.999844,
+    -0.1617188
+  ],
+  "max_final_error_deg": 0.1617188
+}

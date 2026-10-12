@@ -1,0 +1,176 @@
+{
+  "rms_px": 0.5044027823901954,
+  "camera_matrix": [
+    [
+      488.5326964798052,
+      0.0,
+      200.36380173881537
+    ],
+    [
+      0.0,
+      497.11620478881196,
+      114.30400805740813
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_coeffs": [
+    0.0036649770864767227,
+    0.30634370900846203,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "per_view": [
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0037.jpg",
+      "markers": 14,
+      "points": 56,
+      "rms_px": 0.5014487675334343
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0038.jpg",
+      "markers": 16,
+      "points": 64,
+      "rms_px": 0.40929682472958284
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0039.jpg",
+      "markers": 16,
+      "points": 64,
+      "rms_px": 0.4251363928103077
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0040.jpg",
+      "markers": 17,
+      "points": 68,
+      "rms_px": 0.49115246221843034
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0041.jpg",
+      "markers": 15,
+      "points": 60,
+      "rms_px": 0.46026957335699875
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0042.jpg",
+      "markers": 14,
+      "points": 56,
+      "rms_px": 0.47796452765144554
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0043.jpg",
+      "markers": 12,
+      "points": 48,
+      "rms_px": 0.8795258775019394
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0044.jpg",
+      "markers": 13,
+      "points": 52,
+      "rms_px": 0.5203720975085208
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0045.jpg",
+      "markers": 13,
+      "points": 52,
+      "rms_px": 0.5077208509638276
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0046.jpg",
+      "markers": 11,
+      "points": 44,
+      "rms_px": 0.5316968889475822
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0047.jpg",
+      "markers": 13,
+      "points": 52,
+      "rms_px": 0.5256426465568338
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0048.jpg",
+      "markers": 16,
+      "points": 64,
+      "rms_px": 0.5015960491998277
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0049.jpg",
+      "markers": 19,
+      "points": 76,
+      "rms_px": 0.501296894657646
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0050.jpg",
+      "markers": 24,
+      "points": 96,
+      "rms_px": 0.49443829281988944
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0051.jpg",
+      "markers": 23,
+      "points": 92,
+      "rms_px": 0.5136955748917897
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0052.jpg",
+      "markers": 19,
+      "points": 76,
+      "rms_px": 0.4836930889344517
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0053.jpg",
+      "markers": 19,
+      "points": 76,
+      "rms_px": 0.48738461376021514
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0054.jpg",
+      "markers": 15,
+      "points": 60,
+      "rms_px": 0.4483171454358727
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0055.jpg",
+      "markers": 15,
+      "points": 60,
+      "rms_px": 0.5279805047814363
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0056.jpg",
+      "markers": 13,
+      "points": 52,
+      "rms_px": 0.4779573726391104
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0057.jpg",
+      "markers": 14,
+      "points": 56,
+      "rms_px": 0.4469626287427763
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0058.jpg",
+      "markers": 19,
+      "points": 76,
+      "rms_px": 0.48475241570069993
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0059.jpg",
+      "markers": 14,
+      "points": 56,
+      "rms_px": 0.4999420907341176
+    },
+    {
+      "file": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\intrinsics\\intrinsics_0060.jpg",
+      "markers": 20,
+      "points": 80,
+      "rms_px": 0.48221722791188154
+    }
+  ],
+  "valid_frames": 24,
+  "image_width": 400,
+  "image_height": 240
+}

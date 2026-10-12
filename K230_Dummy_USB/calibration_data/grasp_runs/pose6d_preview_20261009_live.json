@@ -1,0 +1,453 @@
+{
+  "captured_at": "2026-10-09T04:42:18.425401+00:00",
+  "source": "live",
+  "samples": [
+    {
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 924033,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 5993,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      },
+      "dummy_state": "READY",
+      "pose_age_ms": 378,
+      "joint_window_ms": 391,
+      "joint_pose_skew_ms": 378,
+      "joints_before_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 924033,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "vision_state": "RUNNING",
+      "cube_pose_error": null,
+      "joints_after_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ]
+    },
+    {
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 925013,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6002,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      },
+      "dummy_state": "READY",
+      "pose_age_ms": 405,
+      "joint_window_ms": 420,
+      "joint_pose_skew_ms": 405,
+      "joints_before_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 925013,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "vision_state": "RUNNING",
+      "cube_pose_error": null,
+      "joints_after_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ]
+    },
+    {
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 926004,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6011,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      },
+      "dummy_state": "READY",
+      "pose_age_ms": 290,
+      "joint_window_ms": 299,
+      "joint_pose_skew_ms": 290,
+      "joints_before_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 926004,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "vision_state": "RUNNING",
+      "cube_pose_error": null,
+      "joints_after_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ]
+    },
+    {
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 926902,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6019,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      },
+      "dummy_state": "READY",
+      "pose_age_ms": 373,
+      "joint_window_ms": 388,
+      "joint_pose_skew_ms": 373,
+      "joints_before_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 926902,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            117,
+            35,
+            48
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 117,
+          "x": 151,
+          "h": 48,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "vision_state": "RUNNING",
+      "cube_pose_error": null,
+      "joints_after_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ]
+    },
+    {
+      "pose": {
+        "reproj_err_px": 0.1487465,
+        "reason": null,
+        "ambiguity_ratio": 4.905687,
+        "valid": true,
+        "ticks_ms": 927867,
+        "T_camera_cube": [
+          [
+            -0.9662075,
+            0.2555399,
+            0.03380293,
+            -31.33613
+          ],
+          [
+            0.1290443,
+            0.5930526,
+            -0.7947554,
+            44.41628
+          ],
+          [
+            -0.2231386,
+            -0.7635365,
+            -0.6059878,
+            325.9435
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "state": "FOUND",
+        "coordinate_frame": "CAM",
+        "frame_id": 6028,
+        "tag_id": 0,
+        "unit": "mm",
+        "actuation_enabled": false
+      },
+      "dummy_state": "READY",
+      "pose_age_ms": 372,
+      "joint_window_ms": 386,
+      "joint_pose_skew_ms": 372,
+      "joints_before_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ],
+      "color_targets": [
+        {
+          "w": 35,
+          "color": "GREEN",
+          "last_observed_timestamp_ms": 927867,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "bounding_box": [
+            151,
+            115,
+            35,
+            50
+          ],
+          "quality_verified": true,
+          "track_id": 2,
+          "fresh": true,
+          "geometry": null,
+          "y": 115,
+          "x": 151,
+          "h": 50,
+          "stable_state": "OCCLUDED"
+        }
+      ],
+      "vision_state": "RUNNING",
+      "cube_pose_error": null,
+      "joints_after_deg": [
+        -0.00365625,
+        -78.38583,
+        181.545,
+        0.005203125,
+        0.04851563,
+        -1.96875
+      ]
+    }
+  ],
+  "preview": {
+    "schema_version": 1,
+    "mode": "pose6d_geometry_preview_only",
+    "preview_valid": false,
+    "execution_allowed": false,
+    "actuation_enabled": false,
+    "exposure_synchronized": false,
+    "sample_count": 5,
+    "block_reasons": [
+      "位姿过期或关节采样与图像相隔超过 250 ms"
+    ],
+    "execution_block_reasons": [
+      "仅几何预览，未求解 IK 或验证碰撞路径",
+      "夹爪闭合轴到工具坐标系的映射未标定",
+      "6D 到基座的绝对位置与姿态精度尚未实物验收"
+    ]
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "collection_rule": "Each image is bound to joints_deg from the same fully stopped pose; the board remains fixed while the robot-mounted camera moves.",
+  "intrinsics": "calibration_data\\results\\camera_intrinsics.json",
+  "board": "calibration_data\\board\\apriltag_36h11_5x6_a4.json",
+  "samples": [
+    {
+      "name": "eye_in_hand_0002",
+      "role": "fit",
+      "joints_deg": [
+        -2.922047,
+        30.31912,
+        65.43534,
+        7.228125,
+        54.62057,
+        -136.1672
+      ],
+      "image": "camera/eye_in_hand_0002.jpg",
+      "board_pose": "poses/eye_in_hand_0002_board_pose.json"
+    },
+    {
+      "name": "eye_in_hand_0003",
+      "role": "fit",
+      "joints_deg": [
+        -0.7551563,
+        30.1792,
+        60.64046,
+        8.312625,
+        50.31886,
+        -136.6102
+      ],
+      "image": "camera/eye_in_hand_0003.jpg",
+      "board_pose": "poses/eye_in_hand_0003_board_pose.json"
+    },
+    {
+      "name": "eye_in_hand_0004",
+      "role": "fit",
+      "joints_deg": [
+        2.675391,
+        30.31912,
+        57.60378,
+        3.28036,
+        56.59509,
+        -135.1336
+      ],
+      "image": "camera/eye_in_hand_0004.jpg",
+      "board_pose": "poses/eye_in_hand_0004_board_pose.json"
+    },
+    {
+      "name": "eye_in_hand_0005",
+      "role": "fit",
+      "joints_deg": [
+        5.828204,
+        30.31912,
+        59.09049,
+        -0.5938594,
+        53.98116,
+        -136.8984
+      ],
+      "image": "camera/eye_in_hand_0005.jpg",
+      "board_pose": "poses/eye_in_hand_0005_board_pose.json"
+    },
+    {
+      "name": "eye_in_hand_0006",
+      "role": "fit",
+      "joints_deg": [
+        5.592235,
+        30.31912,
+        58.33112,
+        -3.711797,
+        53.77148,
+        -118.8703
+      ],
+      "image": "camera/eye_in_hand_0006.jpg",
+      "board_pose": "poses/eye_in_hand_0006_board_pose.json"
+    },
+    {
+      "name": "eye_in_hand_0007",
+      "role": "fit",
+      "joints_deg": [
+        -12.04889,
+        30.31912,
+        56.8731,
+        17.23683,
+        59.58394,
+        -132.8133
+      ],
+      "image": "camera/eye_in_hand_0007.jpg",
+      "board_pose": "poses/eye_in_hand_0007_board_pose.json"
+    },
+    {
+      "name": "eye_in_hand_0008",
+      "role": "check",
+      "joints_deg": [
+        -9.843047,
+        30.31912,
+        54.97778,
+        19.67161,
+        63.35916,
+        -148.8586
+      ],
+      "image": "camera/eye_in_hand_0008.jpg",
+      "board_pose": "poses/eye_in_hand_0008_board_pose.json"
+    },
+    {
+      "name": "eye_in_hand_0009",
+      "role": "check",
+      "joints_deg": [
+        -14.20397,
+        30.31912,
+        57.08011,
+        18.28041,
+        62.00521,
+        -125.1773
+      ],
+      "image": "camera/eye_in_hand_0009.jpg",
+      "board_pose": "poses/eye_in_hand_0009_board_pose.json"
+    }
+  ]
+}

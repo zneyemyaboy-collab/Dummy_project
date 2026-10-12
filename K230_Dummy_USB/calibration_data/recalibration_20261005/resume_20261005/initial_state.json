@@ -1,0 +1,54 @@
+{
+  "status": "{'uptime_ms': 21633807, 'maintenance_armed': False, 'rgb_mode': None, 'motion_armed': False, 'dummy_serial_number': 54259202667571, 'dummy_online': True, 'state': 'READY', 'protocol_verification': '\\u5feb\\u901f\\u7f13\\u5b58\\u6821\\u9a8c', 'rgb_enabled': None, 'last_ack_sequence': 246, 'joint_current_limits_a': (1.0, 1.0, 1.0, 1.0, 1.0, 1.0), 'now_ms': 22363054}",
+  "joint_samples": [
+    [
+      -65.41664,
+      -77.97057,
+      179.9236,
+      1.002516,
+      -0.383625,
+      -2.003906
+    ],
+    [
+      -65.41579,
+      -77.97014,
+      179.9245,
+      1.002516,
+      -0.383625,
+      -2.003906
+    ],
+    [
+      -65.41579,
+      -77.97014,
+      179.9253,
+      1.002516,
+      -0.383625,
+      -2.003906
+    ]
+  ],
+  "image": "calibration_data\\recalibration_20261005\\resume_20261005\\resumecheck_0001.jpg",
+  "joints_before": [
+    -65.41537,
+    -77.97014,
+    179.9266,
+    1.002516,
+    -0.383625,
+    -2.003906
+  ],
+  "joints_after": [
+    4.035656,
+    -77.96972,
+    180.6789,
+    1.001672,
+    -0.383625,
+    -1.174219
+  ],
+  "quality": {
+    "width": 400,
+    "height": 240,
+    "tag_count": 0,
+    "blur_score": 462.47253944270835,
+    "coverage": 0.0,
+    "usable": false
+  }
+}

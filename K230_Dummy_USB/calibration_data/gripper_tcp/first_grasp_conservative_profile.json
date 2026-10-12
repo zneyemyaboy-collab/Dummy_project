@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "purpose": "Conservative supervised envelope for the first low-speed yellow-cube grasp with the direct 125 mm TCP",
+  "measured": false,
+  "measurement_source": null,
+  "evidence_level": "invalidated_after_second_table_contact",
+  "supervised_first_grasp": false,
+  "engineering_sources": [
+    "user physically measured flange-to-gripper-center distance as 125 mm",
+    "user measured grasp-center to fingertip axial extension as about 15 mm",
+    "the target cube is 25 mm on each side",
+    "gripper-body box is conservatively scaled from the supplied side-view photo against the 25 mm cube",
+    "oversized boxes are retained around the gripper body and K230 camera assembly"
+  ],
+  "limitations": [
+    "INVALID: physical table contact occurred while this profile predicted about 10.2 mm clearance",
+    "valid only for the first supervised low-speed test",
+    "not reusable as a production collision model",
+    "the 125 mm TCP assumes zero lateral offset and tool +Z alignment",
+    "stop immediately if the two fingertips approach the table unexpectedly"
+  ],
+  "workspace_clear_confirmed": true,
+  "workspace_clear_source": "user confirmed the grasp workspace clear before the restarted test",
+  "arm_and_self_collision_reviewed": true,
+  "arm_and_self_collision_source": "direct MoveJ uses the previously exercised resting-to-grasp joint family with J5=10 and J6=0",
+  "cube_stationary_confirmed": true,
+  "cube_stationary_source": "strict multiframe target lock immediately before motion",
+  "cube_bounds_board_mm": [0, 0, -25, 25, 25, 0],
+  "clearance_margin_mm": 2.0,
+  "geometry_uncertainty_mm": 4.0,
+  "components": [
+    {
+      "name": "left_finger",
+      "frame": "tcp",
+      "center_mm": [0.0, -18.0, 132.5],
+      "half_size_mm": [5.0, 5.0, 7.5]
+    },
+    {
+      "name": "right_finger",
+      "frame": "tcp",
+      "center_mm": [0.0, 18.0, 132.5],
+      "half_size_mm": [5.0, 5.0, 7.5]
+    },
+    {
+      "name": "gripper_body",
+      "frame": "tcp",
+      "center_mm": [10.0, 0.0, 70.0],
+      "half_size_mm": [32.0, 28.0, 35.0]
+    },
+    {
+      "name": "camera",
+      "frame": "wrist_before_j6",
+      "center_mm": [-61.1377, -4.4507, 15.0357],
+      "half_size_mm": [55.0, 45.0, 30.0]
+    }
+  ]
+}

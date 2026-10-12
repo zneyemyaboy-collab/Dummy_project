@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "status": "complete",
+  "captured_at_utc": "2026-10-10T18:10:21.240817+00:00",
+  "execution_allowed": false,
+  "deployment_sha256": {
+    "cube_pose_config.py": "854c4a531e57553b4e44f4c0400b9c7be1eda2def283096ba580312c22557d10",
+    "vision_geometry.py": "d955932b4ce146a1b2afaaa28e3bec35f872d2252ee2032156a00d3c8596b0df",
+    "cube_pose_runtime.py": "6c70ed1234fa091bbd09d44739977355e9f9c2cb58491a514e50aa3380670712",
+    "marker_pose.py": "a280609aa07077f6d9b40dc5965a30d4a1ac8d13aaf644e38d57c230c7e1e7fa"
+  },
+  "files": {
+    "heightrepeat_20261010_181021_240817_0001.json": "ef22911d1507a79811976d380dd05577583b687aa0d8d3f43cbc998774335900",
+    "heightrepeat_20261010_181021_240817_0001.pgm": "db93e8f5acf15356c619ee6e5b16a5b8e06b232da2f7f7fda771ff858004c12e",
+    "heightrepeat_20261010_181021_240817_0002.json": "a8a43a4fd54e3a19b2f1456a937cd6f4affc4a7762b66729b0cd110fe70f7c36",
+    "heightrepeat_20261010_181021_240817_0002.pgm": "54e598a9b6bdfee6d214ce27b135498827769294988bbdd6e6ca15ef324d7f0c",
+    "heightrepeat_20261010_181021_240817_0003.json": "8843780301012d59084edeb4c6c8c9b2457e963d5ba512fd22c6a76c76b7f954",
+    "heightrepeat_20261010_181021_240817_0003.pgm": "c9c1e9c8f2cd7409184d80ccf8e4f2fb47d14b78f29c59b5f185b9d81f4a16bf",
+    "joints.json": "0101e24e90819de9867656119067dc5cd4578a479a11dad33b771d55e8e85ace"
+  },
+  "calibration_sha256": {
+    "vision_calibration_active.json": "87e548683b1142869a9f1da83b8eca12242c7128454a7b7d06ebeadfae490c20",
+    "camera_intrinsics.json": "76d33f947f352e0e5af3ec4fb229188780e51760fbf8554a7116fa78d4b48725",
+    "apriltag_36h11_5x6_a4.json": "8f98541d83555f1958c595bbbb9cf8f16fe17941f0de29692f9a95d1da5b1785"
+  },
+  "runtime_configuration": {
+    "dist_coeffs": [
+      0.1140057,
+      -0.2787787,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "marker_size_mm": 20.0,
+    "tag_id": 0,
+    "marker_offset_mm": [
+      0.0,
+      0.0
+    ],
+    "tag_family": "TAG16H5",
+    "cube_size_mm": 25.0,
+    "marker_face": "+Z",
+    "marker_inplane_rot_deg": 0,
+    "corner_order": [
+      1,
+      0,
+      3,
+      2
+    ],
+    "image": [
+      400,
+      240,
+      true
+    ],
+    "camera_matrix": [
+      [
+        501.4022,
+        0.0,
+        199.9734
+      ],
+      [
+        0.0,
+        534.7,
+        120.9533
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  }
+}

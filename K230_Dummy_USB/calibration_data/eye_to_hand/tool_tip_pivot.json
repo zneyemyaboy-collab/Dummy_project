@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "length_unit": "degree",
+  "instructions": "每个姿态都让同一支指针的尖端轻触同一个固定凹点，只改变末端方向；每次静止后读取六轴角度。",
+  "rejected_samples": [
+    {
+      "name": "pivot_pose_2_candidate_1",
+      "motor_angles_deg": [9.857109, 100.874, -75.40215, 0.0061875, 24.48492, 7.017187],
+      "joints_deg": [9.857109, 25.874, 104.59785, 0.0061875, 24.48492, 7.017187],
+      "reason": "按实机测得J2 initPose=-75度修正后，该候选仍不满足同一支点约束，与实测约96mm工具偏移不符"
+    }
+  ],
+  "samples": [
+    {"name": "pivot_pose_1", "motor_angles_deg": [10.01517, 110.3477, -94.26572, 0.028125, 39.11034, 9.189843], "joints_deg": [10.01517, 35.3477, 85.73428, 0.028125, 39.11034, 9.189843]},
+    {"name": "pivot_pose_2", "joints_deg": null},
+    {"name": "pivot_pose_3", "joints_deg": null},
+    {"name": "pivot_pose_4", "joints_deg": null},
+    {"name": "pivot_pose_5", "joints_deg": null},
+    {"name": "pivot_pose_6", "joints_deg": null}
+  ]
+}

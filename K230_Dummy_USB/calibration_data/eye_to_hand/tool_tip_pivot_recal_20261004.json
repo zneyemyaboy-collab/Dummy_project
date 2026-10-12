@@ -1,0 +1,225 @@
+{
+  "schema_version": 2,
+  "status": "invalidated_pointer_slip_detected",
+  "tool": "current_clamped_pointer",
+  "length_unit": "mm",
+  "angle_unit": "degree",
+  "transform_convention": "p_base=T_base_tcp*p_tcp",
+  "initial_tool_tip_offset_tool_mm": [0.0, 0.0, 170.5],
+  "initial_geometry_source": "用户在重新定义初始凹点后依次测试多个轴向长度，167.0mm未通过，现要求回测170.5mm并再次重复第2姿态",
+  "instructions": "所有姿态必须让当前同一支指针的尖端接触同一个固定凹点；只改变末端方向。180mm仅作初始规划，不作为最终TCP。每次静止后记录反馈关节角。",
+  "gripper_requirement": {
+    "backend": "K230 PCA9685 CH0",
+    "clamp_pulse_us": 700,
+    "must_remain_clamped_for_all_samples": true,
+    "invalidate_if_pointer_moves_or_is_reseated": true
+  },
+  "invalidation": {
+    "reason": "pointer_slipped_during_large_pose_excursion",
+    "evidence": "用户确认第六姿态偏离约3mm，沿原路径回到完全相同的参考关节角后仍未回到原凹点",
+    "detected_after_sample": "pivot_pose_5_ry_minus",
+    "current_pointer_setup_valid": false,
+    "fit_or_activation_forbidden": true,
+    "required_recovery": "重新固定指针并从新的参考凹点重新采集；后续姿态切换不得让指针带接触压力自动划过凹点"
+  },
+  "setup_state": {
+    "homing_command_deg": [0.0, 0.0, 90.0, 0.0, 0.0, 0.0],
+    "homing_feedback_deg": [0.0, -0.0001907349, 90.00014, 0.0, 0.0, 0.3304688],
+    "homing_reached": true,
+    "resting_command_deg": [0.0, -73.0, 180.0, 0.0, 0.0, 0.0],
+    "resting_feedback_deg": [0.0, -72.99989, 180.0, 0.0, 0.0, 0.04921875],
+    "resting_reached": true,
+    "motion_authorization_after_move": "locked",
+    "sample_recorded": true,
+    "pivot_point_confirmation": "用户废弃原resting凹点，确认2026-10-04当前指针末端位置为新的固定凹点",
+    "note": "以180.5mm模型修正后的当前姿态重新开始枢轴采集；原resting参考样本已作废。"
+  },
+  "quality_requirements": {
+    "minimum_samples": 6,
+    "minimum_orientation_spread_deg": 20.0,
+    "maximum_fit_rms_mm": 2.0,
+    "maximum_fit_residual_mm": 4.0
+  },
+  "samples": [
+    {
+      "name": "pivot_pose_1_reference",
+      "joints_deg": [0.0, -64.79315, 171.2111, 0.0, 5.581828, 0.0],
+      "stability_samples_deg": [
+        [0.0, -64.79315, 171.2111, 0.0, 5.58225, 0.0],
+        [0.0, -64.79315, 171.2111, 0.0, 5.581828, 0.0],
+        [0.0, -64.79315, 171.2111, 0.0, 5.581828, 0.0]
+      ],
+      "physical_confirmation": "user_confirmed_current_pointer_tip_as_new_fixed_dimple",
+      "superseded_reference": {
+        "joints_deg": [0.0, -72.99989, 180.0, 0.0, 0.0, 0.0],
+        "reason": "用户要求以当前位点重新定义初始凹点"
+      }
+    },
+    {
+      "name": "pivot_pose_2_rx_plus",
+      "joints_deg": [0.0, -57.34776, 162.5461, 0.0, 11.80167, 0.0],
+      "candidate_joints_deg": [0.0, -57.3476622114, 162.5457590192, 0.0, 11.8016811922, 0.0],
+      "planned_relative_rotation_tool_deg": [0.0, 5.0, 0.0],
+      "predicted_max_path_tip_drift_mm": 0.07560291242622916,
+      "physical_confirmation": "user_confirmed_same_fixed_dimple_for_170_5mm",
+      "rejected_candidates": [
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 180.0],
+          "feedback_deg": [0.0, -64.80736, 171.2292, 0.0, 5.578312, -0.09140625],
+          "result": "rejected_by_user_tip_too_high"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 180.5],
+          "feedback_deg": [0.0, -64.79315, 171.2111, 0.0, 5.581828, -0.1828125],
+          "result": "rejected_before_user_reset_reference_point"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 180.5],
+          "feedback_deg": [0.0, -57.06413, 162.1763, 0.0, 11.88717, -0.02109375],
+          "result": "rejected_by_user_after_reset_reference_point"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 179.5],
+          "feedback_deg": [0.0, -57.09225, 162.2136, 0.0, 11.87859, 0.0],
+          "result": "rejected_by_user_requested_180mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 180.0],
+          "feedback_deg": [0.0, -57.07847, 162.1948, 0.0, 11.88295, -0.02109375],
+          "result": "rejected_by_user_requested_181mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 181.0],
+          "feedback_deg": [0.0, -57.04978, 162.1583, 0.0, 11.89139, -0.02109375],
+          "result": "rejected_by_user_requested_178mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 178.0],
+          "feedback_deg": [0.0, -57.13402, 162.268, 0.0, 11.86734, -0.02109375],
+          "result": "rejected_by_user_requested_176mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 176.0],
+          "feedback_deg": [0.0, -57.19083, 162.3426, 0.0, 11.85216, -0.02109375],
+          "result": "rejected_by_user_requested_174mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 174.0],
+          "feedback_deg": [0.0, -57.2482, 162.4168, 0.0, 11.83767, -0.02109375],
+          "result": "rejected_by_user_requested_173mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 173.0],
+          "feedback_deg": [-0.0005625, -57.27633, 162.4537, 0.0, 11.82333, -0.02109375],
+          "result": "rejected_by_user_requested_170mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 170.0],
+          "feedback_deg": [0.0, -57.36211, 162.5642, 0.0, 11.80209, -0.02109375],
+          "result": "rejected_by_user_requested_167mm_retry"
+        },
+        {
+          "model_offset_tool_mm": [0.0, 0.0, 167.0],
+          "feedback_deg": [0.0, -57.44747, 162.6749, 0.0, 11.77706, -0.02109375],
+          "result": "rejected_by_user_requested_170_5mm_retry"
+        }
+      ],
+      "retry_model_offset_tool_mm": [0.0, 0.0, 170.5],
+      "retry_target_joints_deg": [0.0, -57.3476622114, 162.5457590192, 0.0, 11.8016811922, 0.0],
+      "retry_reference_feedback_deg": [0.0, -64.79315, 171.2111, 0.0, 5.581828, -0.0703125],
+      "retry_reference_tracking_error_deg": 0.0703125,
+      "retry_candidate_feedback_deg": [0.0, -57.34776, 162.5461, 0.0, 11.80167, 0.0],
+      "retry_candidate_stability_samples_deg": [
+        [0.0, -57.34776, 162.5456, 0.0, 11.80167, 0.0],
+        [0.0, -57.34776, 162.5461, 0.0, 11.80167, 0.0],
+        [0.0, -57.34776, 162.5461, 0.0, 11.80167, -0.02109375]
+      ]
+    },
+    {
+      "name": "pivot_pose_3_rx_minus",
+      "joints_deg": [0.0, -68.63615, 175.4668, 0.0, 2.669063, 0.0],
+      "candidate_joints_deg": [0.0, -68.6360708702, 175.4666876529, 0.0, 2.6691612173, 0.0],
+      "planned_relative_rotation_tool_deg": [0.0, -2.5, 0.0],
+      "model_offset_tool_mm": [0.0, 0.0, 170.5],
+      "predicted_max_path_tip_drift_mm": 0.02392394586693619,
+      "reference_feedback_deg": [0.0, -64.79315, 171.2111, 0.0, 5.581828, -0.0703125],
+      "candidate_feedback_deg": [0.0, -68.63615, 175.4668, 0.0, 2.669063, 0.0],
+      "stability_samples_deg": [
+        [0.0, -68.63615, 175.4668, 0.0, 2.669063, 0.0],
+        [0.0, -68.63615, 175.4668, 0.0, 2.669063, 0.0],
+        [0.0, -68.63615, 175.4668, 0.0, 2.669063, 0.0]
+      ],
+      "physical_confirmation": "user_confirmed_same_fixed_dimple"
+    },
+    {
+      "name": "pivot_pose_4_ry_plus",
+      "joints_deg": [4.000078, -57.99506, 163.3878, -20.5688, 11.94328, -0.02109375],
+      "candidate_joints_deg": [4.0, -57.99484629, 163.38772306, -20.5686032, 11.94341822, 0.0],
+      "model_offset_tool_mm": [0.0, 0.0, 170.5],
+      "planner": "fixed_tip_continuation_with_j6_locked_zero",
+      "path_segments": 16,
+      "predicted_endpoint_orientation_delta_deg": 22.43482309858909,
+      "predicted_endpoint_tip_error_mm": 4.562583574197386e-08,
+      "predicted_max_path_tip_drift_mm": 0.016882528298612892,
+      "reference_feedback_deg": [0.0, -64.79315, 171.2111, 0.0, 5.581828, -0.09140625],
+      "candidate_feedback_deg": [4.000078, -57.99506, 163.3878, -20.5688, 11.94328, -0.02109375],
+      "stability_samples_deg": [
+        [3.999656, -57.99506, 163.3878, -20.56837, 11.94328, 0.028125],
+        [4.000078, -57.99464, 163.3878, -20.5688, 11.94328, -0.02109375],
+        [4.000078, -57.99506, 163.3878, -20.5688, 11.94328, -0.02109375]
+      ],
+      "physical_confirmation": "user_confirmed_same_fixed_dimple"
+    },
+    {
+      "name": "pivot_pose_5_ry_minus",
+      "joints_deg": [-4.000219, -57.99506, 163.3878, 20.56823, 11.94328, 0.0],
+      "candidate_joints_deg": [-4.0, -57.99484629, 163.38772306, 20.5686032, 11.94341822, 0.0],
+      "model_offset_tool_mm": [0.0, 0.0, 170.5],
+      "planner": "mirrored_fixed_tip_continuation_with_j6_locked_zero",
+      "path_segments": 32,
+      "predicted_endpoint_orientation_delta_deg": 22.434823096490796,
+      "predicted_endpoint_tip_error_mm": 4.61879659697366e-08,
+      "predicted_max_path_tip_drift_mm": 0.01688252463397731,
+      "first_attempt_aborted": {
+        "reason": "j6_feedback_not_settled",
+        "j6_feedback_deg": 1.553906,
+        "completed_segments": 1
+      },
+      "recovery": {
+        "same_waypoint_recommanded_at_speed_deg_s": 1.0,
+        "final_j6_feedback_deg": 0.0703125,
+        "resumed_segments": 31,
+        "maximum_observed_tracking_error_deg": 0.5835938
+      },
+      "candidate_feedback_deg": [-4.000219, -57.99506, 163.3878, 20.56823, 11.94328, 0.0],
+      "stability_samples_deg": [
+        [-4.000219, -57.99464, 163.3878, 20.56866, 11.94328, 0.0],
+        [-4.000219, -57.99506, 163.3878, 20.56823, 11.94328, 0.0],
+        [-3.999797, -57.99506, 163.3878, 20.56823, 11.94328, 0.0]
+      ],
+      "physical_confirmation": "user_confirmed_same_fixed_dimple"
+    },
+    {
+      "name": "pivot_pose_6_rxy",
+      "joints_deg": null,
+      "candidate_joints_deg": [2.5, -49.4684719, 152.9858101, -8.0, 19.06679697, 0.0],
+      "model_offset_tool_mm": [0.0, 0.0, 170.5],
+      "planner": "combined_fixed_tip_continuation_with_j6_locked_zero",
+      "path_segments": 42,
+      "predicted_endpoint_orientation_delta_deg": 13.70399240814803,
+      "predicted_endpoint_tip_error_mm": 4.027738027907786e-14,
+      "predicted_combined_section_max_tip_drift_mm": 0.010075498406865682,
+      "predicted_full_path_max_tip_drift_mm": 0.01688252463397731,
+      "predicted_fit_condition_number": 28.575,
+      "candidate_feedback_deg": [2.500031, -49.46869, 152.9861, -7.999734, 19.06734, -0.1125],
+      "maximum_observed_tracking_error_deg": 0.2320313,
+      "physical_confirmation": "rejected_by_user",
+      "physical_error_observation": {
+        "description": "固定凹点位于当前指针尖端的右上角",
+        "approximate_distance_mm": 3.0,
+        "direction_reference": "user_view_not_yet_mapped_to_base_or_board_axes"
+      },
+      "reference_return_feedback_deg": [0.0, -64.79315, 171.2111, 0.0, 5.581828, -0.253125]
+    }
+  ]
+}

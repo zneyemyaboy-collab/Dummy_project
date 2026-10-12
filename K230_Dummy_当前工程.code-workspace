@@ -1,0 +1,59 @@
+{
+  "folders": [
+    {
+      "name": "01 K230-Dummy 控制与 CLI",
+      "path": "K230_Dummy_USB"
+    },
+    {
+      "name": "02 K230 当前视觉",
+      "path": "K230/_Color_Blocks"
+    }
+  ],
+  "settings": {
+    "files.encoding": "utf8",
+    "files.exclude": {
+      "**/__pycache__": true,
+      "**/*.pyc": true,
+      "**/.pytest_cache": true,
+      "**/build": true
+    },
+    "search.exclude": {
+      "**/firmware": true,
+      "**/tools/K230BurningTool-v2.2.5": true,
+      "**/tools/k230_flash/bin": true
+    },
+    "python.analysis.extraPaths": [
+      "${workspaceFolder:01 K230-Dummy 控制与 CLI}/canmv",
+      "${workspaceFolder:01 K230-Dummy 控制与 CLI}"
+    ]
+  },
+  "tasks": {
+    "version": "2.0.0",
+    "tasks": [
+      {
+        "label": "启动 K230-Dummy CLI（COM11）",
+        "type": "shell",
+        "command": "py",
+        "args": ["dummy_cli.py", "COM11"],
+        "options": {"cwd": "${workspaceFolder:01 K230-Dummy 控制与 CLI}"},
+        "problemMatcher": []
+      },
+      {
+        "label": "上传 K230 Python 文件（COM11）",
+        "type": "shell",
+        "command": "py",
+        "args": ["tools/upload_canmv_files.py", "--port", "COM11"],
+        "options": {"cwd": "${workspaceFolder:01 K230-Dummy 控制与 CLI}"},
+        "problemMatcher": []
+      },
+      {
+        "label": "运行完整离线测试",
+        "type": "shell",
+        "command": "mingw32-make",
+        "args": ["CC=gcc", "PYTHON=python", "test"],
+        "options": {"cwd": "${workspaceFolder:01 K230-Dummy 控制与 CLI}"},
+        "problemMatcher": []
+      }
+    ]
+  }
+}

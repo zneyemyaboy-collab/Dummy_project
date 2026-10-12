@@ -1,0 +1,176 @@
+{
+  "tool_tip_offset_tool_mm": [
+    -0.5002443962831055,
+    5.970224357254884,
+    175.11199751222924
+  ],
+  "T_base_board": [
+    [
+      0.999274234289224,
+      -0.03807388502042397,
+      -0.0011764204758338242,
+      287.5984856954168
+    ],
+    [
+      -0.03808052092698742,
+      -0.9992550889289074,
+      -0.006256290882864005,
+      124.26708473696742
+    ],
+    [
+      -0.0009373428474686239,
+      0.0062965489860135155,
+      -0.9999797372243365,
+      -44.85996812280814
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "base_points_mm": [
+    [
+      286.14921155861254,
+      121.64350273890469,
+      -44.658151228915926
+    ],
+    [
+      470.596671325761,
+      116.24335345819944,
+      -45.208753162548426
+    ],
+    [
+      277.4880857447906,
+      -92.60971994878238,
+      -43.67489960926699
+    ],
+    [
+      463.14328602479395,
+      -101.74234604659475,
+      -43.46877973313384
+    ],
+    [
+      362.91159355876607,
+      44.67252079041227,
+      -42.821082570479646
+    ],
+    [
+      386.0217914086578,
+      -19.665450362116815,
+      -44.8236371721929
+    ]
+  ],
+  "residual_vectors_mm": [
+    [
+      1.449274136804263,
+      2.6235819980627326,
+      -0.20181689389221447
+    ],
+    [
+      -1.1302749897054127,
+      1.0930764700562747,
+      0.178188641500995
+    ],
+    [
+      1.7341452461329254,
+      -2.959314878609817,
+      0.20017226338181615
+    ],
+    [
+      -2.053144393231662,
+      -0.7573435895091478,
+      -0.1765440109906109
+    ],
+    [
+      -2.261881318920473,
+      0.7570575975071492,
+      -1.6315858857990833
+    ],
+    [
+      2.0171236784756843,
+      -3.9967329249390815,
+      0.771013761539038
+    ]
+  ],
+  "residuals_mm": [
+    3.00404861525723,
+    1.58243132985423,
+    3.435822058907338,
+    2.1954814961292346,
+    2.8898643237293156,
+    4.542810168611711
+  ],
+  "quality": {
+    "accepted": true,
+    "optimizer_success": true,
+    "optimizer_message": "Optimization terminated successfully",
+    "fit_points": 4,
+    "check_points": 2,
+    "fit_rms_mm": 2.6529893147567156,
+    "check_median_mm": 3.716337246170513,
+    "check_max_mm": 4.542810168611711,
+    "ruler_reference_mm": 100.0,
+    "ruler_calculated_mm": 100.00000000000001,
+    "ruler_error_mm": 1.4210854715202004e-14,
+    "thresholds": {
+      "fit_rms_mm": 3.0,
+      "check_median_mm": 5.0,
+      "check_max_mm": 10.0,
+      "ruler_absolute_error_mm": 0.05
+    }
+  },
+  "schema_version": 1,
+  "length_unit": "mm",
+  "transform_convention": "p_base=T_base_tcp*p_tcp",
+  "method": "board_fit_with_independent_ruler_constraint",
+  "initial_tool_tip_offset_tool_mm": [
+    0.0,
+    0.0,
+    168.0
+  ],
+  "samples": [
+    {
+      "name": "fit_marker0_tl",
+      "role": "fit",
+      "residual_mm": 3.00404861525723
+    },
+    {
+      "name": "fit_marker4_tr",
+      "role": "fit",
+      "residual_mm": 1.58243132985423
+    },
+    {
+      "name": "fit_marker25_bl",
+      "role": "fit",
+      "residual_mm": 3.435822058907338
+    },
+    {
+      "name": "fit_marker29_br",
+      "role": "fit",
+      "residual_mm": 2.1954814961292346
+    },
+    {
+      "name": "check_marker12_tl",
+      "role": "check",
+      "residual_mm": 2.8898643237293156
+    },
+    {
+      "name": "check_marker17_br",
+      "role": "check",
+      "residual_mm": 4.542810168611711
+    }
+  ],
+  "sources": {
+    "touch_points": {
+      "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\eye_to_hand\\touch_points.json",
+      "sha256": "e4794acef86fb0e97da4bd8e68b0dbe9c38393b7acac5aa6a93abe6e0ba87428"
+    },
+    "ruler_validation": {
+      "path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\eye_to_hand\\tool_tip_ruler_100mm.json",
+      "sha256": "ba31ef141a05346901b45042245c9a3895af1ee504a35bf8e08f6ac810d48ea4"
+    }
+  },
+  "limitation": "工具偏移由4个板拟合点与独立标尺约束细化；2个check点未参与优化，仅用于验收"
+}

@@ -1,0 +1,39 @@
+{
+  "target_joints_deg": [
+    1.961526803038594,
+    47.33327576249974,
+    82.87267448415936,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "start_joints_deg": [
+    1.9593565685381835,
+    40.30819682772212,
+    86.37842541534681,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "target_board_gripper_center_mm": [
+    106.49034713511222,
+    108.11826694185704,
+    -32
+  ],
+  "max_tcp_line_deviation_mm": 0.3295615047174491,
+  "minimum_predicted_board_clearance_mm": 16.136159675240087,
+  "component_clearance_mm": {
+    "left_finger": 16.136159675240087,
+    "right_finger": 17.35156546625594,
+    "gripper_body": 22.762904744365642,
+    "camera": 98.78390030644722
+  },
+  "cube_inflation_mm": 5,
+  "first_cube_intersection_fraction": {
+    "left_finger": 0.5188,
+    "right_finger": 0.5575,
+    "gripper_body": null,
+    "camera": null
+  },
+  "collision_profile_note": "Historical unmeasured envelope used as conservative candidate only; no runtime activation"
+}

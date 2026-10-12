@@ -1,0 +1,57 @@
+{
+  "schema_version": 2,
+  "status": "accepted",
+  "length_unit": "mm",
+  "board_coordinate_system": "origin=marker0 top-left; +X right; +Y down; +Z out of board",
+  "tool_tip_offset_tool_mm": [
+    -0.5002443962831055,
+    5.970224357254884,
+    175.11199751222924
+  ],
+  "tool_tip_validation": "full XYZ offset refined from four fit points under an independent 100 mm ruler equality constraint; two check points were excluded from optimization",
+  "collection_rule": "approach every point from the same board-normal direction; do not move camera or AprilTag board",
+  "samples": [
+    {
+      "name": "fit_marker0_tl",
+      "role": "fit",
+      "board_point_mm": [0.0, 0.0, 0.0],
+      "joints_deg": [23.29495, 19.42912, 135.4157, 3.059297, -8.357344, -93.19922],
+      "source": "manual joints_deg supplied by user; second six-point collection"
+    },
+    {
+      "name": "fit_marker4_tr",
+      "role": "fit",
+      "board_point_mm": [182.0, 0.0, 0.0],
+      "joints_deg": [14.25277, 71.39696, 65.75259, 3.808687, -10.65825, -100.0617],
+      "source": "manual joints_deg supplied by user; second six-point collection"
+    },
+    {
+      "name": "fit_marker25_bl",
+      "role": "fit",
+      "board_point_mm": [0.0, 220.0, 0.0],
+      "joints_deg": [-18.50175, 21.28284, 121.368, 3.805172, 14.08781, -137.3414],
+      "source": "manual joints_deg supplied by user; second six-point collection"
+    },
+    {
+      "name": "fit_marker29_br",
+      "role": "fit",
+      "board_point_mm": [182.0, 220.0, 0.0],
+      "joints_deg": [-11.89167, 67.95895, 66.77001, 3.80475, -4.620516, -126.4641],
+      "source": "manual joints_deg supplied by user; second six-point collection"
+    },
+    {
+      "name": "check_marker12_tl",
+      "role": "check",
+      "board_point_mm": [76.0, 76.0, 0.0],
+      "joints_deg": [7.349766, 36.4321, 106.9886, 3.80475, 2.63475, -127.2586],
+      "source": "manual joints_deg supplied by user; independent check point"
+    },
+    {
+      "name": "check_marker17_br",
+      "role": "check",
+      "board_point_mm": [106.0, 144.0, 0.0],
+      "joints_deg": [-2.449969, 42.45576, 99.59189, 3.80475, 2.021625, -137.032],
+      "source": "manual joints_deg supplied by user; independent check point"
+    }
+  ]
+}

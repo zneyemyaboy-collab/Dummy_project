@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-05T19:53:28.245318+00:00",
+  "color": "YELLOW",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "preflight",
+  "error": "GraspPreflightError: 关节反馈超限：J2=-75.085° < 下限 -75.000°；六轴角度=[0.000, -75.085, 180.000, 0.000, 0.000, -0.021]°",
+  "motion_commands_sent": 0
+}

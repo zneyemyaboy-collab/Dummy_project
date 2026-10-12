@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "status": "SUCCESS_GRASP_AND_LIFT",
+  "target": "25mm yellow cube",
+  "tcp": {
+    "frame": "gripper_center",
+    "offset_tool_mm": [21.60519, -1.568501, 143.4692],
+    "pointer_to_gripper_delta_tool_mm": [0.0, 0.0, -34.0]
+  },
+  "vision_lock": {
+    "file": "last_locked_yellow_target.json",
+    "pixel": [149.0, 98.5],
+    "camera_mm": [-30.889, -16.691, 281.771],
+    "base_top_mm": [325.402, 2.64, -19.143],
+    "strict_frames": 6,
+    "pixel_span": [0.0, 1.0]
+  },
+  "gripper": {
+    "backend": "k230_pca9685_ch0",
+    "closed_pulse_us": 700,
+    "remained_closed_during_lift": true
+  },
+  "motion": {
+    "nominal_grasp_tcp_board_mm": [42.38359494, 120.25908487, -21.5],
+    "final_tcp_board_mm": [42.2290128, 119.6978672, -77.62576513],
+    "achieved_vertical_lift_mm": 56.12576513,
+    "final_joints_deg": [-0.3054375, 29.30508, 88.32656, 2.742609, 31.25939, 1.596094],
+    "final_state": "holding",
+    "motion_authorization_after": false
+  },
+  "evidence": {
+    "post_lift_image": "post_lift_capture/postlift_0001.jpg",
+    "post_lift_image_sha256": "5c525e7d3c8248cd5ef2d7fc8bd82c217190ee60651e205f9c113073ae851046",
+    "visual_check": "yellow cube visible between the closed black gripper fingers after lift; red cube remains on board",
+    "capture_note": "AprilTag acceptance is irrelevant to grasp evidence; image was captured only for visual confirmation"
+  },
+  "final_device_state": {
+    "vision": "STOPPED_AFTER_EVIDENCE_CAPTURE",
+    "offline_program_enabled": false,
+    "offline_program_running": false,
+    "gripper": "CLOSED_HOLDING_OBJECT",
+    "robot": "HOLDING_FINAL_LIFT_POSE"
+  }
+}

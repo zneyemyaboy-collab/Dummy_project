@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-11T06:20:27.389364+00:00",
+  "color": "GREEN",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "观察位目标锁定",
+  "error": "GraspPreflightError: 搜索全部可用观察位后未找到完整稳定的 GREEN 物块",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 4,
+  "timeline_s": [
+    [
+      "move_start:相机观察位",
+      16.593
+    ],
+    [
+      "move_done:相机观察位",
+      29.578
+    ],
+    [
+      "move_start:相机观察位",
+      37.703
+    ],
+    [
+      "move_done:相机观察位",
+      42.375
+    ],
+    [
+      "move_start:相机观察位",
+      50.312
+    ],
+    [
+      "move_done:相机观察位",
+      58.234
+    ],
+    [
+      "move_start:相机观察位",
+      66.656
+    ],
+    [
+      "move_done:相机观察位",
+      72.234
+    ],
+    [
+      "vision_stop_start",
+      76.296
+    ],
+    [
+      "vision_stop_done",
+      78.203
+    ]
+  ],
+  "observation_diagnostics": [
+    {
+      "pose_joints_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        -0.02109375
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        9.999844,
+        -39.99984,
+        149.9998,
+        2.742188,
+        9.999844,
+        -0.140625
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        14.99991,
+        -35.0002,
+        149.9998,
+        2.742609,
+        10.00041,
+        -0.1828125
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        0.0,
+        -44.99976,
+        155.0,
+        2.742609,
+        9.999844,
+        -0.1828125
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        -10.00012,
+        -35.0002,
+        150.0002,
+        2.742188,
+        10.00041,
+        -0.2109375
+      ],
+      "reason": "检测已失效或丢帧",
+      "detector_snapshot": [
+        {
+          "track_id": 1,
+          "stable_state": "TRACK",
+          "fresh": false,
+          "eligible_for_selection": false,
+          "is_partial": false,
+          "quality_verified": true,
+          "missed_frames": 0,
+          "confidence": 0.9076142,
+          "bounding_box": [
+            239,
+            131,
+            50,
+            53
+          ],
+          "frame_seq": 572,
+          "cx": 265,
+          "cy": 157,
+          "raw_center_x": 265.0,
+          "raw_center_y": 157.0,
+          "visible_center_x": 265.0,
+          "visible_center_y": 157.0,
+          "full_center_known": null,
+          "roi_truncated_sides": [],
+          "occlusion_reason": null
+        }
+      ]
+    }
+  ]
+}

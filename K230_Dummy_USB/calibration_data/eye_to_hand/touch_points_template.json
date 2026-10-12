@@ -1,0 +1,15 @@
+{
+  "schema_version": 1,
+  "length_unit": "mm",
+  "board_coordinate_system": "origin=marker0 top-left; +X right; +Y down; +Z out of board",
+  "tool_tip_offset_tool_mm": [0.0, 0.0, 168.0],
+  "samples": [
+    {"name": "fit_marker0_tl", "role": "fit", "board_point_mm": [0.0, 0.0, 0.0], "joints_deg": null},
+    {"name": "fit_marker4_tr", "role": "fit", "board_point_mm": [182.0, 0.0, 0.0], "joints_deg": null},
+    {"name": "fit_marker25_bl", "role": "fit", "board_point_mm": [0.0, 220.0, 0.0], "joints_deg": null},
+    {"name": "fit_marker29_br", "role": "fit", "board_point_mm": [182.0, 220.0, 0.0], "joints_deg": null},
+    {"name": "fit_marker12_tl", "role": "fit", "board_point_mm": [76.0, 76.0, 0.0], "joints_deg": null},
+    {"name": "check_marker12_tl", "role": "check", "board_point_mm": [76.0, 76.0, 0.0], "joints_deg": null},
+    {"name": "check_marker17_br", "role": "check", "board_point_mm": [106.0, 144.0, 0.0], "joints_deg": null}
+  ]
+}

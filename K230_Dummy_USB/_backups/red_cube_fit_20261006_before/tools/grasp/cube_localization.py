@@ -1,0 +1,160 @@
+"""Fit a 25 mm cube to a strict detector box using the accepted camera model.
+
+The detector centroid includes visible side faces.  Fitting the projected
+eight cube corners instead estimates the center of the top face used by IK.
+This module is pure math and never sends a hardware command.
+"""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import numpy as np
+from scipy.optimize import least_squares
+from scipy.spatial.transform import Rotation
+
+from tools.calibration.dummy_fk import forward_kinematics
+
+
+ROOT = Path(__file__).resolve().parents[2]
+MODEL_PATH = ROOT / "calibration_data/results/vision_calibration_active.json"
+BOARD_SIZE_MM = (182.0, 220.0)
+CUBE_SIZE_MM = 25.0
+MAX_BBOX_RESIDUAL_PX = 3.0
+# The LAB blob excludes about 0.5 mm of the yellow face on each side in
+# both the accepted grasp image and the 2026-10-06 repeatable live image.
+YELLOW_VISIBLE_SIDE_MM = 24.0
+MAX_YELLOW_NOMINAL_RESIDUAL_PX = 6.0
+
+
+class CubeLocalizationError(ValueError):
+    pass
+
+
+def _box(target: dict) -> np.ndarray:
+    raw = target.get("bounding_box")
+    if raw is None:
+        raw = [target.get(name) for name in ("x", "y", "w", "h")]
+    try:
+        x, y, w, h = [float(value) for value in raw]
+    except (TypeError, ValueError) as error:
+        raise CubeLocalizationError("目标缺少有效外接框") from error
+    if (not np.isfinite([x, y, w, h]).all() or w < 15 or h < 15 or
+            x < 4 or y < 4 or x + w > 396 or y + h > 236):
+        raise CubeLocalizationError("目标外接框太小或靠近画面边缘")
+    return np.array([x, x + w, y, y + h], dtype=float)
+
+
+def _camera_transform(joints: np.ndarray, model: dict) -> np.ndarray:
+    wrist = np.asarray(forward_kinematics(joints)["T_base_wrist_before_j6"], float)
+    mount = np.asarray(model["T_wrist_camera_at_j5_60"], float)
+    fraction = ((joints[4] - float(model["j5_pivot_deg"])) /
+                float(model["j5_scale_deg"]))
+    rotvec = np.radians(model["delta_rotation_slope_rotvec_deg"]) * fraction
+    delta = np.eye(4)
+    delta[:3, :3] = Rotation.from_rotvec(rotvec).as_matrix()
+    delta[:3, 3] = np.asarray(model["delta_translation_slope_mm"], float) * fraction
+    return wrist @ mount @ delta
+
+
+def fit_cube(target: dict, joints_deg, *, model_path: Path = MODEL_PATH) -> dict:
+    """Return cube top center on the board; reject a poor silhouette fit."""
+
+    observed = _box(target)
+    joints = np.asarray(joints_deg, float)
+    if joints.shape != (6,) or not np.isfinite(joints).all():
+        raise CubeLocalizationError("关节反馈无效")
+    model = json.loads(Path(model_path).read_text(encoding="utf-8"))
+    if (model.get("status") != "accepted_for_read_only_projection" or
+            model.get("model") != "effective_camera_mount_pose_linear_in_j5" or
+            model.get("image", {}).get("width") != 400 or
+            model.get("image", {}).get("height") != 240):
+        raise CubeLocalizationError("相机模型未通过当前尺寸和状态检查")
+    board = np.asarray(model["T_base_board"], float)
+    camera_inverse = np.linalg.inv(_camera_transform(joints, model))
+    k = np.asarray(model["camera_matrix"], float)
+    distortion = np.asarray(model["dist_coeffs"], float)
+    if len(distortion) < 5 or np.any(np.abs(distortion[2:]) > 1e-12):
+        raise CubeLocalizationError("当前轮廓拟合仅支持已验收的 k1/k2 径向畸变模型")
+    def project(board_points: np.ndarray) -> np.ndarray:
+        homogeneous = np.column_stack((board_points, np.ones(len(board_points))))
+        camera = (camera_inverse @ board @ homogeneous.T).T[:, :3]
+        if np.any(camera[:, 2] <= 1.0):
+            raise CubeLocalizationError("目标位于相机后方")
+        normalized = camera[:, :2] / camera[:, 2, None]
+        radius2 = np.sum(normalized ** 2, axis=1)
+        scale = 1 + distortion[0] * radius2 + distortion[1] * radius2 ** 2
+        return normalized * scale[:, None] * [k[0, 0], k[1, 1]] + [k[0, 2], k[1, 2]]
+
+    def fit_visible_side(visible_side_mm):
+        half_visible = visible_side_mm / 2
+        local_corners = np.array([
+            [x, y, z] for x in (-half_visible, half_visible)
+            for y in (-half_visible, half_visible) for z in (-25.0, 0.0)
+        ])
+
+        def predicted(parameters: np.ndarray) -> np.ndarray:
+            x, y, yaw = parameters
+            cosine, sine = np.cos(yaw), np.sin(yaw)
+            corners = local_corners.copy()
+            corners[:, :2] = corners[:, :2] @ np.array([
+                [cosine, sine], [-sine, cosine]]) + [x, y]
+            pixels = project(corners)
+            return np.array([pixels[:, 0].min(), pixels[:, 0].max(),
+                             pixels[:, 1].min(), pixels[:, 1].max()])
+
+        # Four box edges constrain XY and cube yaw.  Multiple yaw seeds avoid
+        # a local minimum; quarter-turn symmetry is harmless for a cube.
+        candidates = []
+        for yaw in np.linspace(0, np.pi / 2, 5):
+            result = least_squares(
+                lambda parameters: predicted(parameters) - observed,
+                [BOARD_SIZE_MM[0] / 2, BOARD_SIZE_MM[1] / 2, yaw],
+                bounds=([12.5, 12.5, -np.pi],
+                        [BOARD_SIZE_MM[0] - 12.5, BOARD_SIZE_MM[1] - 12.5, np.pi]),
+                max_nfev=250)
+            candidates.append(result)
+        result = min(candidates, key=lambda item: np.linalg.norm(item.fun))
+        return result, predicted, float(np.linalg.norm(result.fun))
+
+    result, predicted, residual = fit_visible_side(CUBE_SIZE_MM)
+    nominal_residual = residual
+    visible_side_mm = CUBE_SIZE_MM
+    if (target.get("color") == "YELLOW" and
+            result.success and
+            MAX_BBOX_RESIDUAL_PX < residual <= MAX_YELLOW_NOMINAL_RESIDUAL_PX):
+        alternative, alternative_predicted, alternative_residual = fit_visible_side(
+            YELLOW_VISIBLE_SIDE_MM)
+        if alternative.success and alternative_residual < residual:
+            result, predicted, residual = (
+                alternative, alternative_predicted, alternative_residual)
+            visible_side_mm = YELLOW_VISIBLE_SIDE_MM
+    if not result.success or residual > MAX_BBOX_RESIDUAL_PX:
+        raise CubeLocalizationError(
+            "25 mm 立方体轮廓拟合误差 %.2f px，拒绝抓取" % nominal_residual)
+    center = np.array([result.x[0], result.x[1], -25.0])
+    # The colored silhouette may be inset; board clearance still uses the
+    # complete physical 25 mm cube.
+    half_extent = (CUBE_SIZE_MM / 2) * (
+        abs(np.cos(result.x[2])) + abs(np.sin(result.x[2])))
+    if (np.any(center[:2] < half_extent) or
+            np.any(center[:2] > np.array(BOARD_SIZE_MM) - half_extent)):
+        raise CubeLocalizationError("旋转后的物块角点超出标定板范围")
+    center_base = (board @ np.r_[center, 1.0])[:3]
+    center_camera = (camera_inverse @ np.r_[center_base, 1.0])[:3]
+    top_pixel = project(center.reshape(1, 3))[0]
+    return {
+        "board_top_center_mm": center.tolist(),
+        "base_top_center_mm": center_base.tolist(),
+        "camera_top_center_mm": center_camera.tolist(),
+        "top_center_pixel": top_pixel.tolist(),
+        "observed_bbox_xyxy": observed.tolist(),
+        "fitted_bbox_xyxy": predicted(result.x).tolist(),
+        "bbox_residual_px": residual,
+        "nominal_bbox_residual_px": nominal_residual,
+        "visible_silhouette_side_mm": visible_side_mm,
+        "cube_yaw_deg": float(np.degrees(result.x[2])),
+        "cube_size_mm": CUBE_SIZE_MM,
+        "method": "projected_25mm_cuboid_bbox_fit",
+    }

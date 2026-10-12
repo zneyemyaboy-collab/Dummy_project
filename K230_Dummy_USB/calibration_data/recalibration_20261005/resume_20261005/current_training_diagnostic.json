@@ -1,0 +1,123 @@
+{
+  "status": "diagnostic_not_accepted",
+  "T_wrist_camera": [
+    [
+      -0.02842100209682319,
+      0.9395553208675258,
+      0.3412155413654735,
+      -53.47623077432853
+    ],
+    [
+      -0.9968319232904048,
+      -0.0012721027749009184,
+      -0.07952671540861461,
+      -1.8284344184652264
+    ],
+    [
+      -0.07428568737627095,
+      -0.3423947733013033,
+      0.9366148919737418,
+      -2.3257832885955274
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_board": [
+    [
+      0.9947553215294497,
+      -0.04523082721377023,
+      0.09173888247846987,
+      284.9479514852035
+    ],
+    [
+      -0.04566392408707159,
+      -0.9989534063632303,
+      0.0026263952993471457,
+      123.73508984491735
+    ],
+    [
+      0.09152407511584373,
+      -0.006801778065795136,
+      -0.9957796340000794,
+      -14.48572656307943
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "diversity": {
+    "mount_translation_span_mm": 63.51973194613113,
+    "mount_rotation_span_deg": 38.67193227722017,
+    "rotation_axes_singular_values": [
+      1.0678965710874218,
+      0.4117675790271058,
+      0.14861540369237983
+    ],
+    "scaled_jacobian_condition": 58.33122262451471
+  },
+  "residuals": [
+    {
+      "name": "sample_01",
+      "role": "fit",
+      "translation_error_mm": 1.3030735317269244,
+      "rotation_error_deg": 0.7932358448986188,
+      "board_corner_max_error_mm": 2.0229067561435614
+    },
+    {
+      "name": "sample_02",
+      "role": "fit",
+      "translation_error_mm": 3.7659579695986225,
+      "rotation_error_deg": 1.4180384476885837,
+      "board_corner_max_error_mm": 3.7659579695986225
+    },
+    {
+      "name": "sample_04",
+      "role": "fit",
+      "translation_error_mm": 0.8086629410486278,
+      "rotation_error_deg": 0.15133967141360982,
+      "board_corner_max_error_mm": 1.2959812093302836
+    },
+    {
+      "name": "sample_05",
+      "role": "fit",
+      "translation_error_mm": 2.500630950268925,
+      "rotation_error_deg": 0.29006454571952595,
+      "board_corner_max_error_mm": 2.500630950268925
+    },
+    {
+      "name": "sample_06",
+      "role": "fit",
+      "translation_error_mm": 0.7091266961623677,
+      "rotation_error_deg": 1.0348535027334453,
+      "board_corner_max_error_mm": 2.721260976447742
+    },
+    {
+      "name": "sample_08",
+      "role": "fit",
+      "translation_error_mm": 0.6525496594953705,
+      "rotation_error_deg": 0.7907343859950371,
+      "board_corner_max_error_mm": 3.9922245603380224
+    },
+    {
+      "name": "sample_09",
+      "role": "fit",
+      "translation_error_mm": 0.43936986739232403,
+      "rotation_error_deg": 0.4171516981472082,
+      "board_corner_max_error_mm": 2.227430244993819
+    },
+    {
+      "name": "sample_14",
+      "role": "fit",
+      "translation_error_mm": 2.1303639086996493,
+      "rotation_error_deg": 1.0792485367718858,
+      "board_corner_max_error_mm": 2.286260968786412
+    }
+  ]
+}

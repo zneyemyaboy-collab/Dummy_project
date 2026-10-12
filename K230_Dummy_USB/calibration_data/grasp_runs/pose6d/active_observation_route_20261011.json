@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "active_host_route": true,
+  "board_evidence_report": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\full_board_observation_report_20261011.json",
+  "board_marker_union_count": 30,
+  "primary_observation_joints_deg": [
+    [
+      10.0,
+      -40.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      15.0,
+      -35.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      0.0,
+      -45.0,
+      155.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      -10.0,
+      -35.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ]
+  ],
+  "normal_color_route_joints_deg": [
+    [
+      10.0,
+      -40.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      15.0,
+      -35.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      0.0,
+      -45.0,
+      155.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      -10.0,
+      -35.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ]
+  ],
+  "skin_route_joints_deg": [
+    [
+      10.0,
+      -40.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      15.0,
+      -35.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      0.0,
+      -45.0,
+      155.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    [
+      -10.0,
+      -35.0,
+      150.0,
+      2.742609,
+      10.0,
+      0.0
+    ]
+  ],
+  "observation_move_speed_deg_s": 5.0,
+  "host_source_sha256": "56ad3311cffb94d2364e3eebbe51b2bc47eec9d084e8cbdae597b85109e44dd7",
+  "requires_cli_restart_to_reload_if_running": true,
+  "automatic_grasp_execution_changed": true,
+  "automatic_legacy_fallback_count": 0,
+  "maximum_auto_observation_poses": 4,
+  "known_limitation": "30/30 paper marker union is not full 25 mm color cube coverage; modeled ROI coverage about 69% normal and 45% SKIN",
+  "empty_observation_timeout_ms": 2500,
+  "full_candidate_retry_timeout_ms": 4000,
+  "speed5_live_evidence": [
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\observation_speed5_from_rest_20261011.json",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\observation_speed5_second_20261011.json",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\observation_speed5_third_20261011.json",
+    "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\grasp_runs\\pose6d\\observation_speed5_fourth_20261011.json"
+  ],
+  "note": "All four active legs were physically reached at 5 deg/s with 3 percent acceleration and at least 100 mm predicted clearance; other routes are not certified by these trials."
+}

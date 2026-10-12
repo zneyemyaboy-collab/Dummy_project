@@ -1,0 +1,314 @@
+{
+  "schema_version": 1,
+  "task": "fixed_base_z_observation_id7_yellow_25mm",
+  "mode": "offline_preview_only",
+  "start_joints_deg": [
+    8.583328,
+    53.43886,
+    48.90121,
+    2.751609,
+    45.86822,
+    1.188281
+  ],
+  "held_axes": [
+    4,
+    6
+  ],
+  "pixel_target": [
+    150,
+    190
+  ],
+  "constant_firmware_tcp_z_mm": 161.0512997832592,
+  "constant_provisional_gripper_tcp_z_mm": 46.16450200819676,
+  "tool_grasp_offset_tool_mm": [
+    3.697264258921656,
+    7.749483563036762,
+    133.5363088167602
+  ],
+  "waypoints": [
+    [
+      8.590012472259444,
+      53.31450276115202,
+      49.143617784497735,
+      2.751609,
+      45.74980618056247,
+      1.188281
+    ],
+    [
+      8.59668398839703,
+      53.191201229385406,
+      49.383729440925954,
+      2.751609,
+      45.632634669346274,
+      1.188281
+    ],
+    [
+      8.603342971759934,
+      53.06892471180885,
+      49.621610987261825,
+      2.751609,
+      45.51667009651119,
+      1.188281
+    ],
+    [
+      8.609989825534889,
+      52.94764394772263,
+      49.85732535741573,
+      2.751609,
+      45.40187874610412,
+      1.188281
+    ],
+    [
+      8.616624934050188,
+      52.82733101676383,
+      50.09093259906228,
+      2.751609,
+      45.288228449956165,
+      1.188281
+    ],
+    [
+      8.623248663971708,
+      52.70795925449202,
+      50.322490055444575,
+      2.751609,
+      45.17568849017614,
+      1.188281
+    ],
+    [
+      8.62986136540357,
+      52.589503174686854,
+      50.55205253272165,
+      2.751609,
+      45.06422950939856,
+      1.188281
+    ],
+    [
+      8.636463372902355,
+      52.471938397717516,
+      50.779672454237016,
+      2.751609,
+      44.95382342804623,
+      1.188281
+    ],
+    [
+      8.643055006413281,
+      52.35524158441356,
+      51.00540000293727,
+      2.751609,
+      44.84444336794982,
+      1.188281
+    ],
+    [
+      8.649636572135229,
+      52.23939037493049,
+      51.22928325303326,
+      2.751609,
+      44.73606358173613,
+      1.188281
+    ],
+    [
+      8.656208363321381,
+      52.124363332156626,
+      51.45136829187891,
+      2.751609,
+      44.628659387463976,
+      1.188281
+    ],
+    [
+      8.662770661021074,
+      52.01013988925355,
+      51.67169933294715,
+      2.751609,
+      44.52220710803528,
+      1.188281
+    ],
+    [
+      8.669323734768026,
+      51.89670030097109,
+      51.89031882067635,
+      2.751609,
+      44.4166840149658,
+      1.188281
+    ],
+    [
+      8.675867843219812,
+      51.78402559840519,
+      52.1072675279002,
+      2.751609,
+      44.31206827613466,
+      1.188281
+    ],
+    [
+      8.682403234752384,
+      51.67209754691032,
+      52.32258464648449,
+      2.751609,
+      44.20833890717655,
+      1.188281
+    ],
+    [
+      8.688930148013808,
+      51.56089860689758,
+      52.5363078717477,
+      2.751609,
+      44.10547572620836,
+      1.188281
+    ],
+    [
+      8.695448812440235,
+      51.4504118972859,
+      52.74847348116802,
+      2.751609,
+      44.00345931162022,
+      1.188281
+    ],
+    [
+      8.70195944873752,
+      51.340621161382415,
+      52.95911640785787,
+      2.751609,
+      43.90227096267289,
+      1.188281
+    ],
+    [
+      8.708462269330973,
+      51.23151073500506,
+      53.168270309209625,
+      2.751609,
+      43.80189266268493,
+      1.188281
+    ],
+    [
+      8.714957478785914,
+      51.12306551666554,
+      53.37596763110361,
+      2.751609,
+      43.70230704460001,
+      1.188281
+    ],
+    [
+      8.721445274201358,
+      51.0152709396525,
+      53.5822396680236,
+      2.751609,
+      43.603497358749294,
+      1.188281
+    ],
+    [
+      8.727925845578703,
+      50.90811294587217,
+      53.78711661938736,
+      2.751609,
+      43.50544744264356,
+      1.188281
+    ],
+    [
+      8.734399376167568,
+      50.80157796130821,
+      53.99062764238953,
+      2.751609,
+      43.40814169263604,
+      1.188281
+    ],
+    [
+      8.740866042790268,
+      50.69565287298518,
+      54.192800901607015,
+      2.751609,
+      43.31156503732147,
+      1.188281
+    ],
+    [
+      8.747326016146678,
+      50.590325007318974,
+      54.393663615616035,
+      2.751609,
+      43.215702912537765,
+      1.188281
+    ]
+  ],
+  "target_summary": {
+    "q_deg": [
+      8.747326016146678,
+      50.590325007318974,
+      54.393663615616035,
+      2.751609,
+      43.215702912537765,
+      1.188281
+    ],
+    "delta_deg": [
+      0.16399801614667808,
+      -2.8485349926810244,
+      5.492453615616036,
+      0,
+      -2.652517087462236,
+      0
+    ],
+    "firmware_tcp_base_mm": [
+      306.324550499619,
+      49.52786587571797,
+      161.05129978325925
+    ],
+    "actual_gripper_tcp_base_mm_model": [
+      371.1531158280586,
+      71.97671540854205,
+      46.164502008196834
+    ],
+    "gripper_tcp_height_change_mm_model": 7.105427357601002e-14,
+    "gripper_tcp_xy_travel_mm_model": 3.4678534955808527,
+    "expected_top_center_pixel": [
+      149.99999999999997,
+      190.00000000000023
+    ],
+    "cube_depth_mm_model": 198.2394392204423,
+    "cube_bounds_pixel_model": [
+      113.30616152477823,
+      152.3216113204577,
+      186.04681056588072,
+      228.53067899043936
+    ],
+    "assumed_fingertip_board_clearance_mm_model": 78.07680576870972,
+    "camera_board_clearance_mm_model": 224.74492465821547,
+    "complete_collision_clearance_verified": false,
+    "gripper_tcp_offset_accepted": false,
+    "execution_allowed": false
+  },
+  "max_interpolated_firmware_tcp_z_error_mm_model": 0.00006518212549622149,
+  "max_interpolated_provisional_gripper_tcp_z_error_mm_model": 0.00006547008879920213,
+  "max_joint_segment_deg": 0.24240778449773615,
+  "minimum_assumed_fingertip_board_clearance_mm_model": 78.07680576870972,
+  "minimum_camera_board_clearance_mm_model": 224.73810208993922,
+  "minimum_assumed_fingertip_point_to_cube_distance_mm_model": 53.07680576870972,
+  "minimum_grasp_center_point_to_cube_distance_mm_model": 65.79377733943457,
+  "minimum_camera_origin_point_to_cube_distance_mm_model": 199.7935351556414,
+  "camera_to_cube_top_center_distance_mm_model_range": [
+    200.57636832610015,
+    200.70695870700033
+  ],
+  "nominal_cube_bounds_board_mm": [
+    78.5,
+    40.5,
+    -25,
+    103.5,
+    65.5,
+    0
+  ],
+  "complete_collision_clearance_verified": false,
+  "gripper_tcp_offset_accepted": false,
+  "execution_allowed": false,
+  "hardware_commands_sent": false,
+  "automatic_grasp_enabled": false,
+  "gripper_open_close_commands_included": false,
+  "reboot_or_motor_enable_changes_included": false,
+  "j2_stall_recovery_or_current_change_included": false,
+  "assumed_fingertip_extension_beyond_grasp_center_mm": 15,
+  "frame_convention": "formal_400x240_180deg_preprocessed_image",
+  "limitations": [
+    "Both Z constraints are mathematical model constraints, not proof of physical exactness.",
+    "Gripper offset provisional; only one fit pose and one independent check, axial measurement discrepancy unresolved.",
+    "Point clearances are not full gripper, finger, camera, cable, arm or self-collision clearances.",
+    "Nominal ID7 center and cube pose depend on operator placement; camera projection is only a preview.",
+    "Current gripper opening 2000us changes finger envelope; full measured envelope is unavailable.",
+    "Realtime feedback and separate main-agent in-scope safety review are required before any motion."
+  ]
+}

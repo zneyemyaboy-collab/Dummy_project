@@ -1,0 +1,9 @@
+{
+  "status": "not_activated_transfer_check_failed",
+  "reason": "J5=10 degree transfer check had about 10 mm board origin error and 2.8 degrees rotation error",
+  "source_hashes": {
+    "camera_intrinsics_candidate.json": "a7f6b2d3fcb4186067a4df1c7f2b1419a9653c537c6806409ad13498d86bd3ce",
+    "eye_in_hand_candidate.json": "024f6b946505ff52069d362dc3eb4829e62ad5324b1f69e56a72d5b68476a21e",
+    "eye_in_hand_pixel_candidate.json": "31c150b1cb2e334c5d76aab73465c5b4465b8eef2d9cef260cfcda85d15c36ef"
+  }
+}

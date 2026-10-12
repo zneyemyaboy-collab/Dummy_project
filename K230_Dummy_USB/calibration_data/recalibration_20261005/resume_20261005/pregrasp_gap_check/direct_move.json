@@ -1,0 +1,33 @@
+{
+  "start_joints_deg": [
+    1.953,
+    23.84095,
+    90.8176,
+    2.742609,
+    9.999844,
+    -0.02109375
+  ],
+  "target_joints_deg": [
+    1.9593565685381835,
+    40.30819682772212,
+    86.37842541534681,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "actual_joints_deg": [
+    1.959469,
+    40.30814,
+    86.37806,
+    2.742609,
+    9.999844,
+    0.1195313
+  ],
+  "minimum_predicted_board_clearance_mm": 44.40857720535078,
+  "maximum_predicted_tcp_line_deviation_mm": 2.363780924543849,
+  "cube_envelope_inflation_mm": 10,
+  "motion_commands_sent": 1,
+  "speed_deg_s": 3,
+  "high_hover_user_report": "约125mm，基本对准",
+  "profile_source": "invalidated historical envelope used only as conservative geometry dimensions"
+}

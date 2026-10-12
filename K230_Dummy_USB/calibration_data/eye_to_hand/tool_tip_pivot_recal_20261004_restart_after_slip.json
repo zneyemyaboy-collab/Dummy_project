@@ -1,0 +1,53 @@
+{
+  "schema_version": 2,
+  "status": "reference_recorded_pointer_retracted_10mm_awaiting_manual_teach_support",
+  "tool": "reclamped_pointer_after_slip",
+  "length_unit": "mm",
+  "angle_unit": "degree",
+  "transform_convention": "p_base=T_base_tcp*p_tcp",
+  "provisional_tool_tip_offset_tool_mm": [0.0, 0.0, 170.5],
+  "provisional_offset_accepted": false,
+  "collection_method": "manual_reseat_after_each_orientation_change",
+  "safety_rule": "姿态切换前必须先让指针尖端离开凹点；禁止在接触凹点时执行自动枢轴路径",
+  "gripper_requirement": {
+    "backend": "K230 PCA9685 CH0",
+    "clamp_pulse_us": 700,
+    "must_remain_clamped_for_all_samples": true,
+    "invalidate_if_pointer_moves_or_is_reseated": true
+  },
+  "quality_requirements": {
+    "minimum_samples": 6,
+    "minimum_orientation_spread_deg": 20.0,
+    "maximum_fit_rms_mm": 2.0,
+    "maximum_fit_residual_mm": 4.0,
+    "maximum_condition_number": 100.0
+  },
+  "samples": [
+    {
+      "name": "pivot_pose_1_reference",
+      "joints_deg": [0.0, -64.79315, 171.2111, 0.0, 5.581828, 0.0],
+      "stability_samples_deg": [
+        [0.0, -64.79315, 171.2111, 0.0, 5.581828, 0.0],
+        [0.0, -64.79315, 171.2115, 0.0, 5.581828, 0.0],
+        [0.0, -64.79315, 171.2111, 0.0, 5.58225, 0.0]
+      ],
+      "physical_confirmation": "user_reclamped_pointer_and_confirmed_tip_in_fixed_dimple"
+    },
+    {"name": "pivot_pose_2", "joints_deg": null},
+    {"name": "pivot_pose_3", "joints_deg": null},
+    {"name": "pivot_pose_4", "joints_deg": null},
+    {"name": "pivot_pose_5", "joints_deg": null},
+    {"name": "pivot_pose_6", "joints_deg": null}
+  ],
+  "source_history": {
+    "invalidated_session": "tool_tip_pivot_recal_20261004.json",
+    "restart_reason": "pointer_slip_detected_after_large_pose_excursion"
+  },
+  "safe_retreat": {
+    "distance_mm": 10.0,
+    "target_joints_deg": [0.0, -70.5780156572, 168.9258308207, 0.0, 13.6519628365, 0.0],
+    "feedback_joints_deg": [0.0, -70.57777, 168.9258, 0.0, 13.65216, -0.0703125],
+    "predicted_max_lateral_tip_drift_mm": 0.17573204766751838,
+    "completed": true
+  }
+}

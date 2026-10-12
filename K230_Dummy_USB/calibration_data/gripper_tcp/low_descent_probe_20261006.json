@@ -1,0 +1,62 @@
+{
+  "purpose": "supervised physical fingertip measurement on a cleared board",
+  "start_joints_deg": [
+    -11.33339,
+    25.99954,
+    111.2286,
+    2.742188,
+    9.999844,
+    0.0
+  ],
+  "target_joints_deg": [
+    -11.296039994392242,
+    29.645223443352606,
+    109.81052060089894,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "joint_path_alpha_start": 0.8,
+  "joint_path_alpha_target": 1.0,
+  "component_minimum_board_clearance_mm": {
+    "left_finger": 12.076491441844821,
+    "right_finger": 12.506932790575748,
+    "gripper_body": 26.711778718348377,
+    "camera": 101.63202425038698
+  },
+  "sampling_margin_mm": 0.03089843081454787,
+  "minimum_model_gap_mm": 11.5,
+  "empirical_error_reserve_mm": 15.0,
+  "minimum_gap_after_empirical_reserve_mm": -2.9544069889697266,
+  "profile_status": "invalidated_after_second_table_contact",
+  "profile_cannot_be_activated_from_this_probe": true,
+  "observed_start_fingertip_gap_mm": 28.0,
+  "oversized_tip_coordinate_box_tcp_mm": [
+    [
+      -100,
+      100
+    ],
+    [
+      -100,
+      100
+    ],
+    [
+      60,
+      200
+    ]
+  ],
+  "maximum_fingertip_vertical_drop_mm": 17.728028503661122,
+  "extra_sampling_and_board_allowance_mm": 4.3,
+  "propagated_minimum_gap_mm": 5.971971496338878,
+  "propagated_bound_is_conditioned_on_tip_box_assumption": true,
+  "motion_commands_sent": 1,
+  "achieved_joints_deg": [
+    -11.29613,
+    29.64483,
+    109.8105,
+    2.742188,
+    10.00041,
+    0.0
+  ],
+  "max_final_error_deg": 0.00042099999999978266
+}

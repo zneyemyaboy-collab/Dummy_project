@@ -1,0 +1,559 @@
+{
+  "schema_version": 1,
+  "date": "2026-10-03",
+  "user_request": "黄色方块放置在ID7中心，自己靠近，先看到这个方块",
+  "height_constraint_clarification": "保持TCP的基坐标Z高度不变，不是工具Z轴朝向",
+  "status": "attempt_aborted_j2_not_following_original_height_restored",
+  "precheck": {
+    "hardware": {
+      "state": "READY",
+      "authorization": {
+        "maintenance_armed": false,
+        "motion_armed": false
+      },
+      "gripper_available": true,
+      "offline_markers": [],
+      "gripper_state": "pulse=2000us",
+      "vision_owns_gripper": false,
+      "joints_samples": [
+        [
+          8.58375,
+          53.43886,
+          48.90121,
+          2.751609,
+          45.86864,
+          1.167187
+        ],
+        [
+          8.583328,
+          53.43886,
+          48.90079,
+          2.751188,
+          45.86864,
+          1.167187
+        ],
+        [
+          8.583328,
+          53.43886,
+          48.90121,
+          2.751609,
+          45.86822,
+          1.188281
+        ]
+      ],
+      "session_attributes": [
+        "prepared",
+        "gripper_controller",
+        "bridge",
+        "detector",
+        "closed",
+        "_last_heap_free_bytes"
+      ],
+      "failures": 0
+    },
+    "vision": {
+      "objects": [],
+      "runtime": {
+        "stable_state": "SEARCH",
+        "actuation_enabled": false,
+        "observation_fresh": false,
+        "frames": 85537,
+        "target": null,
+        "last_error": null,
+        "state": "RUNNING",
+        "target_fresh": false,
+        "fps": 14.34171,
+        "detections": 0,
+        "observation_target": null,
+        "diagnostics": {
+          "statistics_calls": 0,
+          "occluded_tracks": 0,
+          "text_overlay": "bitmap",
+          "rejections": {
+            "roi_truncated": 3
+          },
+          "raw_candidates": 3,
+          "partial_rescues": {},
+          "bottom_edge_tracks": 0,
+          "filtered_candidates": 0,
+          "partial_candidates": 0,
+          "heap_free_bytes": 3717024
+        }
+      }
+    }
+  },
+  "before_frame": {
+    "capture": {
+      "done": true,
+      "path": "/sdcard/calibration_frames/id7_eqz_before_20261003_0001.jpg",
+      "error": null
+    },
+    "local_path": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\gripper_tcp\\observations_20261003\\id7_eqz_before_20261003_0001.jpg"
+  },
+  "observed_board_pose_diagnostic": {
+    "pose_diagnostic_only": true,
+    "new_calibration_accepted": false,
+    "marker_ids": [
+      13,
+      8,
+      19,
+      14,
+      9,
+      4
+    ],
+    "reprojection_rms_px": 0.7765960693359375,
+    "id7_top_center_from_observed_board_px": [
+      [
+        106.50719046194867,
+        219.89468645356772
+      ]
+    ],
+    "rvec": [
+      -0.21112242067075002,
+      -0.06556214496319374,
+      -1.546973157796244
+    ],
+    "tvec": [
+      -93.84583538615738,
+      129.68080703918514,
+      222.59202738615295
+    ]
+  },
+  "observed_pose_not_new_calibration_accepted": true,
+  "attempted_preview_plan": "fixed_z_observation_stage1_preview_20261003.json",
+  "planned_stage1_waypoints": 25,
+  "approach_waypoints_commanded": 1,
+  "approach_waypoints_completed": 0,
+  "constant_firmware_tcp_z_mm": 161.0512997832592,
+  "constant_provisional_gripper_tcp_z_mm": 46.16450200819676,
+  "first_chunk_result": {
+    "execution": {
+      "completed": 0,
+      "ok": false,
+      "arm_motion_commands_sent": true,
+      "gripper_commands_sent": false,
+      "samples": [
+        {
+          "q": [
+            8.590219,
+            53.4359,
+            49.14703,
+            2.751609,
+            45.74658,
+            1.167187
+          ],
+          "z_fw": 160.4536,
+          "target_error_deg": 0.1213951,
+          "z_grasp": 45.42229
+        },
+        {
+          "q": [
+            8.589797,
+            53.43549,
+            49.14352,
+            2.751609,
+            45.74742,
+            1.188281
+          ],
+          "z_fw": 160.4649,
+          "target_error_deg": 0.1209831,
+          "z_grasp": 45.43881
+        },
+        {
+          "q": [
+            8.589797,
+            53.43549,
+            49.14352,
+            2.751188,
+            45.74784,
+            1.188281
+          ],
+          "z_fw": 160.4646,
+          "target_error_deg": 0.1209831,
+          "z_grasp": 45.43794
+        },
+        {
+          "q": [
+            8.589797,
+            53.43549,
+            49.14352,
+            2.751609,
+            45.74827,
+            1.167187
+          ],
+          "z_fw": 160.4643,
+          "target_error_deg": 0.1209831,
+          "z_grasp": 45.43569
+        }
+      ],
+      "error": "segment_stalled_no_recovery",
+      "authorization_after": {
+        "maintenance_armed": false,
+        "motion_armed": false
+      },
+      "failures": 0,
+      "hold_accepted": true,
+      "hold_joints_deg": [
+        8.590219,
+        53.43549,
+        49.14352,
+        2.751609,
+        45.74953,
+        1.167187
+      ],
+      "automatic_grasp_enabled": false,
+      "robot_enable_changed": false
+    },
+    "vision": {
+      "objects": [],
+      "runtime": {
+        "stable_state": "SEARCH",
+        "actuation_enabled": false,
+        "observation_fresh": false,
+        "frames": 97646,
+        "target": null,
+        "last_error": null,
+        "state": "RUNNING",
+        "target_fresh": false,
+        "fps": 14.49904,
+        "detections": 0,
+        "observation_target": null,
+        "diagnostics": {
+          "statistics_calls": 0,
+          "occluded_tracks": 0,
+          "text_overlay": "bitmap",
+          "rejections": {
+            "roi_truncated": 3
+          },
+          "raw_candidates": 3,
+          "partial_rescues": {},
+          "bottom_edge_tracks": 0,
+          "filtered_candidates": 0,
+          "partial_candidates": 0,
+          "heap_free_bytes": 3702240
+        }
+      }
+    }
+  },
+  "stopped_because": "第一小段J2目标53.31450276115202度，反馈约53.43549度，J3/J5已移动；1.4秒无进展，停止追逐未完成目标并原地保持，没有增大步长、放宽高度门限或施加J3先行接近。",
+  "maximum_feedback_firmware_tcp_z_deviation_mm_approx": 0.598,
+  "maximum_feedback_provisional_gripper_tcp_z_deviation_mm_approx": 0.742,
+  "recovery": {
+    "recovery": {
+      "start_heights_mm": [
+        160.4635,
+        45.43181
+      ],
+      "final_joints_deg": [
+        8.590219,
+        53.43549,
+        48.90811,
+        2.751609,
+        45.86569,
+        1.146094
+      ],
+      "final_heights_mm": [
+        161.05,
+        46.15882
+      ],
+      "ok": true,
+      "start_joints_deg": [
+        8.590219,
+        53.43549,
+        49.14352,
+        2.751609,
+        45.74953,
+        1.146094
+      ],
+      "robot_enable_changed": false,
+      "action": "restore_original_tcp_heights_after_incomplete_step",
+      "completed": 6,
+      "j2_movement_requested": false,
+      "provisional_gripper_tcp_z_error_mm": -0.005683899,
+      "authorization_after": {
+        "maintenance_armed": false,
+        "motion_armed": false
+      },
+      "gripper_commands_sent": false,
+      "firmware_tcp_z_error_mm": -0.001358032,
+      "failures": 0,
+      "samples": [
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            49.06505,
+            2.751609,
+            45.74953,
+            1.125
+          ],
+          "z_fw": 160.6845,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.74342
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            49.06505,
+            2.751609,
+            45.74953,
+            1.125
+          ],
+          "z_fw": 160.6845,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.74342
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            49.06505,
+            2.751609,
+            45.74953,
+            1.125
+          ],
+          "z_fw": 160.6845,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.74342
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            49.06505,
+            2.751609,
+            45.78848,
+            1.146094
+          ],
+          "z_fw": 160.6588,
+          "target_error_deg": 0.001045227,
+          "z_grasp": 45.67365
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            49.06505,
+            2.751609,
+            45.78807,
+            1.125
+          ],
+          "z_fw": 160.6591,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.67284
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            49.06505,
+            2.751609,
+            45.78807,
+            1.125
+          ],
+          "z_fw": 160.6591,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.67284
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.98686,
+            2.751609,
+            45.78807,
+            1.125
+          ],
+          "z_fw": 160.8794,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.98507
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.98645,
+            2.751609,
+            45.78807,
+            1.125
+          ],
+          "z_fw": 160.8806,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.98672
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.98645,
+            2.751609,
+            45.78807,
+            1.125
+          ],
+          "z_fw": 160.8806,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.98672
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.98686,
+            2.751609,
+            45.82716,
+            1.125
+          ],
+          "z_fw": 160.8536,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.91339
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.98645,
+            2.751609,
+            45.82659,
+            1.125
+          ],
+          "z_fw": 160.8551,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.91607
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.98686,
+            2.751609,
+            45.82618,
+            1.125
+          ],
+          "z_fw": 160.8542,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 45.91518
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.90768,
+            2.751609,
+            45.82618,
+            1.125
+          ],
+          "z_fw": 161.0773,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 46.23145
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.90811,
+            2.751609,
+            45.82618,
+            1.125
+          ],
+          "z_fw": 161.0761,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 46.22976
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.90811,
+            2.751609,
+            45.82575,
+            1.125
+          ],
+          "z_fw": 161.0764,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 46.23055
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.90811,
+            2.751609,
+            45.86695,
+            1.146094
+          ],
+          "z_fw": 161.0491,
+          "target_error_deg": 0.003704071,
+          "z_grasp": 46.15649
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.90811,
+            2.751609,
+            45.86611,
+            1.125
+          ],
+          "z_fw": 161.0497,
+          "target_error_deg": 0.02109373,
+          "z_grasp": 46.15645
+        },
+        {
+          "q": [
+            8.590219,
+            53.43549,
+            48.90811,
+            2.751609,
+            45.86569,
+            1.146094
+          ],
+          "z_fw": 161.05,
+          "target_error_deg": 0.002437592,
+          "z_grasp": 46.15882
+        }
+      ]
+    },
+    "vision": {
+      "objects": [],
+      "runtime": {
+        "stable_state": "SEARCH",
+        "actuation_enabled": false,
+        "observation_fresh": false,
+        "frames": 103476,
+        "target": null,
+        "last_error": null,
+        "state": "RUNNING",
+        "target_fresh": false,
+        "fps": 14.56001,
+        "detections": 0,
+        "observation_target": null,
+        "diagnostics": {
+          "statistics_calls": 0,
+          "occluded_tracks": 0,
+          "text_overlay": "bitmap",
+          "rejections": {
+            "roi_truncated": 3
+          },
+          "raw_candidates": 3,
+          "partial_rescues": {},
+          "bottom_edge_tracks": 0,
+          "filtered_candidates": 0,
+          "partial_candidates": 0,
+          "heap_free_bytes": 3679744
+        }
+      }
+    },
+    "temporary_helpers_removed": true
+  },
+  "recovered_height_verified_by_joint_feedback_model": true,
+  "external_height_metrology_performed": false,
+  "second_stage_or_alternative_wrist_route_executed": false,
+  "next_action": "保持当前位置、夹爪2000us和授权关闭。未形成完整稳定黄色识别；在不放宽高度约束的前提下先排查J2小角度不跟随或审查固定J2替代观察路线，当前不继续自动接近。",
+  "gripper_commands_sent": false,
+  "robot_enable_changed": false,
+  "offline_disabled": true,
+  "temporary_motion_helpers_removed": true,
+  "automatic_grasp_execution_allowed": false,
+  "complete_tool_collision_envelope_accepted": false
+}

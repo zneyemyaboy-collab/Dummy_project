@@ -1,0 +1,495 @@
+{
+  "mode": "offline_temporary_local_pnp_diagnostic_only",
+  "pnp_tags": 6,
+  "pnp_rms_px": 0.776596,
+  "pnp_not_handeye_accepted": true,
+  "T_wrist_camera_temporary_local_only": [
+    [
+      0.14785498184177148,
+      0.9216073154803676,
+      0.35885771609042927,
+      -65.47604287511032
+    ],
+    [
+      -0.987906262711336,
+      0.15475510349093324,
+      0.009595521832178195,
+      -47.300705540754834
+    ],
+    [
+      -0.04669175987570737,
+      -0.35593653085428045,
+      0.9333429517402103,
+      5.878715203032613
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ],
+  "recovery": {
+    "original_joints_deg": [
+      8.583328,
+      53.43886,
+      48.90121,
+      2.751609,
+      45.86822,
+      1.188281
+    ],
+    "current_hold_joints_deg": [
+      8.590219,
+      53.43549,
+      49.14352,
+      2.751609,
+      45.74953,
+      1.167187
+    ],
+    "candidate_recovered_joints_deg": [
+      8.590219,
+      53.43549,
+      48.90819449847621,
+      2.751609,
+      45.86325127887926,
+      1.167187
+    ],
+    "recover_delta_from_current_deg": [
+      0,
+      0,
+      -0.23532550152378917,
+      0,
+      0.11372127887926098,
+      0
+    ],
+    "height_targets_mm": [
+      161.0512997832592,
+      46.16450200819676
+    ],
+    "only_j3_j5_moving": true,
+    "execution_allowed": false,
+    "hardware_commands_sent": false,
+    "j3_first_intermediate": {
+      "q_deg": [
+        8.590219,
+        53.43549,
+        48.90819449847621,
+        2.751609,
+        45.74953,
+        1.167187
+      ],
+      "delta_deg": [
+        0,
+        0,
+        0,
+        0,
+        -0.11372127887926098,
+        0
+      ],
+      "firmware_tcp_base_mm": [
+        309.9006585981334,
+        49.31788385630074,
+        161.12659871396056
+      ],
+      "actual_gripper_tcp_base_mm_model": [
+        374.95028469584497,
+        71.81102589965931,
+        46.37349532906536
+      ],
+      "gripper_tcp_height_change_mm_model": 0.20899332086870004,
+      "gripper_tcp_xy_travel_mm_model": 0.3504209182899727,
+      "expected_top_center_pixel": [
+        148.3380656724548,
+        200.29333190070236
+      ],
+      "cube_depth_mm_model": 197.74699438559472,
+      "cube_bounds_pixel_model": [
+        111.53537162404399,
+        162.43716632656856,
+        184.6756481206133,
+        239.02420375133025
+      ],
+      "assumed_fingertip_board_clearance_mm_model": 78.30465621435496,
+      "camera_board_clearance_mm_model": 224.9338897409653,
+      "complete_collision_clearance_verified": false,
+      "gripper_tcp_offset_accepted": false,
+      "execution_allowed": false,
+      "temporary_local_expected_top_center_pixel": [
+        106.85497433024635,
+        221.08952975637146
+      ],
+      "temporary_local_cube_pixel_bounds": [
+        76.02843046481695,
+        189.12147451883845,
+        148.862319283137,
+        254.12696021837195
+      ],
+      "temporary_local_camera_to_top_center_depth_mm": 209.11800573549897
+    },
+    "simultaneous_end": {
+      "q_deg": [
+        8.590219,
+        53.43549,
+        48.90819449847621,
+        2.751609,
+        45.86325127887926,
+        1.167187
+      ],
+      "delta_deg": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "firmware_tcp_base_mm": [
+        309.7799409240876,
+        49.30448463424278,
+        161.05129978325914
+      ],
+      "actual_gripper_tcp_base_mm_model": [
+        374.6020456265079,
+        71.77198271123368,
+        46.16450200819666
+      ],
+      "gripper_tcp_height_change_mm_model": 0,
+      "gripper_tcp_xy_travel_mm_model": 0,
+      "expected_top_center_pixel": [
+        148.33166697437403,
+        198.99018774146492
+      ],
+      "cube_depth_mm_model": 197.6236736580829,
+      "cube_bounds_pixel_model": [
+        111.51193296416457,
+        161.11358169616003,
+        184.69135490466326,
+        237.73087749985788
+      ],
+      "assumed_fingertip_board_clearance_mm_model": 78.07927917692429,
+      "camera_board_clearance_mm_model": 224.73977862525217,
+      "complete_collision_clearance_verified": false,
+      "gripper_tcp_offset_accepted": false,
+      "execution_allowed": false,
+      "temporary_local_expected_top_center_pixel": [
+        106.6124737240187,
+        219.8784321025077
+      ],
+      "temporary_local_cube_pixel_bounds": [
+        75.78340426592086,
+        187.90432044701856,
+        148.6473636834474,
+        252.91293000069217
+      ],
+      "temporary_local_camera_to_top_center_depth_mm": 209.00019732630585
+    },
+    "j3_first_then_j5_height_profile": [
+      {
+        "name": "current_hold",
+        "firmware_z_mm": 160.46347680893794,
+        "grasp_z_mm": 45.43336805403679
+      },
+      {
+        "name": "j3_only_intermediate",
+        "firmware_z_mm": 161.12659871396056,
+        "grasp_z_mm": 46.37349532906536
+      },
+      {
+        "name": "j5_final",
+        "firmware_z_mm": 161.05129978325914,
+        "grasp_z_mm": 46.16450200819666
+      }
+    ]
+  },
+  "current_pose_local_view_after_recovery": {
+    "q_deg": [
+      8.590219,
+      53.43549,
+      48.90819449847621,
+      2.751609,
+      45.86325127887926,
+      1.167187
+    ],
+    "delta_deg": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "firmware_tcp_base_mm": [
+      309.7799409240876,
+      49.30448463424278,
+      161.05129978325914
+    ],
+    "actual_gripper_tcp_base_mm_model": [
+      374.6020456265079,
+      71.77198271123368,
+      46.16450200819666
+    ],
+    "gripper_tcp_height_change_mm_model": 0,
+    "gripper_tcp_xy_travel_mm_model": 0,
+    "expected_top_center_pixel": [
+      148.33166697437403,
+      198.99018774146492
+    ],
+    "cube_depth_mm_model": 197.6236736580829,
+    "cube_bounds_pixel_model": [
+      111.51193296416457,
+      161.11358169616003,
+      184.69135490466326,
+      237.73087749985788
+    ],
+    "assumed_fingertip_board_clearance_mm_model": 78.07927917692429,
+    "camera_board_clearance_mm_model": 224.73977862525217,
+    "complete_collision_clearance_verified": false,
+    "gripper_tcp_offset_accepted": false,
+    "execution_allowed": false,
+    "temporary_local_expected_top_center_pixel": [
+      106.6124737240187,
+      219.8784321025077
+    ],
+    "temporary_local_cube_pixel_bounds": [
+      75.78340426592086,
+      187.90432044701856,
+      148.6473636834474,
+      252.91293000069217
+    ],
+    "temporary_local_camera_to_top_center_depth_mm": 209.00019732630585
+  },
+  "jacobian_rows_fwZ_graspZ_u_v_cols_J1_J3_J4_J5": [
+    [
+      0,
+      -2.8170310340401508,
+      0.042294142368119014,
+      -0.661077273766229
+    ],
+    [
+      0,
+      -3.994269858624358,
+      0.2559829970924727,
+      -1.8347139033315947
+    ],
+    [
+      15.246542314007058,
+      -3.7075817087663077,
+      8.671317763601987,
+      -2.1355091808942883
+    ],
+    [
+      -3.225568303379133,
+      -9.469490731844845,
+      -1.4266552862538733,
+      -10.65101937598001
+    ]
+  ],
+  "jacobian_singular_values": [
+    18.109127691563792,
+    15.373984157525028,
+    2.2272140470532076,
+    0.10229078409210617
+  ],
+  "jacobian_condition": 177.03576966677375,
+  "candidates": [
+    {
+      "q_deg": [
+        7.6028008498193005,
+        53.43549,
+        48.81771157061105,
+        5.205140572254228,
+        46.48199588145992,
+        1.167187
+      ],
+      "delta_deg": [
+        -0.9874181501806989,
+        0,
+        -0.09048292786516043,
+        2.453531572254228,
+        0.6187446025806622,
+        0
+      ],
+      "firmware_tcp_base_mm": [
+        309.71572732209563,
+        46.11903730379484,
+        161.05129978325914
+      ],
+      "actual_gripper_tcp_base_mm_model": [
+        373.4259649916055,
+        71.56897529950888,
+        46.16450200819668
+      ],
+      "gripper_tcp_height_change_mm_model": 1.4210854715202004e-14,
+      "gripper_tcp_xy_travel_mm_model": 1.1934729443970005,
+      "expected_top_center_pixel": [
+        154.91059763561364,
+        193.7298667325413
+      ],
+      "cube_depth_mm_model": 197.81575986486405,
+      "cube_bounds_pixel_model": [
+        119.13822970197926,
+        156.7277128391883,
+        192.14487407107177,
+        231.6610941243447
+      ],
+      "assumed_fingertip_board_clearance_mm_model": 78.03783208729487,
+      "camera_board_clearance_mm_model": 223.87706477922015,
+      "complete_collision_clearance_verified": false,
+      "gripper_tcp_offset_accepted": false,
+      "execution_allowed": false,
+      "temporary_local_expected_top_center_pixel": [
+        111.99999999999984,
+        213.99999999999997
+      ],
+      "temporary_local_cube_pixel_bounds": [
+        82.50801379170647,
+        182.401001661912,
+        154.57483480079566,
+        246.16128323165037
+      ],
+      "temporary_local_camera_to_top_center_depth_mm": 208.96865301264148,
+      "pixel_target": [
+        112,
+        214
+      ],
+      "residual_norm": 3.480934286106927e-14,
+      "solve_success": true,
+      "max_joint_delta_deg": 2.453531572254228,
+      "requires_realtime_small_step_review": true
+    },
+    {
+      "q_deg": [
+        7.036066089901941,
+        53.43549,
+        48.764749423844485,
+        6.603449511491525,
+        46.91209397407895,
+        1.167187
+      ],
+      "delta_deg": [
+        -1.5541529100980584,
+        0,
+        -0.14344507463172818,
+        3.851840511491525,
+        1.0488426951996885,
+        0
+      ],
+      "firmware_tcp_base_mm": [
+        309.5969605038125,
+        44.30422287576364,
+        161.05129978325914
+      ],
+      "actual_gripper_tcp_base_mm_model": [
+        372.5865597814303,
+        71.48885292173357,
+        46.16450200819666
+      ],
+      "gripper_tcp_height_change_mm_model": 0,
+      "gripper_tcp_xy_travel_mm_model": 2.0352753301237922,
+      "expected_top_center_pixel": [
+        158.69525857076678,
+        190.04705065245923
+      ],
+      "cube_depth_mm_model": 197.8991179709881,
+      "cube_bounds_pixel_model": [
+        123.53091031572647,
+        153.5480257110763,
+        196.4126564283536,
+        227.50908781443565
+      ],
+      "assumed_fingertip_board_clearance_mm_model": 78.01363456787979,
+      "camera_board_clearance_mm_model": 223.28244137683885,
+      "complete_collision_clearance_verified": false,
+      "gripper_tcp_offset_accepted": false,
+      "execution_allowed": false,
+      "temporary_local_expected_top_center_pixel": [
+        114.99999999999999,
+        210.00000000000006
+      ],
+      "temporary_local_cube_pixel_bounds": [
+        86.28392263263966,
+        177.9044779143448,
+        157.99405938374042,
+        242.19909410609628
+      ],
+      "temporary_local_camera_to_top_center_depth_mm": 208.9260270225951,
+      "pixel_target": [
+        115,
+        210
+      ],
+      "residual_norm": 1.171857100421693e-14,
+      "solve_success": true,
+      "max_joint_delta_deg": 3.851840511491525,
+      "requires_realtime_small_step_review": true
+    },
+    {
+      "q_deg": [
+        5.518159283266497,
+        53.43549,
+        48.607734741364425,
+        10.59742535462502,
+        48.48824355987844,
+        1.167187
+      ],
+      "delta_deg": [
+        -3.072059716733502,
+        0,
+        -0.3004597571117884,
+        7.84581635462502,
+        2.62499228099918,
+        0
+      ],
+      "firmware_tcp_base_mm": [
+        308.8002502387518,
+        39.7943871526591,
+        161.05129978325914
+      ],
+      "actual_gripper_tcp_base_mm_model": [
+        369.2338516333753,
+        72.26704565742091,
+        46.16450200819666
+      ],
+      "gripper_tcp_height_change_mm_model": 0,
+      "gripper_tcp_xy_travel_mm_model": 5.390973387857932,
+      "expected_top_center_pixel": [
+        171.6923024123306,
+        176.06318439809687
+      ],
+      "cube_depth_mm_model": 197.8975252416593,
+      "cube_bounds_pixel_model": [
+        138.2199955959709,
+        140.93084113655019,
+        210.59016692863264,
+        212.2457341405384
+      ],
+      "assumed_fingertip_board_clearance_mm_model": 77.94735328690234,
+      "camera_board_clearance_mm_model": 221.14787268305042,
+      "complete_collision_clearance_verified": false,
+      "gripper_tcp_offset_accepted": false,
+      "execution_allowed": false,
+      "temporary_local_expected_top_center_pixel": [
+        124.99999999999999,
+        194.99999999999986
+      ],
+      "temporary_local_cube_pixel_bounds": [
+        96.62908590579548,
+        161.53976134613737,
+        171.21801724858204,
+        228.1750748283641
+      ],
+      "temporary_local_camera_to_top_center_depth_mm": 208.4968653006123,
+      "pixel_target": [
+        125,
+        195
+      ],
+      "residual_norm": 2.856346447151989e-14,
+      "solve_success": true,
+      "max_joint_delta_deg": 7.84581635462502,
+      "requires_realtime_small_step_review": true
+    }
+  ],
+  "execution_allowed": false,
+  "hardware_commands_sent": false,
+  "automatic_grasp_enabled": false,
+  "persistent_calibration_modified": false
+}

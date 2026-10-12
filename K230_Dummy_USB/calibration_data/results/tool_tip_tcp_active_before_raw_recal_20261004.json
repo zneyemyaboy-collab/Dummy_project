@@ -1,0 +1,45 @@
+{
+  "schema_version": 1,
+  "status": "invalidated",
+  "invalidated_at": "2026-09-30",
+  "invalidation_reason": "用户确认夹爪中已无标定指针；保留原偏移及历史验收记录，但不得作为当前夹爪 TCP 使用",
+  "length_unit": "mm",
+  "transform_convention": "p_base=T_base_tcp*p_tcp",
+  "tool": "reclamped_calibration_pointer",
+  "tool_tip_offset_tool_mm": [-2.1917254734431637, 7.816481435288367, 173.45215846910304],
+  "method": "single_known_point_reseat_fit_with_independent_different_pose_check",
+  "event": "pointer dropped after ordinary vision startup opened the gripper; pointer was reseated and reclamped at 700 us",
+  "quality": {
+    "accepted": true,
+    "fit_points": 1,
+    "independent_check_points": 1,
+    "fit_model_closure_mm": 3.1776437161565096e-14,
+    "check_model_closure_mm": 0.017220160297630134,
+    "physical_fit_result": "ID17 position and height perfect after cumulative Base +X 3.0 mm correction",
+    "physical_check_result": "ID7 position and height all correct",
+    "different_tool_orientations": true
+  },
+  "fit": {
+    "name": "id17_after_pointer_reseat",
+    "desired_physical_board_mm": [91.0, 129.0, -30.0],
+    "corrected_command_board_mm": [92.20024373, 120.54551969, -34.69956014],
+    "achieved_joints_deg": [-3.377109, 36.85889, 90.00225, 17.71256, 20.5785, -149.0414],
+    "measured_result": "perfect"
+  },
+  "independent_check": {
+    "name": "id7_after_pointer_reseat",
+    "desired_physical_board_mm": [91.0, 53.0, -30.0],
+    "corrected_command_board_mm": [88.49211276, 48.00631538, -31.90474097],
+    "achieved_joints_deg": [13.37527, 39.48225, 86.96686, -9.365766, 19.97578, -109.4344],
+    "measured_result": "position_and_height_all_correct"
+  },
+  "previous_tool_tip_offset_tool_mm": [-0.5002443962831055, 5.970224357254884, 175.11199751222924],
+  "offset_change_tool_mm": [-1.6914810771600584, 1.8462570780334824, -1.6598390431261976],
+  "offset_change_norm_mm": 3.004136994490327,
+  "supersedes": "calibration_data/results/tool_tip_tcp_refined.json",
+  "invalidation_conditions": [
+    "pointer is loosened, dropped, removed, rotated, or reseated",
+    "gripper clamping pulse or mechanical seating changes",
+    "robot kinematics or home offsets change"
+  ]
+}
