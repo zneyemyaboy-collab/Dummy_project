@@ -73,11 +73,17 @@ LEGACY_SKIN_OBSERVATION_POSES = LEGACY_COMMON_OBSERVATION_POSES + (
 # All four front-camera poses were physically reached and their raw images
 # jointly identified every one of the 30 printed AprilTags on 2026-10-11.
 # This is the complete active observation route for every color.
+# Seeing a tag is not seeing a whole 25 mm cube standing on it: on 2026-10-14
+# the first four views could not fully frame a cube on IDs 3, 4, 9, 14, 19, 20,
+# 24 or 29.  The last two views were added offline for those positions
+# (camera model, detector ROI and IK); they are not yet photographed live.
 BOARD_OBSERVATION_POSES = (
     (10., -40., 150., 2.742609, 10., 0.),
     (15., -35., 150., 2.742609, 10., 0.),
     (0., -45., 155., 2.742609, 10., 0.),
     (-10., -35., 150., 2.742609, 10., 0.),
+    (0., -50., 155., 2.742609, 10., 0.),
+    (0., -50., 160., 2.742609, 10., 0.),
 )
 OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 YELLOW_OBSERVATION_POSES = BOARD_OBSERVATION_POSES

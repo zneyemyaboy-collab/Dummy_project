@@ -597,7 +597,7 @@ class AutoGraspTests(unittest.TestCase):
         self.assertIn("部分轮廓", reason)
         self.assertFalse(retry)
 
-    def test_empty_green_scene_stops_after_only_four_new_views(self):
+    def test_empty_green_scene_visits_each_observation_view_once(self):
         runner = SimulatedRunner()
         runner.q = ag.RESTING_JOINTS_DEG.copy()
         profile = json.loads(ag.OVERRIDE_PROFILE_PATH.read_text(encoding="utf-8"))
@@ -608,7 +608,7 @@ class AutoGraspTests(unittest.TestCase):
                 patch.object(ag.time, "sleep"):
             self.assertIsNone(runner.find_target("GREEN", True, profile))
         moves = [call for call in runner.calls if ".move_j(" in call]
-        self.assertEqual(len(moves), 4)
+        self.assertEqual(len(moves), len(ag.BOARD_OBSERVATION_POSES))
         for expression, pose in zip(moves, ag.BOARD_OBSERVATION_POSES):
             self.assertIn(",".join("%.9f" % value for value in pose), expression)
 
@@ -623,7 +623,7 @@ class AutoGraspTests(unittest.TestCase):
                 patch.object(ag.time, "sleep"):
             self.assertIsNone(runner.find_target("GREEN", True, profile))
         moves = [call for call in runner.calls if ".move_j(" in call]
-        self.assertEqual(len(moves), 3)
+        self.assertEqual(len(moves), len(ag.BOARD_OBSERVATION_POSES) - 1)
         self.assertTrue(all(",".join("%.9f" % value for value in ag.BOARD_OBSERVATION_POSES[0])
                             not in expression for expression in moves))
 
@@ -642,7 +642,7 @@ class AutoGraspTests(unittest.TestCase):
         ranked = ag._rank_reveal_poses(
             remaining, [fragment], np.asarray(source), "GREEN", profile)
         self.assertEqual(set(ranked), set(remaining))
-        self.assertEqual(len(ranked), 3)
+        self.assertEqual(len(ranked), len(ag.OBSERVATION_POSES) - 1)
         self.assertTrue(all(pose in ag.BOARD_OBSERVATION_POSES for pose in ranked))
 
     def test_partial_initial_view_moves_camera_before_accepting_full_target(self):
@@ -666,7 +666,7 @@ class AutoGraspTests(unittest.TestCase):
         self.assertEqual(len(sent), 1)
         self.assertIn(",".join("%.9f" % value for value in chosen), sent[0])
 
-    def test_four_board_observation_poses_have_checked_transitions(self):
+    def test_board_observation_poses_have_checked_transitions(self):
         """The board route is exact; cube ROI coverage is a known limitation."""
         for color in ag.COLORS:
             self.assertEqual(ag.observation_poses_for_color(color),
@@ -700,7 +700,7 @@ class AutoGraspTests(unittest.TestCase):
                 visible = np.zeros(len(points), dtype=bool)
                 previous = ag.RESTING_JOINTS_DEG
                 poses = ag.observation_poses_for_color(color)
-                self.assertEqual(len(poses), 4)
+                self.assertEqual(len(poses), 6)
                 for goal in poses:
                     self.assertGreaterEqual(
                         ag._board_clear_path(previous, goal, profile, board, 50), 100)
@@ -720,6 +720,18 @@ class AutoGraspTests(unittest.TestCase):
                                 (pixels[:, :, 1].min(axis=1) > roi[2]) &
                                 (pixels[:, :, 1].max(axis=1) < roi[3]))
                 self.assertGreaterEqual(np.mean(visible[permitted]), minimum_coverage)
+
+    def test_cube_on_every_printed_tag_is_fully_framed_by_some_view(self):
+        """2026-10-14: a cube standing on ID 4 was invisible to the old route."""
+        from tools.grasp.plan_observation_views import DETECTOR_CONFIG, _view_quality
+        model = json.loads(ag.MODEL_PATH.read_text(encoding="utf-8"))
+        detector = runpy.run_path(str(DETECTOR_CONFIG))
+        # 5 x 6 tags on a 38 mm pitch; ID 0 is centered at (15, 15) mm.
+        centers = [(15.0 + 38 * (i % 5), 15.0 + 38 * (i // 5)) for i in range(30)]
+        seen = np.zeros(len(centers), dtype=bool)
+        for pose in ag.BOARD_OBSERVATION_POSES:
+            seen |= np.asarray(_view_quality(pose, centers, model, detector, "YELLOW")["visible"])
+        self.assertTrue(seen.all(), [i for i, ok in enumerate(seen) if not ok])
 
     def test_fault_recovery_holds_and_locks_without_releasing_gripper(self):
         runner = SimulatedRunner(); runner.armed = True; runner.motion_may_be_active = True
