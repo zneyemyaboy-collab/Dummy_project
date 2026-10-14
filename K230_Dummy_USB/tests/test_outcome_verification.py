@@ -406,6 +406,8 @@ class OutcomeVerificationTests(unittest.TestCase):
                                "grasp_fbf9280aa9a44f67a879a7f12a7fe16b.json")
                               .read_text(encoding="utf-8"))
         place_plan = observed["place_plan"]
+        # The recorded plan predates the firmware-resting J4; route back to today's resting.
+        place_plan["return_waypoints_deg"] = [ag.RESTING_JOINTS_DEG.tolist()]
         source_view = {"joints_deg": list(IMAGE_JOINTS),
                        "visibility": {"projected_bbox_xyxy": [50, 50, 80, 80]}}
         release_view = {"joints_deg": place_plan["release_joints_deg"],

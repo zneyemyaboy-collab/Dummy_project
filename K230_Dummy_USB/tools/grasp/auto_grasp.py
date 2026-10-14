@@ -92,7 +92,12 @@ SKIN_OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 JOINT_MIN = np.array([-170., -75., 35., -180., -120., -720.])
 JOINT_MAX = np.array([170., 90., 180., 180., 120., 720.])
 LARGE_MOVE_LIMITS_DEG = np.array([110., 140., 140., 110., 110., 110.])
-RESTING_JOINTS_DEG = np.array([0., -75., 180., 0., 0., 0.])
+# Firmware resting is J4 motor reading 0, i.e. actual J4 = the J4 zero offset in
+# canmv/dummy_robot.py (JOINT_ZERO_OFFSETS_DEG).  That pose looks straight; the
+# kinematic J4 = 0 of the 10-05 calibration is about 7 deg twisted.  Return to
+# the same pose as the firmware so there is only one resting.
+FIRMWARE_RESTING_J4_DEG = 6.82
+RESTING_JOINTS_DEG = np.array([0., -75., 180., FIRMWARE_RESTING_J4_DEG, 0., 0.])
 RESTING_FEEDBACK_TOLERANCE_DEG = .6
 # Covers firmware resting (true J4 is the J4 zero offset) and the unpowered sag.
 RESTING_VIEW_RADIUS_DEG = 10.0
@@ -267,8 +272,11 @@ def _joints(port):
             violations.append(
                 "J%d=%.3f° > 上限 %.3f°" % (index + 1, value, JOINT_MAX[index]))
     overshoot = np.maximum(np.maximum(JOINT_MIN - values, values - JOINT_MAX), 0)
+    # J4 is excluded: the J2/J3 hard-stop overshoot is the same at either
+    # J4 = 0 or the firmware-resting J4.
     if (violations and
-            np.max(np.abs(values - RESTING_JOINTS_DEG)) <= RESTING_FEEDBACK_TOLERANCE_DEG and
+            np.max(np.abs(np.delete(values - RESTING_JOINTS_DEG, 3))) <=
+            RESTING_FEEDBACK_TOLERANCE_DEG and
             np.max(overshoot) <= RESTING_LIMIT_OVERSHOOT_TOLERANCE_DEG):
         # The servo can report a tiny overshoot at resting's hard joint
         # boundary. Clamp only this known resting pose for host planning;

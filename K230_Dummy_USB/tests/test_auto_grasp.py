@@ -89,6 +89,9 @@ class AutoGraspTests(unittest.TestCase):
             accepted = ag._joints(object())
         self.assertEqual(accepted[1], -75.0)
         self.assertEqual(accepted[2], 180.0)
+        # Firmware resting reports the J4 zero offset; the clamp still applies.
+        with patch.object(ag, "_value", return_value=[0.001, -75.13, 180.028, 6.82, 0.0, 0.07]):
+            self.assertEqual(ag._joints(object())[1], -75.0)
         with patch.object(ag, "_value", return_value=[0.145, -74.902, 180.002,
                                                    0, 0, 0.492]):
             accepted = ag._joints(object())
@@ -100,6 +103,12 @@ class AutoGraspTests(unittest.TestCase):
         with patch.object(ag, "_value", return_value=[10, -75.13, 180.028, 0, 0, 0]), \
                 self.assertRaisesRegex(ag.GraspPreflightError, "J2=-75.130"):
             ag._joints(object())
+
+    def test_grasp_resting_is_the_firmware_resting_pose(self):
+        sys.path.insert(0, str(ROOT / "canmv"))
+        from dummy_robot import JOINT_ZERO_OFFSETS_DEG, KINEMATIC_REST_OFFSETS_DEG
+        firmware_rest = np.add(KINEMATIC_REST_OFFSETS_DEG, JOINT_ZERO_OFFSETS_DEG)
+        self.assertTrue(np.allclose(ag.RESTING_JOINTS_DEG, firmware_rest))
 
     def test_parser_colors_help_completion_and_rejection(self):
         parser = CommandParser()
