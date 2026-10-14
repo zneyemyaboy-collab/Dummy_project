@@ -87,6 +87,8 @@ JOINT_MAX = np.array([170., 90., 180., 180., 120., 720.])
 LARGE_MOVE_LIMITS_DEG = np.array([110., 140., 140., 110., 110., 110.])
 RESTING_JOINTS_DEG = np.array([0., -75., 180., 0., 0., 0.])
 RESTING_FEEDBACK_TOLERANCE_DEG = .6
+# Covers firmware resting (true J4 is the J4 zero offset) and the unpowered sag.
+RESTING_VIEW_RADIUS_DEG = 10.0
 RESTING_LIMIT_OVERSHOOT_TOLERANCE_DEG = .25
 GRASP_MOTION_SPEED_DEG_S = 10.0
 OBSERVATION_MOTION_SPEED_DEG_S = 5.0
@@ -1270,10 +1272,16 @@ class GraspRunner:
         if not execute:
             return _collect(self.port, color)
         current = _stable_joints(self.port)
-        target, snapshot = self._collect_at_observation(color, current)
-        if target is not None:
-            return target
         poses = list(observation_poses_for_color(color))
+        if np.abs(current - RESTING_JOINTS_DEG).max() > RESTING_VIEW_RADIUS_DEG:
+            target, snapshot = self._collect_at_observation(color, current)
+            if target is not None:
+                return target
+        else:
+            # resting 视角在 10-05 标定范围之外：2026-10-14 在 resting 锁定的方块
+            # 与同帧纸面标签独立求解相差 9.1 mm，规划也会因关节变化过大被 IK 拒绝。
+            snapshot = None
+            self.log.vision("resting 视角定位不可靠，先移到观察位再锁定目标")
         preferred = self.preferred_observation_pose
         if preferred in poses:
             poses.remove(preferred)

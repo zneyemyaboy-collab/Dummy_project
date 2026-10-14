@@ -520,11 +520,13 @@ class AutoGraspTests(unittest.TestCase):
     def test_execution_search_moves_camera_once_then_stops_search(self):
         runner = SimulatedRunner(); runner.q = np.array([0, -73, 180, 0, 0, 0], float)
         profile = json.loads(ag.PROFILE_PATH.read_text())
-        with patch.object(ag, "_collect", side_effect=[None, target()]), \
+        # 起点不是标定观察位：不在原地锁定，第一次采集就发生在移到观察位之后。
+        with patch.object(ag, "_collect", side_effect=[target()]) as collect, \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
                 patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNotNone(runner.find_target("YELLOW", True, profile))
+        self.assertEqual(collect.call_count, 1)
         self.assertEqual(sum(".move_j(" in call for call in runner.calls), 1)
 
     def test_direct_carry_from_recorded_source_view_passes_full_sweep(self):
@@ -554,12 +556,13 @@ class AutoGraspTests(unittest.TestCase):
         runner.q = ag.RESTING_JOINTS_DEG.copy()
         runner.preferred_observation_pose = pose
         profile = json.loads(ag.OVERRIDE_PROFILE_PATH.read_text(encoding="utf-8"))
-        with patch.object(ag, "_collect", side_effect=[None, target()]), \
+        with patch.object(ag, "_collect", side_effect=[target()]) as collect, \
                 patch.object(ag, "_observation_snapshot", return_value=[]), \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
                 patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNotNone(runner.find_target("GREEN", True, profile))
+        self.assertEqual(collect.call_count, 1)
         moves = [call for call in runner.calls if ".move_j(" in call]
         self.assertEqual(len(moves), 1)
         self.assertIn(",".join("%.9f" % value for value in pose), moves[0])
@@ -573,18 +576,17 @@ class AutoGraspTests(unittest.TestCase):
                    "quality_verified": True, "missed_frames": 0,
                    "confidence": .9, "bounding_box": [100, 80, 40, 45],
                    "frame_seq": 51}
-        with patch.object(ag, "_collect", side_effect=[None, None, target()]) as collect, \
-                patch.object(ag, "_observation_snapshot", side_effect=[None, [visible]]), \
+        with patch.object(ag, "_collect", side_effect=[None, target()]) as collect, \
+                patch.object(ag, "_observation_snapshot", side_effect=[[visible]]), \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
                 patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNotNone(runner.find_target("YELLOW", True, profile))
-        self.assertEqual(collect.call_count, 3)
-        self.assertTrue(all(call.args[2] == ag.EMPTY_OBSERVATION_TIMEOUT_MS
-                            for call in collect.call_args_list[:2]))
-        self.assertEqual(collect.call_args_list[2].args, (runner.port, "YELLOW", 8000))
+        self.assertEqual(collect.call_count, 2)
+        self.assertEqual(collect.call_args_list[0].args[2], ag.EMPTY_OBSERVATION_TIMEOUT_MS)
+        self.assertEqual(collect.call_args_list[1].args, (runner.port, "YELLOW", 8000))
         self.assertEqual(sum(".move_j(" in call for call in runner.calls), 1)
-        self.assertEqual(len(runner.observation_diagnostics), 2)
+        self.assertEqual(len(runner.observation_diagnostics), 1)
         self.assertIn("连续六帧", runner.observation_diagnostics[-1]["reason"])
 
     def test_partial_visible_target_is_not_promoted_to_grasp_lock(self):
@@ -645,7 +647,8 @@ class AutoGraspTests(unittest.TestCase):
 
     def test_partial_initial_view_moves_camera_before_accepting_full_target(self):
         runner = SimulatedRunner()
-        runner.q = np.array([0, -73, 180, 0, 0, 0], float)
+        # resting 视角不参与锁定，所以“初始视角只见部分轮廓”从观察位开始。
+        runner.q = np.array(ag.OBSERVATION_POSES[0], float)
         profile = json.loads(ag.PROFILE_PATH.read_text())
         partial = {"track_id": 2, "stable_state": "OCCLUDED", "fresh": True,
                    "eligible_for_selection": False, "is_partial": True,
