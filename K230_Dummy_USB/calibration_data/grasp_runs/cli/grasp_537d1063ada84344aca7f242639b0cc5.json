@@ -1,0 +1,259 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-14T09:18:29.474935+00:00",
+  "color": "BLUE",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "观察位目标锁定",
+  "error": "GraspPreflightError: [IK] 无解或位置误差过大：6.432 mm",
+  "vision_target_at_failure": {
+    "color": "BLUE",
+    "bbox_area": 1872,
+    "confirmation_hits": 24,
+    "visible_bounding_box": [
+      23,
+      40,
+      39,
+      48
+    ],
+    "center_y": 62.99987,
+    "center_is_estimated": false,
+    "orientation_rad": 1.589553,
+    "pixel_speed_px_s": 0.0,
+    "last_observed_timestamp_ms": 3743823,
+    "center_x": 41.00097,
+    "lab": [
+      41.0,
+      16.0,
+      -60.0
+    ],
+    "quality_verified": true,
+    "last_full_observed_timestamp_ms": 3743823,
+    "observation_age_ms": 238,
+    "schema_version": 2,
+    "image_coordinate_frame": "400x240_rgb565_rotated180",
+    "center_definition": "visible_color_region_centroid",
+    "class_margin": 5.287591,
+    "track_id": 4,
+    "top_face_center_verified": false,
+    "frame_seq": 181,
+    "height": 48,
+    "cx": 41.0,
+    "cy": 63.0,
+    "actuation_enabled": false,
+    "source": "lab_blob",
+    "area": 1519,
+    "pixels": 1519,
+    "eligible_for_selection": true,
+    "solidity": 0.8782885,
+    "components": 1.0,
+    "color_distance": 0.2616704,
+    "confidence": 0.8912173,
+    "statistics_complete": true,
+    "geometry": {
+      "joint_timestamp_ms": 3744142,
+      "actuation_enabled": false,
+      "reference_command_board_mm": null,
+      "frame_timestamp_ms": 3743823,
+      "grasp_verified": false,
+      "inside_validated_region": false,
+      "coordinate_frame": "dummy_base_mm",
+      "calibration_model": "effective_camera_mount_pose_linear_in_j5",
+      "base_mm": [
+        454.2873,
+        123.0243,
+        19.9407
+      ],
+      "camera_mm": [
+        -128.0753,
+        -43.78193,
+        407.6577
+      ],
+      "camera_origin_base_mm": [
+        114.5922,
+        4.444838,
+        254.5702
+      ],
+      "surface_height_prior_mm": 25.0,
+      "height_measured": false,
+      "pixel": [
+        41.0,
+        63.0
+      ],
+      "inside_board": false,
+      "pixel_source": "k230_strict_multiframe_median",
+      "projection_model": "ray_intersection_with_known_height_plane",
+      "board_surface_mm": [
+        166.5446,
+        -2.379889,
+        -25.00002
+      ],
+      "pose_quality_valid": true,
+      "reference_command_z_mm": null,
+      "joints_deg": [
+        0.0,
+        -59.99995,
+        159.9999,
+        2.742719,
+        9.999844,
+        0.1898438
+      ]
+    },
+    "base_coordinates_mm": [
+      454.2873,
+      123.0243,
+      19.9407
+    ],
+    "grasp_ready": false,
+    "strict_window": {
+      "track_id": 4,
+      "bbox_span": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint_span_deg": 0.0004196167,
+      "j6_span_deg": 0.0,
+      "timeout_ms": 2500,
+      "accepted_frames": 6,
+      "pixel_span": [
+        0.0,
+        0.0
+      ],
+      "unique_frames": 6
+    },
+    "timestamp_kind": "snapshot_return",
+    "scene_objects": [
+      {
+        "color": "BLUE",
+        "track_id": 4,
+        "bounding_box": [
+          23.0,
+          40.0,
+          39.0,
+          48.0
+        ],
+        "strict": true
+      },
+      {
+        "color": "GREEN",
+        "track_id": 3,
+        "bounding_box": [
+          255.0,
+          73.0,
+          46.0,
+          49.0
+        ],
+        "strict": false
+      }
+    ],
+    "h": 48,
+    "confidence_is_probability": false,
+    "color_purity": 1.0,
+    "w": 39,
+    "bounding_box": [
+      23.0,
+      40.0,
+      39.0,
+      48.0
+    ],
+    "illumination_jump": false,
+    "quality_scores": {
+      "color": 0.9055079,
+      "absolute_color": 0.8546275,
+      "shape": 0.8125,
+      "contour": 0.8782885,
+      "class_separation": 1.0,
+      "uniformity": 0.8148148,
+      "purity": 1.0
+    },
+    "selection_hysteresis_active": true,
+    "aspect_ratio": 0.8125,
+    "object_type": "color_block",
+    "full_observation_age_ms": 0,
+    "stability_score": 1.0,
+    "raw_center_x": 41.0,
+    "y": 40,
+    "x": 23,
+    "width": 39,
+    "visible_center_x": 41.0,
+    "visible_center_y": 63.0,
+    "is_partial": false,
+    "partial_observation_hits": 0,
+    "fill_ratio": 0.8114317,
+    "jitter_rms_px": 0.0,
+    "planning_ready": true,
+    "frame_timestamp_ms": 3743823,
+    "stable_state": "TRACK",
+    "roi_truncated_sides": [],
+    "raw_center_y": 63.0,
+    "fresh": true,
+    "missed_frames": 0,
+    "confidence_smoothed": 0.8889669,
+    "object_type_verified": false
+  },
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 2,
+  "timeline_s": [
+    [
+      "vision_start_begin",
+      2.844
+    ],
+    [
+      "vision_start_done",
+      6.531
+    ],
+    [
+      "move_start:相机观察位",
+      11.109
+    ],
+    [
+      "move_done:相机观察位",
+      17.797
+    ],
+    [
+      "move_start:相机观察位",
+      25.234
+    ],
+    [
+      "move_done:相机观察位",
+      29.969
+    ],
+    [
+      "target_acquired",
+      31.922
+    ],
+    [
+      "vision_stop_start",
+      33.484
+    ],
+    [
+      "vision_stop_done",
+      35.031
+    ]
+  ],
+  "observation_diagnostics": [
+    {
+      "pose_joints_deg": [
+        9.999844,
+        -60.00037,
+        165.0002,
+        2.742719,
+        10.00041,
+        0.16875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    }
+  ]
+}

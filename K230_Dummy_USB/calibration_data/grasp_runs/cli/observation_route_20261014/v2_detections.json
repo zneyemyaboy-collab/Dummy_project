@@ -1,0 +1,264 @@
+{
+ "joints_deg": [
+  0.0,
+  -59.99995,
+  160.0003,
+  2.742719,
+  9.999844,
+  0.0
+ ],
+ "frames": [
+  [
+   {
+    "occlusion_reason": null,
+    "color": "BLUE",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     23,
+     40,
+     39,
+     48
+    ],
+    "track_id": 1,
+    "confidence": 0.893982,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 29,
+    "stable_state": "TRACK"
+   },
+   {
+    "occlusion_reason": null,
+    "color": "GREEN",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     254,
+     74,
+     44,
+     49
+    ],
+    "track_id": 2,
+    "confidence": 0.8559827,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 29,
+    "stable_state": "TRACK"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "BLUE",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     23,
+     40,
+     39,
+     48
+    ],
+    "track_id": 1,
+    "confidence": 0.8949883,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 36,
+    "stable_state": "TRACK"
+   },
+   {
+    "occlusion_reason": null,
+    "color": "GREEN",
+    "quality_verified": true,
+    "eligible_for_selection": false,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     253,
+     74,
+     45,
+     49
+    ],
+    "track_id": 2,
+    "confidence": 0.8600049,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 36,
+    "stable_state": "RECOVER"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "BLUE",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     23,
+     40,
+     39,
+     48
+    ],
+    "track_id": 1,
+    "confidence": 0.9065055,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 42,
+    "stable_state": "TRACK"
+   },
+   {
+    "occlusion_reason": null,
+    "color": "GREEN",
+    "quality_verified": true,
+    "eligible_for_selection": false,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     254,
+     74,
+     47,
+     49
+    ],
+    "track_id": 2,
+    "confidence": 0.8277625,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 42,
+    "stable_state": "RECOVER"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "BLUE",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     23,
+     40,
+     39,
+     48
+    ],
+    "track_id": 1,
+    "confidence": 0.9056678,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 48,
+    "stable_state": "TRACK"
+   },
+   {
+    "occlusion_reason": "incomplete_contour",
+    "color": "GREEN",
+    "quality_verified": true,
+    "eligible_for_selection": false,
+    "is_partial": true,
+    "missed_frames": 0,
+    "bounding_box": [
+     254,
+     74,
+     44,
+     49
+    ],
+    "track_id": 2,
+    "confidence": 0.914893,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 48,
+    "stable_state": "OCCLUDED"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "BLUE",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     23,
+     40,
+     39,
+     48
+    ],
+    "track_id": 1,
+    "confidence": 0.8966612,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 55,
+    "stable_state": "TRACK"
+   },
+   {
+    "occlusion_reason": "incomplete_contour",
+    "color": "GREEN",
+    "quality_verified": true,
+    "eligible_for_selection": false,
+    "is_partial": true,
+    "missed_frames": 0,
+    "bounding_box": [
+     254,
+     74,
+     44,
+     49
+    ],
+    "track_id": 2,
+    "confidence": 0.9236206,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 55,
+    "stable_state": "OCCLUDED"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "BLUE",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     23,
+     40,
+     39,
+     48
+    ],
+    "track_id": 1,
+    "confidence": 0.8984419,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 61,
+    "stable_state": "TRACK"
+   },
+   {
+    "occlusion_reason": null,
+    "color": "GREEN",
+    "quality_verified": true,
+    "eligible_for_selection": false,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     254,
+     74,
+     44,
+     49
+    ],
+    "track_id": 2,
+    "confidence": 0.8631752,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 61,
+    "stable_state": "RECOVER"
+   }
+  ]
+ ]
+}

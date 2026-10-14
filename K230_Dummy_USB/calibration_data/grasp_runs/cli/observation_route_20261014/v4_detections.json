@@ -1,0 +1,144 @@
+{
+ "joints_deg": [
+  -5.000062,
+  -44.99976,
+  159.9999,
+  2.742719,
+  9.999844,
+  0.0
+ ],
+ "frames": [
+  [
+   {
+    "occlusion_reason": null,
+    "color": "RED",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     245,
+     115,
+     55,
+     65
+    ],
+    "track_id": 1,
+    "confidence": 0.8466577,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 33,
+    "stable_state": "TRACK"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "RED",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     245,
+     115,
+     55,
+     65
+    ],
+    "track_id": 1,
+    "confidence": 0.8375971,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 40,
+    "stable_state": "TRACK"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "RED",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     245,
+     115,
+     55,
+     65
+    ],
+    "track_id": 1,
+    "confidence": 0.8375198,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 48,
+    "stable_state": "TRACK"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "RED",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     245,
+     115,
+     55,
+     65
+    ],
+    "track_id": 1,
+    "confidence": 0.840701,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 54,
+    "stable_state": "TRACK"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "RED",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     245,
+     115,
+     55,
+     65
+    ],
+    "track_id": 1,
+    "confidence": 0.8415469,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 62,
+    "stable_state": "TRACK"
+   }
+  ],
+  [
+   {
+    "occlusion_reason": null,
+    "color": "RED",
+    "quality_verified": true,
+    "eligible_for_selection": true,
+    "is_partial": false,
+    "missed_frames": 0,
+    "bounding_box": [
+     245,
+     115,
+     56,
+     65
+    ],
+    "track_id": 1,
+    "confidence": 0.8434912,
+    "fresh": true,
+    "roi_truncated_sides": [],
+    "frame_seq": 68,
+    "stable_state": "TRACK"
+   }
+  ]
+ ]
+}

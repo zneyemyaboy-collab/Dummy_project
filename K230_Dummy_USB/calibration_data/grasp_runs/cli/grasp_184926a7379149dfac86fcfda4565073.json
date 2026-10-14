@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-14T08:33:25.021464+00:00",
+  "color": "BLUE",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "观察位目标锁定",
+  "error": "GraspPreflightError: 搜索全部可用观察位后未找到完整稳定的 BLUE 物块",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 3,
+  "timeline_s": [
+    [
+      "vision_start_begin",
+      2.39
+    ],
+    [
+      "vision_start_done",
+      6.047
+    ],
+    [
+      "move_start:相机观察位",
+      17.625
+    ],
+    [
+      "move_done:相机观察位",
+      26.265
+    ],
+    [
+      "move_start:相机观察位",
+      34.875
+    ],
+    [
+      "move_done:相机观察位",
+      40.547
+    ],
+    [
+      "move_start:相机观察位",
+      49.14
+    ],
+    [
+      "move_done:相机观察位",
+      56.359
+    ],
+    [
+      "vision_stop_start",
+      60.922
+    ],
+    [
+      "vision_stop_done",
+      62.5
+    ]
+  ],
+  "preferred_observation_pose": [
+    10.0,
+    -40.0,
+    150.0,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "observation_diagnostics": [
+    {
+      "pose_joints_deg": [
+        -9.999703,
+        -34.99978,
+        149.9998,
+        2.742719,
+        10.00041,
+        0.0
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        9.999844,
+        -40.00026,
+        150.0002,
+        2.742719,
+        9.999844,
+        0.0984375
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        14.99991,
+        -34.99978,
+        149.9998,
+        2.742719,
+        9.999844,
+        0.2320313
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        0.0,
+        -45.00019,
+        155.0,
+        2.742719,
+        10.00041,
+        0.16875
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    }
+  ]
+}
