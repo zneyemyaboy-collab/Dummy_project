@@ -542,6 +542,23 @@ class AutoGraspTests(unittest.TestCase):
             self.assertIsNone(runner.find_target("BLUE", False, None))
         self.assertFalse(runner.calls)
 
+    def test_non_strict_frame_of_other_cube_is_fitted_not_fatal(self):
+        """2026-10-14 blue grasp (record e34dd2e7...): green missed the closing frame only."""
+        scene = [{"color": "BLUE", "track_id": 2, "bounding_box": [34.0, 41.0, 43.0, 47.0], "strict": True},
+                 {"color": "GREEN", "track_id": 3, "bounding_box": [276.0, 47.0, 44.0, 51.0], "strict": False}]
+        joints = [0.0, -45.0, 150.0, 2.742609, 10.0, 0.0]
+        chosen = {"color": "BLUE", "track_id": 2, "scene_objects": scene}
+        notes = []
+        obstacles = ag._scene_obstacles(chosen, joints, allow_adjacent_tabletop=True, notes=notes)
+        self.assertEqual(set(obstacles), {("GREEN", 3)})
+        self.assertTrue(notes and "GREEN" in notes[0])
+        # Board-tag PnP put this green cube at about (164-169, 197-207) mm.
+        self.assertLess(np.hypot(*(obstacles[("GREEN", 3)][:2] - [166, 202])), 12)
+        # A clipped box (touching the image edge) still blocks the grasp.
+        clipped = dict(chosen, scene_objects=[scene[0], dict(scene[1], bounding_box=[360.0, 47.0, 40.0, 51.0])])
+        with self.assertRaisesRegex(ag.GraspPreflightError, "定位不可靠"):
+            ag._scene_obstacles(clipped, joints, allow_adjacent_tabletop=True)
+
     def test_other_color_block_in_path_is_rejected(self):
         item = target()
         fit = fit_cube(item, IMAGE_JOINTS)

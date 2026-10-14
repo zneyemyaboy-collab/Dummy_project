@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-14T10:24:51.633728+00:00",
+  "color": "GREEN",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    74.97717,
+    -24.72699,
+    130.1421,
+    0.662344,
+    0.036984,
+    6.975
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "aborted",
+  "failed_phase": "观察位目标锁定",
+  "error": "GraspPreflightError: 搜索全部可用观察位后未找到完整稳定的 GREEN 物块",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 4,
+  "timeline_s": [
+    [
+      "vision_start_begin",
+      2.281
+    ],
+    [
+      "vision_start_done",
+      5.906
+    ],
+    [
+      "move_start:相机观察位",
+      12.5
+    ],
+    [
+      "move_done:相机观察位",
+      23.203
+    ],
+    [
+      "move_start:相机观察位",
+      30.656
+    ],
+    [
+      "move_done:相机观察位",
+      38.563
+    ],
+    [
+      "move_start:相机观察位",
+      46.031
+    ],
+    [
+      "move_done:相机观察位",
+      51.828
+    ],
+    [
+      "move_start:相机观察位",
+      59.578
+    ],
+    [
+      "move_done:相机观察位",
+      68.969
+    ],
+    [
+      "vision_stop_start",
+      73.156
+    ],
+    [
+      "vision_stop_done",
+      74.734
+    ]
+  ],
+  "observation_diagnostics": [
+    {
+      "pose_joints_deg": [
+        0.0,
+        -45.00019,
+        149.9998,
+        2.742609,
+        10.00083,
+        -0.0421875
+      ],
+      "reason": "目标只显示部分轮廓",
+      "detector_snapshot": [
+        {
+          "track_id": 5,
+          "stable_state": "OCCLUDED",
+          "fresh": true,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "quality_verified": true,
+          "missed_frames": 0,
+          "confidence": 0.8966762,
+          "bounding_box": [
+            271,
+            47,
+            44,
+            52
+          ],
+          "frame_seq": 148,
+          "cx": 295,
+          "cy": 73,
+          "raw_center_x": 294.0,
+          "raw_center_y": 73.0,
+          "visible_center_x": 294.0,
+          "visible_center_y": 73.0,
+          "full_center_known": true,
+          "roi_truncated_sides": [],
+          "occlusion_reason": "incomplete_contour"
+        }
+      ]
+    },
+    {
+      "pose_joints_deg": [
+        0.0,
+        -65.0003,
+        165.0002,
+        2.742188,
+        9.999844,
+        -0.0421875
+      ],
+      "reason": "目标只显示部分轮廓",
+      "detector_snapshot": [
+        {
+          "track_id": 5,
+          "stable_state": "OCCLUDED",
+          "fresh": true,
+          "eligible_for_selection": false,
+          "is_partial": true,
+          "quality_verified": true,
+          "missed_frames": 0,
+          "confidence": 0.9205869,
+          "bounding_box": [
+            268,
+            44,
+            44,
+            51
+          ],
+          "frame_seq": 243,
+          "cx": 291,
+          "cy": 70,
+          "raw_center_x": 292.0,
+          "raw_center_y": 67.0,
+          "visible_center_x": 292.0,
+          "visible_center_y": 67.0,
+          "full_center_known": true,
+          "roi_truncated_sides": [],
+          "occlusion_reason": "incomplete_contour"
+        }
+      ]
+    },
+    {
+      "pose_joints_deg": [
+        -10.00012,
+        -55.00018,
+        164.9998,
+        2.742609,
+        10.00041,
+        -0.02109375
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    },
+    {
+      "pose_joints_deg": [
+        14.99991,
+        -55.0006,
+        164.9998,
+        2.742188,
+        9.999844,
+        -0.02109375
+      ],
+      "reason": "当前帧无对应颜色检测",
+      "detector_snapshot": []
+    }
+  ]
+}

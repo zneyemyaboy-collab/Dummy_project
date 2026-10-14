@@ -222,6 +222,37 @@ class OutcomeVerificationTests(unittest.TestCase):
             "samples": [], "joints_before": [before] * 3,
             "joints_after": [before, after, after]})[0])
 
+    def test_held_cube_seen_in_gripper_is_not_a_cube_left_elsewhere(self):
+        """2026-10-14 green grasp: source empty, the held cube visible at the gripper."""
+        record = json.loads((ROOT / "calibration_data/grasp_runs/cli" /
+                             "grasp_c58b39e258e64087b393cb1c5737446e.json")
+                            .read_text(encoding="utf-8"))
+        check = record["grasp_verification"]
+        view = record["outcome_view_plan"]["source_view"]
+        samples = [{"state": "RUNNING", "frame_seq": item["frame_seq"],
+                    "detections": item["detections"]} for item in check["sample_detections"]]
+        xy = record["target"]["cube_fit"]["board_top_center_mm"][:2]
+        joints = view["joints_deg"]
+        projected = view["visibility"]["projected_bbox_xyxy"]
+        # Without the held-cube region the recorded verdict is reproduced.
+        old = classify_region_samples(samples, "GREEN", xy, joints,
+                                      projected_bbox_xyxy=projected)
+        self.assertEqual(old["state"], "unknown")
+        carried = ag._carrying_profile(ag.require_operator_override_evidence(),
+                                       record["targets"],
+                                       record["plan"]["descent"][-1]["joints_deg"])
+        held = ag.projected_cube_bbox(xy, joints, carried_component=carried["components"][-1])
+        new = classify_region_samples(samples, "GREEN", xy, joints,
+                                      projected_bbox_xyxy=projected, held_bbox_xyxy=held)
+        self.assertEqual(new["state"], "absent")
+        self.assertEqual(new["held_cube_frames"], 6)
+        # A same-color blob away from both regions still blocks the carry.
+        moved = [dict(item, detections=[dict(d, bounding_box=[20, 20, 40, 40])
+                                         for d in item["detections"]]) for item in samples]
+        still = classify_region_samples(moved, "GREEN", xy, joints,
+                                        projected_bbox_xyxy=projected, held_bbox_xyxy=held)
+        self.assertEqual(still["state"], "unknown")
+
     def test_carried_cube_occlusion_rejects_source_view(self):
         record = json.loads((ROOT / "calibration_data/grasp_runs/cli" /
                              "grasp_d76cf28bf18d459cbfb682e23d1d49b0.json")

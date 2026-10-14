@@ -27,7 +27,9 @@ from canmv.retreat_safety import (
 )
 from tools.calibration.dummy_fk import forward_kinematics
 from tools.calibration.execute_joint_path import _remote
-from tools.grasp.cube_localization import fit_cube, MODEL_PATH, _camera_transform
+from tools.grasp.cube_localization import (
+    CubeLocalizationError, fit_cube, MODEL_PATH, _camera_transform,
+)
 from tools.grasp.outcome_verification import (
     REQUIRED_FRAMES, classify_receiver_samples, classify_region_samples,
     classify_release_transition,
@@ -589,7 +591,11 @@ def _outcome_view_plan(target, grasp_plan, targets, place_plan, profile, obstacl
             if str(error) not in source_notes:
                 source_notes.append(str(error))
             continue
-        source_view = dict(joints_deg=list(q), visibility=evidence)
+        # Where the cube in the closed gripper appears in this view; a same-color
+        # blob there is the held cube, not a cube left elsewhere on the board.
+        source_view = dict(joints_deg=list(q), visibility=evidence,
+                           held_cube_bbox_xyxy=projected_cube_bbox(
+                               source, q, carried_component=carried))
         break
     destination_view = None
     destination_baseline_view = None
@@ -961,7 +967,7 @@ def _lift_check(start, end, profile, board):
     return {"samples": 501, "minimum_tool_board_clearance_mm": minimum}
 
 
-def _scene_obstacles(target, joints, *, allow_adjacent_tabletop=False):
+def _scene_obstacles(target, joints, *, allow_adjacent_tabletop=False, notes=None):
     scene = target.get("scene_objects")
     if not isinstance(scene, list):
         raise GraspPreflightError("观察器没有返回其他物块信息")
@@ -971,9 +977,16 @@ def _scene_obstacles(target, joints, *, allow_adjacent_tabletop=False):
         key = (item.get("color"), item.get("track_id"))
         if key == chosen:
             continue
-        if item.get("strict") is not True:
-            raise GraspPreflightError("其他物块被遮挡或定位不可靠，无法检查扫碰")
-        fit = fit_cube(item, joints, allow_adjacent_tabletop=allow_adjacent_tabletop)
+        try:
+            fit = fit_cube(item, joints, allow_adjacent_tabletop=allow_adjacent_tabletop)
+        except (CubeLocalizationError, KeyError, TypeError, ValueError) as error:
+            raise GraspPreflightError("其他物块被遮挡或定位不可靠，无法检查扫碰") from error
+        if item.get("strict") is not True and notes is not None:
+            # "strict" describes only the frame that closed the target window;
+            # the dark green cube often misses one frame.  A box that still fits
+            # a whole 25 mm cube (fit_cube rejects clipped or poorly fitting
+            # boxes) is localized well enough for the swept-volume check.
+            notes.append("%s 物块该帧未达严格条件，按其完整外接框拟合位置参与扫碰检查" % key[0])
         obstacles[key] = np.array(fit["board_top_center_mm"]) + [0, 0, 12.5]
     return obstacles
 
@@ -1089,7 +1102,8 @@ class GraspRunner:
         samples = evidence.get("samples", [])
         verdict = classify_region_samples(
             samples, color, expected_xy, current,
-            projected_bbox_xyxy=view["visibility"]["projected_bbox_xyxy"])
+            projected_bbox_xyxy=view["visibility"]["projected_bbox_xyxy"],
+            held_bbox_xyxy=view.get("held_cube_bbox_xyxy"))
         verdict["view_joints_deg"] = view["joints_deg"]
         verdict["frame_seq"] = [item["frame_seq"] for item in samples]
         verdict["projected_bbox_xyxy"] = view["visibility"]["projected_bbox_xyxy"]
@@ -1413,7 +1427,11 @@ class GraspRunner:
         path["direct_lift_validation"] = _lift_check(
             plan["descent"][-1]["joints_deg"], plan["pregrasp"]["joints_deg"], profile, board)
         path["lift_waypoints"] = [plan["pregrasp"]["joints_deg"]]
-        obstacles = _scene_obstacles(target, current, allow_adjacent_tabletop=True)
+        obstacle_notes = []
+        obstacles = _scene_obstacles(target, current, allow_adjacent_tabletop=True,
+                                     notes=obstacle_notes)
+        for note in obstacle_notes:
+            self.log.warning("CHECK", note)
         _check_other_blocks(current, plan, profile, board, obstacles)
         result["collision_check"] = path
         self.log.debug("路径检查=%s" % path)

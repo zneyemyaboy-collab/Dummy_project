@@ -145,13 +145,19 @@ def _overlaps_expected_region(box, projected_bbox, margin_px=8.0):
 
 
 def classify_region_samples(samples, color, expected_xy, joints, *,
-                            projected_bbox_xyxy=None):
-    """Return present/absent/unknown from distinct fresh frames and cube fits."""
+                            projected_bbox_xyxy=None, held_bbox_xyxy=None):
+    """Return present/absent/unknown from distinct fresh frames and cube fits.
+
+    ``held_bbox_xyxy`` is where a cube held in the closed gripper projects in
+    this view.  A same-color blob there and away from the expected source
+    region is counted as held, not as a cube left elsewhere.
+    """
     if len(samples) < REQUIRED_FRAMES:
         return {"state": "unknown", "reason": "有效新帧不足", "frames": len(samples)}
     present = 0
     ambiguous = 0
     ignored_elsewhere = 0
+    held_frames = 0
     positions = []
     seen_detection_frames = set()
     for frame in samples:
@@ -161,6 +167,7 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
         found = False
         uncertain = False
         elsewhere = False
+        held = False
         for item in frame.get("detections", ()):
             if item.get("color") != color:
                 continue
@@ -168,7 +175,11 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
             if projected_bbox_xyxy is not None:
                 overlaps = _overlaps_expected_region(box, projected_bbox_xyxy)
                 if overlaps is False:
-                    elsewhere = True
+                    if (held_bbox_xyxy is not None and
+                            _overlaps_expected_region(box, held_bbox_xyxy) is True):
+                        held = True
+                    else:
+                        elsewhere = True
                     continue
             if not isinstance(box, (list, tuple)) or len(box) != 4:
                 uncertain = True
@@ -200,10 +211,13 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
         present += int(found)
         ambiguous += int(uncertain and not found)
         ignored_elsewhere += int(elsewhere and not found and not uncertain)
+        held_frames += int(held)
     if present >= 3:
         state, reason = "present", "至少三帧完整方块位于目标区域"
     elif present == 0 and ambiguous == 0 and ignored_elsewhere == 0:
         state, reason = "absent", "六帧中目标区域无对应完整方块"
+        if held_frames:
+            reason += "；夹持区 %d 帧可见同色物块" % held_frames
     elif present == 0 and ignored_elsewhere:
         state, reason = "unknown", "同色物体仍可见但与预测位置不符，无法确认原位已空"
     else:
@@ -211,6 +225,7 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
     return {"state": state, "reason": reason, "frames": len(samples),
             "present_frames": present, "ambiguous_frames": ambiguous,
             "same_color_elsewhere_frames": ignored_elsewhere,
+            "held_cube_frames": held_frames,
             "fitted_board_xy_mm": positions}
 
 
