@@ -55,7 +55,7 @@ class SimulatedRunner(ag.GraspRunner):
         if "listdir" in expression:
             return []
         if "local_gripper" in expression:
-            return {"last_cli_pulse_us": 1700 if "1700" in expression else 2000, "pwm_active": True}
+            return {"last_cli_pulse_us": 1300 if "1300" in expression else 2000, "pwm_active": True}
         if ".resting()" in expression:
             return None  # Firmware endpoint is void after a successful ACK.
         return True
@@ -424,7 +424,7 @@ class AutoGraspTests(unittest.TestCase):
                 patch.object(ag.time, "sleep"):
             result = runner.workflow("YELLOW", True, profile)
         self.assertEqual(sum(".move_j(" in call for call in runner.calls), 3)
-        self.assertEqual(sum(".set_pulse_us(1700)" in call for call in runner.calls), 1)
+        self.assertEqual(sum(".set_pulse_us(1300)" in call for call in runner.calls), 1)
         self.assertFalse(any(".open()" in call or ".close()" in call for call in runner.calls))
         self.assertFalse(runner.armed)
         self.assertFalse(result["physical_grasp_verified"])
@@ -449,7 +449,7 @@ class AutoGraspTests(unittest.TestCase):
         self.assertEqual(sum(".move_j(" in call for call in runner.calls), 3)
         self.assertEqual(sum(".set_joint_speed(10.0)" in call for call in runner.calls), 1)
         self.assertEqual(sum(".set_joint_acc(3.0)" in call for call in runner.calls), 1)
-        self.assertEqual(sum(".set_pulse_us(1700)" in call for call in runner.calls), 1)
+        self.assertEqual(sum(".set_pulse_us(1300)" in call for call in runner.calls), 1)
         self.assertFalse(any(".set_pulse_us(2000)" in call for call in runner.calls))
         self.assertFalse(any(".resting()" in call for call in runner.calls))
         self.assertIn(ag.GRIP_CLOSE_SETTLE_S, [call.args[0] for call in sleep.call_args_list])

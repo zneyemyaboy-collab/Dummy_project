@@ -388,7 +388,7 @@ def test_complete_robot_command_surface():
         "hand disable": "grip.disable()",
         "hand open": "grip.open()",
         "hand close": "grip.set_pulse_us(1100)",
-        "hand grasp": "grip.set_pulse_us(1700)",
+        "hand grasp": "grip.set_pulse_us(1300)",
         "hand pulse 1700": "grip.set_pulse_us(1700)",
         "hand status": "grip.status()",
         "dummy-hand angle 15": "dc.hand_angle(15.0)",
