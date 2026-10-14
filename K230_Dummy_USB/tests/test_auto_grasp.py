@@ -89,7 +89,7 @@ class AutoGraspTests(unittest.TestCase):
             accepted = ag._joints(object())
         self.assertEqual(accepted[1], -75.0)
         self.assertEqual(accepted[2], 180.0)
-        # Firmware resting reports the J4 zero offset; the clamp still applies.
+        # The J4 zero offset can be about 7 deg; the clamp ignores J4.
         with patch.object(ag, "_value", return_value=[0.001, -75.13, 180.028, 6.82, 0.0, 0.07]):
             self.assertEqual(ag._joints(object())[1], -75.0)
         with patch.object(ag, "_value", return_value=[0.145, -74.902, 180.002,

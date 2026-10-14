@@ -83,8 +83,37 @@ def test_read_only_inventory():
     # J4 的固件读数 40° 加上零位偏移后才是实际角。
     expected = (10.0, -55.0, 210.0, 40.0 + JOINT_ZERO_OFFSETS_DEG[3], 50.0, 60.0)
     assert all(abs(a - b) < 1e-9 for a, b in zip(angles, expected))
-    assert JOINT_ZERO_OFFSETS_DEG == (0.0, 0.0, 0.0, 6.82, 0.0, 0.0)
     assert endpoints(protocol) == [295, 9, 50, 91, 132, 173, 214]
+
+
+def test_joint_zero_offset_converts_reads_commands_and_limits():
+    """The J4 zero has jumped by about 7 deg; any offset must round-trip."""
+    import dummy_robot
+
+    saved = dummy_robot.JOINT_ZERO_OFFSETS_DEG
+    dummy_robot.JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 6.82, 0.0, 0.0)
+    try:
+        protocol = FakeProtocol()
+        executor = RiskExecutor()
+        executor.allowed.add(RISK_MOTION)
+        robot = DummyRobotAPI(protocol, executor)
+        assert abs(robot.joint_angles(refresh=False, wait_ms=0)[3] - 46.82) < 1e-6
+        protocol.calls.clear()
+        assert robot.move_j(0, 0, 90, 0, 0, 0) is True
+        sent = [unpack_value("float", call["payload"]) for call in protocol.calls[:6]]
+        assert sent[:3] == [0.0, 0.0, 90.0] and sent[4:] == [0.0, 0.0]
+        assert abs(sent[3] + 6.82) < 1e-5
+        # 限位属于固件读数坐标：实际角 -175° 的固件指令已低于 -180°。
+        before = len(protocol.calls)
+        try:
+            robot.move_j(0, 0, 90, -175, 0, 0)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError("J4 command beyond firmware limit accepted")
+        assert len(protocol.calls) == before
+    finally:
+        dummy_robot.JOINT_ZERO_OFFSETS_DEG = saved
 
 
 def test_motion_guard_and_high_level_packets():
@@ -108,16 +137,6 @@ def test_motion_guard_and_high_level_packets():
     sent = [unpack_value("float", call["payload"]) for call in protocol.calls[:6]]
     assert sent[:3] == [0.0, 0.0, 90.0] and sent[4:] == [0.0, 0.0]
     assert abs(sent[3] + JOINT_ZERO_OFFSETS_DEG[3]) < 1e-5
-
-    # 读数坐标的限位仍然生效：实际角 -175° 的固件指令已低于 -180°。
-    before = len(protocol.calls)
-    try:
-        robot.move_j(0, 0, 90, -175, 0, 0)
-    except ValueError:
-        pass
-    else:
-        raise AssertionError("J4 command beyond firmware limit accepted")
-    assert len(protocol.calls) == before
 
     before = len(protocol.calls)
     try:
@@ -207,6 +226,7 @@ def test_k230_public_wrapper_inventory():
 
 def main():
     test_read_only_inventory()
+    test_joint_zero_offset_converts_reads_commands_and_limits()
     test_motion_guard_and_high_level_packets()
     test_maintenance_guard_and_complete_joint_surface()
     test_k230_public_wrapper_inventory()

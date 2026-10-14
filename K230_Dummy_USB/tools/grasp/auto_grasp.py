@@ -93,10 +93,9 @@ JOINT_MIN = np.array([-170., -75., 35., -180., -120., -720.])
 JOINT_MAX = np.array([170., 90., 180., 180., 120., 720.])
 LARGE_MOVE_LIMITS_DEG = np.array([110., 140., 140., 110., 110., 110.])
 # Firmware resting is J4 motor reading 0, i.e. actual J4 = the J4 zero offset in
-# canmv/dummy_robot.py (JOINT_ZERO_OFFSETS_DEG).  That pose looks straight; the
-# kinematic J4 = 0 of the 10-05 calibration is about 7 deg twisted.  Return to
-# the same pose as the firmware so there is only one resting.
-FIRMWARE_RESTING_J4_DEG = 6.82
+# canmv/dummy_robot.py (JOINT_ZERO_OFFSETS_DEG).  Return to the same pose as the
+# firmware so there is only one resting; keep both values equal (tested).
+FIRMWARE_RESTING_J4_DEG = 0.0
 RESTING_JOINTS_DEG = np.array([0., -75., 180., FIRMWARE_RESTING_J4_DEG, 0., 0.])
 RESTING_FEEDBACK_TOLERANCE_DEG = .6
 # Covers firmware resting (true J4 is the J4 zero offset) and the unpowered sag.

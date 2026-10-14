@@ -38,13 +38,15 @@ LONG_MOTION_TIMEOUT_MS = 300000
 # Its J2 initPose is therefore -75 deg.  The archived reference source says
 # -73 deg, but it is not byte-identical to the firmware running on this arm.
 KINEMATIC_REST_OFFSETS_DEG = (0.0, -75.0, 180.0, 0.0, 0.0, 0.0)
-# 关节实际角 = 固件运动学读数 + 本偏移。2026-10-11 03:04～03:57 之间 J4
-# 零位发生偏移；10-14 现场确认后，用失准后的 17 张高位标定板照片拟合为
-# +6.82°（记录见 calibration_data/grasp_runs/cli/j4_offset_field_check_20261014）。
+# 关节实际角 = 固件运动学读数 + 本偏移。J4 零位会在两个相差约 7° 的状态
+# 之间跳变，两次都发生在 Dummy 断电/重启前后：2026-10-11 03:04～03:57 跳到
+# +6.82°（17 张高位照片拟合），2026-10-14 11:23 之后又跳回约 0°（17:05～17:10
+# 四张照片在 +6.82° 补偿下仍需 −6.7°～−7.7°）。当前取 0。跳变后必须用
+# 标定板照片重新拟合，见 calibration_data/grasp_runs/cli/j4_offset_rediagnosis_20261012。
 # joint_angles() 与 move_j() 在这里统一换算，上层的 FK、IK、标定和抓取一律
 # 使用实际角。固件自己执行的 resting/homing/MoveL 以及 motor_angles() 仍按
-# 固件读数，因此 resting 后 joint_angles() 的 J4 是本偏移而不是 0。
-JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 6.82, 0.0, 0.0)
+# 固件读数。
+JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
 
 def _sleep_ms(delay_ms):
