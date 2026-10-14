@@ -1,0 +1,188 @@
+{
+ "colors": {
+  "BLUE": [
+   {
+    "locked": true,
+    "bbox": [
+     35.0,
+     41.0,
+     42.0,
+     47.0
+    ],
+    "board_xy": [
+     166.69998466381296,
+     12.317086225570955
+    ],
+    "residual_px": 1.03486754770202
+   },
+   {
+    "locked": true,
+    "bbox": [
+     34.0,
+     41.0,
+     43.0,
+     47.0
+    ],
+    "board_xy": [
+     166.650842904856,
+     11.944396260727192
+    ],
+    "residual_px": 0.7255227317631949
+   },
+   {
+    "locked": true,
+    "bbox": [
+     34.0,
+     41.0,
+     43.0,
+     47.0
+    ],
+    "board_xy": [
+     166.64556954067336,
+     11.945947898476572
+    ],
+    "residual_px": 0.72599578572413
+   }
+  ],
+  "GREEN": [
+   {
+    "locked": false,
+    "reason": "画面有完整目标，但未取得连续六帧稳定框",
+    "snapshot": [
+     {
+      "track_id": 2,
+      "stable_state": "TRACK",
+      "fresh": true,
+      "eligible_for_selection": true,
+      "is_partial": false,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.8592952,
+      "bounding_box": [
+       279,
+       45,
+       43,
+       52
+      ],
+      "frame_seq": 98,
+      "cx": 299,
+      "cy": 72,
+      "raw_center_x": 299.0,
+      "raw_center_y": 72.0,
+      "visible_center_x": 299.0,
+      "visible_center_y": 72.0,
+      "full_center_known": null,
+      "roi_truncated_sides": [],
+      "occlusion_reason": null
+     }
+    ]
+   },
+   {
+    "locked": false,
+    "reason": "目标只显示部分轮廓",
+    "snapshot": [
+     {
+      "track_id": 2,
+      "stable_state": "OCCLUDED",
+      "fresh": true,
+      "eligible_for_selection": false,
+      "is_partial": true,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.912101,
+      "bounding_box": [
+       279,
+       45,
+       42,
+       53
+      ],
+      "frame_seq": 131,
+      "cx": 300,
+      "cy": 72,
+      "raw_center_x": 300.0,
+      "raw_center_y": 72.0,
+      "visible_center_x": 300.0,
+      "visible_center_y": 72.0,
+      "full_center_known": true,
+      "roi_truncated_sides": [],
+      "occlusion_reason": "visibility_loss"
+     }
+    ]
+   },
+   {
+    "locked": false,
+    "reason": "画面有完整目标，但未取得连续六帧稳定框",
+    "snapshot": [
+     {
+      "track_id": 2,
+      "stable_state": "TRACK",
+      "fresh": true,
+      "eligible_for_selection": true,
+      "is_partial": false,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.8412279,
+      "bounding_box": [
+       280,
+       45,
+       43,
+       53
+      ],
+      "frame_seq": 165,
+      "cx": 300,
+      "cy": 71,
+      "raw_center_x": 300.0,
+      "raw_center_y": 72.0,
+      "visible_center_x": 300.0,
+      "visible_center_y": 72.0,
+      "full_center_known": null,
+      "roi_truncated_sides": [],
+      "occlusion_reason": null
+     }
+    ]
+   }
+  ],
+  "RED": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "YELLOW": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ]
+ },
+ "joints_deg": [
+  0.0,
+  -45.00019,
+  149.9998,
+  2.742609,
+  9.999844,
+  -0.02109375
+ ]
+}

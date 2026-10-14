@@ -1,0 +1,123 @@
+{
+ "colors": {
+  "GREEN": [
+   {
+    "locked": true,
+    "bbox": [
+     322.5,
+     68.0,
+     43.0,
+     52.0
+    ],
+    "retried": false,
+    "board_xy": [
+     165.43272019635185,
+     204.0204716158779
+    ],
+    "residual_px": 0.6366148010169557
+   },
+   {
+    "locked": true,
+    "bbox": [
+     323.0,
+     67.5,
+     45.0,
+     52.0
+    ],
+    "retried": true,
+    "board_xy": [
+     166.21849062592315,
+     205.2406290692302
+    ],
+    "residual_px": 1.19722081808681
+   },
+   {
+    "locked": false,
+    "reason": "目标只显示部分轮廓",
+    "snapshot": [
+     {
+      "track_id": 1,
+      "stable_state": "OCCLUDED",
+      "fresh": true,
+      "eligible_for_selection": false,
+      "is_partial": true,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.8730463,
+      "bounding_box": [
+       324,
+       68,
+       42,
+       53
+      ],
+      "frame_seq": 185,
+      "cx": 344,
+      "cy": 94,
+      "raw_center_x": 344.0,
+      "raw_center_y": 93.0,
+      "visible_center_x": 344.0,
+      "visible_center_y": 93.0,
+      "full_center_known": true,
+      "roi_truncated_sides": [],
+      "occlusion_reason": "incomplete_contour"
+     }
+    ]
+   },
+   {
+    "locked": true,
+    "bbox": [
+     312.0,
+     74.0,
+     42.0,
+     50.0
+    ],
+    "retried": true,
+    "board_xy": [
+     158.28288324049066,
+     194.20147829687048
+    ],
+    "residual_px": 0.7344220635037061
+   },
+   {
+    "locked": false,
+    "reason": "画面有完整目标，但未取得连续六帧稳定框",
+    "snapshot": [
+     {
+      "track_id": 1,
+      "stable_state": "TRACK",
+      "fresh": true,
+      "eligible_for_selection": true,
+      "is_partial": false,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.851342,
+      "bounding_box": [
+       312,
+       72,
+       43,
+       52
+      ],
+      "frame_seq": 316,
+      "cx": 333,
+      "cy": 98,
+      "raw_center_x": 333.0,
+      "raw_center_y": 98.0,
+      "visible_center_x": 333.0,
+      "visible_center_y": 98.0,
+      "full_center_known": null,
+      "roi_truncated_sides": [],
+      "occlusion_reason": null
+     }
+    ]
+   }
+  ]
+ },
+ "joints_deg": [
+  4.999782,
+  -59.99995,
+  159.9999,
+  2.742609,
+  9.999844,
+  -0.02109375
+ ]
+}

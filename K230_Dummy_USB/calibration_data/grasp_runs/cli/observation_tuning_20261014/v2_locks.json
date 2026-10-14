@@ -1,0 +1,134 @@
+{
+ "colors": {
+  "BLUE": [
+   {
+    "locked": true,
+    "bbox": [
+     36.0,
+     61.0,
+     41.0,
+     46.0
+    ],
+    "board_xy": [
+     157.66800601616586,
+     10.580209481648057
+    ],
+    "residual_px": 0.7915382993677859
+   },
+   {
+    "locked": true,
+    "bbox": [
+     36.0,
+     61.0,
+     41.0,
+     46.0
+    ],
+    "board_xy": [
+     157.6779291474246,
+     10.577176103037031
+    ],
+    "residual_px": 0.7904237024265642
+   },
+   {
+    "locked": true,
+    "bbox": [
+     36.0,
+     61.0,
+     41.0,
+     46.0
+    ],
+    "board_xy": [
+     157.66682709176538,
+     10.580355292649847
+    ],
+    "residual_px": 0.7916019984904377
+   }
+  ],
+  "GREEN": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "画面有完整目标，但未取得连续六帧稳定框",
+    "snapshot": [
+     {
+      "track_id": 29,
+      "stable_state": "TRACK",
+      "fresh": true,
+      "eligible_for_selection": true,
+      "is_partial": false,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.8517855,
+      "bounding_box": [
+       275,
+       62,
+       41,
+       51
+      ],
+      "frame_seq": 198,
+      "cx": 295,
+      "cy": 87,
+      "raw_center_x": 295.0,
+      "raw_center_y": 87.0,
+      "visible_center_x": 295.0,
+      "visible_center_y": 87.0,
+      "full_center_known": null,
+      "roi_truncated_sides": [],
+      "occlusion_reason": null
+     }
+    ]
+   }
+  ],
+  "RED": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "YELLOW": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ]
+ },
+ "joints_deg": [
+  0.0,
+  -60.00037,
+  159.9999,
+  2.742609,
+  10.00041,
+  -0.02109375
+ ]
+}

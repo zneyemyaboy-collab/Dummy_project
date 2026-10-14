@@ -1,0 +1,152 @@
+{
+ "colors": {
+  "BLUE": [
+   {
+    "locked": true,
+    "bbox": [
+     92.0,
+     52.0,
+     37.0,
+     45.0
+    ],
+    "board_xy": [
+     162.53203747384305,
+     12.513131125962538
+    ],
+    "residual_px": 0.3133418684998197
+   },
+   {
+    "locked": true,
+    "bbox": [
+     92.0,
+     52.0,
+     37.0,
+     45.0
+    ],
+    "board_xy": [
+     162.54000206593332,
+     12.51455001303388
+    ],
+    "residual_px": 0.31318806637579094
+   },
+   {
+    "locked": true,
+    "bbox": [
+     92.0,
+     52.0,
+     37.0,
+     45.0
+    ],
+    "board_xy": [
+     162.54451380874985,
+     12.513235853033507
+    ],
+    "residual_px": 0.31305848226506505
+   }
+  ],
+  "GREEN": [
+   {
+    "locked": false,
+    "reason": "目标只显示部分轮廓",
+    "snapshot": [
+     {
+      "track_id": 2,
+      "stable_state": "OCCLUDED",
+      "fresh": true,
+      "eligible_for_selection": false,
+      "is_partial": true,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.9153873,
+      "bounding_box": [
+       322,
+       68,
+       43,
+       52
+      ],
+      "frame_seq": 94,
+      "cx": 344,
+      "cy": 94,
+      "raw_center_x": 344.0,
+      "raw_center_y": 94.0,
+      "visible_center_x": 344.0,
+      "visible_center_y": 94.0,
+      "full_center_known": true,
+      "roi_truncated_sides": [],
+      "occlusion_reason": "visibility_loss"
+     }
+    ]
+   },
+   {
+    "locked": true,
+    "bbox": [
+     322.0,
+     70.0,
+     43.5,
+     51.0
+    ],
+    "board_xy": [
+     163.70339300930976,
+     203.67949698774444
+    ],
+    "residual_px": 1.5008679210965168
+   },
+   {
+    "locked": true,
+    "bbox": [
+     322.5,
+     68.5,
+     44.5,
+     51.5
+    ],
+    "board_xy": [
+     165.27191415345698,
+     204.57736187301728
+    ],
+    "residual_px": 1.4153888238981298
+   }
+  ],
+  "RED": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "YELLOW": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ]
+ },
+ "joints_deg": [
+  4.999782,
+  -60.00037,
+  160.0003,
+  2.742609,
+  9.999844,
+  -0.02109375
+ ]
+}

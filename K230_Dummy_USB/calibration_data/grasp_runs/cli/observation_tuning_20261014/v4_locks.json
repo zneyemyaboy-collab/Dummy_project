@@ -1,0 +1,80 @@
+{
+ "colors": {
+  "BLUE": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "GREEN": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "RED": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "YELLOW": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ]
+ },
+ "joints_deg": [
+  -5.000062,
+  -45.00019,
+  160.0003,
+  2.742609,
+  9.999844,
+  0.0
+ ]
+}

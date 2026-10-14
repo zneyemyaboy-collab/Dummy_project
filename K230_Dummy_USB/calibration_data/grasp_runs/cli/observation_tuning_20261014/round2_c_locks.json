@@ -1,0 +1,107 @@
+{
+ "colors": {
+  "BLUE": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "GREEN": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "RED": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "YELLOW": [
+   {
+    "locked": true,
+    "bbox": [
+     112.0,
+     89.0,
+     55.0,
+     68.0
+    ],
+    "board_xy": [
+     11.615660832030622,
+     12.995835856247515
+    ],
+    "residual_px": 0.21104899868341565
+   },
+   {
+    "locked": true,
+    "bbox": [
+     112.0,
+     89.0,
+     55.0,
+     68.0
+    ],
+    "board_xy": [
+     11.615660832030622,
+     12.995835856247515
+    ],
+    "residual_px": 0.21104899868341565
+   },
+   {
+    "locked": true,
+    "bbox": [
+     112.0,
+     89.0,
+     55.0,
+     68.0
+    ],
+    "board_xy": [
+     11.615660832030622,
+     12.995835856247515
+    ],
+    "residual_px": 0.21104899868341565
+   }
+  ]
+ },
+ "joints_deg": [
+  14.99991,
+  -54.99975,
+  165.0002,
+  2.742188,
+  9.999844,
+  -0.02109375
+ ]
+}

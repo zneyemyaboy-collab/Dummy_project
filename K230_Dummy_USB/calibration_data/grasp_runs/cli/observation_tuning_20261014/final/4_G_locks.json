@@ -1,0 +1,140 @@
+{
+ "colors": {
+  "BLUE": [
+   {
+    "locked": true,
+    "bbox": [
+     40.0,
+     40.0,
+     40.0,
+     46.0
+    ],
+    "retried": false,
+    "board_xy": [
+     163.02289787308868,
+     12.891102936425105
+    ],
+    "residual_px": 0.9342346809677561
+   },
+   {
+    "locked": true,
+    "bbox": [
+     40.0,
+     40.0,
+     40.0,
+     46.0
+    ],
+    "retried": false,
+    "board_xy": [
+     163.02752053739368,
+     12.889704861439096
+    ],
+    "residual_px": 0.9337027550428466
+   },
+   {
+    "locked": true,
+    "bbox": [
+     40.0,
+     40.0,
+     40.0,
+     46.0
+    ],
+    "retried": false,
+    "board_xy": [
+     163.0288841866666,
+     12.889347279990305
+    ],
+    "residual_px": 0.933578167330724
+   }
+  ],
+  "GREEN": [
+   {
+    "locked": true,
+    "bbox": [
+     274.0,
+     48.5,
+     36.0,
+     46.0
+    ],
+    "retried": false,
+    "board_xy": [
+     163.6291587571412,
+     200.4553430516846
+    ],
+    "residual_px": 1.8260778020668942
+   },
+   {
+    "locked": true,
+    "bbox": [
+     274.0,
+     49.0,
+     36.0,
+     45.0
+    ],
+    "retried": false,
+    "board_xy": [
+     163.64855742019313,
+     200.44433058817725
+    ],
+    "residual_px": 2.417341669409439
+   },
+   {
+    "locked": true,
+    "bbox": [
+     274.0,
+     49.0,
+     37.0,
+     45.0
+    ],
+    "retried": false,
+    "board_xy": [
+     163.63966199938096,
+     200.8478219809258
+    ],
+    "residual_px": 2.0357603674965765
+   }
+  ],
+  "RED": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ],
+  "YELLOW": [
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   },
+   {
+    "locked": false,
+    "reason": "当前帧无对应颜色检测",
+    "snapshot": []
+   }
+  ]
+ },
+ "joints_deg": [
+  0.0,
+  -65.0003,
+  164.9998,
+  2.742609,
+  9.999844,
+  -0.02109375
+ ]
+}

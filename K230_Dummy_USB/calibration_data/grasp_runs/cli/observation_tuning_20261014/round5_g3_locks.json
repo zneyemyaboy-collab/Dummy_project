@@ -1,0 +1,106 @@
+{
+ "colors": {
+  "GREEN": [
+   {
+    "locked": true,
+    "bbox": [
+     313.0,
+     56.0,
+     44.0,
+     50.0
+    ],
+    "retried": false,
+    "board_xy": [
+     159.75232303934936,
+     194.88801941611868
+    ],
+    "residual_px": 1.6806506776782413
+   },
+   {
+    "locked": false,
+    "reason": "画面有完整目标，但未取得连续六帧稳定框",
+    "snapshot": [
+     {
+      "track_id": 2,
+      "stable_state": "TRACK",
+      "fresh": true,
+      "eligible_for_selection": true,
+      "is_partial": false,
+      "quality_verified": true,
+      "missed_frames": 0,
+      "confidence": 0.8663388,
+      "bounding_box": [
+       313,
+       57,
+       43,
+       49
+      ],
+      "frame_seq": 63,
+      "cx": 334,
+      "cy": 81,
+      "raw_center_x": 334.0,
+      "raw_center_y": 81.0,
+      "visible_center_x": 334.0,
+      "visible_center_y": 81.0,
+      "full_center_known": null,
+      "roi_truncated_sides": [],
+      "occlusion_reason": null
+     }
+    ]
+   },
+   {
+    "locked": true,
+    "bbox": [
+     313.0,
+     56.0,
+     43.0,
+     50.0
+    ],
+    "retried": false,
+    "board_xy": [
+     159.69457105273023,
+     194.4872598150777
+    ],
+    "residual_px": 2.1293772318769957
+   },
+   {
+    "locked": true,
+    "bbox": [
+     313.0,
+     57.0,
+     43.0,
+     49.5
+    ],
+    "retried": false,
+    "board_xy": [
+     158.85061364384012,
+     194.47725514736942
+    ],
+    "residual_px": 0.5395407849918773
+   },
+   {
+    "locked": true,
+    "bbox": [
+     313.0,
+     57.0,
+     43.0,
+     49.0
+    ],
+    "retried": false,
+    "board_xy": [
+     159.1388887913476,
+     194.49140492144065
+    ],
+    "residual_px": 0.27699077323958826
+   }
+  ]
+ },
+ "joints_deg": [
+  4.999782,
+  -64.99988,
+  165.0002,
+  2.742188,
+  9.999844,
+  -0.02109375
+ ]
+}

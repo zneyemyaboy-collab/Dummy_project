@@ -235,7 +235,10 @@ class OutcomeVerificationTests(unittest.TestCase):
         yaw = item["cube_fit"]["cube_yaw_deg"]
         original = view_evidence(xy, "GREEN", item["geometry"]["joints_deg"],
                                  yaw_deg=yaw, carried_component=component)
-        usable = [pose for pose in ag.BOARD_OBSERVATION_POSES
+        # This off-paper spot (y = 218 mm) is outside the 2026-10-14 route;
+        # check the occlusion logic against the photographed pre-route view.
+        legacy_view = (0., -45., 155., 2.742609, 10., 0.)
+        usable = [pose for pose in (*ag.BOARD_OBSERVATION_POSES, legacy_view)
                   if view_evidence(xy, "GREEN", pose, yaw_deg=yaw,
                                    carried_component=component)["usable"]]
         self.assertFalse(original["usable"])

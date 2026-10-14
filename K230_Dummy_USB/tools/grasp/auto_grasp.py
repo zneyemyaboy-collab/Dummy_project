@@ -73,18 +73,23 @@ LEGACY_SKIN_OBSERVATION_POSES = LEGACY_COMMON_OBSERVATION_POSES + (
 # All four front-camera poses were physically reached and their raw images
 # jointly identified every one of the 30 printed AprilTags on 2026-10-11.
 # This is the complete active observation route for every color.
-# Seeing a tag is not seeing a whole 25 mm cube standing on it.  Re-planned on
-# 2026-10-14 (camera model, detector ROI and robot mask, cube at 0/45 deg yaw,
-# 10 px extra margin, >=28 px cube side, IK from the view, >=100 mm path
-# clearance), exhaustively over a 5 deg joint grid: no three views frame every
-# on-paper position of a 10 mm grid; these four frame all of them (320/320)
-# and 141/193 reachable positions in the 30 mm tabletop band.  The previous six
-# views framed 303/320 and 91/193.  Listed in route order from resting.
+# Tuned live on 2026-10-14 with one cube in each board corner (detector locks
+# with the same 2.5 s + 8 s windows as a grasp, 3/3 each; offset = arm-chain
+# position minus same-frame board-tag PnP position):
+#   (0,-45,150)   BLUE   at the ID 4 corner, 1.9 mm (also GREEN 3/3)
+#   (-10,-55,165) RED    at the ID 25 corner, 0.2 mm
+#   (0,-65,165)   GREEN  at the ID 29 corner, 4.3 mm (also BLUE 3/3)
+#   (15,-55,165)  YELLOW at the ID 0 corner, 2.5 mm
+# The open fingers cover the lower-left/right of the image, and views beyond
+# J2 = -55 or with J1 = 20 locate 5-7 mm off, which limits coverage: by the
+# camera model these frame 297/320 on-paper positions of a 10 mm grid
+# (260/320 when also avoiding the fingers) and a cube on every printed tag
+# except IDs 5 and 20.  Listed in route order from resting.
 BOARD_OBSERVATION_POSES = (
-    (10., -60., 165., 2.742609, 10., 0.),
-    (0., -60., 160., 2.742609, 10., 0.),
-    (5., -45., 160., 2.742609, 10., 0.),
-    (-5., -45., 160., 2.742609, 10., 0.),
+    (0., -45., 150., 2.742609, 10., 0.),
+    (-10., -55., 165., 2.742609, 10., 0.),
+    (0., -65., 165., 2.742609, 10., 0.),
+    (15., -55., 165., 2.742609, 10., 0.),
 )
 OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 YELLOW_OBSERVATION_POSES = BOARD_OBSERVATION_POSES

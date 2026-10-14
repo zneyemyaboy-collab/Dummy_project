@@ -759,17 +759,22 @@ class AutoGraspTests(unittest.TestCase):
                                 (pixels[:, :, 1].max(axis=1) < roi[3]))
                 self.assertGreaterEqual(np.mean(visible[permitted]), minimum_coverage)
 
-    def test_cube_on_every_printed_tag_is_fully_framed_by_some_view(self):
-        """2026-10-14: a cube standing on ID 4 was invisible to the old route."""
+    def test_observation_route_frames_corner_cubes_and_printed_tags(self):
+        """2026-10-14: corner cubes tuned live; only IDs 5 and 20 are not framed."""
         from tools.grasp.plan_observation_views import DETECTOR_CONFIG, _view_quality
         model = json.loads(ag.MODEL_PATH.read_text(encoding="utf-8"))
         detector = runpy.run_path(str(DETECTOR_CONFIG))
         # 5 x 6 tags on a 38 mm pitch; ID 0 is centered at (15, 15) mm.
         centers = [(15.0 + 38 * (i % 5), 15.0 + 38 * (i // 5)) for i in range(30)]
+        # Board-tag PnP positions of the four corner cubes locked 3/3 live.
+        corners = [(14.0, 13.8), (168.5, 13.0), (12.1, 207.2), (164.1, 197.2)]
         seen = np.zeros(len(centers), dtype=bool)
+        corner_seen = np.zeros(len(corners), dtype=bool)
         for pose in ag.BOARD_OBSERVATION_POSES:
             seen |= np.asarray(_view_quality(pose, centers, model, detector, "YELLOW")["visible"])
-        self.assertTrue(seen.all(), [i for i, ok in enumerate(seen) if not ok])
+            corner_seen |= np.asarray(_view_quality(pose, corners, model, detector, "YELLOW")["visible"])
+        self.assertTrue(corner_seen.all())
+        self.assertEqual([i for i, ok in enumerate(seen) if not ok], [5, 20])
 
     def test_fault_recovery_holds_and_locks_without_releasing_gripper(self):
         runner = SimulatedRunner(); runner.armed = True; runner.motion_may_be_active = True

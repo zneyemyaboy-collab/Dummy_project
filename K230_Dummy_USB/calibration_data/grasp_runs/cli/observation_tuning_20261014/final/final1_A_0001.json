@@ -1,0 +1,39 @@
+{
+  "capture_uptime_ms": 7031240,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "joints_deg": [
+    0.0,
+    -45.00019,
+    150.0,
+    2.7423985,
+    9.999844,
+    0.0
+  ],
+  "joints_before": [
+    0.0,
+    -45.00019,
+    149.9998,
+    2.742188,
+    9.999844,
+    0.0
+  ],
+  "joints_after": [
+    0.0,
+    -45.00019,
+    150.0002,
+    2.742609,
+    9.999844,
+    0.0
+  ],
+  "synchronization": "actual encoder readings bracketing exposure, before download",
+  "capture_purpose": "J4 offset field check, stationary, no motion command sent"
+}
