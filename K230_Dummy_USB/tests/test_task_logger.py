@@ -98,7 +98,7 @@ class TaskLoggerTests(unittest.TestCase):
             log.success("MOTION", "接近悬停位 已到达")
             log.stage("CLOSE")
             log.gripper("闭合指令待发送", essential=True)
-            log.success("GRIPPER", "1300 μs 闭合指令已确认，未验证物体是否夹持",
+            log.success("GRIPPER", "1100 μs 闭合指令已确认，未验证物体是否夹持",
                         essential=True)
             log.stage("CARRY")
             log.motion("带物搬运到 MoveJ 放置位 | MoveJ 指令待发送", essential=True)
@@ -125,7 +125,7 @@ class TaskLoggerTests(unittest.TestCase):
             self.assertNotIn("grasp_516c1bbab3c24ade9efa039fd2f0a518.json", shown)
             self.assertIn("[05/15]", saved)
             self.assertIn("已到达", saved)
-            self.assertIn("1300 μs", saved)
+            self.assertIn("1100 μs", saved)
             self.assertIn("带物搬运到 MoveJ 放置位 | MoveJ 指令待发送", saved)
             self.assertIn("grasp_516c1bbab3c24ade9efa039fd2f0a518.json", saved)
 
