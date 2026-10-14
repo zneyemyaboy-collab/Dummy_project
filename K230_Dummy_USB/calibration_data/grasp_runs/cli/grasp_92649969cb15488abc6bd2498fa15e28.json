@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-14T02:43:04.947699+00:00",
+  "color": "YELLOW",
+  "mode": "preview",
+  "requested_place_joints_deg": null,
+  "full_physical_envelope_accepted": null,
+  "status": "aborted",
+  "failed_phase": "相机搜索目标",
+  "error": "GraspPreflightError: 当前相机位未找到完整稳定的 YELLOW 物块；预览不会移动相机",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 0,
+  "timeline_s": [
+    [
+      "vision_start_begin",
+      1.922
+    ],
+    [
+      "vision_start_done",
+      6.0
+    ],
+    [
+      "vision_stop_start",
+      12.766
+    ],
+    [
+      "vision_stop_done",
+      14.391
+    ]
+  ]
+}

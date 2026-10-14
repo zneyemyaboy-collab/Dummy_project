@@ -1,0 +1,40 @@
+{
+  "images": [
+    {
+      "name": "j4high_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\j4_offset_field_check_20261014\\j4high_0001.jpg",
+      "time": "2026-10-14T10:18:27.490805",
+      "joints_deg": [
+        9.999844,
+        -40.00026,
+        150.0002,
+        2.742609,
+        10.000126999999999,
+        -0.0421875
+      ],
+      "tags": 9,
+      "pnp_rms_px": 0.2758741770420346,
+      "model_rms_px": 18.322537070938306,
+      "target_shift_base_mm": [
+        0.023588015979669308,
+        -6.809382674999554,
+        -2.3411636202727806
+      ],
+      "board_rotation_deg": 6.985701112008813,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 6.321066464498676,
+        "rms_px": 1.5670645233443756
+      },
+      "offset_corrected_rms_px": 2.23461176083711
+    }
+  ],
+  "joint_offset_deg": [
+    0.0,
+    0.0,
+    0.0,
+    6.87,
+    0.0,
+    0.0
+  ]
+}

@@ -38,6 +38,13 @@ LONG_MOTION_TIMEOUT_MS = 300000
 # Its J2 initPose is therefore -75 deg.  The archived reference source says
 # -73 deg, but it is not byte-identical to the firmware running on this arm.
 KINEMATIC_REST_OFFSETS_DEG = (0.0, -75.0, 180.0, 0.0, 0.0, 0.0)
+# 关节实际角 = 固件运动学读数 + 本偏移。2026-10-11 03:04～03:57 之间 J4
+# 零位发生偏移；10-14 现场确认后，用失准后的 17 张高位标定板照片拟合为
+# +6.82°（记录见 calibration_data/grasp_runs/cli/j4_offset_field_check_20261014）。
+# joint_angles() 与 move_j() 在这里统一换算，上层的 FK、IK、标定和抓取一律
+# 使用实际角。固件自己执行的 resting/homing/MoveL 以及 motor_angles() 仍按
+# 固件读数，因此 resting 后 joint_angles() 的 J4 是本偏移而不是 0。
+JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 6.82, 0.0, 0.0)
 
 
 def _sleep_ms(delay_ms):
@@ -123,8 +130,11 @@ class DummyRobotAPI:
         checked = []
         for index, value in enumerate(values):
             minimum, maximum = JOINT_LIMITS_DEG[index]
+            name = "j%d(度)" % (index + 1)
+            # 限位属于固件读数坐标：先把实际角换算成固件指令，再检查。
             checked.append(require_finite(
-                "j%d(度)" % (index + 1), value, minimum, maximum))
+                name, require_finite(name, value) -
+                JOINT_ZERO_OFFSETS_DEG[index], minimum, maximum))
         return self._run(
             RISK_MOTION, "MOVE_J",
             lambda: self._invoke_spec(
@@ -243,11 +253,11 @@ class DummyRobotAPI:
         return self._run(RISK_READ, "JOINT_ANGLES", operation)
 
     def joint_angles(self, refresh=True, wait_ms=60):
-        """读取与固件 MoveJ/SolveFK 一致的六个绝对运动学角。"""
+        """读取六个实际运动学角；与 move_j() 的参数是同一坐标。"""
 
         raw = self.motor_angles(refresh, wait_ms)
-        return tuple(raw[index] + KINEMATIC_REST_OFFSETS_DEG[index]
-                     for index in range(6))
+        return tuple(raw[index] + KINEMATIC_REST_OFFSETS_DEG[index] +
+                     JOINT_ZERO_OFFSETS_DEG[index] for index in range(6))
 
 
 class DummyJointAPI:

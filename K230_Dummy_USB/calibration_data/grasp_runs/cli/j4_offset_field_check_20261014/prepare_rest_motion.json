@@ -1,0 +1,37 @@
+{
+  "start_joints_deg": [
+    -1.865672,
+    -78.28036,
+    182.671,
+    0.005203125,
+    0.04429688,
+    -6.124219
+  ],
+  "after_enable_joints_deg": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.5414062
+  ],
+  "rest_joints_deg": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.1898438
+  ],
+  "gripper": "{'pulse_range_us': (700, 2000), 'backend': 'k230_pca9685_ch0', 'initialized': True, 'state': 'pulse=2000us', 'pwm_active': True, 'last_cli_angle_deg': 30.0, 'angle_range_deg': (0.0, 30.0), 'last_cli_pulse_us': 2000}",
+  "final_joints_deg": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.1195313
+  ],
+  "speed_deg_s": 5.0,
+  "acceleration_percent": 3.0
+}

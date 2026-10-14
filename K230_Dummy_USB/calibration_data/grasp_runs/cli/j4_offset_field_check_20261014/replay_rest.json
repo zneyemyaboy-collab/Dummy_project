@@ -1,0 +1,40 @@
+{
+  "images": [
+    {
+      "name": "j4rest_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\j4_offset_field_check_20261014\\j4rest_0001.jpg",
+      "time": "2026-10-14T10:11:47.101767",
+      "joints_deg": [
+        -1.865672,
+        -78.28036,
+        182.6706,
+        0.005203125,
+        0.04429688,
+        -6.053906
+      ],
+      "tags": 6,
+      "pnp_rms_px": 0.2934541919253124,
+      "model_rms_px": 20.101785477356803,
+      "target_shift_base_mm": [
+        -4.461463975284175,
+        -5.1784016009113,
+        -19.201825353168424
+      ],
+      "board_rotation_deg": 8.135152779733179,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 8.315124476048945,
+        "rms_px": 5.700859007267639
+      },
+      "offset_corrected_rms_px": 6.607711069718205
+    }
+  ],
+  "joint_offset_deg": [
+    0.0,
+    0.0,
+    0.0,
+    6.87,
+    0.0,
+    0.0
+  ]
+}

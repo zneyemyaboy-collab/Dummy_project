@@ -1,0 +1,124 @@
+{
+  "images": [
+    {
+      "name": "accview1_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\j4_offset_field_check_20261014\\acceptance\\accview1_0001.jpg",
+      "time": "2026-10-14T10:37:43.442868",
+      "joints_deg": [
+        10.000057,
+        -40.00005,
+        149.9998,
+        2.742719,
+        10.000126999999999,
+        -0.0421875
+      ],
+      "tags": 13,
+      "pnp_rms_px": 0.282612853426938,
+      "model_rms_px": 2.1375947860789473,
+      "target_shift_base_mm": [
+        -1.025390135362386,
+        0.825954136727745,
+        -0.9612512833330449
+      ],
+      "board_rotation_deg": 0.4157959969656102,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.33331341983437396,
+        "rms_px": 1.8731423842273296
+      },
+      "offset_corrected_rms_px": 2.1375947860789473
+    },
+    {
+      "name": "accview2_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\j4_offset_field_check_20261014\\acceptance\\accview2_0001.jpg",
+      "time": "2026-10-14T10:38:39.364832",
+      "joints_deg": [
+        14.99991,
+        -35.0002,
+        150.0,
+        2.742719,
+        9.999844,
+        -0.02109375
+      ],
+      "tags": 8,
+      "pnp_rms_px": 0.22383348799248656,
+      "model_rms_px": 2.195386114493712,
+      "target_shift_base_mm": [
+        -1.2740616060344792,
+        1.4816341151332466,
+        0.4600816462737569
+      ],
+      "board_rotation_deg": 0.6447515127069965,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": -0.5899611802928821,
+        "rms_px": 1.287887142059852
+      },
+      "offset_corrected_rms_px": 2.195386114493712
+    },
+    {
+      "name": "accview3_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\j4_offset_field_check_20261014\\acceptance\\accview3_0001.jpg",
+      "time": "2026-10-14T10:39:13.489603",
+      "joints_deg": [
+        0.0,
+        -44.999975000000006,
+        155.0002,
+        2.742719,
+        10.000126999999999,
+        0.028125
+      ],
+      "tags": 15,
+      "pnp_rms_px": 0.33275963479290477,
+      "model_rms_px": 3.130667522114774,
+      "target_shift_base_mm": [
+        -1.4715373462492494,
+        0.8616151584724605,
+        -2.607091362724862
+      ],
+      "board_rotation_deg": 0.6342027859928213,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.137849849487291,
+        "rms_px": 3.1011847425116934
+      },
+      "offset_corrected_rms_px": 3.130667522114774
+    },
+    {
+      "name": "accview4_0001",
+      "file": "calibration_data\\grasp_runs\\cli\\j4_offset_field_check_20261014\\acceptance\\accview4_0001.jpg",
+      "time": "2026-10-14T10:39:44.500247",
+      "joints_deg": [
+        -9.9999115,
+        -34.99999,
+        150.0002,
+        2.742719,
+        9.999844,
+        0.028125
+      ],
+      "tags": 10,
+      "pnp_rms_px": 0.3065919498421693,
+      "model_rms_px": 2.0530781054875833,
+      "target_shift_base_mm": [
+        -0.7099698332910407,
+        0.7424012880419752,
+        -1.5596094167508348
+      ],
+      "board_rotation_deg": 1.1014206308616454,
+      "single_joint_fit": {
+        "joint": 4,
+        "offset_deg": 0.3226196782990366,
+        "rms_px": 1.7214366277827866
+      },
+      "offset_corrected_rms_px": 2.0530781054875833
+    }
+  ],
+  "joint_offset_deg": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ]
+}

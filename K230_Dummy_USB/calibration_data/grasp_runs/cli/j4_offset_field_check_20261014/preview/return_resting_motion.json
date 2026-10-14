@@ -1,0 +1,41 @@
+{
+  "start_joints_deg": [
+    9.999844,
+    -39.99984,
+    149.9998,
+    2.742719,
+    9.999844,
+    -0.02109375
+  ],
+  "target_joints_deg": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "minimum_old_board_clearance_mm": 125.84562630420842,
+  "minimum_new_board_clearance_mm": 133.58121814073854,
+  "component_minimum_board_clearance_mm": {
+    "left_finger": 129.08623612941446,
+    "right_finger": 128.98085677084362,
+    "gripper_body": 105.39434984071596,
+    "camera": 170.41063698281357
+  },
+  "sampling_margin_mm": 0.5315426182624418,
+  "minimum_required_clearance_mm": 100.0,
+  "prediction_note": "Historical invalidated tool dimensions used only for high-clearance geometric sensitivity check; not a certified collision model",
+  "achieved_joints_deg": [
+    0.0,
+    -75.0,
+    179.9996,
+    0.0002503395,
+    0.0,
+    0.04921875
+  ],
+  "max_final_error_deg": 0.04921875,
+  "speed_deg_s": 5.0,
+  "acceleration_percent": 3.0,
+  "motion_commands_sent": 1
+}
