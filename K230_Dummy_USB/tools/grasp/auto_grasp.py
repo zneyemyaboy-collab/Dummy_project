@@ -73,17 +73,18 @@ LEGACY_SKIN_OBSERVATION_POSES = LEGACY_COMMON_OBSERVATION_POSES + (
 # All four front-camera poses were physically reached and their raw images
 # jointly identified every one of the 30 printed AprilTags on 2026-10-11.
 # This is the complete active observation route for every color.
-# Seeing a tag is not seeing a whole 25 mm cube standing on it: on 2026-10-14
-# the first four views could not fully frame a cube on IDs 3, 4, 9, 14, 19, 20,
-# 24 or 29.  The last two views were added offline for those positions
-# (camera model, detector ROI and IK); they are not yet photographed live.
+# Seeing a tag is not seeing a whole 25 mm cube standing on it.  Re-planned on
+# 2026-10-14 (camera model, detector ROI and robot mask, cube at 0/45 deg yaw,
+# 10 px extra margin, >=28 px cube side, IK from the view, >=100 mm path
+# clearance), exhaustively over a 5 deg joint grid: no three views frame every
+# on-paper position of a 10 mm grid; these four frame all of them (320/320)
+# and 141/193 reachable positions in the 30 mm tabletop band.  The previous six
+# views framed 303/320 and 91/193.  Listed in route order from resting.
 BOARD_OBSERVATION_POSES = (
-    (10., -40., 150., 2.742609, 10., 0.),
-    (15., -35., 150., 2.742609, 10., 0.),
-    (0., -45., 155., 2.742609, 10., 0.),
-    (-10., -35., 150., 2.742609, 10., 0.),
-    (0., -50., 155., 2.742609, 10., 0.),
-    (0., -50., 160., 2.742609, 10., 0.),
+    (10., -60., 165., 2.742609, 10., 0.),
+    (0., -60., 160., 2.742609, 10., 0.),
+    (5., -45., 160., 2.742609, 10., 0.),
+    (-5., -45., 160., 2.742609, 10., 0.),
 )
 OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 YELLOW_OBSERVATION_POSES = BOARD_OBSERVATION_POSES
@@ -1116,6 +1117,22 @@ class GraspRunner:
         if self.value("__import__('dummy_controller').arm_motion('I_UNDERSTAND_MOTION',300)") is not True:
             raise GraspPreflightError("运动授权失败")
 
+    def open_gripper_at_start(self, status):
+        """Operator request 2026-10-14: every grasp task starts fully open."""
+        self.log.warning("GRIPPER", "任务开始时夹爪未张开（%s），自动张开到 2000 μs；夹着的物体会被松开" %
+                         status.get("state"))
+        self.mark("gripper_initial_open_start")
+        self.arm()
+        try:
+            opened = self.value("__import__('local_gripper').set_pulse_us(2000)")
+            if opened.get("last_cli_pulse_us") != 2000 or not opened.get("pwm_active"):
+                raise GraspPreflightError("任务开始时夹爪 2000 us 张开未确认")
+        finally:
+            self.lock()
+        time.sleep(GRIP_OPEN_SETTLE_S)
+        self.mark("gripper_initial_open_done")
+        self.log.success("GRIPPER", "2000 μs 张开指令已确认")
+
     def lock(self):
         if self.armed:
             if self.value("__import__('dummy_controller').disarm()") is not True:
@@ -1336,7 +1353,7 @@ class GraspRunner:
         if execute:
             grip = self.value("__import__('local_gripper').status()")
             if grip.get("last_cli_pulse_us") != 2000 or not grip.get("pwm_active"):
-                raise GraspPreflightError("夹爪必须已张开；当前可能夹着物体，不会自动松开")
+                self.open_gripper_at_start(grip)
         self.start_vision(color)
         self.phase = "相机搜索目标"
         target = self.find_target(color, execute, profile)

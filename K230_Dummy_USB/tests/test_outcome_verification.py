@@ -235,11 +235,12 @@ class OutcomeVerificationTests(unittest.TestCase):
         yaw = item["cube_fit"]["cube_yaw_deg"]
         original = view_evidence(xy, "GREEN", item["geometry"]["joints_deg"],
                                  yaw_deg=yaw, carried_component=component)
-        alternate = view_evidence(xy, "GREEN", ag.BOARD_OBSERVATION_POSES[2],
-                                  yaw_deg=yaw, carried_component=component)
+        usable = [pose for pose in ag.BOARD_OBSERVATION_POSES
+                  if view_evidence(xy, "GREEN", pose, yaw_deg=yaw,
+                                   carried_component=component)["usable"]]
         self.assertFalse(original["usable"])
-        self.assertTrue(alternate["usable"])
-        obstructed = view_evidence(xy, "GREEN", ag.BOARD_OBSERVATION_POSES[2],
+        self.assertTrue(usable)
+        obstructed = view_evidence(xy, "GREEN", usable[0],
                                    yaw_deg=yaw,
                                    obstructing_centers=[[xy[0] + 5, xy[1]]])
         self.assertFalse(obstructed["usable"])

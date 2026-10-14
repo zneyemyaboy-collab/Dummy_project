@@ -258,8 +258,9 @@ class AutoGraspTests(unittest.TestCase):
 
     def test_front_tabletop_strip_uses_calibrated_plane_and_stays_bounded(self):
         model = json.loads(ag.MODEL_PATH.read_text(encoding="utf-8"))
-        q = next(pose for pose in ag.BOARD_OBSERVATION_POSES
-                 if pose[:3] == (-10., -35., 150.))
+        # A photographed view from the pre-2026-10-14 route; this test covers the
+        # tabletop-strip fit and planning, not the active observation route.
+        q = (-10., -35., 150., 2.742609, 10., 0.)
         center = [60.0, 245.0]
         corners = np.asarray([[center[0] + dx, center[1] + dy, z, 1.0]
                               for dx in (-12.5, 12.5)
@@ -429,6 +430,34 @@ class AutoGraspTests(unittest.TestCase):
         self.assertFalse(runner.armed)
         self.assertFalse(result["physical_grasp_verified"])
         self.assertEqual(collect.call_count, 2)  # No visibility requirement after approach.
+
+    def test_closed_or_uninitialized_gripper_is_opened_before_vision(self):
+        runner = SimulatedRunner()
+        base_value = runner.value
+
+        def value(expression, timeout=20):
+            if expression.endswith("local_gripper').status()"):
+                runner.calls.append(expression)
+                return {"state": "uninitialized", "last_cli_pulse_us": None, "pwm_active": False}
+            return base_value(expression, timeout)
+
+        runner.value = value
+        with patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(runner, "find_target", return_value=None), \
+                patch.object(ag.time, "sleep") as sleep:
+            with self.assertRaises(ag.GraspPreflightError):
+                runner.workflow("BLUE", True, None)
+        calls = runner.calls
+        arm = next(i for i, c in enumerate(calls) if "arm_motion" in c)
+        opened = next(i for i, c in enumerate(calls) if ".set_pulse_us(2000)" in c)
+        disarm = next(i for i, c in enumerate(calls) if ".disarm()" in c)
+        vision = calls.index("start_vision:BLUE")
+        self.assertLess(arm, opened)
+        self.assertLess(opened, disarm)
+        self.assertLess(disarm, vision)
+        self.assertFalse(runner.armed)
+        self.assertIn(ag.GRIP_OPEN_SETTLE_S, [call.args[0] for call in sleep.call_args_list])
 
     def test_override_without_grasp_evidence_stops_before_carry(self):
         runner = SimulatedRunner()
@@ -700,7 +729,7 @@ class AutoGraspTests(unittest.TestCase):
                 visible = np.zeros(len(points), dtype=bool)
                 previous = ag.RESTING_JOINTS_DEG
                 poses = ag.observation_poses_for_color(color)
-                self.assertEqual(len(poses), 6)
+                self.assertEqual(len(poses), 4)
                 for goal in poses:
                     self.assertGreaterEqual(
                         ag._board_clear_path(previous, goal, profile, board, 50), 100)
