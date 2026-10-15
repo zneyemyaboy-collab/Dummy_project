@@ -88,6 +88,19 @@ class LinkTests(unittest.TestCase):
         self.assertIn("模拟", message)
 
 
+class StuckReplTests(unittest.TestCase):
+    def test_recovers_when_repl_ignores_the_handshake(self):
+        # 2026-10-15 实机：旧实例被强制关闭后 K230 REPL 停在半截输入，新实例的握手
+        # 没有任何回应，RPC 一直“未就绪”。应自动 Ctrl+C 复位并重新握手。
+        link = RobotLink("SIM", serial_factory=lambda **kw: SimulatedK230Serial(
+            stuck_repl=True, **kw), simulated=True)
+        try:
+            self.assertTrue(wait_for(lambda: link.snapshot().feedback_fresh, timeout=10.0))
+            self.assertTrue(any("重新握手" in entry.text for entry in link.logs.since(0)))
+        finally:
+            link.close()
+
+
 class ExclusiveTaskTests(LinkTests):
     """模拟器串口 + 非模拟标志，用来验证任务独占与交还。"""
 

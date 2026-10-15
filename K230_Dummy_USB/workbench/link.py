@@ -49,6 +49,8 @@ RECONNECT_INTERVAL_S = 3.0
 FRESH_S = 1.5        # 运动命令要求的反馈新鲜度
 STALE_S = 4.0        # 超过即不再显示为“实际”姿态
 CHANNEL_WAIT_S = 2.0
+HANDSHAKE_TIMEOUT_S = 3.0
+HANDSHAKE_RETRIES = 3
 _LEVEL_SYMBOLS = (("✖", "error"), ("[X]", "error"), ("⚠", "warning"),
                   ("[!]", "warning"), ("✓", "success"), ("[OK]", "success"))
 
@@ -228,6 +230,8 @@ class RobotLink:
         self._last_activity = clock()
         self._next_device_poll = 0.0
         self._next_connect = 0.0
+        self._opened_at = 0.0
+        self._handshake_retries = 0
         self._task: Optional[TaskState] = None
         self._task_thread: Optional[threading.Thread] = None
         # 串口借给独占任务期间为 True。只在持有 _send_lock 时修改；监督线程的
@@ -281,9 +285,14 @@ class RobotLink:
                     if self._exclusive or self.cli.link.connected:
                         return
                     self._next_connect = now + RECONNECT_INTERVAL_S
-                    self.cli._open()
+                    if self.cli._open():
+                        self._opened_at = now
+                        self._handshake_retries = 0
             return
         session = self.cli.session
+        if session.rpc_available is None:
+            self._retry_handshake(now)
+            return
         if session.rpc_available is not True or self._user_waiting:
             return
         if now >= self._next_device_poll:
@@ -294,6 +303,30 @@ class RobotLink:
             if self._try_send(TELEMETRY_LABEL, TELEMETRY_PAYLOAD):
                 active = now - self._last_activity < MOTION_HOLD_S
                 self._next_poll = now + (POLL_INTERVAL_S if active else IDLE_POLL_INTERVAL_S)
+
+    def _retry_handshake(self, now):
+        """连上后收不到握手回应：REPL 多半停在半截输入（例如上一个程序在写入
+        途中被关闭），新发的握手被当成续行。发送 Ctrl+C 回到交互提示符后重新握手。
+        此时本程序没有任何请求在执行，Ctrl+C 只会打断残留的半截输入。"""
+        if (now - self._opened_at < HANDSHAKE_TIMEOUT_S or
+                self._handshake_retries >= HANDSHAKE_RETRIES):
+            return
+        with self._send_lock:
+            if self._exclusive or not self.cli.link.connected:
+                return
+            self._handshake_retries += 1
+            self._opened_at = now
+            try:
+                self.cli.link.send_control("\x03\x03\x02")
+                time.sleep(0.3)
+                self.cli.session.clear_requests()
+                self.cli.link.send_line(self.cli.rpc.handshake_source())
+            except Exception as error:
+                self._set_error("重新握手失败：%s" % error)
+                return
+        self.logs.add("[SYSTEM] ⚠ %.0f s 内未收到 K230 握手回应，已发送 Ctrl+C 复位 REPL 并重新握手"
+                      "（第 %d/%d 次）" % (HANDSHAKE_TIMEOUT_S, self._handshake_retries,
+                                         HANDSHAKE_RETRIES), "warning")
 
     def _try_send(self, label, payload):
         with self._send_lock:

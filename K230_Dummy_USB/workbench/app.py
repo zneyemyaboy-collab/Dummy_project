@@ -717,6 +717,14 @@ class WorkbenchApp:
         self.server.stop()
 
 
+def _port_in_use(port):
+    import socket
+
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as probe:
+        probe.settimeout(0.5)
+        return probe.connect_ex(("127.0.0.1", port)) == 0
+
+
 def _ensure_cad_assets():
     """首次运行时由仓库 STEP 生成含电机/减速器的网格；失败则退回简化外壳。"""
     from workbench import cad_build
@@ -751,6 +759,14 @@ def main(argv=None):
     parser.add_argument("--appearance", default=None,
                         help="外观：dummy_v2b / dummy_v164 / shell（默认优先 V2 视频款）")
     args = parser.parse_args(argv)
+    url = "http://127.0.0.1:%d/" % args.http_port
+    if _port_in_use(args.http_port):
+        # viser 遇到端口占用会悄悄换到下一个端口，结果出现两个实例抢 COM11、
+        # 浏览器却仍连着旧实例（2026-10-15 实际发生）。这里直接拒绝重复启动。
+        print("工作台已在运行：%s。若要重启，请先关闭旧的工作台窗口。" % url, flush=True)
+        if not args.no_browser:
+            webbrowser.open(url)
+        return 3
     _ensure_cad_assets()
     factory = None
     if args.sim:
@@ -759,7 +775,6 @@ def main(argv=None):
     link = RobotLink("SIM" if args.sim else args.port, args.baud,
                      serial_factory=factory, simulated=args.sim)
     app = WorkbenchApp(link, port=args.http_port, appearance=args.appearance)
-    url = "http://127.0.0.1:%d/" % args.http_port
     print("Dummy 工作台已启动：%s（%s）。按 Ctrl+C 退出。" % (
         url, "模拟模式" if args.sim else "串口 " + args.port), flush=True)
     if not args.no_browser:

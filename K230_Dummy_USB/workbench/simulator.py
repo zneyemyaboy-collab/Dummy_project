@@ -27,8 +27,10 @@ class SimulatedK230Serial:
     """pyserial 风格的对象：``write`` 接收命令，``read`` 返回应答字节。"""
 
     def __init__(self, port=None, baudrate=115200, timeout=0.1, write_timeout=1.0,
-                 clock=time.monotonic, **_):
+                 clock=time.monotonic, stuck_repl=False, **_):
         self.port = port
+        # stuck_repl：模拟 REPL 停在半截输入，收到 Ctrl+C 之前对任何命令都不回应。
+        self._stuck = stuck_repl
         self.is_open = True
         self.timeout = timeout
         self.clock = clock
@@ -66,7 +68,8 @@ class SimulatedK230Serial:
                 self._tx = bytearray(rest)
                 self._handle(line.decode("utf-8", "replace"))
             if b"\x03" in self._tx:
-                self._tx = self._tx.replace(b"\x03", b"")
+                self._tx = self._tx.replace(b"\x03", b"").replace(b"\x02", b"")
+                self._stuck = False
                 self._emit_raw("KeyboardInterrupt:")
         return len(data)
 
@@ -123,6 +126,8 @@ class SimulatedK230Serial:
         if not line:
             return
         self.commands.append(line)
+        if self._stuck:
+            return
         if "cli_rpc" in line and "hello()" in line:
             self._frame("HELLO", capabilities="request_id,started,returned,error")
             return
