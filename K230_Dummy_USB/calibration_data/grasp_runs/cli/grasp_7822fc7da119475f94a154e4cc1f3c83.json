@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-14T13:06:03.766454+00:00",
+  "color": "BLUE",
+  "mode": "preview",
+  "requested_place_joints_deg": null,
+  "full_physical_envelope_accepted": null,
+  "status": "aborted",
+  "failed_phase": "preflight",
+  "error": "SerialException: WriteFile failed (OSError(9, '句柄无效。', None, 6))",
+  "vision_stop_error": "SerialException: ClearCommError failed (OSError(9, '句柄无效。', None, 6))",
+  "vision_stop_confirmed": false,
+  "motion_commands_sent": 0,
+  "timeline_s": [
+    [
+      "vision_stop_start",
+      0.062
+    ]
+  ]
+}

@@ -21,6 +21,61 @@ from test_auto_grasp import SimulatedRunner, target
 
 
 class OutcomeVerificationTests(unittest.TestCase):
+    def test_edge_touching_held_cube_replays_latest_blue_abort(self):
+        # Compact replay of grasp_1fa46ec... frames 804-809. The cube is
+        # visibly in the predicted gripper region, touching the source by
+        # only 2-6% of its box. This is not a source occlusion.
+        source = [146.2143, 31.1881, 226.1683, 121.9177]
+        held = [136.9094, 122.5533, 246.4374, 240.2356]
+        boxes = [[140, y, 89, 209 - y] for y in (119, 120, 119, 119, 116, 117)]
+        frames = [{"state": "RUNNING", "frame_seq": 804 + i,
+                   "detections": [{"color": "BLUE", "bounding_box": box,
+                                   "fresh": True, "is_partial": True,
+                                   "quality_verified": True,
+                                   "stable_state": "OCCLUDED", "track_id": 1}]}
+                  for i, box in enumerate(boxes)]
+        def classify(rows):
+            return classify_region_samples(
+                rows, "BLUE", [12.07, 12.19], [20, 10, 120, 2.74, 20, 0],
+                projected_bbox_xyxy=source, held_bbox_xyxy=held)
+        result = classify(frames)
+        self.assertEqual(result["state"], "absent")
+        self.assertEqual(result["held_cube_frames"], 6)
+        self.assertEqual(result["held_track_ids"], [1])
+        self.assertEqual(result["ambiguous_frames"], 0)
+        self.assertEqual(classify(frames[:3])["state"], "unknown")
+        self.assertEqual(classify(frames + [frames[0]])["state"], "unknown")
+        stale = [{**frame, "detections": [{**frame["detections"][0],
+                                          "fresh": False}]} for frame in frames]
+        self.assertEqual(classify(stale)["state"], "unknown")
+        switched = [{**frame, "detections": [{**frame["detections"][0],
+                                             "track_id": i % 2}]}
+                    for i, frame in enumerate(frames)]
+        self.assertEqual(classify(switched)["state"], "unknown")
+        interrupted = [{**frame, "detections": ([] if i in (2, 4) else
+                       frame["detections"])} for i, frame in enumerate(frames)]
+        self.assertEqual(classify(interrupted)["state"], "unknown")
+        jumped = [{**frame, "detections": [{**frame["detections"][0],
+                                           "bounding_box": [140 + 30 * (i % 2),
+                                                            119, 89, 90]}]}
+                  for i, frame in enumerate(frames)]
+        self.assertEqual(classify(jumped)["state"], "unknown")
+
+    def test_source_recheck_is_bounded_and_read_only(self):
+        runner = SimulatedRunner()
+        with patch.object(runner, "_verify_region", side_effect=[
+                {"state": "unknown", "reason": "检测不连续或轮廓不完整"},
+                {"state": "absent", "reason": "夹持区目标稳定"}]) as verify:
+            result = runner._verify_source_with_retry("BLUE", [12, 12], {})
+        self.assertEqual(result["state"], "absent")
+        self.assertEqual(verify.call_count, 2)
+        self.assertEqual(len(runner.outcome["grasp_verification_attempts"]), 2)
+        with patch.object(runner, "_verify_region", side_effect=[
+                {"state": "unknown", "reason": "复查期间机械臂移动"}]) as verify:
+            self.assertEqual(runner._verify_source_with_retry(
+                "BLUE", [12, 12], {})["state"], "unknown")
+        self.assertEqual(verify.call_count, 1)
+
     def test_complete_track_that_just_aged_out_gets_same_pose_retry(self):
         snapshot = [{"color": "GREEN", "is_partial": False, "fresh": False,
                      "missed_frames": 0, "quality_verified": True,

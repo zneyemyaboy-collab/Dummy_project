@@ -144,6 +144,23 @@ def _overlaps_expected_region(box, projected_bbox, margin_px=8.0):
                 y + height >= top - margin_px and y <= bottom + margin_px)
 
 
+def _overlap_fraction(box, region):
+    """Fraction of a detector xywh box inside a projected xyxy region."""
+    if not isinstance(box, (list, tuple)) or len(box) != 4 or region is None:
+        return 0.0
+    try:
+        x, y, width, height = (float(value) for value in box)
+        left, top, right, bottom = (float(value) for value in region)
+    except (TypeError, ValueError):
+        return 0.0
+    if (not np.isfinite([x, y, width, height, left, top, right, bottom]).all()
+            or width <= 0 or height <= 0 or right <= left or bottom <= top):
+        return 0.0
+    overlap_w = max(0.0, min(x + width, right) - max(x, left))
+    overlap_h = max(0.0, min(y + height, bottom) - max(y, top))
+    return overlap_w * overlap_h / (width * height)
+
+
 def classify_region_samples(samples, color, expected_xy, joints, *,
                             projected_bbox_xyxy=None, held_bbox_xyxy=None):
     """Return present/absent/unknown from distinct fresh frames and cube fits.
@@ -154,10 +171,18 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
     """
     if len(samples) < REQUIRED_FRAMES:
         return {"state": "unknown", "reason": "有效新帧不足", "frames": len(samples)}
+    sequences = [frame.get("frame_seq") for frame in samples]
+    if any(sequence is None for sequence in sequences) or len(set(sequences)) != len(samples):
+        return {"state": "unknown", "reason": "复查画面帧序号缺失或重复",
+                "frames": len(samples)}
     present = 0
     ambiguous = 0
     ignored_elsewhere = 0
     held_frames = 0
+    held_streak = 0
+    max_held_streak = 0
+    held_centers = []
+    held_track_ids = set()
     positions = []
     seen_detection_frames = set()
     for frame in samples:
@@ -173,13 +198,38 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
                 continue
             box = item.get("bounding_box")
             if projected_bbox_xyxy is not None:
+                # The gripped cube can touch the projected source box by a
+                # few pixels. A boolean intersection mislabels that cube as
+                # an uncertain source observation. Require strong evidence
+                # in the held region and negligible source overlap instead.
+                source_fraction = _overlap_fraction(box, projected_bbox_xyxy)
+                held_fraction = _overlap_fraction(box, held_bbox_xyxy)
+                held_area_ratio = 0.0
+                if held_fraction and held_bbox_xyxy is not None:
+                    held_area_ratio = (float(box[2]) * float(box[3]) /
+                                       ((held_bbox_xyxy[2] - held_bbox_xyxy[0]) *
+                                        (held_bbox_xyxy[3] - held_bbox_xyxy[1])))
+                # A cube clipped by the image bottom can expose only about
+                # one third of its projected silhouette; accept that smaller
+                # area only when it is completely clear of the source and
+                # almost entirely inside the held region.
+                held_size_ok = (.45 <= held_area_ratio <= 1.8 or
+                                (source_fraction == 0 and held_fraction >= .9
+                                 and .25 <= held_area_ratio <= 1.8))
+                if (held_bbox_xyxy is not None and source_fraction <= .08 and
+                        held_fraction >= .60 and held_size_ok and
+                        item.get("fresh") is True and
+                        item.get("quality_verified") is True and
+                        item.get("stable_state") in ("TRACK", "OCCLUDED")):
+                    x, y, width, height = (float(value) for value in box)
+                    held_centers.append((x + width / 2, y + height / 2))
+                    if item.get("track_id") is not None:
+                        held_track_ids.add(item["track_id"])
+                    held = True
+                    continue
                 overlaps = _overlaps_expected_region(box, projected_bbox_xyxy)
                 if overlaps is False:
-                    if (held_bbox_xyxy is not None and
-                            _overlaps_expected_region(box, held_bbox_xyxy) is True):
-                        held = True
-                    else:
-                        elsewhere = True
+                    elsewhere = True
                     continue
             if not isinstance(box, (list, tuple)) or len(box) != 4:
                 uncertain = True
@@ -212,20 +262,36 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
         ambiguous += int(uncertain and not found)
         ignored_elsewhere += int(elsewhere and not found and not uncertain)
         held_frames += int(held)
+        held_streak = held_streak + 1 if held else 0
+        max_held_streak = max(max_held_streak, held_streak)
+    held_stable = (max_held_streak >= 4 and len(held_track_ids) <= 1 and
+                   held_centers and
+                   max(point[0] for point in held_centers) -
+                   min(point[0] for point in held_centers) <= 8 and
+                   max(point[1] for point in held_centers) -
+                   min(point[1] for point in held_centers) <= 8)
     if present >= 3:
         state, reason = "present", "至少三帧完整方块位于目标区域"
-    elif present == 0 and ambiguous == 0 and ignored_elsewhere == 0:
+    elif present == 0 and ambiguous == 0 and ignored_elsewhere == 0 and (
+            held_frames == 0 or held_stable):
         state, reason = "absent", "六帧中目标区域无对应完整方块"
         if held_frames:
             reason += "；夹持区 %d 帧可见同色物块" % held_frames
     elif present == 0 and ignored_elsewhere:
         state, reason = "unknown", "同色物体仍可见但与预测位置不符，无法确认原位已空"
+    elif held_frames and not held_stable:
+        state, reason = "unknown", "夹持区观测帧数、轨迹或位置不连续"
     else:
         state, reason = "unknown", "检测不连续或轮廓不完整"
     return {"state": state, "reason": reason, "frames": len(samples),
             "present_frames": present, "ambiguous_frames": ambiguous,
             "same_color_elsewhere_frames": ignored_elsewhere,
             "held_cube_frames": held_frames,
+            "held_consecutive_frames": max_held_streak,
+            "held_track_ids": sorted(held_track_ids),
+            "held_center_span_px": ([max(point[i] for point in held_centers) -
+                                     min(point[i] for point in held_centers)
+                                     for i in (0, 1)] if held_centers else []),
             "fitted_board_xy_mm": positions}
 
 

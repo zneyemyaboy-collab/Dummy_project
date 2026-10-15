@@ -1112,6 +1112,19 @@ class GraspRunner:
              "detections": item.get("detections", [])} for item in samples]
         return verdict
 
+    def _verify_source_with_retry(self, color, expected_xy, view):
+        """Retry only an inconclusive read, once, without any arm command."""
+        first = self._verify_region(color, expected_xy, view)
+        attempts = [first]
+        if first.get("state") == "unknown" and first.get("reason") in (
+                "有效新帧不足", "检测不连续或轮廓不完整",
+                "夹持区观测帧数、轨迹或位置不连续",
+                "同色物体仍可见但与预测位置不符，无法确认原位已空"):
+            self.log.warning("VISION", "原位复查不明确，在同一静止视角重采一次")
+            attempts.append(self._verify_region(color, expected_xy, view))
+        self.outcome["grasp_verification_attempts"] = attempts
+        return attempts[-1]
+
     def _verify_receiver(self, color, view, *, roi_key="receiver_roi_xyxy",
                          region_name="接收盒"):
         """Inspect a fixed image ROI without applying board geometry."""
@@ -1530,8 +1543,10 @@ class GraspRunner:
             self.move(source_view["joints_deg"], OBSERVATION_MOTION_SPEED_DEG_S,
                       "抬升后视觉复查位", max_joint_delta_deg=110.0,
                       max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
-            source_check = self._verify_region(
+            source_check = self._verify_source_with_retry(
                 color, fit["board_top_center_mm"][:2], source_view)
+            result["grasp_verification_attempts"] = self.outcome[
+                "grasp_verification_attempts"]
         else:
             notes = verification_plan["source_unavailable_reasons"]
             source_check = {"state": "unknown", "reason":

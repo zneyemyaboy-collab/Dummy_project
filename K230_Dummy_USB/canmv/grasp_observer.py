@@ -275,6 +275,12 @@ def collect_scene_window(color="YELLOW", required=6, timeout_ms=8000,
                     "stable_state": item.get("stable_state"),
                     "quality_verified": item.get("quality_verified"),
                     "frame_seq": item.get("frame_seq"),
+                    "track_id": item.get("track_id"),
+                    "confidence": item.get("confidence"),
+                    "confidence_smoothed": item.get("confidence_smoothed"),
+                    "missed_frames": item.get("missed_frames"),
+                    "last_observed_timestamp_ms": item.get("last_observed_timestamp_ms"),
+                    "full_observation_age_ms": item.get("full_observation_age_ms"),
                 } for item in get_detections() if item.get("color") == color],
             })
         if len(samples) < required:
