@@ -148,6 +148,7 @@ class SerialConnection:
         self.on_idle = on_idle
         self.serial_factory = serial_factory
         self.serial = None
+        self._lent = None  # take_exclusive 借出的串口对象，交还前不允许重开
         self._stop = threading.Event()
         self._write_lock = threading.Lock()
         self._thread: Optional[threading.Thread] = None
@@ -159,6 +160,8 @@ class SerialConnection:
                     not self._stop.is_set())
 
     def open(self) -> None:
+        if self._lent is not None:
+            raise RuntimeError("串口已交给独占任务，任务结束前不能重开")
         self.close()
         factory = self.serial_factory
         if factory is None:
@@ -233,11 +236,18 @@ class SerialConnection:
                 self._stop.clear()
                 raise RuntimeError("串口读线程尚未退出，无法交接")
         self._thread = None
+        self._lent = self.serial
         return self.serial
 
     def release_exclusive(self) -> None:
+        lent, self._lent = self._lent, None
         if self.serial is None or not getattr(self.serial, "is_open", True):
             raise RuntimeError("抓取任务结束后串口已关闭，请输入 reopen")
+        if lent is not None and self.serial is not lent:
+            raise RuntimeError("任务期间串口被重新打开，交还的句柄已失效")
+        if self._thread is not None and self._thread.is_alive():
+            # 已有读线程时再起一个会让两个线程抢读同一串口、把每行拆碎。
+            raise RuntimeError("串口读线程仍在运行，拒绝重复启动")
         self._stop.clear()
         self._thread = threading.Thread(target=self._reader_loop,
                                         name="dummy-cli-serial-reader", daemon=True)
@@ -247,6 +257,7 @@ class SerialConnection:
         self._stop.set()
         current = self.serial
         self.serial = None
+        self._lent = None
         if current is not None:
             try:
                 current.close()
@@ -265,7 +276,8 @@ class DummyCli:
                  heartbeat_interval: float = float("inf"),
                  history_file: Optional[str] = None,
                  persist_history: bool = True,
-                 log_mode: str = "NORMAL"):
+                 log_mode: str = "NORMAL", rpc_observer=None,
+                 quiet_labels=()):
         self.port = port
         self.baudrate = baudrate
         self.logger = CliLogger(color=color, stream=stream)
@@ -291,6 +303,8 @@ class DummyCli:
                       "calibration_data" / "cli_events.log")
         self.heartbeat = HeartbeatCoalescer(heartbeat_interval)
         self.rpc = K230RpcProtocol()
+        self.rpc_observer = rpc_observer
+        self.quiet_labels = frozenset(quiet_labels)
         self.session = RequestTracker()
         self.parser = CommandParser()
         self.show_banner = show_banner
@@ -327,10 +341,23 @@ class DummyCli:
     def _on_serial_line(self, line: str) -> None:
         normalized = self.logger.normalize_serial_line(line, self._last_sent())
         if normalized is not None:
-            self.ui_log.trace("UART RX | " + normalized)
             frame = self.rpc.parse_line(normalized)
+            # 工作台的高频遥测帧不写入 trace 文件，避免日志按 MB/小时增长。
+            if frame is None or frame.label not in self.quiet_labels:
+                self.ui_log.trace("UART RX | " + normalized)
             if frame is not None:
                 updates = self.session.handle(frame)
+                if self.rpc_observer is not None:
+                    try:
+                        self.rpc_observer(frame)
+                    except Exception:
+                        pass
+                if frame.label in self.quiet_labels:
+                    return
+                if (frame.phase == "RETURNED" and
+                        str(frame.data.get("result", "")).strip() == "False"):
+                    self._event(WARNING, "%s：K230 返回 False；控制操作未获确认" % frame.label)
+                    return
                 if self.log_mode == "DEBUG":
                     for update in updates:
                         self._event(update.kind, update.message)
@@ -409,14 +436,14 @@ class DummyCli:
             self._event(WARNING, "结构化通道探测失败，继续使用兼容模式：%s" % error)
         return True
 
-    def _send(self, display_command: str, payload: str) -> None:
+    def _send(self, display_command: str, payload: str) -> bool:
         if self.session.has_active():
             self._event(
                 WARNING,
                 "上一条结构化请求尚未结束；为避免指令排队，本次命令未发送。"
                 "如确认需要中断，请输入 repl cancel",
             )
-            return
+            return False
 
         request = None
         wire_payload = payload
@@ -441,11 +468,12 @@ class DummyCli:
             if request is not None:
                 self.session.cancel(request.request_id)
             self._event(ERROR, "命令发送失败：%s" % error)
-            return
+            return False
         if request is not None and self.log_mode == "DEBUG":
             self._event(
                 INFO, "请求#%04d 已发送：%s" %
                 (request.request_id, display_command))
+        return True
 
     def _run_grasp(self, payload: str) -> None:
         """Run synchronously with exclusive UART ownership; Ctrl+C stays live."""

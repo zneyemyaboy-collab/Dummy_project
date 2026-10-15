@@ -1,0 +1,10 @@
+# 上位机工作台（workbench/）依赖。安装在 .venv-workbench：
+#   py -3.11 -m venv --system-site-packages .venv-workbench
+#   .venv-workbench\Scripts\python -m pip install -r requirements-workbench.txt
+# --system-site-packages 继承全局已有的 numpy / scipy / opencv / pyserial。
+viser==1.1.1
+yourdfpy==0.0.60
+trimesh==5.1.1
+# 由装配体 STEP 生成含电机/减速器的网格（OpenCASCADE 封装，MIT）与减面
+cascadio==0.1.1
+fast-simplification==0.2.0

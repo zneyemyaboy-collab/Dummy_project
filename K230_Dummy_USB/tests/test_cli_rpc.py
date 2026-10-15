@@ -243,6 +243,20 @@ def test_normal_hand_status_keeps_the_useful_pwm_value():
     assert "pulse_range_us" not in rendered
 
 
+def test_false_rpc_result_is_not_reported_as_success():
+    output = io.StringIO()
+    cli = DummyCli("COM_TEST", 115200, color=False, stream=output,
+                   input_stream=io.StringIO(), persist_history=False)
+    cli.session.handle(_frame("HELLO"))
+    request = cli.session.begin("vision start")
+    cli.session.mark_sent(request.request_id)
+    cli._on_serial_line(FRAME_PREFIX + json.dumps({
+        "version": 1, "phase": "RETURNED", "id": request.request_id,
+        "label": "vision start", "result": "False"}))
+    assert "控制操作未获确认" in output.getvalue()
+    assert "[SYSTEM] ✓ vision start" not in output.getvalue()
+
+
 def test_repl_syntax_error_releases_only_unstarted_rpc_request():
     class CaptureSerial:
         is_open = True

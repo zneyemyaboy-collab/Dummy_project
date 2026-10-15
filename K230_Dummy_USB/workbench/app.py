@@ -1,0 +1,726 @@
+"""Dummy V2 + K230 上位机工作台（viser 网页界面）。
+
+布局：左侧控制面板（运动 / 抓取 / 设备 / 命令），右侧状态面板（状态 / 曲线 /
+日志），中间是数字孪生 3D 场景。实际臂只由实体遥测驱动；半透明蓝色“幽灵臂”
+显示尚未发送的目标，确认后才通过 ``RobotLink`` 发送。
+"""
+
+from __future__ import annotations
+
+import argparse
+import math
+import threading
+import time
+import webbrowser
+from collections import deque
+
+import numpy as np
+import viser
+
+from canmv.dummy_interface import JOINT_LIMITS_DEG
+from workbench import robot_model, ui_html
+from workbench.link import FRESH_S, RobotLink, command_risk
+from workbench.poses import PoseLibrary
+from workbench.scene import TwinScene
+
+
+COLORS = (("蓝色 BLUE", "BLUE"), ("绿色 GREEN", "GREEN"), ("红色 RED", "RED"),
+          ("黄色 YELLOW", "YELLOW"), ("肤色 SKIN", "SKIN"))
+MODES = (("只读预览（不动臂）", "preview"), ("执行抓取", "execute"),
+         ("临时放行 + 放置", "override"))
+BIG_MOVE_CONFIRM_DEG = 30.0
+CONNECT_QUIET_S = 4.0
+TARGET_EPSILON_DEG = 0.3
+DISPLAY_TAU_S = 0.09
+HISTORY_SECONDS = 60.0
+JOINT_COLORS = ("#e8590c", "#2f9e44", "#1c7ed6", "#ae3ec9", "#f59f00", "#0ca678")
+RISK_TITLES = {"motion": "运动", "maintenance": "维护"}
+# 视角预设：(相机位置, 注视点)，单位米，Base 坐标系。
+CAMERA_VIEWS = {
+    "等轴": ((0.46, -0.40, 0.34), (0.10, 0.0, 0.12)),
+    "正视": ((0.62, 0.0, 0.16), (0.10, 0.0, 0.14)),
+    "侧视": ((0.10, -0.62, 0.16), (0.10, 0.0, 0.14)),
+    "俯视": ((0.16, 0.0, 0.80), (0.16, 0.0, 0.0)),
+    "工作区": ((0.52, -0.22, 0.36), (0.30, 0.03, -0.02)),
+}
+# 风险登记为“运动”但不会让机械臂或夹爪位移的命令，命令行页无需二次确认。
+_NO_ACTUATION_PREFIXES = ("motion unlock", "robot speed", "robot accel", "robot acceleration",
+                          "hand status", "grasp preview", "grasp status")
+
+
+def moves_arm_free(source):
+    return " ".join(source.lower().split()).startswith(_NO_ACTUATION_PREFIXES)
+
+
+def _fmt(values, digits=1):
+    return " / ".join(("%%.%df" % digits) % value for value in values)
+
+
+class WorkbenchApp:
+    def __init__(self, link: RobotLink, *, host="127.0.0.1", port=8090, appearance=None):
+        self.link = link
+        self.server = viser.ViserServer(host=host, port=port, label="Dummy 工作台",
+                                        verbose=False)
+        self.poses = PoseLibrary()
+        self._lock = threading.RLock()
+        self._stop = threading.Event()
+        self.target = None              # 目标关节角（度）
+        self.display = None             # 平滑后的显示角
+        self.raw = None
+        self._suppress_slider = False
+        self._last_log_seq = 0
+        self._log_lines = deque(maxlen=160)
+        self._last_result_seq = 0
+        self._history = deque()
+        self._task_seen = None
+        self._actual_visible = None
+        self._sent_display = None
+        self._ghost_state = None
+        self._plotted_until = None
+
+        self._configure_theme()
+        self.scene = TwinScene(self.server, appearance=appearance)
+        self.scene.set_observation_poses(
+            [(name, joints) for name, joints in self.poses.all_poses()
+             if name.startswith("观察位")])
+        self._build_left_panel()
+        self._build_right_panel()
+        position, look_at = CAMERA_VIEWS["等轴"]
+        self.server.initial_camera.position = position
+        self.server.initial_camera.look_at = look_at
+        self.server.initial_camera.up = (0.0, 0.0, 1.0)
+        link.add_angle_listener(self._on_angles)
+        # 新浏览器连上后的几秒里暂停面板刷新：持续的界面更新会让浏览器首次
+        # 构建 3D 场景慢 2～3 倍（实测 15～20 s → 4～8 s）。
+        self._quiet_until = 0.0
+        self.server.on_client_connect(self._on_client_connect)
+
+    def _on_client_connect(self, _client):
+        self._quiet_until = time.monotonic() + CONNECT_QUIET_S
+
+    # ================================================================== 界面
+    def _configure_theme(self):
+        self.server.gui.configure_theme(
+            dark_mode=True, brand_color=(237, 158, 51), show_share_button=False,
+            control_width="large", show_logo=False)
+        self.server.gui.set_panel_label("Dummy V2 · K230 工作台")
+
+    def _build_left_panel(self):
+        gui = self.server.gui
+        gui.main_panel.dock_left()
+        # 全局样式：放大字号、统一字体，并定义右侧卡片的样式类。
+        gui.add_html(ui_html.STYLE)
+        tabs = gui.add_tab_group()
+        with tabs.add_tab("运动", viser.Icon.ARROWS_MOVE):
+            self._build_motion_tab()
+        with tabs.add_tab("抓取", viser.Icon.HAND_GRAB):
+            self._build_grasp_tab()
+        with tabs.add_tab("设备", viser.Icon.CPU):
+            self._build_device_tab()
+        with tabs.add_tab("命令", viser.Icon.TERMINAL_2):
+            self._build_command_tab()
+
+    def _build_motion_tab(self):
+        gui = self.server.gui
+        gui.add_markdown(
+            "拖动滑块只改变**蓝色目标臂**；确认目标后点击 **执行 MoveJ** 才会发送。"
+            "角度为实际关节角（度）。")
+        self.sliders = []
+        for index, (lower, upper) in enumerate(JOINT_LIMITS_DEG):
+            slider = gui.add_slider("J%d" % (index + 1), min=lower, max=upper,
+                                    step=0.1, initial_value=min(max(0.0, lower), upper),
+                                    disabled=True)
+            slider.on_update(self._on_slider)
+            self.sliders.append(slider)
+        self.delta_md = gui.add_markdown("目标与实际一致")
+        sync = gui.add_button("目标 = 当前姿态", icon=viser.Icon.REFRESH)
+        sync.on_click(self._on_sync_target)
+        self.speed = gui.add_slider("速度 °/s", min=1.0, max=30.0, step=1.0,
+                                    initial_value=10.0,
+                                    hint="每次 MoveJ 前先设置该关节速度")
+        self.execute_button = gui.add_button("执行 MoveJ", icon=viser.Icon.PLAYER_PLAY,
+                                             color="orange", disabled=True)
+        self.execute_button.on_click(self._on_execute)
+
+        with gui.add_folder("点动", expand_by_default=True):
+            self.jog_joint = gui.add_dropdown("关节", tuple("J%d" % i for i in range(1, 7)))
+            self.jog_step = gui.add_dropdown("步长", ("0.5°", "1°", "2°", "5°", "10°"),
+                                             initial_value="2°")
+            jog = gui.add_button_group("改变目标", ("− 减小", "+ 增大"))
+            jog.on_click(self._on_jog)
+            self.jog_immediate = gui.add_checkbox(
+                "点动后立即执行", False,
+                hint="勾选后每次点动直接发送 MoveJ（仍经过反馈新鲜度与授权检查）")
+
+        with gui.add_folder("预设姿态", expand_by_default=False):
+            self.pose_dropdown = gui.add_dropdown("姿态", self._pose_names())
+            load = gui.add_button("载入为目标", icon=viser.Icon.DOWNLOAD)
+            load.on_click(self._on_load_pose)
+            self.pose_name = gui.add_text("新名称", "")
+            save = gui.add_button("把当前目标存为预设", icon=viser.Icon.DEVICE_FLOPPY)
+            save.on_click(self._on_save_pose)
+
+        with gui.add_folder("固件动作", expand_by_default=False):
+            gui.add_markdown("固件自带的 Resting/Homing 以固件内部速度执行，"
+                             "期间命令通道被占用，无法看到中途反馈。")
+            firmware = gui.add_button_group("固件", ("Resting", "Homing"))
+            firmware.on_click(self._on_firmware_motion)
+
+    def _build_grasp_tab(self):
+        gui = self.server.gui
+        gui.add_markdown("抓取任务独占串口运行，期间 3D 仍由任务读取的关节角更新。"
+                         "**执行**会让机械臂运动，开始前请清空工作区。")
+        self.grasp_color = gui.add_dropdown("颜色", tuple(label for label, _ in COLORS))
+        self.grasp_mode = gui.add_dropdown("模式", tuple(label for label, _ in MODES))
+        self.place_text = gui.add_text("放置 J1..J6", "", visible=False,
+                                       hint="临时放行模式的放置位 MoveJ 关节角")
+        use_target = gui.add_button("放置位 = 当前目标", visible=False)
+        use_target.on_click(self._on_place_from_target)
+        self._place_widgets = (self.place_text, use_target)
+        self.grasp_mode.on_update(self._on_grasp_mode)
+        buttons = gui.add_button_group("任务", ("开始", "取消任务", "检查条件"))
+        buttons.on_click(self._on_grasp_buttons)
+        self.task_progress = gui.add_progress_bar(0.0, animated=False, color="orange")
+        self.task_html = gui.add_html(ui_html.task_card(None))
+        self.grasp_check_md = gui.add_markdown("")
+
+    def _build_device_tab(self):
+        gui = self.server.gui
+        with gui.add_folder("夹爪（K230 PCA9685 CH0）"):
+            hand = gui.add_button_group("夹爪", ("张开", "闭合", "抓 25 mm", "状态"))
+            hand.on_click(self._on_hand)
+            self.pulse = gui.add_slider("脉宽 µs", min=700, max=2000, step=10,
+                                        initial_value=1500)
+            set_pulse = gui.add_button("设置脉宽")
+            set_pulse.on_click(lambda event: self._send(event.client,
+                                                        "hand pulse %d" % self.pulse.value))
+        with gui.add_folder("K230 视觉"):
+            vision = gui.add_button_group("视觉", ("启动", "停止", "状态"))
+            vision.on_click(self._on_vision)
+        with gui.add_folder("Dummy 主控"):
+            dummy = gui.add_button_group("查询", ("状态", "设备信息", "授权"))
+            dummy.on_click(self._on_dummy_query)
+            power = gui.add_button_group("电机", ("使能", "重连 Dummy"))
+            power.on_click(self._on_dummy_power)
+        with gui.add_folder("命令通道"):
+            gui.add_markdown("请求超时会锁定后续命令。复位前先确认机械臂已经静止。")
+            channel = gui.add_button_group("通道", ("重开串口", "复位通道 Ctrl+C"))
+            channel.on_click(self._on_channel)
+
+    def _build_command_tab(self):
+        gui = self.server.gui
+        gui.add_markdown("与 `dummy_cli` 使用同一套命令和安全检查，例如 `angles`、"
+                         "`hand status`、`help movej`。原始 `py` 命令在工作台中禁用。")
+        self.command_text = gui.add_text("命令", "")
+        send = gui.add_button("发送", icon=viser.Icon.SEND)
+        send.on_click(self._on_command)
+        self.command_md = gui.add_markdown("")
+
+    def _build_right_panel(self):
+        gui = self.server.gui
+        panel = gui.add_panel()
+        with panel.add_tab("状态", viser.Icon.HEARTBEAT):
+            stop = gui.add_button("失能 / 急停", icon=viser.Icon.ALERT_OCTAGON, color="red",
+                                  hint="命令通道空闲时立即发送整机失能；通道忙时请用实体急停")
+            stop.on_click(self._on_stop)
+            safety = gui.add_button_group("运动授权", ("解锁 300 s", "锁定"))
+            safety.on_click(self._on_safety)
+            self.status_html = gui.add_html('<div class="wb muted">正在连接…</div>')
+            self.joint_html = gui.add_html("")
+            self.tcp_html = gui.add_html("")
+            views = gui.add_button_group("视角", tuple(CAMERA_VIEWS))
+            views.on_click(self._on_view)
+            with gui.add_folder("显示", expand_by_default=False):
+                options = robot_model.appearance_options()
+                self._appearance_keys = {title: key for key, title in options.items()}
+                if options:
+                    self.appearance = gui.add_dropdown(
+                        "外观模型", tuple(options.values()),
+                        initial_value=options.get(self.scene.appearance,
+                                                  next(iter(options.values()))),
+                        hint="完整 CAD 由仓库装配体 STEP 生成；各外观运动学完全相同")
+                    self.appearance.on_update(self._on_appearance)
+                for label, layer, default in (("标定纸", "board", True),
+                                              ("相机视锥", "camera", True),
+                                              ("夹爪中心与 TCP", "gripper", True),
+                                              ("观察位", "observation", True),
+                                              ("夹爪轨迹", "trail", True)):
+                    box = gui.add_checkbox(label, default)
+                    box.on_update(lambda _, layer=layer, box=box:
+                                  self.scene.set_layer(layer, box.value))
+        with panel.add_tab("曲线", viser.Icon.CHART_LINE):
+            empty = np.zeros(2)
+            self.plot = gui.add_uplot(
+                data=(np.array([-1.0, 0.0]),) + (empty,) * 6,
+                series=({"label": "t (s)"},) + tuple(
+                    {"label": "J%d" % (i + 1), "stroke": JOINT_COLORS[i], "width": 1.5}
+                    for i in range(6)),
+                scales={"x": {"time": False}},
+                title="关节实际角（近 60 s，度）", aspect=0.9)
+        with panel.add_tab("日志", viser.Icon.LIST):
+            self.log_html = gui.add_html("")
+        panel.dock_right()
+        panel.set_width(360)
+
+    # ================================================================== 工具
+    def _notify(self, client, title, body, ok=True):
+        target = [client] if client is not None else list(self.server.get_clients().values())
+        for item in target:
+            item.add_notification(title, body, auto_close_seconds=5.0 if ok else 8.0,
+                                  color="green" if ok else "red")
+
+    def _send(self, client, source, title=None):
+        # 成功发送后不弹窗：K230 的 RETURNED/ERROR 会由 _refresh_results 统一通知。
+        ok, message = self.link.submit(source)
+        if not ok:
+            self._notify(client, title or source, message, ok)
+        return ok
+
+    def _confirm(self, client, title, body, confirm_label, action, color="orange"):
+        with client.gui.add_modal(title) as modal:
+            client.gui.add_markdown(body)
+            buttons = client.gui.add_button_group("", ("取消", confirm_label))
+
+            @buttons.on_click
+            def _(event):
+                modal.close()
+                if event.target.value == confirm_label:
+                    action()
+        return modal
+
+    def _pose_names(self):
+        return tuple(name for name, _ in self.poses.all_poses())
+
+    def _set_target(self, values, *, update_sliders=True):
+        with self._lock:
+            self.target = None if values is None else [float(v) for v in values]
+            if update_sliders and self.target is not None:
+                self._suppress_slider = True
+                try:
+                    for slider, value in zip(self.sliders, self.target):
+                        slider.value = round(value, 1)
+                finally:
+                    self._suppress_slider = False
+        self._refresh_target_view()
+
+    def _refresh_target_view(self):
+        with self._lock:
+            target, actual = self.target, self.raw
+        differs = (target is not None and actual is not None and
+                   max(abs(a - b) for a, b in zip(target, actual)) > TARGET_EPSILON_DEG)
+        ghost_state = (None if target is None else tuple(round(v, 3) for v in target), differs)
+        if ghost_state != self._ghost_state:
+            self._ghost_state = ghost_state
+            self.scene.update_ghost(target, visible=differs)
+        if target is None or actual is None:
+            self._set_content(self.delta_md, "等待实体关节反馈…")
+            return
+        deltas = [t - a for t, a in zip(target, actual)]
+        if not differs:
+            self._set_content(self.delta_md, "目标与实际一致")
+        else:
+            worst = max(range(6), key=lambda i: abs(deltas[i]))
+            self._set_content(self.delta_md, "目标偏差：" + "  ".join(
+                ("**J%d %+.1f°**" if i == worst else "J%d %+.1f°") % (i + 1, d)
+                for i, d in enumerate(deltas) if abs(d) > TARGET_EPSILON_DEG))
+
+    # ================================================================== 回调：运动
+    def _on_slider(self, _event):
+        if self._suppress_slider:
+            return
+        self._set_target([slider.value for slider in self.sliders], update_sliders=False)
+
+    def _on_sync_target(self, event):
+        if self.raw is None:
+            self._notify(event.client, "无法同步", "还没有实体关节反馈", ok=False)
+            return
+        self._set_target(self.raw)
+
+    def _on_jog(self, event):
+        if self.target is None:
+            self._notify(event.client, "无法点动", "还没有实体关节反馈", ok=False)
+            return
+        index = int(self.jog_joint.value[1:]) - 1
+        step = float(self.jog_step.value.rstrip("°"))
+        sign = -1.0 if event.target.value.startswith("−") else 1.0
+        values = list(self.target)
+        lower, upper = JOINT_LIMITS_DEG[index]
+        values[index] = min(upper, max(lower, values[index] + sign * step))
+        self._set_target(values)
+        if self.jog_immediate.value:
+            self._execute(event.client, values, confirm_big=False)
+
+    def _on_execute(self, event):
+        if self.target is None:
+            return
+        self._execute(event.client, list(self.target), confirm_big=True)
+
+    def _execute(self, client, values, *, confirm_big):
+        snap = self.link.snapshot()
+        if not snap.feedback_fresh:
+            self._notify(client, "未发送", "实体关节反馈未就绪或超过 %.1f s" % FRESH_S, ok=False)
+            return
+        if snap.motion_armed is False:
+            self._confirm(client, "运动未解锁",
+                          "K230 当前未授权运动。确认工作区无人、路径安全后可解锁 300 秒并继续发送本次目标。",
+                          "解锁并执行", lambda: self._unlock_then(client, values))
+            return
+        deltas = [abs(t - a) for t, a in zip(values, snap.angles_deg)]
+        speed = float(self.speed.value)
+        if confirm_big and max(deltas) > BIG_MOVE_CONFIRM_DEG:
+            body = ("最大关节变化 **%.1f°**（J%d），按 %.0f °/s 约需 %.0f s。\n\n"
+                    "目标：`%s`\n\n确认路径上没有障碍物。" % (
+                        max(deltas), deltas.index(max(deltas)) + 1, speed,
+                        max(deltas) / speed, _fmt(values)))
+            self._confirm(client, "大幅度运动确认", body, "执行",
+                          lambda: self._send_move(client, values, speed))
+            return
+        self._send_move(client, values, speed)
+
+    def _unlock_then(self, client, values):
+        def worker():
+            ok, message = self.link.submit_and_wait("motion unlock 300")
+            if not ok:
+                self._notify(client, "解锁失败", message, ok=False)
+                return
+            self._send_move(client, values, float(self.speed.value))
+        threading.Thread(target=worker, daemon=True).start()
+
+    def _send_move(self, client, values, speed):
+        ok, message = self.link.submit_and_wait("robot speed %g" % speed)
+        if not ok:
+            self._notify(client, "速度设置失败，MoveJ 未发送", message, ok=False)
+            return
+        ok, message = self.link.move_joints(values)
+        if not ok:
+            self._notify(client, "MoveJ 未发送", message, ok)
+
+    def _on_load_pose(self, event):
+        poses = dict(self.poses.all_poses())
+        joints = poses.get(self.pose_dropdown.value)
+        if joints is None:
+            return
+        self._set_target(joints)
+        self._notify(event.client, "已载入目标", "%s：%s（尚未发送）" % (
+            self.pose_dropdown.value, _fmt(joints)))
+
+    def _on_save_pose(self, event):
+        if self.target is None:
+            self._notify(event.client, "无法保存", "没有目标姿态", ok=False)
+            return
+        try:
+            name = self.poses.save(self.pose_name.value, self.target)
+        except ValueError as error:
+            self._notify(event.client, "无法保存", str(error), ok=False)
+            return
+        self.pose_dropdown.options = self._pose_names()
+        self._notify(event.client, "已保存", "★ " + name)
+
+    def _on_firmware_motion(self, event):
+        command = {"Resting": "robot rest", "Homing": "robot home"}[event.target.value]
+        body = ("固件 `%s` 会以固件内部速度运动，期间命令通道被占用，网页失能按钮可能无法立即生效。"
+                "确认工作区无人并能随时使用实体急停。" % command)
+        self._confirm(event.client, "固件 %s" % event.target.value, body, "执行",
+                      lambda: self._send(event.client, command))
+
+    # ================================================================== 回调：抓取
+    def _on_grasp_mode(self, _event):
+        visible = dict(MODES)[self.grasp_mode.value] == "override"
+        for widget in self._place_widgets:
+            widget.visible = visible
+
+    def _on_place_from_target(self, event):
+        if self.target is not None:
+            self.place_text.value = " ".join("%.3f" % v for v in self.target)
+
+    def _on_grasp_buttons(self, event):
+        action = event.target.value
+        if action == "取消任务":
+            ok, message = self.link.cancel_task()
+            self._notify(event.client, "取消任务", message, ok)
+            return
+        if action == "检查条件":
+            ok, message = self.link.submit("grasp status")
+            self.grasp_check_md.content = "**执行条件**\n\n" + "\n".join(
+                "- " + line for line in message.splitlines())
+            return
+        color = dict(COLORS)[self.grasp_color.value]
+        mode = dict(MODES)[self.grasp_mode.value]
+        place = None
+        if mode == "override":
+            try:
+                place = [float(v) for v in self.place_text.value.replace(",", " ").split()]
+            except ValueError:
+                place = []
+            if len(place) != 6:
+                self._notify(event.client, "未开始", "请填写 6 个放置关节角", ok=False)
+                return
+        if mode == "preview":
+            self._start_grasp(event.client, mode, color, place)
+            return
+        body = ("颜色 **%s**，模式 **%s**。机械臂会自动移动到观察位、下探并闭合夹爪%s。\n\n"
+                "确认：工作区无人、方块位于纸面、能随时使用实体急停。" % (
+                    color, self.grasp_mode.value, "，再搬运到放置位" if place else ""))
+        self._confirm(event.client, "开始抓取", body, "开始",
+                      lambda: self._start_grasp(event.client, mode, color, place))
+
+    def _start_grasp(self, client, mode, color, place):
+        ok, message = self.link.start_grasp(mode, color, place)
+        self._notify(client, "抓取任务", message, ok)
+
+    # ================================================================== 回调：设备
+    def _on_hand(self, event):
+        command = {"张开": "hand open", "闭合": "hand close", "抓 25 mm": "hand grasp",
+                   "状态": "hand status"}[event.target.value]
+        self._send(event.client, command)
+
+    def _on_vision(self, event):
+        command = {"启动": "vision start", "停止": "vision stop",
+                   "状态": "vision status"}[event.target.value]
+        self._send(event.client, command)
+
+    def _on_dummy_query(self, event):
+        command = {"状态": "status", "设备信息": "info", "授权": "auth"}[event.target.value]
+        self._send(event.client, command)
+
+    def _on_dummy_power(self, event):
+        if event.target.value == "重连 Dummy":
+            self._send(event.client, "reconnect")
+            return
+        self._confirm(event.client, "使能电机",
+                      "使能瞬间机械臂会从下垂位自行回到 resting。确认周围无障碍。",
+                      "使能", lambda: self._send(event.client, "robot enable"))
+
+    def _on_channel(self, event):
+        if event.target.value == "重开串口":
+            ok, message = self.link.reopen()
+            self._notify(event.client, "重开串口", message, ok)
+            return
+        self._confirm(event.client, "复位命令通道",
+                      "向 K230 发送 Ctrl+C 并清空待处理请求。正在执行的动作可能被中断，"
+                      "请先确认机械臂状态。", "复位",
+                      lambda: self._notify(event.client, "复位通道", *self.link.cancel_repl()[::-1]))
+
+    def _on_command(self, event):
+        source = self.command_text.value.strip()
+        if not source:
+            return
+        risk = command_risk(source)
+        if risk in ("motion", "maintenance") and not moves_arm_free(source):
+            self._confirm(event.client, "确认%s命令" % RISK_TITLES[risk],
+                          "`%s`\n\n这条命令属于**%s**级，可能让机械臂或夹爪动作。确认现场安全后再执行。"
+                          % (source, RISK_TITLES[risk]), "执行",
+                          lambda: self._run_command(event.client, source))
+            return
+        self._run_command(event.client, source)
+
+    def _run_command(self, client, source):
+        ok, message = self.link.submit(source)
+        self.command_md.content = "`%s`\n\n%s" % (source, "\n".join(
+            ("    " + line) for line in message.splitlines()))
+        if not ok:
+            self._notify(client, source, message.splitlines()[0] if message else "", ok)
+        else:
+            self.command_text.value = ""
+
+    def _on_safety(self, event):
+        if event.target.value == "锁定":
+            self._send(event.client, "motion lock")
+            return
+        self._confirm(event.client, "解锁运动 300 s",
+                      "解锁后 300 秒内允许 MoveJ / 抓取等运动命令。确认工作区无人、路径安全。",
+                      "解锁", lambda: self._send(event.client, "motion unlock 300"))
+
+    def _on_stop(self, event):
+        self._send(event.client, "emergency-stop", "失能 / 急停")
+
+    # ================================================================== 刷新循环
+    def _on_angles(self, values, source):
+        with self._lock:
+            first = self.raw is None
+            self.raw = list(values)
+            now = time.monotonic()
+            self._history.append((now, values))
+            while self._history and now - self._history[0][0] > HISTORY_SECONDS:
+                self._history.popleft()
+        if first:
+            self._set_target(values)
+            for slider in self.sliders:
+                slider.disabled = False
+            self.execute_button.disabled = False
+
+    def run_forever(self):
+        last_ui = 0.0
+        last_plot = 0.0
+        last = time.monotonic()
+        while not self._stop.is_set():
+            now = time.monotonic()
+            dt, last = now - last, now
+            self._animate(dt)
+            quiet = now < self._quiet_until
+            if now - last_ui >= 0.2 and not quiet:
+                last_ui = now
+                self._refresh_status()
+                self._refresh_logs()
+                self._refresh_results()
+                self._refresh_task()
+            if now - last_plot >= 1.0 and not quiet:
+                last_plot = now
+                self._refresh_plot(now)
+            time.sleep(1.0 / 30.0)
+
+    def _animate(self, dt):
+        with self._lock:
+            raw = None if self.raw is None else np.asarray(self.raw, float)
+        fresh = self.link.snapshot().angles_deg is not None
+        if fresh != self._actual_visible:
+            self._actual_visible = fresh
+            self.scene.set_actual_visible(fresh)
+        if raw is None:
+            return
+        if self.display is None:
+            self.display = raw.copy()
+        else:
+            alpha = 1.0 - math.exp(-dt / DISPLAY_TAU_S)
+            self.display = self.display + (raw - self.display) * alpha
+        if np.max(np.abs(self.display - raw)) < 0.01:
+            self.display = raw.copy()
+        # 只在显示角真的变化时推送，静止时不向浏览器发消息。
+        if self._sent_display is None or np.max(np.abs(self.display - self._sent_display)) > 0.005:
+            self._sent_display = self.display.copy()
+            self.scene.update_actual(self.display)
+
+    @staticmethod
+    def _set_content(handle, content):
+        if handle.content != content:
+            handle.content = content
+
+    def _refresh_status(self):
+        snap = self.link.snapshot()
+        self._set_content(self.status_html, ui_html.status_card(snap))
+        with self._lock:
+            actual, target = self.raw, self.target
+        if actual is not None:
+            self._set_content(self.joint_html, ui_html.joint_card(actual, target))
+            self._set_content(self.tcp_html, ui_html.tcp_card(self.scene.tcp_summary(actual)))
+            self._refresh_target_view()
+
+    def _refresh_logs(self):
+        entries = self.link.logs.since(self._last_log_seq)
+        if not entries:
+            return
+        self._last_log_seq = entries[-1].seq
+        for entry in entries:
+            self._log_lines.append(entry)
+        self.log_html.content = ui_html.log_view(list(self._log_lines))
+
+    def _on_view(self, event):
+        position, look_at = CAMERA_VIEWS[event.target.value]
+        camera = event.client.camera
+        with event.client.atomic():
+            camera.up_direction = (0.0, 0.0, 1.0)
+            camera.position = position
+            camera.look_at = look_at
+
+    def _on_appearance(self, event):
+        key = self._appearance_keys.get(self.appearance.value)
+        if key is None or key == self.scene.appearance:
+            return
+        self.scene.set_appearance(key)
+        self._sent_display = None   # 下一帧重新推送当前关节角
+        self._actual_visible = None
+
+    def _refresh_results(self):
+        for result in self.link.results_since(self._last_result_seq):
+            self._last_result_seq = result.seq
+            self._notify(None, ("✓ " if result.ok else "✖ ") + result.label,
+                         result.message, result.ok)
+
+    def _refresh_task(self):
+        task = self.link.task_state()
+        if task is None or task == self._task_seen:
+            return
+        self._task_seen = task
+        self.task_html.content = ui_html.task_card(task)
+        if task.stages:
+            done = len(set(task.completed) | ({task.current} if task.outcome == "completed"
+                                              else set()))
+            self.task_progress.value = 100.0 * min(done, len(task.stages)) / len(task.stages)
+        self.task_progress.color = ("red" if task.outcome == "aborted" else
+                                    "green" if task.outcome == "completed" else "orange")
+        self.task_progress.animated = task.running
+
+    def _refresh_plot(self, now):
+        with self._lock:
+            history = list(self._history)
+        if len(history) < 2 or history[-1][0] == self._plotted_until:
+            return
+        self._plotted_until = history[-1][0]
+        times = np.asarray([item[0] - now for item in history])
+        values = np.asarray([item[1] for item in history]).T
+        self.plot.data = (times,) + tuple(values[i] for i in range(6))
+
+    def stop(self):
+        self._stop.set()
+        self.server.stop()
+
+
+def _ensure_cad_assets():
+    """首次运行时由仓库 STEP 生成含电机/减速器的网格；失败则退回简化外壳。"""
+    from workbench import cad_build
+
+    missing = [key for key, design in cad_build.DESIGNS.items()
+               if design["step"].is_file() and
+               not (cad_build.ASSETS / key / "manifest.json").is_file()]
+    if not missing:
+        return
+    try:
+        import cascadio  # noqa: F401  # 只检查是否已安装
+    except ImportError:
+        print("未安装 cascadio，使用简化外壳外观；安装 requirements-workbench.txt 后可生成完整模型。")
+        return
+    for key in missing:
+        print("正在由 STEP 生成 %s 网格（约 20 s，只需一次）…" % cad_build.DESIGNS[key]["title"],
+              flush=True)
+        try:
+            cad_build.build(key)
+        except Exception as error:
+            print("生成失败，退回简化外壳：%s" % error, flush=True)
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Dummy V2 + K230 上位机工作台")
+    parser.add_argument("--port", default="COM11", help="K230 串口，默认 COM11")
+    parser.add_argument("--baud", type=int, default=115200)
+    parser.add_argument("--http-port", type=int, default=8090)
+    parser.add_argument("--no-browser", action="store_true")
+    parser.add_argument("--sim", action="store_true",
+                        help="使用离线模拟的 K230 与机械臂，不打开任何串口")
+    parser.add_argument("--appearance", default=None,
+                        help="外观：dummy_v2b / dummy_v164 / shell（默认优先 V2 视频款）")
+    args = parser.parse_args(argv)
+    _ensure_cad_assets()
+    factory = None
+    if args.sim:
+        from workbench.simulator import SimulatedK230Serial
+        factory = SimulatedK230Serial
+    link = RobotLink("SIM" if args.sim else args.port, args.baud,
+                     serial_factory=factory, simulated=args.sim)
+    app = WorkbenchApp(link, port=args.http_port, appearance=args.appearance)
+    url = "http://127.0.0.1:%d/" % args.http_port
+    print("Dummy 工作台已启动：%s（%s）。按 Ctrl+C 退出。" % (
+        url, "模拟模式" if args.sim else "串口 " + args.port), flush=True)
+    if not args.no_browser:
+        webbrowser.open(url)
+    try:
+        app.run_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        app.stop()
+        link.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
