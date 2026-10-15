@@ -16,3 +16,7 @@ firmware/*.img.gz
 firmware/*.kdimg
 firmware/*.kdimg.gz
 
+.venv-build/
+calibration_data/workbench/settings.json
+calibration_data/workbench/desktop.log
+calibration_data/workbench/webview/

@@ -21,6 +21,8 @@ from canmv.dummy_interface import JOINT_LIMITS_DEG
 from workbench import robot_model, ui_html
 from workbench.ghost import GhostController
 from workbench.link import FRESH_S, RobotLink, command_risk
+from workbench.ports import (choose_port, detect_k230, list_ports, load_settings,
+                             save_settings)
 from workbench.poses import PoseLibrary
 from workbench.scene import TwinScene, gripper_gap_mm
 
@@ -63,6 +65,7 @@ def _fmt(values, digits=1):
 class WorkbenchApp:
     def __init__(self, link: RobotLink, *, host="127.0.0.1", port=8090, appearance=None):
         self.link = link
+        self._ports = []
         self.server = viser.ViserServer(host=host, port=port, label="Dummy 工作台",
                                         verbose=False)
         self.poses = PoseLibrary()
@@ -196,6 +199,15 @@ class WorkbenchApp:
 
     def _build_device_tab(self):
         gui = self.server.gui
+        with gui.add_folder("串口连接"):
+            if self.link.simulated:
+                gui.add_markdown("模拟模式：不打开任何串口。")
+            else:
+                self.port_dropdown = gui.add_dropdown("K230 串口", self._port_choices(),
+                                                      initial_value=self._port_label(
+                                                          self.link.cli.port))
+                ports = gui.add_button_group("串口", ("刷新列表", "连接所选", "自动识别"))
+                ports.on_click(self._on_port)
         with gui.add_folder("夹爪（K230 PCA9685 CH0）"):
             hand = gui.add_button_group("夹爪", ("张开", "闭合", "抓 25 mm", "状态"))
             hand.on_click(self._on_hand)
@@ -230,7 +242,8 @@ class WorkbenchApp:
         gui = self.server.gui
         panel = gui.add_panel()
         with panel.add_tab("状态", viser.Icon.HEARTBEAT):
-            gui.add_html(ui_html.header_card(self.link.cli.port, self.link.simulated))
+            self.header_html = gui.add_html(ui_html.header_card(self.link.cli.port,
+                                                                self.link.simulated))
             stop = gui.add_button("失能 / 急停  E-STOP", icon=viser.Icon.ALERT_OCTAGON,
                                   color="red",
                                   hint="命令通道空闲时立即发送整机失能；通道忙时请用实体急停")
@@ -549,6 +562,46 @@ class WorkbenchApp:
                 self._notify(client, "使能失败", message, ok=False)
         threading.Thread(target=worker, daemon=True).start()
 
+    def _port_label(self, device):
+        for item, description, _vid, _pid in self._ports:
+            if item == device:
+                return "%s · %s" % (item, description.replace("(%s)" % item, "").strip())
+        return device
+
+    def _port_choices(self):
+        self._ports = list_ports()
+        choices = [self._port_label(item[0]) for item in self._ports]
+        current = self._port_label(self.link.cli.port)
+        if current not in choices:
+            choices.insert(0, current)
+        return tuple(choices)
+
+    def _on_port(self, event):
+        action = event.target.value
+        if action == "刷新列表":
+            self.port_dropdown.options = self._port_choices()
+            self.port_dropdown.value = self._port_label(self.link.cli.port)
+            self._notify(event.client, "串口", "找到 %d 个串口" % len(self._ports))
+            return
+        if action == "自动识别":
+            self.port_dropdown.options = self._port_choices()
+            device = detect_k230(self._ports)
+            if device is None:
+                self._notify(event.client, "自动识别",
+                             "没有找到 K230（CH342 USB 串口）。请检查 USB 线和驱动。", False)
+                return
+        else:
+            device = self.port_dropdown.value.split(" · ")[0].strip()
+        if device == self.link.cli.port and self.link.snapshot().connected:
+            self._notify(event.client, "串口", "已连接 %s" % device)
+            return
+        ok, message = self.link.switch_port(device)
+        if ok:
+            save_settings({"port": device})
+            self.port_dropdown.value = self._port_label(device)
+            self.header_html.content = ui_html.header_card(device, self.link.simulated)
+        self._notify(event.client, "串口", message, ok)
+
     def _on_channel(self, event):
         if event.target.value == "重开串口":
             ok, message = self.link.reopen()
@@ -804,7 +857,8 @@ def _ensure_cad_assets():
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Dummy V2 + K230 上位机工作台")
-    parser.add_argument("--port", default="COM11", help="K230 串口，默认 COM11")
+    parser.add_argument("--port", default=None,
+                        help="K230 串口；默认用上次的串口，否则自动识别 CH342，再否则 COM11")
     parser.add_argument("--baud", type=int, default=115200)
     parser.add_argument("--http-port", type=int, default=8090)
     parser.add_argument("--no-browser", action="store_true")
@@ -826,11 +880,12 @@ def main(argv=None):
     if args.sim:
         from workbench.simulator import SimulatedK230Serial
         factory = SimulatedK230Serial
-    link = RobotLink("SIM" if args.sim else args.port, args.baud,
+    port = args.port or choose_port(load_settings().get("port"))
+    link = RobotLink("SIM" if args.sim else port, args.baud,
                      serial_factory=factory, simulated=args.sim)
     app = WorkbenchApp(link, port=args.http_port, appearance=args.appearance)
     print("Dummy 工作台已启动：%s（%s）。按 Ctrl+C 退出。" % (
-        url, "模拟模式" if args.sim else "串口 " + args.port), flush=True)
+        url, "模拟模式" if args.sim else "串口 " + port), flush=True)
     if not args.no_browser:
         webbrowser.open(url)
     try:

@@ -17,6 +17,25 @@ cd K230_Dummy_USB
 浏览器打开 `http://127.0.0.1:8090/`。工作台独占 COM11；需要原始 REPL 调试时先关闭工作台，
 再用原来的 `dummy_cli.py`。
 
+## 桌面版与安装包（Dummy K230 Studio）
+
+`workbench/desktop.py` 把同一个 `WorkbenchApp` 放进独立窗口（Windows 自带的 WebView2，
+pywebview 封装），像 DummyStudio 一样双击运行；没有 WebView2 时退回浏览器。关闭窗口即断开串口退出。
+
+```powershell
+.venv-build\Scripts\python -m workbench.desktop --sim        # 源码运行桌面版
+powershell -ExecutionPolicy Bypass -File packaginguild_desktop.ps1 -Version 1.0.0
+```
+
+构建产物 `build\desktop\DummyK230Studio-Setup-1.0.0.exe`（约 58 MB，对方电脑无需 Python）：
+PyInstaller 文件夹模式 + Inno Setup，按用户安装到 `%LOCALAPPDATA%\Programs\Dummy K230 Studio`
+（运行时要写抓取记录/日志/设置，Program Files 无写权限）。开始菜单有“实机”和“模拟演示”两个入口。
+内置的标定数据只在首次安装时放入，升级和卸载都不覆盖、不删除。打包环境 `.venv-build` 不继承全局
+site-packages，只装 `packaging/requirements-build.txt`。
+
+串口不再写死 COM11：启动时依次用上次保存的串口 → 自动识别 CH342（VID 1A86 / PID 55D2）的 B 通道
+→ COM11；运行中可在“设备 → 串口连接”切换，选择保存在 `calibration_data/workbench/settings.json`。
+
 ## 界面
 
 | 区域 | 内容 |

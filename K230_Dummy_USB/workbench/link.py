@@ -589,6 +589,23 @@ class RobotLink:
             self._next_connect = 0.0
         return True, "已关闭串口，将自动重新连接"
 
+    def switch_port(self, port: str) -> tuple:
+        """改用另一个串口；监督线程随后自动连接并握手。"""
+        port = str(port or "").strip()
+        if self.simulated:
+            return False, "模拟模式不使用串口"
+        if not port:
+            return False, "请先选择串口"
+        with self._send_lock:
+            if self._task_running():
+                return False, "独占任务运行中，不能切换串口"
+            self.cli.link.close()
+            self.cli.port = port
+            self.cli.link.port = port
+            self._next_connect = 0.0
+        self.logs.add("[SYSTEM] → 切换到串口 %s" % port)
+        return True, "已切换到 %s，正在连接" % port
+
     def cancel_repl(self) -> tuple:
         """发送 Ctrl+C 并清空待处理请求；用于请求超时后的通道复位。"""
         with self._send_lock:

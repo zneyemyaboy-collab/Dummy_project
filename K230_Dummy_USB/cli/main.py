@@ -269,7 +269,10 @@ class SerialConnection:
             except Exception:
                 pass
         thread = self._thread
-        if thread is not None and thread is not threading.current_thread():
+        # 另一线程可能刚创建读线程还没 start（任务交还串口时正好关闭）：未启动的线程
+        # 不能 join；它启动后会看到 _stop 已置位并立即退出。
+        if (thread is not None and thread.ident is not None and
+                thread is not threading.current_thread()):
             thread.join(timeout=0.5)
         self._thread = None
 
