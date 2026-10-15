@@ -1,5 +1,6 @@
 """桌面版：串口自动识别、设置保存、运行中切换串口。"""
 
+import importlib.util
 import tempfile
 import threading
 import time
@@ -37,6 +38,42 @@ class PortSelectionTests(unittest.TestCase):
             self.assertEqual(ports.load_settings(path), {"port": "COM7", "other": 1})
             path.write_text("{broken", encoding="utf-8")
             self.assertEqual(ports.load_settings(path), {})
+
+
+class InstallerBundleTests(unittest.TestCase):
+    """安装版没有源码树：运行时读取的文件必须都在 packaging/bundle_files.py 的清单里。"""
+
+    @unittest.skipUnless(importlib.util.find_spec("viser") is not None,
+                         "需要 viser（工作台虚拟环境）")
+    def test_every_runtime_file_is_bundled(self):
+        import re
+
+        root = Path(__file__).resolve().parents[1]
+        spec = importlib.util.spec_from_file_location(
+            "bundle_files", root / "packaging" / "bundle_files.py")
+        bundle = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(bundle)
+        bundled = bundle.bundled_relative_paths(root)
+
+        from tools.grasp import auto_grasp, cube_localization, grasp_planner, tool_tcp
+        from workbench import scene
+
+        required = [auto_grasp.BOARD_PATH, auto_grasp.PROFILE_PATH,
+                    auto_grasp.OVERRIDE_PROFILE_PATH, grasp_planner.BOARD_PATH,
+                    grasp_planner.COLLISION_PROFILE_PATH, cube_localization.MODEL_PATH,
+                    tool_tcp.DEFAULT_CONFIG, scene.VISION_MODEL_PATH, scene.GRIPPER_TCP_PATH,
+                    scene.BOARD_CONFIG_PATH, scene.BOARD_IMAGE_PATH]
+        # 抓取前核对哈希的板端源码（2026-10-15 安装版漏打包的就是它们）
+        source = (root / "tools" / "grasp" / "auto_grasp.py").read_text(encoding="utf-8")
+        board_files = {name for name in re.findall(r'"(\w+\.py)"', source)
+                       if (root / "canmv" / name).is_file()}
+        self.assertTrue({"grasp_observer.py", "vision_geometry.py"} <= board_files)
+        required += [root / "canmv" / name for name in board_files]
+        for path in required:
+            if not Path(path).exists():
+                continue   # 开发机上本来就没有的可选文件（例如未建立的放置位视角）
+            relative = Path(path).resolve().relative_to(root).as_posix()
+            self.assertIn(relative, bundled, "安装包缺少运行时文件")
 
 
 class SwitchPortTests(unittest.TestCase):

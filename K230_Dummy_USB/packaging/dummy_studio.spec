@@ -4,21 +4,19 @@
 产物：dist/DummyK230Studio/（文件夹模式，启动快；再由 installer.iss 打成安装包）。
 """
 
+import sys
 from pathlib import Path
 
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules, copy_metadata
 
 ROOT = Path(SPECPATH).parent
-CAL = ROOT / "calibration_data"
 
 datas = collect_data_files("viser", excludes=["client/src/**", "client/node_modules/**",
                                               "client/.nodeenv/**", "**/*.py"])
-datas += [(str(ROOT / "workbench" / "assets"), "workbench/assets")]
-# 抓取与 3D 显示读取的标定结果（只带 json，不带原始检测图片）；程序运行时也会往
-# calibration_data 写抓取记录、事件日志和设置，所以安装在用户目录（可写）。
-datas += [(str(path), "calibration_data/results") for path in (CAL / "results").glob("*.json")]
-datas += [(str(CAL / "board"), "calibration_data/board"),
-          (str(CAL / "gripper_tcp"), "calibration_data/gripper_tcp")]
+sys.path.insert(0, str(ROOT / "packaging"))
+from bundle_files import data_files  # noqa: E402
+
+datas += data_files(ROOT)
 # viser 没有 OpenCV 时用 imageio 编码图片，imageio 启动时读取自身的包元数据。
 datas += copy_metadata("imageio")
 
