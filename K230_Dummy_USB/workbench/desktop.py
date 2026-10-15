@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import os
 import sys
 import threading
 import time
@@ -180,5 +181,20 @@ def main(argv=None):
     return 0
 
 
+def run_and_exit(argv=None):
+    """入口：收尾（串口、日志）完成后立即结束进程。
+
+    viser / pywebview 会留下非守护线程，正常退出时 Python 还要等它们 3～6 s，
+    期间再次启动会被判为“已在运行”。串口和日志此时都已关闭，可以直接退出。
+    """
+    code = main(argv)
+    for stream in (sys.stdout, sys.stderr):
+        try:
+            stream.flush()
+        except Exception:
+            pass
+    os._exit(code)
+
+
 if __name__ == "__main__":
-    raise SystemExit(main())
+    run_and_exit()
