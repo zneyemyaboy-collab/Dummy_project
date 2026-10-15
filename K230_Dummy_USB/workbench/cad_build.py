@@ -32,7 +32,7 @@ from workbench import robot_model
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT.parent
 ASSETS = Path(__file__).resolve().parent / "assets"
-SCHEMA_VERSION = 4   # 4：细分 0.2 rad、顶点聚类后减面、PBR 材质分类、幽灵臂低精度网格
+SCHEMA_VERSION = 5   # 5：实际臂不再聚类/减面，保留 OpenCASCADE 细分与曲面精确法线
 SMOOTH_ANGLE_DEG = 30.0
 
 DESIGNS = {
@@ -73,14 +73,14 @@ CATEGORY_RULES = (
     ("electronics", re.compile(r"(PCB|JACK|button|SH03|SHXX|switch|LED)", re.IGNORECASE)),
 )
 MIN_PART_EXTENT_MM = 3.0
-FACE_BUDGET = 260_000         # 实际臂（高精度）
 GHOST_FACE_BUDGET = 60_000    # 幽灵臂（按连杆合并的单色半透明网格）
-# STEP 曲面细分：弦高 0.05 mm、角度 0.2 rad（约 11°）。原 0.5 rad 时圆柱面只有十几个面，
-# 电机、减速器的圆周明显有棱。细分后再按预算减面，曲面上的面数比平面多。
-TESSELLATION_LINEAR_MM = 0.05
-TESSELLATION_ANGULAR_RAD = 0.2
-CLUSTER_CELL_M = 0.0003        # 实际臂：0.3 mm 顶点聚类（显示尺度下不可见）
-GHOST_CLUSTER_CELL_M = 0.0006  # 幽灵臂：0.6 mm
+# STEP 曲面细分：弦高 0.1 mm、角度 0.25 rad（约 14°）。实际臂直接使用这份细分（V2 约 103 万面），
+# 每个顶点带 OpenCASCADE 按曲面方程算出的精确法线；B-rep 面之间不共享顶点，棱边保持锐利。
+# 2026-10-15 之前的版本先 0.3 mm 顶点聚类、再减面到 26 万面并重新估算法线，曲面被削成
+# 多棱面、平面上出现黑色三角纹（用户反馈“表面凹凸不平”），已废弃。
+TESSELLATION_LINEAR_MM = 0.1
+TESSELLATION_ANGULAR_RAD = 0.25
+GHOST_CLUSTER_CELL_M = 0.0006  # 幽灵臂（半透明）仍聚类+减面：0.6 mm
 # PBR 材质（metallic, roughness）。颜色仍来自 STEP 或配色方案，这里只决定质感。
 MATERIALS = {
     "metal": (0.85, 0.30),         # 谐波减速器、带轮、金属轴/板
@@ -124,6 +124,13 @@ def category_of(name):
     return "structure"
 
 
+def _unit_rotation(transform):
+    """节点变换的旋转部分（去掉可能的缩放），用于变换法线。"""
+    matrix = np.asarray(transform, float)[:3, :3]
+    u, _, vt = np.linalg.svd(matrix)
+    return u @ vt
+
+
 def _rz(degrees):
     c, s = math.cos(math.radians(degrees)), math.sin(math.radians(degrees))
     return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])
@@ -165,7 +172,8 @@ def _step_to_scene(step_path):
                                     merge_primitives=True, use_parallel=True)
         if code != 0 or not target.is_file():
             raise RuntimeError("STEP 转换失败：%s" % step_path)
-        return trimesh.load(str(target))
+        # process=False：不合并顶点，保留 glTF 中的 NORMAL（曲面精确法线）。
+        return trimesh.load(str(target), process=False)
 
 
 def collect_parts(design):
@@ -215,9 +223,11 @@ def collect_parts(design):
                 dropped["微小零件"] += 1
                 continue
             base = vertices @ rotation.T + translation
+            normals = (np.asarray(mesh.vertex_normals, float) @
+                       _unit_rotation(transform).T @ rotation.T)
             parts.append({"link": link, "name": name, "group": label,
                           "category": category_of(name + " " + label),
-                          "rgba": _color(mesh), "vertices": base,
+                          "rgba": _color(mesh), "vertices": base, "normals": normals,
                           "faces": np.asarray(mesh.faces)})
     return parts, dropped
 
@@ -304,11 +314,55 @@ def _vertex_cluster(vertices, faces, cell):
     return centers, mapped[np.sort(first)]
 
 
-def _link_mesh(members, link, frames, budget, total_faces, cell_m=CLUSTER_CELL_M):
-    """把同一连杆的若干零件合并到连杆坐标系（米），按预算减面并按折角平滑着色。"""
+def _link_frame_inverse(link, frames):
+    return np.eye(4) if link == 0 else np.linalg.inv(frames[link - 1])
+
+
+def _exact_link_mesh(members, link, frames):
+    """实际臂：把同一连杆、同一材质的零件原样拼接到连杆坐标系（米），法线同步旋转。
+
+    不焊接、不减面、不重新估算法线：每个三角形和法线都直接来自 STEP 细分。
+    """
+    inverse = _link_frame_inverse(link, frames)
+    rotation = inverse[:3, :3]
+    vertex_blocks, normal_blocks, face_blocks, offset = [], [], [], 0
+    for part in members:
+        vertex_blocks.append(part["vertices"] @ rotation.T + inverse[:3, 3])
+        normal_blocks.append(part["normals"] @ rotation.T)
+        face_blocks.append(part["faces"] + offset)
+        offset += len(part["vertices"])
+    normals = np.vstack(normal_blocks)
+    lengths = np.linalg.norm(normals, axis=1, keepdims=True)
+    normals = normals / np.where(lengths > 1e-9, lengths, 1.0)
+    return np.vstack(vertex_blocks) / 1000.0, normals, np.vstack(face_blocks)
+
+
+def _write_ply(path, vertices, normals, faces):
+    """二进制 PLY（float32 坐标与法线、uint32 索引），体积约为 trimesh 默认导出的一半。"""
+    vertex = np.empty(len(vertices), dtype=[("x", "<f4"), ("y", "<f4"), ("z", "<f4"),
+                                            ("nx", "<f4"), ("ny", "<f4"), ("nz", "<f4")])
+    for index, axis in enumerate("xyz"):
+        vertex[axis] = vertices[:, index]
+        vertex["n" + axis] = normals[:, index]
+    face = np.empty(len(faces), dtype=[("count", "u1"), ("indices", "<u4", (3,))])
+    face["count"] = 3
+    face["indices"] = faces
+    header = ("ply\nformat binary_little_endian 1.0\nelement vertex %d\n"
+              "property float x\nproperty float y\nproperty float z\n"
+              "property float nx\nproperty float ny\nproperty float nz\n"
+              "element face %d\nproperty list uchar uint vertex_indices\nend_header\n"
+              % (len(vertices), len(faces)))
+    with open(path, "wb") as handle:
+        handle.write(header.encode("ascii"))
+        handle.write(vertex.tobytes())
+        handle.write(face.tobytes())
+
+
+def _ghost_link_mesh(members, link, frames, budget, total_faces, cell_m=GHOST_CLUSTER_CELL_M):
+    """幽灵臂：半透明单色显示，聚类 + 减面到预算并按折角平滑着色。"""
     import trimesh
 
-    inverse = np.eye(4) if link == 0 else np.linalg.inv(frames[link - 1])
+    inverse = _link_frame_inverse(link, frames)
     vertex_blocks, face_blocks, offset = [], [], 0
     for part in members:
         local = trimesh.transform_points(part["vertices"], inverse)
@@ -319,14 +373,11 @@ def _link_mesh(members, link, frames, budget, total_faces, cell_m=CLUSTER_CELL_M
                                       np.vstack(face_blocks), cell_m)
     merged = trimesh.Trimesh(vertices, faces, process=True)
     merged.update_faces(merged.nondegenerate_faces())
-    # 按各组原始面数分配预算（聚类已削掉一部分面，用聚类后的面数会整体低估）。
     raw_faces = sum(len(part["faces"]) for part in members)
     share = max(200, int(budget * raw_faces / float(total_faces)))
     vertices, faces = _simplify(merged.vertices, merged.faces, share)
     mesh = trimesh.Trimesh(vertices, faces, process=True)
     mesh.update_faces(mesh.nondegenerate_faces())
-    # 按折角拆开锐边处的顶点：平面保持平整、圆柱面保持光滑，避免法线被平均
-    # 后出现的暗色杂纹；导出时带上法线，加载时这些顶点就不会再被合并。
     return trimesh.graph.smooth_shade(mesh, angle=np.radians(SMOOTH_ANGLE_DEG))
 
 
@@ -353,7 +404,7 @@ def _line_distance(point, origin, direction):
     return float(np.linalg.norm(offset - np.dot(offset, direction) * direction))
 
 
-def build(key, *, force=False, budget=FACE_BUDGET):
+def build(key, *, force=False):
     import trimesh
 
     design = DESIGNS[key]
@@ -382,22 +433,21 @@ def build(key, *, force=False, budget=FACE_BUDGET):
     out_dir.mkdir(parents=True)
     visuals = []
     for index, ((link, rgba, material), members) in enumerate(sorted(buckets.items())):
-        mesh = _link_mesh(members, link, frames, budget, total_faces)
+        vertices, normals, faces = _exact_link_mesh(members, link, frames)
         filename = "link%d_%02d.ply" % (link, index)
-        mesh.export(out_dir / filename, vertex_normal=True)
+        _write_ply(out_dir / filename, vertices, normals, faces)
         metallic, roughness = MATERIALS[material]
         categories = collections.Counter(part["category"] for part in members)
         visuals.append({"link": link, "file": filename,
                         "rgba": [round(c / 255.0, 4) for c in rgba],
                         "material": material, "metallic": metallic, "roughness": roughness,
-                        "faces": int(len(mesh.faces)), "parts": len(members),
+                        "faces": int(len(faces)), "parts": len(members),
                         "categories": dict(categories)})
     # 幽灵臂：每根连杆一个单色网格，低面数，半透明显示时不需要分色。
     ghost_visuals = []
     for link in sorted({part["link"] for part in parts}):
         members = [part for part in parts if part["link"] == link]
-        mesh = _link_mesh(members, link, frames, GHOST_FACE_BUDGET, total_faces,
-                          cell_m=GHOST_CLUSTER_CELL_M)
+        mesh = _ghost_link_mesh(members, link, frames, GHOST_FACE_BUDGET, total_faces)
         filename = "ghost_link%d.ply" % link
         mesh.export(out_dir / filename, vertex_normal=True)
         ghost_visuals.append({"link": link, "file": filename, "faces": int(len(mesh.faces))})
@@ -414,7 +464,8 @@ def build(key, *, force=False, budget=FACE_BUDGET):
         "faces_after": int(sum(v["faces"] for v in visuals)),
         "tessellation": {"linear_mm": TESSELLATION_LINEAR_MM,
                          "angular_rad": TESSELLATION_ANGULAR_RAD,
-                         "smooth_angle_deg": SMOOTH_ANGLE_DEG},
+                         "normals": "OpenCASCADE 曲面精确法线（实际臂）",
+                         "ghost_smooth_angle_deg": SMOOTH_ANGLE_DEG},
         "reducer_axis_check": reducer_rows,
         "visuals": visuals,
         "ghost_visuals": ghost_visuals,

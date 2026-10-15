@@ -24,7 +24,7 @@ import viser
 import viser.transforms as vtf
 
 from canmv.dummy_kinematics import forward_kinematics
-from workbench import robot_model
+from workbench import gripper_model, robot_model
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -44,15 +44,9 @@ GHOST_STYLES = {
 }
 CUBE_COLORS = {"RED": (220, 60, 50), "BLUE": (60, 120, 230), "GREEN": (60, 190, 90),
                "YELLOW": (235, 200, 40), "SKIN": (230, 175, 140)}
-# 夹爪示意几何（工具坐标系 = 固件 TCP/法兰，mm）。实测：法兰→夹持中心 125 mm、
-# 指尖超出夹持中心约 15 mm；主体尺寸与开口为估计（无夹爪 CAD）。
+# 夹爪（工具坐标系 = 固件 TCP/法兰，mm）。实测：法兰→夹持中心 125 mm、指尖 140 mm；
+# 外形由 gripper_model 按实物照片建模。
 GRIPPER_CENTER_MM = 125.0
-FINGER_TIP_MM = 140.0
-FINGER_LENGTH_MM = 45.0
-FINGER_SECTION_MM = (8.0, 6.0)
-BODY_CENTER_MM = (10.0, 0.0, 62.0)
-BODY_SIZE_MM = (46.0, 38.0, 64.0)
-ADAPTER = (14.0, 8.0)            # 半径、厚度
 # 脉宽 → 两指内侧间隙（mm）：1100 µs 夹住 25 mm 方块、1300 µs 约 45～50 mm 为实测，
 # 700 µs 视为闭合；其余线性外推并截断在 60 mm（未标定）。
 GAP_POINTS = ((700.0, 0.0), (1100.0, 25.0), (1300.0, 47.0), (1400.0, 58.0))
@@ -156,6 +150,18 @@ def camera_pose_mm(joints_deg, vision_model):
     return _camera_transform(np.asarray(joints_deg, float), vision_model)
 
 
+def camera_in_tool_mm(vision_model):
+    """K230 相机在工具（法兰）坐标系下的位姿；手眼标定是刚性的，与关节角无关。"""
+    if vision_model is None:
+        return None
+    joints = robot_model.CAD_REFERENCE_JOINTS_DEG
+    try:
+        camera = camera_pose_mm(joints, vision_model)
+    except Exception:
+        return None
+    return np.linalg.inv(robot_model.link_frames_mm(joints)[-1]) @ np.asarray(camera, float)
+
+
 def srgb_to_linear(value):
     """glTF 的 baseColorFactor 是线性色彩空间；STEP/配色里的颜色是 sRGB。"""
     value = float(value)
@@ -165,7 +171,7 @@ def srgb_to_linear(value):
 def _pbr_mesh(entry):
     import trimesh
 
-    mesh = entry["mesh"].copy()
+    mesh = entry["mesh"].copy(include_cache=True)   # 保留文件中的精确法线
     rgb = [srgb_to_linear(c) for c in entry["rgba"][:3]]
     rgba = [int(round(c * 255)) for c in rgb] + [int(round(entry["rgba"][3] * 255))]
     mesh.visual = trimesh.visual.TextureVisuals(material=trimesh.visual.material.PBRMaterial(
@@ -174,21 +180,13 @@ def _pbr_mesh(entry):
     return mesh
 
 
-def _box_mesh(size_mm, center_mm):
-    import trimesh
-
-    box = trimesh.creation.box(extents=np.asarray(size_mm, float) / 1000.0)
-    box.apply_translation(np.asarray(center_mm, float) / 1000.0)
-    return box
-
-
 class RobotRig:
     """一台机械臂的渲染实例：7 个连杆节点 + 网格 + 示意夹爪。
 
     只在构造/``remove`` 时增删场景节点；``set_joints`` 只改连杆节点位姿。
     """
 
-    def __init__(self, server, root, appearance, *, ghost=False):
+    def __init__(self, server, root, appearance, *, ghost=False, camera_in_tool=None):
         self.server = server
         self.root = root
         self.ghost = ghost
@@ -210,65 +208,54 @@ class RobotRig:
                 handle = server.scene.add_mesh_trimesh(name, _pbr_mesh(entry),
                                                        cast_shadow=True, receive_shadow=True)
             self.meshes.append(handle)
-        self._add_gripper()
+        self._add_gripper(camera_in_tool)
         self.joints = None
 
-    # 夹爪（示意）挂在 link6 下，随 J6 转动；手指位置随开口更新。
-    def _add_gripper(self):
+    # 夹爪（按实物照片建模的舵机平行连杆夹爪）与 K230 开发板挂在法兰下，随 J6 转动；
+    # 连杆绕各自转轴摆动、手指保持平行平移，开口由舵机脉宽换算。
+    def _add_gripper(self, camera_in_tool):
         tcp = np.asarray(robot_model.LINK_VECTORS_MM[5], float)  # link6 → 法兰
         parent = "%s/link6/gripper" % self.root
         self.gripper = self.server.scene.add_frame(parent, show_axes=False,
                                                    position=tcp / 1000.0)
-        parts = [("adapter", None), ("body", _box_mesh(BODY_SIZE_MM, BODY_CENTER_MM))]
-        import trimesh
-
-        adapter = trimesh.creation.cylinder(radius=ADAPTER[0] / 1000.0,
-                                            height=ADAPTER[1] / 1000.0, sections=40)
-        adapter.apply_translation((0.0, 0.0, ADAPTER[1] / 2000.0))
-        parts[0] = ("adapter", adapter)
-        finger = _box_mesh((FINGER_SECTION_MM[0], FINGER_SECTION_MM[1], FINGER_LENGTH_MM),
-                           (0.0, 0.0, FINGER_TIP_MM - FINGER_LENGTH_MM / 2.0))
-        self.fingers = []
         handles = []
-        if self.ghost:
-            rgb, opacity = GHOST_STYLES["manual"]
-            for label, mesh in parts:
-                handles.append(self.server.scene.add_mesh_simple(
-                    "%s/%s" % (parent, label), mesh.vertices.astype(np.float32),
-                    mesh.faces.astype(np.uint32), color=rgb, opacity=opacity,
-                    cast_shadow=False, receive_shadow=False))
-            for side in (-1, 1):
-                handle = self.server.scene.add_mesh_simple(
-                    "%s/finger%+d" % (parent, side), finger.vertices.astype(np.float32),
-                    finger.faces.astype(np.uint32), color=rgb, opacity=opacity,
-                    cast_shadow=False, receive_shadow=False)
-                self.fingers.append((side, handle))
-                handles.append(handle)
-        else:
-            looks = {"adapter": ((0.30, 0.31, 0.33, 1.0), 0.8, 0.35),
-                     "body": ((0.16, 0.17, 0.19, 1.0), 0.0, 0.6)}
-            for label, mesh in parts:
-                rgba, metallic, roughness = looks[label]
-                handles.append(self.server.scene.add_mesh_trimesh(
-                    "%s/%s" % (parent, label), _pbr_mesh({"mesh": mesh, "rgba": rgba,
-                                                          "metallic": metallic,
-                                                          "roughness": roughness})))
-            for side in (-1, 1):
-                handle = self.server.scene.add_mesh_trimesh(
-                    "%s/finger%+d" % (parent, side),
-                    _pbr_mesh({"mesh": finger, "rgba": (0.70, 0.72, 0.75, 1.0),
-                               "metallic": 0.85, "roughness": 0.3}))
-                self.fingers.append((side, handle))
-                handles.append(handle)
+        for number, (label, mesh, look) in enumerate(
+                gripper_model.static_parts(camera_in_tool)):
+            handles.append(self._add_part("%s/%s%02d" % (parent, label, number), mesh, look))
+        self.moving = {}
+        for side in (-1, 1):
+            for layer in range(len(gripper_model.PIVOTS_MM)):
+                frame = self.server.scene.add_frame(
+                    "%s/link%d%+d" % (parent, layer, side), show_axes=False)
+                handles.append(self._add_part(frame.name + "/mesh",
+                                              gripper_model.link_part(layer), "pla"))
+                self.moving[(side, "link%d" % layer)] = frame
+            frame = self.server.scene.add_frame("%s/finger%+d" % (parent, side),
+                                                show_axes=False)
+            for label, mesh, look in gripper_model.finger_parts(side):
+                handles.append(self._add_part(frame.name + "/" + label, mesh, look))
+            self.moving[(side, "finger")] = frame
         self.meshes.extend(handles)
         self.set_gripper_gap(None)
 
+    def _add_part(self, name, mesh, look):
+        if self.ghost:
+            rgb, opacity = GHOST_STYLES["manual"]
+            return self.server.scene.add_mesh_simple(
+                name, mesh.vertices.astype(np.float32), mesh.faces.astype(np.uint32),
+                color=rgb, opacity=opacity, cast_shadow=False, receive_shadow=False)
+        rgba, metallic, roughness = gripper_model.LOOKS[look]
+        return self.server.scene.add_mesh_trimesh(
+            name, _pbr_mesh({"mesh": mesh, "rgba": rgba, "metallic": metallic,
+                             "roughness": roughness}),
+            cast_shadow=True, receive_shadow=True)
+
     def set_gripper_gap(self, gap_mm):
-        """两指内侧间隙（mm）；未知时按夹 25 mm 方块的位置画。"""
-        gap = 25.0 if gap_mm is None else float(gap_mm)
-        offset = (gap / 2.0 + FINGER_SECTION_MM[1] / 2.0) / 1000.0
-        for side, handle in self.fingers:
-            handle.position = (0.0, side * offset, 0.0)
+        """夹持垫间隙（mm）；未知时按夹 25 mm 方块的位置画。"""
+        poses = gripper_model.moving_poses(gap_mm)
+        with self.server.atomic():
+            for key, frame in self.moving.items():
+                frame.wxyz, frame.position = poses[key]
 
     def set_joints(self, joints_deg):
         joints = finite_joints(joints_deg)
@@ -362,8 +349,9 @@ class TwinScene:
         for rig in (self.actual, self.ghost):
             if rig is not None:
                 rig.remove()
-        self.actual = RobotRig(self.server, "/robot", key)
-        self.ghost = RobotRig(self.server, "/ghost", key, ghost=True)
+        camera = camera_in_tool_mm(self.cal["vision_model"])
+        self.actual = RobotRig(self.server, "/robot", key, camera_in_tool=camera)
+        self.ghost = RobotRig(self.server, "/ghost", key, ghost=True, camera_in_tool=camera)
         self.appearance = key
         self.actual.visible = self.current_deg is not None
         if self.current_deg is not None:

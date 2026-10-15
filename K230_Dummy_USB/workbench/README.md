@@ -78,22 +78,26 @@ site-packages，只装 `packaging/requirements-build.txt`。
 完整外观由 `python -m workbench.cad_build` 从 STEP 生成（首次启动自动执行，约 1 分钟，结果缓存在
 `workbench/assets/`，不进 git，`SCHEMA_VERSION` 变化时自动重建）：
 
-1. cascadio（OpenCASCADE）按 0.05 mm / 0.2 rad 细分 STEP，按 STEP 自带的子装配体（Base / Joint1 /
-   Joint2&3 / …）把零件分到连杆，丢弃螺钉等紧固件；
-2. 每个连杆先 0.3 mm 体素聚类焊接（消除齿面/开放边导致的减面卡死与斑点），再按原始面数比例分配
-   预算并用 fast-simplification 减面：实际臂共约 26 万面（Dummy-B 143 万→26.1 万，v164 68 万→21.5 万），
-   幽灵臂另出一套 0.6 mm / 6 万面的低细节网格（同一 CAD，不再用简化外壳）；
-3. 30° 折角平滑着色，导出带顶点法线的网格；
+1. cascadio（OpenCASCADE）按弦高 0.1 mm / 角度 0.25 rad 细分 STEP，按 STEP 自带的子装配体
+   （Base / Joint1 / Joint2&3 / …）把零件分到连杆，丢弃螺钉等紧固件；
+2. **实际臂不焊接、不减面、不重新估算法线**：每个三角形和顶点法线都直接来自 OpenCASCADE，法线由
+   曲面方程算出，B-rep 面之间不共享顶点，所以曲面光顺、棱边锐利（Dummy-B 103 万面、v164 49 万面；
+   传给浏览器的 GLB 分别约 33 MB / 16 MB）。2026-10-15 之前先 0.3 mm 聚类、再减面到 18% 并重估法线，
+   曲面被削成多棱面、平面出现黑色三角纹（用户反馈“表面凹凸不平”），已废弃；
+3. 幽灵臂（半透明）仍用 0.6 mm 聚类 + 减面到 6 万面的低细节版本；
 4. 按零件类别分 PBR 材质（金属 0.85/0.30、电机 0.55/0.42、PCB、塑料 0/0.52、深色塑料 0/0.62，
    括号为 metallic/roughness），颜色按 glTF 规范从 sRGB 转线性（`scene.srgb_to_linear`）；
 5. 场景使用 studio 环境贴图 + 带阴影的默认灯光，桌面网格放在底座底面。
 
 验收：每个谐波减速器中心离固件关节轴 ≤ 2 mm（Dummy-B 最大 1.09 mm，v164 为 0.00 mm），
-见 `assets/*/manifest.json` 的 `reducer_axis_check`。
+见 `assets/*/manifest.json` 的 `reducer_axis_check`；`tests/test_workbench_model.py` 校验实际臂面数
+等于细分面数、法线为单位长度。
 
-**资源缺口（如实说明）**：两套 STEP 都没有实际在用的夹爪 CAD，夹爪是按实测尺寸画的示意件
-（法兰到夹爪中心 125 mm、指尖再 +15 mm，开口由舵机脉宽按 `GAP_POINTS` 插值）；外形不是真实零件，
-只用来表达张合状态和 TCP 位置。拿到夹爪 STEP 后放进 `cad_build.DESIGNS` 即可替换。
+**夹爪与 K230 开发板**（`gripper_model.py`）：两套 STEP 都没有这只夹爪，按 2026-10-15 用户提供的
+俯视/侧视照片参数化建模——舵机平行四连杆夹爪：掌板、挂在 +x 侧的舵机、每侧两根平行连杆、带白色
+夹持垫的手指。手指沿圆弧平移且始终平行，开口由舵机脉宽换算；夹 25 mm 时连杆竖直、指尖 140 mm、
+夹持中心 125 mm（与标定一致），全开/全闭时指尖缩回 2～4 mm。K230 开发板按标定的相机位姿摆在 -x 侧。
+尺寸为照片估计（±5 mm 级），外形细节（螺钉、减重孔）未建。拿到夹爪 STEP 后可替换。
 
 简化外壳（ROS 描述包）的装配姿态对应固件运动学角 `(0, 0, 90, 0, 0, 0)`：该姿态下六个 CAD 关节轴与
 固件轴全部平行，线距 0 / 0 / 0 / 2.6 / 2.0 / 0.9 mm（`tests/test_workbench_model.py` 校验）。
@@ -172,7 +176,7 @@ site-packages，只装 `packaging/requirements-build.txt`。
   回环 `127.0.0.1:8088` 也报 `EHOSTUNREACH`。下一步应先查链路灯、路由器 DHCP 客户端表和
   与该板匹配的固件网络驱动，有 IP 后再做视频。（Codex 的 MJPEG 预览实现已按用户要求删除。）
 * 笛卡尔拖拽目标（需要完整 6D IK）；检测到的方块实时投影到纸面。
-* 真实夹爪 CAD（见上文资源缺口）。
+* 夹爪与 K230 安装件的真实 CAD（现为按照片参数化建模）。
 
 ## 测试
 

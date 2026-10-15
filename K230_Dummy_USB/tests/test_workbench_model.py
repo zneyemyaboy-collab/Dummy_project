@@ -11,6 +11,7 @@ from workbench import robot_model
 
 
 HAS_YOURDFPY = importlib.util.find_spec("yourdfpy") is not None
+HAS_TRIMESH = importlib.util.find_spec("trimesh") is not None
 
 
 class WorkbenchModelTests(unittest.TestCase):
@@ -88,6 +89,45 @@ class WorkbenchModelTests(unittest.TestCase):
                 self.assertLessEqual(row["line_distance_mm"], 2.0, (path.parent.name, row))
             joints = {row["joint"] for row in rows}
             self.assertTrue({2, 3, 5} <= joints, (path.parent.name, joints))
+
+    @unittest.skipUnless(HAS_TRIMESH, "需要 trimesh（工作台虚拟环境）")
+    def test_cad_visuals_keep_full_tessellation_and_exact_normals(self):
+        # 2026-10-15 用户反馈“表面凹凸不平”：旧版聚类+减面到 18% 并重估法线。
+        # 现在实际臂必须保留 STEP 细分的全部三角形，且每个顶点带单位长度的曲面法线。
+        import json
+
+        import trimesh
+
+        manifests = sorted(robot_model.ASSETS_DIR.glob("*/manifest.json"))
+        if not manifests:
+            self.skipTest("尚未运行 python -m workbench.cad_build")
+        for path in manifests:
+            manifest = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(manifest["faces_after"], manifest["faces_before"], path.parent.name)
+            self.assertLessEqual(manifest["tessellation"]["linear_mm"], 0.1)
+            visual = max(manifest["visuals"], key=lambda item: item["faces"])
+            mesh = trimesh.load(path.parent / visual["file"], process=False)
+            self.assertIn("vertex_normals", mesh._cache.cache, "法线未随文件加载")
+            lengths = np.linalg.norm(mesh.vertex_normals, axis=1)
+            self.assertTrue(np.allclose(lengths, 1.0, atol=1e-4))
+
+    @unittest.skipUnless(HAS_TRIMESH, "需要 trimesh（工作台虚拟环境）")
+    def test_parallel_gripper_matches_calibrated_tcp(self):
+        from workbench import gripper_model as gripper
+
+        # 夹 25 mm 方块时连杆竖直、指尖在法兰外 140 mm（标定值），夹持中心 125 mm。
+        self.assertAlmostEqual(gripper.link_angle_deg(25.0), 0.0, places=9)
+        self.assertAlmostEqual(gripper.tip_z_mm(25.0), 140.0, places=9)
+        for gap in (0.0, 10.0, 25.0, 47.0, 60.0):
+            self.assertAlmostEqual(gripper.pad_gap_mm(gap), gap, places=6)
+        # 平行四连杆：指尖走圆弧，张开/闭合时都比 25 mm 时短；两侧对称、手指不转动。
+        self.assertLess(gripper.tip_z_mm(60.0), 140.0)
+        self.assertLess(gripper.tip_z_mm(0.0), 140.0)
+        poses = gripper.moving_poses(47.0)
+        left, right = poses[(-1, "finger")], poses[(1, "finger")]
+        self.assertEqual(left[0], (1.0, 0.0, 0.0, 0.0))
+        self.assertAlmostEqual(left[1][1], -right[1][1], places=12)
+        self.assertAlmostEqual(left[1][2], right[1][2], places=12)
 
     def test_reference_pose_is_upright_l_shape(self):
         points = forward_kinematics(robot_model.CAD_REFERENCE_JOINTS_DEG)["position_mm"]
