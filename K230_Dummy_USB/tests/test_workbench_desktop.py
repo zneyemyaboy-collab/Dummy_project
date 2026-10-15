@@ -46,7 +46,9 @@ class InstallerBundleTests(unittest.TestCase):
     @unittest.skipUnless(importlib.util.find_spec("viser") is not None,
                          "需要 viser（工作台虚拟环境）")
     def test_every_runtime_file_is_bundled(self):
+        import json
         import re
+        import subprocess
         import sys
 
         root = Path(__file__).resolve().parents[1]
@@ -58,12 +60,19 @@ class InstallerBundleTests(unittest.TestCase):
         external = {relative for _, relative in bundle.external_files(root)}
 
         # 导入工作台与抓取流程会用到的全部模块，再扫描它们源码里的 ROOT / "..." 路径常量。
-        import workbench.app  # noqa: F401
-        from tools.grasp import auto_grasp  # noqa: F401
-        modules = [Path(module.__file__).resolve() for module in list(sys.modules.values())
-                   if getattr(module, "__file__", None) and
-                   Path(module.__file__).resolve().is_relative_to(root) and
-                   "tests" not in Path(module.__file__).resolve().relative_to(root).parts]
+        # 在独立子进程里导入：全量跑测试时 sys.modules 里还有其他测试导入的模块
+        # （如 vertical_grasp_preview），它们不在安装版运行路径上，不应计入。
+        probe = subprocess.run(
+            [sys.executable, "-c",
+             "import json, sys\n"
+             "import workbench.app\n"
+             "from tools.grasp import auto_grasp\n"
+             "print(json.dumps([m.__file__ for m in list(sys.modules.values())"
+             " if getattr(m, '__file__', None)]))"],
+            cwd=root, capture_output=True, text=True, timeout=120, check=True)
+        modules = [Path(name).resolve() for name in json.loads(probe.stdout.splitlines()[-1])]
+        modules = [module for module in modules if module.is_relative_to(root) and
+                   "tests" not in module.relative_to(root).parts]
         pattern = re.compile(r"ROOT(\.parent)?((?:\s*/\s*['\"][^'\"\r\n]+['\"])+)")
         checked = 0
         for module in modules:

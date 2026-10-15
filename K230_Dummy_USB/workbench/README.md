@@ -161,12 +161,12 @@ site-packages，只装 `packaging/requirements-build.txt`。
    幽灵臂按顺序预演、每个路点停 0.6 s；
 2. `validate_collision_path` 通过 → “已校验”；抛异常 → 红色失败，原异常照常向上抛；
 3. 每次 `GraspRunner.move` 前：校验目标有限且在限位内 → 读实测起点 → 发布“下一目标” →
-   等 `PREVIEW_LEAD_S`=1.0 s（幽灵动画最长 0.8 s）→ 调用原函数发送 MoveJ。所以幽灵臂一定先到；
+   等 `PREVIEW_LEAD_S`=0.45 s（幽灵动画最长 0.35 s）→ 调用原函数发送 MoveJ。所以幽灵臂一定先到；
    目标非法时不发布预演，直接交给原函数按原逻辑拒绝；
 4. 到位 → 实测与目标重合后幽灵臂自动隐藏；移动失败 / 取消 → 红色失败；任务结束 → 清除。
 
 幽灵数据从不写入实测姿态，实测姿态也不会被当成规划目标（`test_grasp_preview_leads_motion_and_never_touches_measured_pose`）。
-唯一的时序改变是每段 MoveJ 前多 1 s 预演等待。
+唯一的时序改变是每段 MoveJ 前多 0.45 s 预演等待。
 
 ## 尚未包含
 

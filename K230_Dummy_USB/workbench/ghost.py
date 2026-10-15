@@ -7,8 +7,8 @@
 输出每一帧幽灵臂应显示的关节角、样式和标注。实测关节角只用作动画起点和“已到位”
 判断，绝不会被写成幽灵臂的目标，也不会反过来影响实际臂的显示。
 
-时序保证：每段动画时长 ≤ ``MAX_SEGMENT_S``（0.8 s），而 ``grasp_hooks`` 在发布 MoveJ
-目标后等待 ``PREVIEW_LEAD_S``（1.0 s）才真正发送指令，所以幽灵臂一定先于实体机械臂
+时序保证：每段动画时长 ≤ ``MAX_SEGMENT_S``（0.35 s），而 ``grasp_hooks`` 在发布 MoveJ
+目标后等待 ``PREVIEW_LEAD_S``（0.45 s）才真正发送指令，所以幽灵臂一定先于实体机械臂
 到达该段目标姿态。
 """
 
@@ -20,9 +20,9 @@ from typing import Optional
 import numpy as np
 
 
-SPEED_DEG_S = 120.0          # 预演动画的等效关节速度（同步插值，最大轴按此速度）
-MIN_SEGMENT_S = 0.35
-MAX_SEGMENT_S = 0.8
+SPEED_DEG_S = 240.0          # 预演动画的等效关节速度（同步插值，最大轴按此速度）
+MIN_SEGMENT_S = 0.2
+MAX_SEGMENT_S = 0.35   # 2026-10-15 由 0.8 缩短：每段 MoveJ 前的等待随之缩短
 DWELL_S = 0.6                # 整段预演中每个路点停留时间
 FAILED_HOLD_S = 3.0          # 失败目标以红色显示的时间，之后清除
 DONE_HOLD_S = 60.0           # 只读预览的结果保留时间

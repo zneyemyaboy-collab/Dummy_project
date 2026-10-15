@@ -44,7 +44,7 @@ class GhostControllerTests(unittest.TestCase):
         controller = GhostController()
         controller.apply_plan(plan(1, "executing", (("接近", self.GOAL),)), RESTING, now=0.0)
         self.assertLess(ghost_module.MAX_SEGMENT_S, PREVIEW_LEAD_S)
-        mid = controller.step(0.2, RESTING)
+        mid = controller.step(ghost_module.segment_duration(RESTING, self.GOAL) / 2, RESTING)
         self.assertTrue(mid.visible)
         self.assertGreater(max(abs(a - b) for a, b in zip(mid.joints, self.GOAL)), 1.0,
                            "预演应平滑过渡，不能瞬移到目标")

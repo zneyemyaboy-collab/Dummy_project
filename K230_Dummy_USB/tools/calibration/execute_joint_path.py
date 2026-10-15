@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import ast
+import itertools
 import json
 import math
 from pathlib import Path
@@ -22,7 +23,7 @@ if str(ROOT) not in sys.path:
 
 from tools.calibration.dummy_fk import forward_kinematics  # noqa: E402
 from tools.upload_canmv_files import (  # noqa: E402
-    BAUDRATE, PROMPT, drain_input, enter_friendly_repl, write_paced,
+    BAUDRATE, PROMPT, enter_friendly_repl, write_paced,
 )
 
 
@@ -35,24 +36,28 @@ MAX_SEGMENT_JOINT_DELTA_DEG = 4.0
 MIN_PREDICTED_BOARD_CLEARANCE_MM = 25.0
 
 
-def _marker(text: str, name: str) -> str:
-    matches = re.findall(
-        r"^%s\s+(.+?)\r?$" % re.escape(name), text, re.MULTILINE)
-    if not matches:
-        raise RuntimeError("K230 未返回 %s：%r" % (name, text))
-    return matches[-1].strip()
+_REMOTE_SEQUENCE = itertools.count(1)
 
 
 def _remote(port: serial.Serial, expression: str, marker: str,
             timeout: float = 30.0) -> str:
     # Dummy 后台每隔数秒打印一次状态；普通 command() 要求提示符位于响应末尾，
-    # 恰好跟在提示符后的状态行会让它误判超时。这里以独立结果标记和随后出现过的
+    # 恰好跟在提示符后的状态行会让它误判超时。这里以独立结果标记和其后出现的
     # REPL 提示符为完成条件，允许提示符之后继续有后台日志。
-    drain_input(port)
-    source = "print(%r,%s)" % (marker, expression)
+    #
+    # 2026-10-15 提速：以前发送前要等串口静默 0.15 s、收到结果后再等静默 0.12 s，
+    # 每次调用固定多花约 0.3 s（抓取中关节读数间隔约 0.8 s，3D 卡顿、到位确认慢）。
+    # 现在每次调用使用带序号的唯一标记：上一次超时后迟到的输出、后台日志都不可能
+    # 被当成本次结果，所以发送前只需清掉已到达的数据，结果后的提示符一出现即返回。
+    unique = "%s%d" % (marker, next(_REMOTE_SEQUENCE))
+    waiting = port.in_waiting
+    if waiting:
+        port.read(waiting)
+    source = "print(%r,%s)" % (unique, expression)
     write_paced(port, source.encode("ascii") + b"\r\n")
     deadline = time.monotonic() + timeout
     data = bytearray()
+    pattern = re.compile(r"^%s\s+(.+?)\r?$" % re.escape(unique), re.MULTILINE)
     while time.monotonic() < deadline:
         chunk = port.read(port.in_waiting or 1)
         if chunk:
@@ -60,17 +65,15 @@ def _remote(port: serial.Serial, expression: str, marker: str,
             decoded = bytes(data).decode("utf-8", "replace")
             if "Traceback (most recent call last)" in decoded:
                 raise RuntimeError(decoded)
-            try:
-                value = _marker(decoded, marker)
-            except RuntimeError:
-                value = None
-            if value is not None and PROMPT in data:
-                drain_input(port, quiet_seconds=0.12)
-                return value
+            match = None
+            for match in pattern.finditer(decoded):
+                pass
+            if match is not None and PROMPT.decode("ascii") in decoded[match.end():]:
+                return match.group(1).strip()
         else:
-            time.sleep(0.02)
+            time.sleep(0.005)
     raise TimeoutError(
-        "等待 %s 超时；收到=%r" % (marker, bytes(data)))
+        "等待 %s 超时；收到=%r" % (unique, bytes(data)))
 
 
 def _angles(port: serial.Serial) -> np.ndarray:

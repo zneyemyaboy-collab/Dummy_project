@@ -19,7 +19,7 @@ import time
 import numpy as np
 
 
-PREVIEW_LEAD_S = 1.0     # 幽灵臂动画最长 0.8 s（见 ghost.MAX_SEGMENT_S），留 0.2 s 余量
+PREVIEW_LEAD_S = 0.45    # 幽灵臂动画最长 0.35 s（见 ghost.MAX_SEGMENT_S），留 0.1 s 余量
 REQUIRED_ATTRIBUTES = ("TaskLogger", "_joints", "make_plan", "validate_collision_path",
                        "GraspRunner", "JOINT_MIN", "JOINT_MAX")
 _PULSE_RE = re.compile(r"set_pulse_us\((\d+)\)")
