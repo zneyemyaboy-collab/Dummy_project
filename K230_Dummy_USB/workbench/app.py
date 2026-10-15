@@ -142,7 +142,7 @@ class WorkbenchApp:
                                     disabled=True)
             slider.on_update(self._on_slider)
             self.sliders.append(slider)
-        self.delta_md = gui.add_markdown("目标与实际一致")
+        self.delta_md = gui.add_markdown("等待实体关节反馈…")
         sync = gui.add_button("目标 = 当前姿态", icon=viser.Icon.REFRESH)
         sync.on_click(self._on_sync_target)
         self.speed = gui.add_slider("速度 °/s", min=1.0, max=30.0, step=1.0,
