@@ -1,11 +1,14 @@
 """数字孪生的稳定性与虚实分离：模型不消失、无效数据拦截、幽灵臂预演先于实体运动。"""
 
 import importlib.util
+import io
 import math
 import socket
+import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 from unittest import mock
 
 import numpy as np
@@ -75,6 +78,26 @@ class GhostControllerTests(unittest.TestCase):
         controller.apply_plan(plan(1, "executing", (("接近", self.GOAL),)), RESTING, 0.0)
         controller.apply_plan(plan(2, "arrived", (("接近", self.GOAL),)), RESTING, 5.0)
         self.assertFalse(controller.step(5.1, self.GOAL).visible)
+
+
+class EventLogIsolationTests(unittest.TestCase):
+    def test_simulated_serial_never_writes_real_event_log(self):
+        import cli.main
+        from cli.main import INFO as cli_main_info, DummyCli
+
+        with tempfile.TemporaryDirectory() as tmp, mock.patch.object(
+                cli.main, "EVENT_LOG_PATH", Path(tmp) / "cli_events.log"):
+            sim = DummyCli("SIM", 115200, color=False, stream=io.StringIO(),
+                           persist_history=False, serial_factory=SimulatedK230Serial)
+            real = DummyCli("COM_X", 115200, color=False, stream=io.StringIO(),
+                            persist_history=False)
+            for cli in (sim, real):
+                cli._event(cli_main_info, "probe from %s" % cli.port)
+                cli.ui_log.close()
+            text = (Path(tmp) / "cli_events.log").read_text(encoding="utf-8")
+        self.assertIsNone(sim.ui_log._file_queue)
+        self.assertIn("probe from COM_X", text)
+        self.assertNotIn("probe from SIM", text)
 
 
 class LinkPlanTests(unittest.TestCase):
@@ -223,11 +246,14 @@ class RenderStabilityTests(unittest.TestCase):
         self.assertIs(self.app.scene.actual, rig, "实际臂渲染对象被重建")
 
     def test_scene_rejects_non_finite_pose(self):
+        self.assertTrue(wait_for(lambda: self.app.scene.actual.joints is not None))
+        before = tuple(self.app.scene.actual.joints)
         with self.assertRaises(ValueError):
             self.app.scene.update_actual([0, float("nan"), 0, 0, 0, 0])
         with self.assertRaises(ValueError):
             self.app.scene.update_ghost([0, 0, float("inf"), 0, 0, 0])
         self.assertTrue(np.isfinite(self.app.scene.actual.joints).all())
+        self.assertEqual(tuple(self.app.scene.actual.joints), before)
 
 
 if __name__ == "__main__":

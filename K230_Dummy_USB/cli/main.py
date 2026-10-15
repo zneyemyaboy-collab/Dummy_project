@@ -89,6 +89,11 @@ class SerialLineFramer:
             self.pending = ""
 
 
+# 实机事件日志。只有真实串口才写入；模拟器/测试注入的串口不写，避免模拟数据混进实机记录。
+EVENT_LOG_PATH: Optional[Path] = (
+    Path(__file__).resolve().parents[1] / "calibration_data" / "cli_events.log")
+_REAL_SERIAL_ONLY = object()
+
 _VERBOSE_VISION_MARKERS = (
     "状态/过滤/耗时=", "原始候选=", "过滤后=", "填充率=", "中心估计=",
     "LAB=", "来源=", "框=(", "像素=",
@@ -277,7 +282,7 @@ class DummyCli:
                  history_file: Optional[str] = None,
                  persist_history: bool = True,
                  log_mode: str = "NORMAL", rpc_observer=None,
-                 quiet_labels=()):
+                 quiet_labels=(), event_log_path=_REAL_SERIAL_ONLY):
         self.port = port
         self.baudrate = baudrate
         self.logger = CliLogger(color=color, stream=stream)
@@ -299,8 +304,8 @@ class DummyCli:
         self.ui_log = TaskLogger(
             self.terminal.write_event, mode=self.log_mode,
             color=self.logger.color, stream=stream,
-            file_path=Path(__file__).resolve().parents[1] /
-                      "calibration_data" / "cli_events.log")
+            file_path=(EVENT_LOG_PATH if serial_factory is None else None)
+            if event_log_path is _REAL_SERIAL_ONLY else event_log_path)
         self.heartbeat = HeartbeatCoalescer(heartbeat_interval)
         self.rpc = K230RpcProtocol()
         self.rpc_observer = rpc_observer

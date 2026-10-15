@@ -28,6 +28,10 @@ from cli.session import (  # noqa: E402
     command_timeout,
 )
 from cli.main import DummyCli  # noqa: E402
+import cli.main  # noqa: E402
+
+# 测试里的 DummyCli 不得写实机事件日志 calibration_data/cli_events.log。
+cli.main.EVENT_LOG_PATH = None
 
 
 def _frame(phase, request_id=None, label="status", **fields):
