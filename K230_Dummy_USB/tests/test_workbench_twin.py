@@ -216,6 +216,7 @@ class RenderStabilityTests(unittest.TestCase):
         self.thread.join(timeout=2)
 
     def test_model_stays_visible_through_task_gaps_and_disconnects(self):
+        self.assertTrue(wait_for(lambda: self.app.scene.actual.visible))
         rig = self.app.scene.actual
         hidden = []
         stop = threading.Event()
@@ -254,6 +255,47 @@ class RenderStabilityTests(unittest.TestCase):
             self.app.scene.update_ghost([0, 0, float("inf"), 0, 0, 0])
         self.assertTrue(np.isfinite(self.app.scene.actual.joints).all())
         self.assertEqual(tuple(self.app.scene.actual.joints), before)
+
+
+
+def _absent_port(**_kwargs):
+    import serial
+
+    raise serial.SerialException("could not open port 'COM99': FileNotFoundError")
+
+
+@unittest.skipUnless(HAS_VISER, "需要 viser（工作台虚拟环境）")
+class NoFeedbackTests(unittest.TestCase):
+    """从未收到实测关节角时，不得用默认姿态冒充实际臂。"""
+
+    def test_actual_arm_hidden_and_labelled_until_first_measurement(self):
+        from workbench.app import WorkbenchApp
+
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        link = RobotLink("COM99", serial_factory=_absent_port, simulated=False)
+        app = WorkbenchApp(link, port=port)
+        thread = threading.Thread(target=app.run_forever, daemon=True)
+        thread.start()
+        try:
+            self.assertTrue(wait_for(lambda: "尚无实测关节反馈" in (app._feedback_text or "")))
+            scene = app.scene
+            self.assertFalse(scene.actual.visible)
+            self.assertFalse(scene.tcp_frame.visible)
+            self.assertFalse(scene.gripper_point.visible)
+            scene.set_layer("gripper", True)
+            self.assertFalse(scene.gripper_point.visible)
+            # 第一个有效实测值到来后才显示，并且之后一直显示。
+            scene.update_actual(RESTING)
+            self.assertTrue(scene.actual.visible)
+            self.assertTrue(scene.gripper_point.visible)
+            scene.set_appearance(scene.appearance)
+            self.assertTrue(scene.actual.visible)
+        finally:
+            app.stop()
+            link.close()
+            thread.join(timeout=2)
 
 
 if __name__ == "__main__":

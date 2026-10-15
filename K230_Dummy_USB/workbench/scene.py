@@ -322,6 +322,7 @@ class TwinScene:
         self.ghost_visible = False
         self.ghost_style = "manual"
         self.gripper_gap = None
+        self.layers = {"gripper": True, "camera": True}
         self.set_appearance(self.appearance)
 
         self.tcp_frame = scene.add_frame("/tcp_actual", axes_length=0.03,
@@ -337,6 +338,10 @@ class TwinScene:
             self.camera = scene.add_camera_frustum(
                 "/camera", fov=fov, aspect=width / float(height), scale=0.06,
                 thickness=0.0012, color=(90, 200, 220))
+        # 收到第一个实测姿态之前，实际臂及其附属元素（TCP、夹爪中心、相机）都不显示，
+        # 不用默认姿态冒充实测；同时由 app 标注“尚无实测反馈”。
+        for handle in self._measured_handles():
+            handle.visible = False
         # 状态标注、规划路径、目标方块：创建一次，运行中只改内容/可见性。
         self.status_label = scene.add_label("/status_label", " ", position=(0.0, 0.0, 0.44),
                                             visible=False)
@@ -354,14 +359,13 @@ class TwinScene:
 
     def set_appearance(self, key):
         """切换外观（完整 CAD / 简化外壳）；不影响运动学。只在这里重建网格。"""
-        visible = True if self.actual is None else self.actual.visible
         for rig in (self.actual, self.ghost):
             if rig is not None:
                 rig.remove()
         self.actual = RobotRig(self.server, "/robot", key)
         self.ghost = RobotRig(self.server, "/ghost", key, ghost=True)
         self.appearance = key
-        self.actual.visible = visible
+        self.actual.visible = self.current_deg is not None
         if self.current_deg is not None:
             self.actual.set_joints(self.current_deg)
         self.actual.set_gripper_gap(self.gripper_gap)
@@ -422,9 +426,16 @@ class TwinScene:
             self.observation_handles += [frame, label]
 
     # ------------------------------------------------------------------ 实际臂
+    def _measured_handles(self):
+        handles = [self.tcp_frame, self.gripper_point] if self.layers["gripper"] else []
+        if self.camera is not None and self.layers["camera"]:
+            handles.append(self.camera)
+        return handles
+
     def update_actual(self, joints_deg, *, record_trail=True):
         joints = finite_joints(joints_deg)
         self.actual.set_joints(joints)
+        first = self.current_deg is None
         self.current_deg = joints
         tcp = robot_model.link_frames_mm(joints)[-1]
         wxyz, position = _pose(tcp)
@@ -435,6 +446,10 @@ class TwinScene:
             if self.camera is not None:
                 camera = camera_pose_mm(joints, self.cal["vision_model"])
                 self.camera.wxyz, self.camera.position = _pose(camera)
+            if first:   # 第一个实测姿态：此后实际臂一直显示（过期只加标注）
+                self.actual.visible = True
+                for handle in self._measured_handles():
+                    handle.visible = True
         if record_trail:
             self._record_trail(center / 1000.0)
 
@@ -527,6 +542,9 @@ class TwinScene:
         self.target_label.visible = True
 
     def set_layer(self, layer, visible):
+        if layer in self.layers:
+            self.layers[layer] = bool(visible)
+            visible = visible and self.current_deg is not None
         handles = {
             "board": self.board_handles,
             "camera": [self.camera] if self.camera is not None else [],

@@ -658,7 +658,8 @@ class WorkbenchApp:
     def _render_feedback_label(self, snap):
         age = snap.angles_age_s
         if snap.last_angles_deg is None:
-            text = ""
+            text = "尚无实测关节反馈 · 实际臂暂不显示" + (
+                "" if snap.connected else "（串口未连接）")
         elif not snap.connected:
             text = "⚠ 串口断开 · 显示最后有效姿态"
         elif age is not None and age > STALE_LABEL_S:
