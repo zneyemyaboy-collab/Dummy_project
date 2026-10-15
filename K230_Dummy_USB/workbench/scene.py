@@ -124,12 +124,11 @@ class TwinScene:
         self.appearance = appearance or default_appearance()
         self.table = None
         self.actual = None
+        self.ghost = None
         self.current_deg = None
+        self.ghost_deg = None
+        self.ghost_visible = False
         self.set_appearance(self.appearance)
-        # 幽灵臂只表示目标位姿，用轻量外壳即可。
-        self.ghost = ViserUrdf(server, robot_model.load_urdf(), root_node_name="/ghost",
-                               mesh_color_override=GHOST_RGBA)
-        self.ghost.show_visual = False
 
         self.tcp_frame = scene.add_frame("/tcp_actual", axes_length=0.035,
                                          axes_radius=0.0018, origin_radius=0.003)
@@ -164,6 +163,14 @@ class TwinScene:
         if self.current_deg is not None:
             self.actual.update_cfg(np.radians(self.current_deg))
         self.actual.show_visual = visible
+        # 目标臂与实际臂使用同一套外观，只是整体半透明蓝色。
+        if self.ghost is not None:
+            self.ghost.remove()
+        self.ghost = ViserUrdf(self.server, robot_model.load_urdf(appearance=key),
+                               root_node_name="/ghost", mesh_color_override=GHOST_RGBA)
+        if self.ghost_deg is not None:
+            self.ghost.update_cfg(np.radians(self.ghost_deg))
+        self.ghost.show_visual = self.ghost_visible
         if urdf.scene is not None:
             # 桌面网格放在当前外观的底座底面，与标定纸相互独立。
             table_z = float(urdf.scene.bounds[0][2])
@@ -251,11 +258,13 @@ class TwinScene:
             self.trail_handle.points = segments
 
     def update_ghost(self, joints_deg, visible=True):
-        self.ghost.show_visual = bool(visible)
-        self.ghost_gripper.visible = bool(visible)
+        self.ghost_visible = bool(visible)
+        self.ghost.show_visual = self.ghost_visible
+        self.ghost_gripper.visible = self.ghost_visible
         if joints_deg is None:
             return
         joints = np.asarray(joints_deg, float)
+        self.ghost_deg = joints
         self.ghost.update_cfg(np.radians(joints))
         tcp = robot_model.link_frames_mm(joints)[-1]
         center = tcp[:3, :3] @ self.cal["gripper_offset_mm"] + tcp[:3, 3]

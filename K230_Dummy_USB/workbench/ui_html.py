@@ -92,7 +92,7 @@ def _state(ok, good, bad, unknown="未知"):
     return (good, GREEN) if ok else (bad, RED)
 
 
-def status_card(snap):
+def status_card(snap, warnings=()):
     # 卡片内容只随“状态”变化：实时时不显示逐帧跳动的数据年龄，频率取整到 0.5 Hz。
     # 每次内容变化都要推送到浏览器，持续跳动的数字会拖慢新页面的 3D 加载。
     if snap.feedback_fresh:
@@ -116,7 +116,8 @@ def status_card(snap):
         _tile("视觉", snap.vision_state or "—",
               GREEN if snap.vision_state == "RUNNING" else GREY),
     ]
-    alert = '<div class="alert">%s</div>' % _esc(snap.last_error) if snap.last_error else ""
+    messages = list(warnings) + ([snap.last_error] if snap.last_error else [])
+    alert = "".join('<div class="alert">%s</div>' % _esc(text) for text in messages)
     return ('<div class="wb"><div class="card"><div class="title">系统状态</div>'
             '<div class="grid">%s</div>%s</div></div>' % ("".join(tiles), alert))
 

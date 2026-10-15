@@ -30,6 +30,8 @@ MODES = (("只读预览（不动臂）", "preview"), ("执行抓取", "execute")
          ("临时放行 + 放置", "override"))
 BIG_MOVE_CONFIRM_DEG = 30.0
 CONNECT_QUIET_S = 4.0
+SAG_MARGIN_DEG = 1.0   # 未使能下垂约 J2=-78.3°、J3=182.7°，均越过限位
+STALL_CHECK_S = 3.0
 TARGET_EPSILON_DEG = 0.3
 DISPLAY_TAU_S = 0.09
 HISTORY_SECONDS = 60.0
@@ -77,6 +79,8 @@ class WorkbenchApp:
         self._sent_display = None
         self._ghost_state = None
         self._plotted_until = None
+        self._move_check = None
+        self._stall_warning = None
 
         self._configure_theme()
         self.scene = TwinScene(self.server, appearance=appearance)
@@ -394,6 +398,39 @@ class WorkbenchApp:
         ok, message = self.link.move_joints(values)
         if not ok:
             self._notify(client, "MoveJ 未发送", message, ok)
+            return
+        with self._lock:
+            start = None if self.raw is None else list(self.raw)
+        # 固件对未使能的电机也会 ACK MoveJ：发送后观察实际是否开始运动。
+        self._move_check = (time.monotonic(), start, list(values), client)
+
+    def _check_motion(self):
+        """返回需要常驻显示的提示（未使能下垂、MoveJ 后未运动）。"""
+        warnings = []
+        with self._lock:
+            raw = None if self.raw is None else list(self.raw)
+        if raw is None:
+            return warnings
+        (j2_min, _), (_, j3_max) = JOINT_LIMITS_DEG[1], JOINT_LIMITS_DEG[2]
+        if raw[1] < j2_min - SAG_MARGIN_DEG or raw[2] > j3_max + SAG_MARGIN_DEG:
+            warnings.append("机械臂处于下垂姿态（J2/J3 越过限位），电机很可能未使能："
+                            "到“设备 → 电机 → 使能”（使能瞬间会自行回到 resting）")
+        check = self._move_check
+        if check is not None and time.monotonic() - check[0] >= STALL_CHECK_S:
+            sent_at, start, target, client = check
+            self._move_check = None
+            if start is not None:
+                moved = max(abs(a - b) for a, b in zip(raw, start))
+                remaining = max(abs(a - b) for a, b in zip(raw, target))
+                if moved < 0.3 and remaining > 2.0:
+                    self._stall_warning = ("MoveJ 已被固件接收，但 %.0f s 内关节没有运动："
+                                           "检查电机使能、急停和供电" % STALL_CHECK_S)
+                    self._notify(client, "机械臂没有运动", self._stall_warning, ok=False)
+                else:
+                    self._stall_warning = None
+        if self._stall_warning:
+            warnings.append(self._stall_warning)
+        return warnings
 
     def _on_load_pose(self, event):
         poses = dict(self.poses.all_poses())
@@ -487,9 +524,24 @@ class WorkbenchApp:
         if event.target.value == "重连 Dummy":
             self._send(event.client, "reconnect")
             return
-        self._confirm(event.client, "使能电机",
-                      "使能瞬间机械臂会从下垂位自行回到 resting。确认周围无障碍。",
-                      "使能", lambda: self._send(event.client, "robot enable"))
+        armed = self.link.snapshot().motion_armed
+        body = "使能瞬间机械臂会从下垂位自行回到 resting。确认周围无障碍。"
+        if armed is False:
+            body += "\n\n当前运动授权为锁定状态，将先解锁 300 秒再使能。"
+        self._confirm(event.client, "使能电机", body, "使能",
+                      lambda: self._enable_motors(event.client, armed is False))
+
+    def _enable_motors(self, client, unlock_first):
+        def worker():
+            if unlock_first:
+                ok, message = self.link.submit_and_wait("motion unlock 300")
+                if not ok:
+                    self._notify(client, "解锁失败，未使能", message, ok=False)
+                    return
+            ok, message = self.link.submit_and_wait("robot enable", timeout_s=10.0)
+            if not ok:
+                self._notify(client, "使能失败", message, ok=False)
+        threading.Thread(target=worker, daemon=True).start()
 
     def _on_channel(self, event):
         if event.target.value == "重开串口":
@@ -597,7 +649,7 @@ class WorkbenchApp:
 
     def _refresh_status(self):
         snap = self.link.snapshot()
-        self._set_content(self.status_html, ui_html.status_card(snap))
+        self._set_content(self.status_html, ui_html.status_card(snap, self._check_motion()))
         with self._lock:
             actual, target = self.raw, self.target
         if actual is not None:

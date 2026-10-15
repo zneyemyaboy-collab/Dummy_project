@@ -260,6 +260,18 @@ class AppSmokeTests(unittest.TestCase):
             self.assertTrue(wait_for(lambda: app.raw is not None))
             self.assertEqual(tuple(app.target), RESTING)
             self.assertTrue(wait_for(lambda: "已连接" in app.status_html.content))
+            self.assertEqual(app._check_motion(), [])
+            # 2026-10-15 实机：Dummy 断电重启后电机未使能，臂停在下垂位，
+            # MoveJ 被 ACK 却不动。下垂姿态与“发送后未运动”都要提示。
+            with app._lock:
+                app.raw = [-2.67, -78.25, 181.74, 0.89, -1.97, 0.40]
+            self.assertTrue(any("未使能" in text for text in app._check_motion()))
+            with app._lock:
+                app.raw = list(RESTING)
+            app._move_check = (time.monotonic() - 10.0, list(RESTING),
+                               [-63.5, -75.0, 180.0, 0.0, 0.0, 0.0], None)
+            app._notify = lambda *args, **kwargs: None
+            self.assertTrue(any("没有运动" in text for text in app._check_motion()))
             self.assertTrue(wait_for(lambda: "J1" in app.joint_html.content))
         finally:
             app.stop()
