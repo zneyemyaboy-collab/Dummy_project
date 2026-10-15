@@ -235,6 +235,57 @@ def build_urdf_xml(mesh_dir: Path | None = MESH_DIR, visuals=None):
 
 SHELL_APPEARANCE = "shell"
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
+FLANGE_RADIUS_M = 0.013
+
+
+def mesh_set(appearance=SHELL_APPEARANCE, lod="high"):
+    """渲染用网格集合：[{link, mesh(trimesh，连杆坐标系，米), rgba, metallic, roughness}]。
+
+    ``lod="high"`` 为实际臂（按颜色/材质分组），``lod="ghost"`` 为幽灵臂（每根连杆一个
+    低面数网格）。与 ``build_urdf_xml`` 使用同一组连杆坐标系，运动学由
+    ``link_frames_mm`` 统一给出。
+    """
+    import json
+
+    import trimesh
+
+    entries = []
+    manifest_path = ASSETS_DIR / appearance / "manifest.json"
+    if appearance != SHELL_APPEARANCE and manifest_path.is_file():
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        key = "ghost_visuals" if lod == "ghost" and manifest.get("ghost_visuals") else "visuals"
+        for item in manifest[key]:
+            mesh = trimesh.load(manifest_path.parent / item["file"], process=False)
+            entries.append({"link": int(item["link"]), "mesh": mesh,
+                            "rgba": tuple(item.get("rgba", (0.8, 0.8, 0.8, 1.0))),
+                            "metallic": float(item.get("metallic", 0.1)),
+                            "roughness": float(item.get("roughness", 0.5))})
+    elif all((MESH_DIR / name).is_file() for name in MESH_FILES):
+        for link, visuals in shell_visuals(MESH_DIR).items():
+            origin, geometry, rgba = visuals[0]
+            mesh = trimesh.load(MESH_DIR / MESH_FILES[link], process=False)
+            transform = origin.copy()
+            transform[:3, 3] = transform[:3, 3] / 1000.0
+            mesh.apply_scale(0.001)
+            mesh.apply_transform(transform)
+            entries.append({"link": link, "mesh": mesh, "rgba": tuple(rgba),
+                            "metallic": 0.1, "roughness": 0.5})
+    if entries and not any(item["link"] == 6 for item in entries):
+        # 没有独立法兰网格时补一个法兰盘（TCP 前 1.5 mm），便于看出 J6 转动。
+        disc = trimesh.creation.cylinder(radius=FLANGE_RADIUS_M, height=0.003, sections=48)
+        disc.apply_translation((0.0, 0.0, (LINK_VECTORS_MM[5][2] - 1.5) / 1000.0))
+        entries.append({"link": 6, "mesh": disc, "rgba": (0.55, 0.57, 0.6, 1.0),
+                        "metallic": 0.85, "roughness": 0.3})
+    return entries
+
+
+def base_frames_m(joints_deg):
+    """[T_base_base, T_base_link1, ..., T_base_link6]（米），供渲染层逐连杆摆放。"""
+
+    frames = [np.eye(4)] + [frame.copy() for frame in link_frames_mm(joints_deg)[:6]]
+    for frame in frames:
+        frame[:3, 3] = frame[:3, 3] / 1000.0
+    return frames
 
 
 def appearance_options():

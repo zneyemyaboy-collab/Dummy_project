@@ -21,13 +21,17 @@ cd K230_Dummy_USB
 
 | 区域 | 内容 |
 |---|---|
-| 中间 3D | 实际臂（只由实体遥测驱动）、蓝色半透明目标臂、标定纸、K230 相机视锥、夹爪中心与 20 s 轨迹、4 个观察位 |
+| 中间 3D | 实际臂（只由实测遥测驱动）、幽灵臂（规划/目标，见下）、规划路径、目标方块、标定纸、K230 相机视锥、夹爪中心与 20 s 轨迹、4 个观察位 |
 | 左 · 运动 | 六轴目标滑块、点动、速度、预设姿态（resting / 观察位 / 自存）、固件 Resting/Homing |
 | 左 · 抓取 | 颜色 + 模式（只读预览 / 执行 / 临时放行+放置），阶段进度，取消，执行条件检查 |
 | 左 · 设备 | 夹爪、K230 视觉、Dummy 状态与使能、命令通道复位 |
 | 左 · 命令 | 与 `dummy_cli` 相同的命令与检查（原始 `py` 禁用，运动/维护级命令需确认） |
-| 右 · 状态 | 失能/解锁按钮、系统状态卡片、带限位行程条的关节表（橙=实际、蓝=目标、接近限位变黄）、末端位姿、视角预设、外观与图层开关 |
+| 右 · 状态 | 机型抬头、失能/解锁按钮、系统状态卡片、带限位行程条的关节表（橙=实测、蓝=目标、接近限位变黄）、末端位姿、图例、视角预设、外观与图层开关 |
 | 右 · 曲线 / 日志 | 近 60 s 关节角曲线；与 CLI 相同的事件日志 |
+
+字体：拉丁字母、数字、坐标、角度统一 Times New Roman（等宽数字 `tabular-nums`），中文回退到
+微软雅黑 UI。viser 在组件里写死了 `-apple-system`，只改 CSS 变量无效，所以 `ui_html.FONT_STACK`
+用元素级 `!important` 覆盖（SVG 图标除外）。
 
 ## 安全语义
 
@@ -52,10 +56,25 @@ cd K230_Dummy_USB
 | 稚晖君原版（Dummy v164） | `稚晖君版本/Dummy-Robot-main/4.Model/Dummy v164.step` | 外壳 + Nema17/CRK543/PK513 电机 + MXL 带轮 + CSF 谐波减速器 + 主控板 + 底板 |
 | 简化外壳 | dummy-auk ROS2 描述包 7 个 STL | 只有外壳件（没有电机/减速器），也用作蓝色目标臂 |
 
-完整外观由 `python -m workbench.cad_build` 从 STEP 生成（首次启动自动执行，约 30 s，结果缓存在
-`workbench/assets/`，不进 git）：按 STEP 自带的子装配体（Base / Joint1 / Joint2&3 / …）把零件分到
-连杆，丢弃螺钉等紧固件，先焊接再减面到约 14 万面，按 30° 折角平滑着色。验收：每个谐波减速器中心离
-固件关节轴 ≤ 2 mm（Dummy-B 最大 1.09 mm，v164 为 0.00 mm），见 `assets/*/manifest.json`。
+完整外观由 `python -m workbench.cad_build` 从 STEP 生成（首次启动自动执行，约 1 分钟，结果缓存在
+`workbench/assets/`，不进 git，`SCHEMA_VERSION` 变化时自动重建）：
+
+1. cascadio（OpenCASCADE）按 0.05 mm / 0.2 rad 细分 STEP，按 STEP 自带的子装配体（Base / Joint1 /
+   Joint2&3 / …）把零件分到连杆，丢弃螺钉等紧固件；
+2. 每个连杆先 0.3 mm 体素聚类焊接（消除齿面/开放边导致的减面卡死与斑点），再按原始面数比例分配
+   预算并用 fast-simplification 减面：实际臂共约 26 万面（Dummy-B 143 万→26.1 万，v164 68 万→21.5 万），
+   幽灵臂另出一套 0.6 mm / 6 万面的低细节网格（同一 CAD，不再用简化外壳）；
+3. 30° 折角平滑着色，导出带顶点法线的网格；
+4. 按零件类别分 PBR 材质（金属 0.85/0.30、电机 0.55/0.42、PCB、塑料 0/0.52、深色塑料 0/0.62，
+   括号为 metallic/roughness），颜色按 glTF 规范从 sRGB 转线性（`scene.srgb_to_linear`）；
+5. 场景使用 studio 环境贴图 + 带阴影的默认灯光，桌面网格放在底座底面。
+
+验收：每个谐波减速器中心离固件关节轴 ≤ 2 mm（Dummy-B 最大 1.09 mm，v164 为 0.00 mm），
+见 `assets/*/manifest.json` 的 `reducer_axis_check`。
+
+**资源缺口（如实说明）**：两套 STEP 都没有实际在用的夹爪 CAD，夹爪是按实测尺寸画的示意件
+（法兰到夹爪中心 125 mm、指尖再 +15 mm，开口由舵机脉宽按 `GAP_POINTS` 插值）；外形不是真实零件，
+只用来表达张合状态和 TCP 位置。拿到夹爪 STEP 后放进 `cad_build.DESIGNS` 即可替换。
 
 简化外壳（ROS 描述包）的装配姿态对应固件运动学角 `(0, 0, 90, 0, 0, 0)`：该姿态下六个 CAD 关节轴与
 固件轴全部平行，线距 0 / 0 / 0 / 2.6 / 2.0 / 0.9 mm（`tests/test_workbench_model.py` 校验）。
@@ -78,6 +97,52 @@ cd K230_Dummy_USB
 * `cli.main.SerialConnection` 借出期间拒绝 `open()`；交还时若串口已被替换或读线程仍在，直接报错；
 * 回归测试 `test_task_started_long_after_connect_keeps_its_handle` 模拟“启动数分钟后才开始任务”。
 
+## 抓取时模型“短暂消失”（2026-10-15 根因与修复）
+
+**根因**：旧版 `_animate` 用 `Snapshot.angles_deg` 驱动实际臂，而它只在关节读数新鲜（≤ 4 s）时给出，
+否则为 `None`，旧代码遇到 `None` 就把实际臂整体隐藏。抓取任务独占串口期间遥测暂停，关节角只在
+任务自己调用 `_joints()` 的阶段边界才刷新；识别/规划/路径校验之间的间隔常超过 4 s，于是实际臂被隐藏，
+下一次读数到来又出现。离线复现：旧规则在任务间隔第 3.94 s 隐藏模型。
+
+**修复**（不靠延时或重建场景）：
+* 实际臂永远用 `last_angles_deg`（最后一个有效实测值）渲染，从不隐藏；
+* 读数过期 / 串口断开时只在模型上方加状态标注（“反馈过期 N s · 显示最后有效姿态”，任务中显示
+  “任务进行中 · 关节读数 N s 前”）；
+* `_publish_angles` 拒绝长度不为 6 或含 NaN/Inf 的样本并计数（`Snapshot.rejected_samples`），
+  `RobotRig.set_joints` 再校验一次；
+* 网格只在切换外观时创建一次，之后每帧只更新 7 个连杆坐标系的位姿（`server.atomic()` 内一次提交），
+  不重复加载资源。
+
+回归测试：`test_workbench_twin.py::test_model_stays_visible_through_task_gaps_and_disconnects`（6 s 任务间隔 +
+断线）和 NaN 拦截用例。
+
+## 幽灵臂（规划预演）
+
+四类状态互相独立，各有各的数据源：
+
+| 状态 | 数据源 | 显示 |
+|---|---|---|
+| 实测反馈 | `link._publish_angles`（遥测或任务里的 `_joints()`） | 不透明实际臂 |
+| 规划/目标 | `link.PlanState`（`publish_plan` / `update_plan` / `clear_plan`） | 幽灵臂、路径、目标方块 |
+| 控制执行 | `auto_grasp.GraspRunner.move`（原样执行全部安全检查） | 左侧阶段进度 |
+| 可视化 | `ghost.GhostController`（纯逻辑）+ `scene.TwinScene` | 每帧插值，不瞬移 |
+
+幽灵臂颜色：蓝色 = 手动目标（未发送）、青绿 = 规划预演 / 下一目标、红色 = 失败（保留 3 s）。
+标注写明状态（“规划预演”“规划预演·已校验”“下一目标”“预览结果（未执行）”“失败：原因”）。
+
+抓取流程中（`grasp_hooks.observe_grasp`，只在工作台任务线程里临时挂钩，CLI 不受影响）：
+
+1. `make_plan` 返回后发布整段规划：接近悬停位 → 下降到抓取位 → 抓取后抬升，附目标方块中心；
+   幽灵臂按顺序预演、每个路点停 0.6 s；
+2. `validate_collision_path` 通过 → “已校验”；抛异常 → 红色失败，原异常照常向上抛；
+3. 每次 `GraspRunner.move` 前：校验目标有限且在限位内 → 读实测起点 → 发布“下一目标” →
+   等 `PREVIEW_LEAD_S`=1.0 s（幽灵动画最长 0.8 s）→ 调用原函数发送 MoveJ。所以幽灵臂一定先到；
+   目标非法时不发布预演，直接交给原函数按原逻辑拒绝；
+4. 到位 → 实测与目标重合后幽灵臂自动隐藏；移动失败 / 取消 → 红色失败；任务结束 → 清除。
+
+幽灵数据从不写入实测姿态，实测姿态也不会被当成规划目标（`test_grasp_preview_leads_motion_and_never_touches_measured_pose`）。
+唯一的时序改变是每段 MoveJ 前多 1 s 预演等待。
+
 ## 尚未包含
 
 * K230 相机画面：USB 串口（115200）带宽不足以传视频，需要网络。2026-10-14 Codex 的只读诊断：
@@ -86,11 +151,13 @@ cd K230_Dummy_USB
   回环 `127.0.0.1:8088` 也报 `EHOSTUNREACH`。下一步应先查链路灯、路由器 DHCP 客户端表和
   与该板匹配的固件网络驱动，有 IP 后再做视频。（Codex 的 MJPEG 预览实现已按用户要求删除。）
 * 笛卡尔拖拽目标（需要完整 6D IK）；检测到的方块实时投影到纸面。
+* 真实夹爪 CAD（见上文资源缺口）。
 
 ## 测试
 
 ```powershell
-.venv-workbench\Scripts\python -m pytest -q tests/test_workbench_model.py tests/test_workbench_link.py
+.venv-workbench\Scripts\python -m pytest -q tests/test_workbench_model.py tests/test_workbench_link.py tests/test_workbench_twin.py
 ```
 
-链路测试使用 `simulator.py` 的离线 K230 模拟器，不访问硬件。
+链路与孪生测试使用 `simulator.py` 的离线 K230 模拟器，不访问硬件；它们验证的是逻辑与时序，
+不能替代实机抓取记录。

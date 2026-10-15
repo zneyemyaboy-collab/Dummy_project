@@ -32,7 +32,7 @@ from workbench import robot_model
 ROOT = Path(__file__).resolve().parents[1]
 PROJECT = ROOT.parent
 ASSETS = Path(__file__).resolve().parent / "assets"
-SCHEMA_VERSION = 2   # 2：先焊接后减面，按折角平滑着色并导出法线
+SCHEMA_VERSION = 4   # 4：细分 0.2 rad、顶点聚类后减面、PBR 材质分类、幽灵臂低精度网格
 SMOOTH_ANGLE_DEG = 30.0
 
 DESIGNS = {
@@ -73,7 +73,38 @@ CATEGORY_RULES = (
     ("electronics", re.compile(r"(PCB|JACK|button|SH03|SHXX|switch|LED)", re.IGNORECASE)),
 )
 MIN_PART_EXTENT_MM = 3.0
-FACE_BUDGET = 140_000
+FACE_BUDGET = 260_000         # 实际臂（高精度）
+GHOST_FACE_BUDGET = 60_000    # 幽灵臂（按连杆合并的单色半透明网格）
+# STEP 曲面细分：弦高 0.05 mm、角度 0.2 rad（约 11°）。原 0.5 rad 时圆柱面只有十几个面，
+# 电机、减速器的圆周明显有棱。细分后再按预算减面，曲面上的面数比平面多。
+TESSELLATION_LINEAR_MM = 0.05
+TESSELLATION_ANGULAR_RAD = 0.2
+CLUSTER_CELL_M = 0.0003        # 实际臂：0.3 mm 顶点聚类（显示尺度下不可见）
+GHOST_CLUSTER_CELL_M = 0.0006  # 幽灵臂：0.6 mm
+# PBR 材质（metallic, roughness）。颜色仍来自 STEP 或配色方案，这里只决定质感。
+MATERIALS = {
+    "metal": (0.85, 0.30),         # 谐波减速器、带轮、金属轴/板
+    "motor": (0.55, 0.42),         # 步进电机外壳（喷涂/阳极氧化）
+    "pcb": (0.05, 0.60),
+    "plastic": (0.00, 0.52),       # 3D 打印/注塑外壳
+    "plastic_dark": (0.00, 0.62),  # 黑色侧盖
+}
+
+
+def material_of(category, rgba):
+    if category in ("reducer", "pulley"):
+        return "metal"
+    if category == "motor":
+        return "motor"
+    if category == "electronics":
+        return "pcb"
+    red, green, blue = rgba[:3]
+    if max(red, green, blue) < 40:
+        return "plastic_dark"
+    # 结构件里的中性灰（STEP 中 90/122 灰）是铝件或金属轴，其余是打印外壳。
+    if abs(red - green) < 12 and abs(green - blue) < 12 and 70 <= red <= 170:
+        return "metal"
+    return "plastic"
 
 
 def repair_name(name):
@@ -128,9 +159,10 @@ def _step_to_scene(step_path):
         source = Path(folder) / "assembly.step"
         target = Path(folder) / "assembly.glb"
         shutil.copyfile(step_path, source)
-        code = cascadio.step_to_glb(str(source), str(target), tol_linear=0.1,
-                                    tol_angular=0.5, merge_primitives=True,
-                                    use_parallel=True)
+        code = cascadio.step_to_glb(str(source), str(target),
+                                    tol_linear=TESSELLATION_LINEAR_MM,
+                                    tol_angular=TESSELLATION_ANGULAR_RAD,
+                                    merge_primitives=True, use_parallel=True)
         if code != 0 or not target.is_file():
             raise RuntimeError("STEP 转换失败：%s" % step_path)
         return trimesh.load(str(target))
@@ -251,6 +283,53 @@ def _simplify(vertices, faces, target_faces):
     return np.asarray(points, float), np.asarray(triangles, np.int64)
 
 
+def _vertex_cluster(vertices, faces, cell):
+    """栅格顶点聚类：同一 ``cell`` 立方格内的顶点合并为其均值，删去退化/重复三角形。
+
+    减速器和带轮的齿形、端盖细节在 STEP 细分后有上千条未焊合的开放边，二次误差
+    减面（fast-simplification / pyfqmr）在这些地方会停在预算的 2～5 倍。先按亚毫米
+    栅格聚类消除这些微小特征，再减面就能准确达到预算。
+    """
+    keys = np.floor(vertices / cell).astype(np.int64)
+    unique, inverse = np.unique(keys, axis=0, return_inverse=True)
+    inverse = inverse.ravel()
+    counts = np.bincount(inverse, minlength=len(unique)).astype(float)
+    centers = np.stack([np.bincount(inverse, weights=vertices[:, axis], minlength=len(unique))
+                        for axis in range(3)], axis=1) / counts[:, None]
+    mapped = inverse[faces]
+    keep = ((mapped[:, 0] != mapped[:, 1]) & (mapped[:, 1] != mapped[:, 2]) &
+            (mapped[:, 0] != mapped[:, 2]))
+    mapped = mapped[keep]
+    _, first = np.unique(np.sort(mapped, axis=1), axis=0, return_index=True)
+    return centers, mapped[np.sort(first)]
+
+
+def _link_mesh(members, link, frames, budget, total_faces, cell_m=CLUSTER_CELL_M):
+    """把同一连杆的若干零件合并到连杆坐标系（米），按预算减面并按折角平滑着色。"""
+    import trimesh
+
+    inverse = np.eye(4) if link == 0 else np.linalg.inv(frames[link - 1])
+    vertex_blocks, face_blocks, offset = [], [], 0
+    for part in members:
+        local = trimesh.transform_points(part["vertices"], inverse)
+        vertex_blocks.append(local)
+        face_blocks.append(part["faces"] + offset)
+        offset += len(local)
+    vertices, faces = _vertex_cluster(np.vstack(vertex_blocks) / 1000.0,
+                                      np.vstack(face_blocks), cell_m)
+    merged = trimesh.Trimesh(vertices, faces, process=True)
+    merged.update_faces(merged.nondegenerate_faces())
+    # 按各组原始面数分配预算（聚类已削掉一部分面，用聚类后的面数会整体低估）。
+    raw_faces = sum(len(part["faces"]) for part in members)
+    share = max(200, int(budget * raw_faces / float(total_faces)))
+    vertices, faces = _simplify(merged.vertices, merged.faces, share)
+    mesh = trimesh.Trimesh(vertices, faces, process=True)
+    mesh.update_faces(mesh.nondegenerate_faces())
+    # 按折角拆开锐边处的顶点：平面保持平整、圆柱面保持光滑，避免法线被平均
+    # 后出现的暗色杂纹；导出时带上法线，加载时这些顶点就不会再被合并。
+    return trimesh.graph.smooth_shade(mesh, angle=np.radians(SMOOTH_ANGLE_DEG))
+
+
 def reducer_axis_errors(parts, design):
     """各减速器零件中心到最近固件关节轴的线距（mm），用于验收配准。"""
     frames = robot_model.link_frames_mm(design["assembly_joints_deg"])
@@ -295,38 +374,33 @@ def build(key, *, force=False, budget=FACE_BUDGET):
 
     buckets = collections.defaultdict(list)
     for part in parts:
-        color = PALETTES[palette](part)
-        buckets[(part["link"], _quantize(color))].append(part)
+        color = _quantize(PALETTES[palette](part))
+        buckets[(part["link"], color, material_of(part["category"], color))].append(part)
     total_faces = sum(len(part["faces"]) for part in parts)
     if out_dir.exists():
         shutil.rmtree(out_dir)
     out_dir.mkdir(parents=True)
     visuals = []
-    for index, ((link, rgba), members) in enumerate(sorted(buckets.items())):
-        inverse = np.eye(4) if link == 0 else np.linalg.inv(frames[link - 1])
-        vertex_blocks, face_blocks, offset = [], [], 0
-        for part in members:
-            local = trimesh.transform_points(part["vertices"], inverse)
-            vertex_blocks.append(local)
-            face_blocks.append(part["faces"] + offset)
-            offset += len(local)
-        # STEP 曲面片之间不共享顶点：先焊接再减面，否则减面会在面片边界撕出裂缝。
-        merged = trimesh.Trimesh(np.vstack(vertex_blocks) / 1000.0, np.vstack(face_blocks),
-                                 process=True)
-        merged.update_faces(merged.nondegenerate_faces())
-        share = max(200, int(budget * len(merged.faces) / float(total_faces)))
-        vertices, faces = _simplify(merged.vertices, merged.faces, share)
-        mesh = trimesh.Trimesh(vertices, faces, process=True)
-        # 按折角拆开锐边处的顶点：平面保持平整、圆柱面保持光滑，避免法线被平均
-        # 后出现的暗色杂纹；导出时带上法线，加载时这些顶点就不会再被合并。
-        mesh = trimesh.graph.smooth_shade(mesh, angle=np.radians(SMOOTH_ANGLE_DEG))
+    for index, ((link, rgba, material), members) in enumerate(sorted(buckets.items())):
+        mesh = _link_mesh(members, link, frames, budget, total_faces)
         filename = "link%d_%02d.ply" % (link, index)
         mesh.export(out_dir / filename, vertex_normal=True)
+        metallic, roughness = MATERIALS[material]
         categories = collections.Counter(part["category"] for part in members)
         visuals.append({"link": link, "file": filename,
                         "rgba": [round(c / 255.0, 4) for c in rgba],
+                        "material": material, "metallic": metallic, "roughness": roughness,
                         "faces": int(len(mesh.faces)), "parts": len(members),
                         "categories": dict(categories)})
+    # 幽灵臂：每根连杆一个单色网格，低面数，半透明显示时不需要分色。
+    ghost_visuals = []
+    for link in sorted({part["link"] for part in parts}):
+        members = [part for part in parts if part["link"] == link]
+        mesh = _link_mesh(members, link, frames, GHOST_FACE_BUDGET, total_faces,
+                          cell_m=GHOST_CLUSTER_CELL_M)
+        filename = "ghost_link%d.ply" % link
+        mesh.export(out_dir / filename, vertex_normal=True)
+        ghost_visuals.append({"link": link, "file": filename, "faces": int(len(mesh.faces))})
     manifest = {
         "schema_version": SCHEMA_VERSION,
         "design": key, "title": design["title"] + (" · 稚晖君配色" if palette == "zhihui" else ""),
@@ -338,8 +412,13 @@ def build(key, *, force=False, budget=FACE_BUDGET):
         "parts_kept": len(parts), "parts_dropped": dict(dropped),
         "faces_before": int(total_faces),
         "faces_after": int(sum(v["faces"] for v in visuals)),
+        "tessellation": {"linear_mm": TESSELLATION_LINEAR_MM,
+                         "angular_rad": TESSELLATION_ANGULAR_RAD,
+                         "smooth_angle_deg": SMOOTH_ANGLE_DEG},
         "reducer_axis_check": reducer_rows,
         "visuals": visuals,
+        "ghost_visuals": ghost_visuals,
+        "ghost_faces": int(sum(v["faces"] for v in ghost_visuals)),
     }
     manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1),
                              encoding="utf-8")

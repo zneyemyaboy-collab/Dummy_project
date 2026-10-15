@@ -1,0 +1,128 @@
+"""在工作台中运行 ``auto_grasp`` 时的观测挂钩：阶段、实测关节、规划预演、夹爪。
+
+不改动 ``tools/grasp/auto_grasp.py`` 本身（CLI 照旧使用原版）；只在工作台的任务线程
+里临时替换几个模块/类属性，退出时一律恢复。挂钩只**读取并转发**信息，唯一改变
+时序的是 ``PREVIEW_LEAD_S``：每段 MoveJ 发送前先发布目标、等待这段时间，让幽灵臂
+在实体机械臂起步之前完成该段目标姿态的预演。所有安全检查仍在原函数里执行。
+
+虚实分离：
+* ``_joints`` 挂钩 → ``link._publish_angles(..., "task")``：只发布**实测**关节角。
+* 规划、MoveJ 目标 → ``link.publish_plan(...)``：只进入规划状态，绝不写进实测姿态。
+"""
+
+from __future__ import annotations
+
+import contextlib
+import re
+import time
+
+import numpy as np
+
+
+PREVIEW_LEAD_S = 1.0     # 幽灵臂动画最长 0.8 s（见 ghost.MAX_SEGMENT_S），留 0.2 s 余量
+REQUIRED_ATTRIBUTES = ("TaskLogger", "_joints", "make_plan", "validate_collision_path",
+                       "GraspRunner", "JOINT_MIN", "JOINT_MAX")
+_PULSE_RE = re.compile(r"set_pulse_us\((\d+)\)")
+
+
+def missing_hook_points(auto_grasp):
+    """auto_grasp 若改名/重构导致挂钩点缺失，工作台应在任务开始前拒绝运行。"""
+    missing = [name for name in REQUIRED_ATTRIBUTES if not hasattr(auto_grasp, name)]
+    runner = getattr(auto_grasp, "GraspRunner", None)
+    for name in ("move", "value"):
+        if runner is not None and not hasattr(runner, name):
+            missing.append("GraspRunner.%s" % name)
+    return missing
+
+
+@contextlib.contextmanager
+def _patched(owner, name, value):
+    original = getattr(owner, name)
+    setattr(owner, name, value)
+    try:
+        yield original
+    finally:
+        setattr(owner, name, original)
+
+
+@contextlib.contextmanager
+def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
+    """安装全部挂钩；``with`` 结束（正常或异常）时全部恢复。"""
+
+    class StageLogger(auto_grasp.TaskLogger):
+        def stage(self, key):
+            super().stage(key)
+            on_stage(key)
+
+        def debug_exception(self, error):
+            # auto_grasp 在进入收尾阶段之前调用它：此刻的阶段才是失败位置。
+            link._on_failure()
+            super().debug_exception(error)
+
+    original_joints = auto_grasp._joints
+    original_make_plan = auto_grasp.make_plan
+    original_validate = auto_grasp.validate_collision_path
+    original_move = auto_grasp.GraspRunner.move
+    original_value = auto_grasp.GraspRunner.value
+
+    def observed_joints(serial_port):
+        values = original_joints(serial_port)
+        link._publish_angles(tuple(float(v) for v in values), "task")
+        return values
+
+    def observed_make_plan(target, current):
+        targets, plan = original_make_plan(target, current)
+        try:
+            sequence = (("接近悬停位", plan["pregrasp"]["joints_deg"]),
+                        ("下降到抓取位", plan["descent"][-1]["joints_deg"]),
+                        ("抓取后抬升", plan["lift"]["joints_deg"]))
+            center = targets.get("physical_base_mm", {}).get("cube_center")
+            link.publish_plan("preview", "抓取规划（IK 已解，路径待校验）", start=current,
+                              sequence=sequence, target_center_mm=center, target_color=color)
+        except Exception as error:  # 预演失败不影响抓取本身
+            link.logs.add("[SYSTEM] ⚠ 规划预演数据无法解析：%s" % error, "warning")
+        return targets, plan
+
+    def observed_validate(plan, targets, current, profile):
+        try:
+            result = original_validate(plan, targets, current, profile)
+        except BaseException as error:
+            link.update_plan("failed", message="路径校验未通过：%s" % error)
+            raise
+        link.update_plan("verified", label="抓取规划（路径已校验）")
+        return result
+
+    def observed_move(runner, goal, speed, label, **kwargs):
+        target = np.asarray(goal, float)
+        valid = (target.shape == (6,) and np.isfinite(target).all() and
+                 not np.any(target < auto_grasp.JOINT_MIN) and
+                 not np.any(target > auto_grasp.JOINT_MAX))
+        if valid:
+            start = auto_grasp._joints(runner.port)   # 已挂钩：同时刷新实测姿态
+            link.publish_plan("executing", label, start=start,
+                              sequence=((label, target),))
+            time.sleep(lead_s)   # 幽灵臂先完成该段预演，实体机械臂随后起步
+        try:
+            result = original_move(runner, goal, speed, label, **kwargs)
+        except BaseException as error:
+            link.update_plan("failed", label=label, message=str(error))
+            raise
+        link.update_plan("arrived", label=label)
+        return result
+
+    def observed_value(runner, expression, timeout=20):
+        result = original_value(runner, expression, timeout)
+        if _PULSE_RE.search(str(expression)) and isinstance(result, dict):
+            pulse = result.get("last_cli_pulse_us")
+            if isinstance(pulse, int):
+                link.set_gripper_pulse(pulse)
+        return result
+
+    with contextlib.ExitStack() as stack:
+        stack.enter_context(_patched(auto_grasp, "TaskLogger", StageLogger))
+        stack.enter_context(_patched(auto_grasp, "_joints", observed_joints))
+        stack.enter_context(_patched(auto_grasp, "make_plan", observed_make_plan))
+        stack.enter_context(_patched(auto_grasp, "validate_collision_path", observed_validate))
+        stack.enter_context(_patched(auto_grasp.GraspRunner, "move", observed_move))
+        stack.enter_context(_patched(auto_grasp.GraspRunner, "value", observed_value))
+        yield

@@ -19,9 +19,10 @@ import viser
 
 from canmv.dummy_interface import JOINT_LIMITS_DEG
 from workbench import robot_model, ui_html
+from workbench.ghost import GhostController
 from workbench.link import FRESH_S, RobotLink, command_risk
 from workbench.poses import PoseLibrary
-from workbench.scene import TwinScene
+from workbench.scene import TwinScene, gripper_gap_mm
 
 
 COLORS = (("蓝色 BLUE", "BLUE"), ("绿色 GREEN", "GREEN"), ("红色 RED", "RED"),
@@ -32,6 +33,7 @@ BIG_MOVE_CONFIRM_DEG = 30.0
 CONNECT_QUIET_S = 4.0
 SAG_MARGIN_DEG = 1.0   # 未使能下垂约 J2=-78.3°、J3=182.7°，均越过限位
 STALL_CHECK_S = 3.0
+STALE_LABEL_S = 4.0
 TARGET_EPSILON_DEG = 0.3
 DISPLAY_TAU_S = 0.09
 HISTORY_SECONDS = 60.0
@@ -75,9 +77,13 @@ class WorkbenchApp:
         self._last_result_seq = 0
         self._history = deque()
         self._task_seen = None
-        self._actual_visible = None
         self._sent_display = None
-        self._ghost_state = None
+        self.ghost = GhostController()
+        self._plan_seq_drawn = None
+        self._ghost_key = None
+        self._ghost_extras = None
+        self._feedback_text = None
+        self._gripper_pulse = "unset"
         self._plotted_until = None
         self._move_check = None
         self._stall_warning = None
@@ -224,7 +230,9 @@ class WorkbenchApp:
         gui = self.server.gui
         panel = gui.add_panel()
         with panel.add_tab("状态", viser.Icon.HEARTBEAT):
-            stop = gui.add_button("失能 / 急停", icon=viser.Icon.ALERT_OCTAGON, color="red",
+            gui.add_html(ui_html.header_card(self.link.cli.port, self.link.simulated))
+            stop = gui.add_button("失能 / 急停  E-STOP", icon=viser.Icon.ALERT_OCTAGON,
+                                  color="red",
                                   hint="命令通道空闲时立即发送整机失能；通道忙时请用实体急停")
             stop.on_click(self._on_stop)
             safety = gui.add_button_group("运动授权", ("解锁 300 s", "锁定"))
@@ -234,6 +242,7 @@ class WorkbenchApp:
             self.tcp_html = gui.add_html("")
             views = gui.add_button_group("视角", tuple(CAMERA_VIEWS))
             views.on_click(self._on_view)
+            gui.add_html(ui_html.legend_card())
             with gui.add_folder("显示", expand_by_default=False):
                 options = robot_model.appearance_options()
                 self._appearance_keys = {title: key for key, title in options.items()}
@@ -264,7 +273,7 @@ class WorkbenchApp:
         with panel.add_tab("日志", viser.Icon.LIST):
             self.log_html = gui.add_html("")
         panel.dock_right()
-        panel.set_width(360)
+        panel.set_width(390)
 
     # ================================================================== 工具
     def _notify(self, client, title, body, ok=True):
@@ -312,10 +321,7 @@ class WorkbenchApp:
             target, actual = self.target, self.raw
         differs = (target is not None and actual is not None and
                    max(abs(a - b) for a, b in zip(target, actual)) > TARGET_EPSILON_DEG)
-        ghost_state = (None if target is None else tuple(round(v, 3) for v in target), differs)
-        if ghost_state != self._ghost_state:
-            self._ghost_state = ghost_state
-            self.scene.update_ghost(target, visible=differs)
+        self.ghost.set_manual(target)   # 幽灵臂的绘制由 _render_ghost 每帧统一处理
         if target is None or actual is None:
             self._set_content(self.delta_md, "等待实体关节反馈…")
             return
@@ -622,25 +628,71 @@ class WorkbenchApp:
             time.sleep(1.0 / 30.0)
 
     def _animate(self, dt):
+        """实际臂：永远显示最后一次有效实测姿态（平滑过渡），过期只加标注。
+
+        2026-10-15 修复：此前在反馈超过 4 s 时隐藏实际臂；抓取任务独占串口期间只在
+        MoveJ 过程中读关节角，视觉锁定/规划等阶段常超过 4 s 不读，模型因此“短暂消失”。
+        """
+        snap = self.link.snapshot()
         with self._lock:
             raw = None if self.raw is None else np.asarray(self.raw, float)
-        fresh = self.link.snapshot().angles_deg is not None
-        if fresh != self._actual_visible:
-            self._actual_visible = fresh
-            self.scene.set_actual_visible(fresh)
-        if raw is None:
-            return
-        if self.display is None:
-            self.display = raw.copy()
+        self._render_feedback_label(snap)
+        if snap.gripper_pulse_us != self._gripper_pulse:
+            self._gripper_pulse = snap.gripper_pulse_us
+            self.scene.set_gripper_gap(gripper_gap_mm(snap.gripper_pulse_us))
+        if raw is not None:
+            if self.display is None:
+                self.display = raw.copy()
+            else:
+                alpha = 1.0 - math.exp(-dt / DISPLAY_TAU_S)
+                self.display = self.display + (raw - self.display) * alpha
+            if np.max(np.abs(self.display - raw)) < 0.01:
+                self.display = raw.copy()
+            # 只在显示角真的变化时推送，静止时不向浏览器发消息。
+            if (self._sent_display is None or
+                    np.max(np.abs(self.display - self._sent_display)) > 0.005):
+                self._sent_display = self.display.copy()
+                self.scene.update_actual(self.display)
+        self._render_ghost(raw)
+
+    def _render_feedback_label(self, snap):
+        age = snap.angles_age_s
+        if snap.last_angles_deg is None:
+            text = ""
+        elif not snap.connected:
+            text = "⚠ 串口断开 · 显示最后有效姿态"
+        elif age is not None and age > STALE_LABEL_S:
+            if snap.task is not None and snap.task.running:
+                text = "任务进行中 · 关节读数 %d s 前（任务按阶段读取）" % age
+            else:
+                text = "⚠ 反馈过期 %d s · 显示最后有效姿态" % age
         else:
-            alpha = 1.0 - math.exp(-dt / DISPLAY_TAU_S)
-            self.display = self.display + (raw - self.display) * alpha
-        if np.max(np.abs(self.display - raw)) < 0.01:
-            self.display = raw.copy()
-        # 只在显示角真的变化时推送，静止时不向浏览器发消息。
-        if self._sent_display is None or np.max(np.abs(self.display - self._sent_display)) > 0.005:
-            self._sent_display = self.display.copy()
-            self.scene.update_actual(self.display)
+            text = ""
+        if text != self._feedback_text:
+            self._feedback_text = text
+            self.scene.set_feedback_state(text)
+
+    def _render_ghost(self, actual):
+        now = time.monotonic()
+        plan = self.link.plan_state()
+        if plan.seq != self._plan_seq_drawn:
+            self._plan_seq_drawn = plan.seq
+            self.ghost.apply_plan(plan, actual, now)
+        view = self.ghost.step(now, None if actual is None else list(actual))
+        key = (None if view.joints is None else tuple(round(v, 2) for v in view.joints),
+               view.visible, view.style, view.label)
+        if key != self._ghost_key:
+            self._ghost_key = key
+            self.scene.update_ghost(view.joints, visible=view.visible, style=view.style,
+                                    label=view.label if view.style != "manual" else None)
+        extras = (view.path, view.target_center_mm, view.target_color, view.style)
+        if extras != self._ghost_extras:
+            self._ghost_extras = extras
+            if view.path:
+                self.scene.show_plan_path(view.path, style=view.style)
+            else:
+                self.scene.hide_plan_path()
+            self.scene.show_target(view.target_center_mm, view.target_color)
 
     @staticmethod
     def _set_content(handle, content):
@@ -680,7 +732,8 @@ class WorkbenchApp:
             return
         self.scene.set_appearance(key)
         self._sent_display = None   # 下一帧重新推送当前关节角
-        self._actual_visible = None
+        self._ghost_key = None
+        self._gripper_pulse = "unset"
 
     def _refresh_results(self):
         for result in self.link.results_since(self._last_result_seq):

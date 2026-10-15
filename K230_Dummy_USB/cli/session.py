@@ -115,6 +115,11 @@ class RequestTracker:
             return any(state.phase in ACTIVE_PHASES
                        for state in self._requests.values())
 
+    def active_labels(self) -> List[str]:
+        with self._lock:
+            return [state.label for state in self._requests.values()
+                    if state.phase in ACTIVE_PHASES]
+
     def handle(self, frame: RpcFrame) -> List[SessionUpdate]:
         if frame.phase == "HELLO":
             self.rpc_available = True

@@ -14,9 +14,9 @@
 from __future__ import annotations
 
 import ast
-import contextlib
 import ctypes
 import math
+import re
 import threading
 import time
 from collections import deque
@@ -129,6 +129,25 @@ class TaskState:
 
 
 @dataclass(frozen=True)
+class PlanState:
+    """抓取任务的规划/预演状态。与实测关节角完全分开：只描述“将要去哪里”。
+
+    status：preview（IK 已解，整段预演）/ verified（路径校验通过）/
+    executing（本段 MoveJ 即将发送）/ arrived（本段已到位）/ failed / done（任务正常
+    结束，保留只读预演结果）/ cleared（无规划）。
+    """
+    seq: int
+    status: str
+    label: str
+    start: Optional[tuple]            # 发布规划时的实测关节角（路径起点）
+    sequence: tuple                   # ((标签, 关节角), ...)
+    target_center_mm: Optional[tuple]
+    target_color: Optional[str]
+    message: str
+    time: float
+
+
+@dataclass(frozen=True)
 class Snapshot:
     port: str
     connected: bool
@@ -146,6 +165,11 @@ class Snapshot:
     task: Optional[TaskState]
     last_error: str
     telemetry_hz: Optional[float]
+    # 渲染层用：最后一次有效实测姿态（不论新旧）与夹爪脉宽。显示层永远用它摆放
+    # 实际臂，过期只做标注，不隐藏模型。
+    last_angles_deg: Optional[tuple] = None
+    gripper_pulse_us: Optional[int] = None
+    rejected_samples: int = 0
 
 
 class LogBuffer:
@@ -193,16 +217,6 @@ class LogBuffer:
             return [entry for entry in self._entries if entry.seq > after]
 
 
-@contextlib.contextmanager
-def _patched(owner, name, value):
-    original = getattr(owner, name)
-    setattr(owner, name, value)
-    try:
-        yield original
-    finally:
-        setattr(owner, name, original)
-
-
 class RobotLink:
     def __init__(self, port: str = "COM11", baud: int = 115200, *,
                  serial_factory=None, autostart: bool = True,
@@ -238,6 +252,9 @@ class RobotLink:
         # 重连/轮询也在同一把锁内检查它，避免在交接窗口里重开串口。
         self._exclusive = False
         self._angle_listeners = []
+        self._rejected_samples = 0
+        self._gripper_pulse = None
+        self._plan = PlanState(0, "cleared", "", None, (), None, None, "", 0.0)
         self.cli = DummyCli(port, baud, color=False, stream=self.logs,
                             persist_history=False, show_banner=False,
                             serial_factory=serial_factory,
@@ -347,6 +364,8 @@ class RobotLink:
                     gripper, vision = ast.literal_eval(frame.data.get("result", ""))
                     with self._lock:
                         self._gripper_state, self._vision_state = str(gripper), str(vision)
+                        match = re.search(r"pulse=(\d+)", self._gripper_state)
+                        self._gripper_pulse = int(match.group(1)) if match else None
                 except (ValueError, SyntaxError, TypeError):
                     pass
             return
@@ -390,6 +409,19 @@ class RobotLink:
 
     def _publish_angles(self, values, source):
         now = self.clock()
+        try:
+            values = tuple(float(value) for value in values)
+            if len(values) != 6 or not all(math.isfinite(value) for value in values):
+                raise ValueError(values)
+        except (TypeError, ValueError):
+            # 无效运动学数据在入口拦截：不更新姿态、不通知渲染层，只计数并记录。
+            with self._lock:
+                self._rejected_samples += 1
+                count = self._rejected_samples
+            if count <= 3 or count % 50 == 0:
+                self.logs.add("[SYSTEM] ⚠ 拒绝无效关节数据（来源 %s，累计 %d 次）：%r"
+                              % (source, count, values), "warning")
+            return
         with self._lock:
             if self._angles is None or max(
                     abs(a - b) for a, b in zip(self._angles, values)) > 0.05:
@@ -438,8 +470,12 @@ class RobotLink:
             busy_label = ""
             if self._task_running():
                 busy_label = self._task.title if self._task else "独占任务"
-            elif self.cli.session.has_active():
-                busy_label = "等待 K230 返回"
+            else:
+                # 只把用户命令算作“占用”；后台遥测每秒数次，计入会让状态来回跳。
+                user = [label for label in self.cli.session.active_labels()
+                        if label not in (TELEMETRY_LABEL, DEVICE_POLL_LABEL)]
+                if user:
+                    busy_label = "执行中：%s" % user[0][:24]
             return Snapshot(
                 port=self.cli.port,
                 connected=connected,
@@ -456,7 +492,10 @@ class RobotLink:
                 busy_label=busy_label,
                 task=self._task,
                 last_error=self._last_error,
-                telemetry_hz=rate)
+                telemetry_hz=rate,
+                last_angles_deg=self._angles,
+                gripper_pulse_us=self._gripper_pulse,
+                rejected_samples=self._rejected_samples)
 
     # ------------------------------------------------------------------ 命令
     def submit(self, source: str) -> tuple:
@@ -583,8 +622,12 @@ class RobotLink:
         try:
             from tools.grasp import auto_grasp
             from cli.task_logger import grasp_stages
+            from workbench import grasp_hooks
         except ImportError as error:
             return False, "抓取依赖未安装：%s" % error
+        missing = grasp_hooks.missing_hook_points(auto_grasp)
+        if missing:
+            return False, "auto_grasp 接口已变化，工作台挂钩缺失：%s" % "、".join(missing)
         try:
             if mode == "execute":
                 auto_grasp.require_execution_evidence()
@@ -599,35 +642,66 @@ class RobotLink:
         stages = tuple(grasp_stages(mode != "preview", place_joints_deg is not None))
 
         def operation(port, emit, on_stage):
-            link = self
-
-            class StageLogger(auto_grasp.TaskLogger):
-                def stage(self, key):
-                    super().stage(key)
-                    on_stage(key)
-
-                def debug_exception(self, error):
-                    # auto_grasp 在进入收尾阶段之前调用它：此刻的阶段才是失败位置。
-                    link._on_failure()
-                    super().debug_exception(error)
-
-            original_joints = auto_grasp._joints
-
-            def observed_joints(serial_port):
-                values = original_joints(serial_port)
-                link._publish_angles(tuple(float(v) for v in values), "task")
-                return values
-
-            with _patched(auto_grasp, "TaskLogger", StageLogger), \
-                    _patched(auto_grasp, "_joints", observed_joints):
-                record = auto_grasp.run(
-                    self.cli.port, color, execute=mode != "preview",
-                    operator_override=mode == "override",
-                    place_joints_deg=place_joints_deg, port=port, emit=emit,
-                    log_mode="NORMAL", log_color=False, log_stream=self.logs)
+            self.clear_plan()
+            try:
+                with grasp_hooks.observe_grasp(self, auto_grasp, color.upper(), on_stage):
+                    record = auto_grasp.run(
+                        self.cli.port, color, execute=mode != "preview",
+                        operator_override=mode == "override",
+                        place_joints_deg=place_joints_deg, port=port, emit=emit,
+                        log_mode="NORMAL", log_color=False, log_stream=self.logs)
+            except BaseException as error:
+                self.update_plan("failed", message="任务停止：%s" % error)
+                raise
+            # 执行模式结束后清除规划；只读预览保留“未执行的预演结果”供查看。
+            if mode == "preview":
+                self.update_plan("done", label="预览结果（未执行）")
+            else:
+                self.clear_plan()
             return "结果：%s" % record.get("result", record.get("status", "完成"))
 
         return self._start_task(title, stages, operation)
+
+    # ------------------------------------------------------------------ 规划状态
+    def plan_state(self) -> PlanState:
+        with self._lock:
+            return self._plan
+
+    def publish_plan(self, status, label, *, start=None, sequence=(),
+                     target_center_mm=None, target_color=None, message=""):
+        sequence = tuple((str(name), tuple(float(v) for v in joints))
+                         for name, joints in sequence)
+        for name, joints in sequence:
+            if len(joints) != 6 or not all(math.isfinite(v) for v in joints):
+                raise ValueError("规划关节角无效：%s %r" % (name, joints))
+        start = None if start is None else tuple(float(v) for v in start)
+        center = (None if target_center_mm is None else
+                  tuple(float(v) for v in target_center_mm))
+        with self._lock:
+            previous = self._plan
+            if center is None and previous.status != "cleared":
+                center, target_color = previous.target_center_mm, previous.target_color
+            self._plan = PlanState(previous.seq + 1, status, label, start, sequence, center,
+                                   target_color, message, time.time())
+
+    def update_plan(self, status, *, label=None, message=None):
+        with self._lock:
+            previous = self._plan
+            if previous.status == "cleared":
+                return
+            self._plan = replace(previous, seq=previous.seq + 1, status=status,
+                                 label=previous.label if label is None else label,
+                                 message=previous.message if message is None else message,
+                                 time=time.time())
+
+    def clear_plan(self):
+        with self._lock:
+            self._plan = PlanState(self._plan.seq + 1, "cleared", "", None, (), None, None,
+                                   "", time.time())
+
+    def set_gripper_pulse(self, pulse_us):
+        with self._lock:
+            self._gripper_pulse = int(pulse_us)
 
     def start_pose6d_preview(self) -> tuple:
         from tools.grasp.pose6d_workflow import run_preview
