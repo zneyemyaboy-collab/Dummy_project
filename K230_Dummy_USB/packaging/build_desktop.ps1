@@ -30,6 +30,9 @@ if (-not (Test-Path "packaging\dummy_studio.ico")) { & $Py packaging\make_icon.p
 & $Py -m PyInstaller --noconfirm --clean --distpath build\desktop\dist `
     --workpath build\desktop\work packaging\dummy_studio.spec
 if ($LASTEXITCODE -ne 0) { throw "PyInstaller 失败" }
+# 工程目录之外按 ROOT.parent 读取的文件（如 K230/_Color_Blocks/config.py）复制到产物根目录
+& $Py -c "import shutil, sys; from pathlib import Path; sys.path.insert(0, 'packaging'); from bundle_files import external_files; dist = Path('build/desktop/dist/DummyK230Studio'); [((dist / rel).parent.mkdir(parents=True, exist_ok=True), shutil.copyfile(src, dist / rel)) for src, rel in external_files(Path('.').resolve())]"
+if ($LASTEXITCODE -ne 0) { throw "复制外部文件失败" }
 # 开发机上运行过的日志/设置不能打进安装包
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue `
     "build\desktop\dist\DummyK230Studio\_internal\calibration_data\workbench"

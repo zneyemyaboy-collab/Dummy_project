@@ -28,6 +28,7 @@ from cli.command import (CLEAR, CONTROL, DEMO, EMPTY, EXIT, GRASP, GRASP6D, HELP
 from cli.command_registry import COMMAND_SPECS
 from cli.command_spec import (RISK_CONTROL, RISK_EMERGENCY, RISK_MAINTENANCE,
                               RISK_MOTION, RISK_READ)
+from cli.logger import ERROR
 from cli.main import DummyCli
 from canmv.dummy_interface import JOINT_LIMITS_DEG
 
@@ -215,6 +216,10 @@ class LogBuffer:
     def since(self, after: int):
         with self._lock:
             return [entry for entry in self._entries if entry.seq > after]
+
+
+class TaskIncomplete(Exception):
+    """任务函数正常返回、但记录显示没有完成（auto_grasp 的 aborted / stopped_unverified）。"""
 
 
 class RobotLink:
@@ -675,9 +680,22 @@ class RobotLink:
                 self.update_plan("done", label="预览结果（未执行）")
             else:
                 self.clear_plan()
-            return "结果：%s" % record.get("result", record.get("status", "完成"))
+            summary = "结果：%s" % record.get("result", record.get("status", "完成"))
+            if record.get("status") not in (None, "completed"):
+                # auto_grasp 正常返回但任务没有走完（如抓取未获确认、停止搬运）：界面不能显示“已完成”。
+                raise TaskIncomplete(summary)
+            return summary
 
         return self._start_task(title, stages, operation)
+
+    def note_refusal(self, title, message):
+        """任务未能开始的原因写进日志面板和 cli_events.log（弹窗消失后仍可追查）。"""
+        text = "%s未开始：%s" % (title, message)
+        self.logs.add("[SYSTEM] ✖ " + text, "error")
+        try:
+            self.cli._event(ERROR, text)
+        except Exception:
+            pass
 
     # ------------------------------------------------------------------ 规划状态
     def plan_state(self) -> PlanState:
@@ -812,6 +830,17 @@ class RobotLink:
             if task is not None and not task.failure_recorded:
                 self._task = replace(task, failed_stage=task.current, failure_recorded=True)
 
+    def _on_incomplete(self):
+        """任务正常返回但未走完：把第一个被跳过的阶段标为失败位置（收尾阶段已执行）。"""
+        with self._lock:
+            task = self._task
+            if task is None or task.failure_recorded:
+                return
+            done = set(task.completed) | ({task.current} if task.current else set())
+            keys = [stage[0] if isinstance(stage, tuple) else stage for stage in task.stages]
+            skipped = next((key for key in keys if key not in done), None)
+            self._task = replace(task, failed_stage=skipped, failure_recorded=True)
+
     def _task_worker(self, port, operation):
         outcome, message = "aborted", ""
         try:
@@ -820,6 +849,9 @@ class RobotLink:
         except KeyboardInterrupt:
             self._on_failure()
             outcome, message = "cancelled", "已取消；剩余动作已中止，请现场确认机械臂状态"
+        except TaskIncomplete as error:
+            self._on_incomplete()
+            message = str(error)
         except BaseException as error:  # 任务内部已记录详细日志
             self._on_failure()
             message = "%s: %s" % (type(error).__name__, error)

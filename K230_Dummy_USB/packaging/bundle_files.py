@@ -2,7 +2,8 @@
 
 PyInstaller 只把 Python 模块编译进归档，程序运行时用 open()/read_bytes() 读取的文件必须在这里
 列出。2026-10-15 漏了 canmv/*.py：抓取前要比对主机与 K230 板上 grasp_observer.py、
-vision_geometry.py 的 SHA-256，安装版因此报 FileNotFoundError。
+vision_geometry.py 的 SHA-256，安装版因此报 FileNotFoundError。同日又漏了工程目录之外的
+K230/_Color_Blocks/config.py（抓取结果复查读取检测 ROI），抓取后无法复查、搬运被停止。
 """
 
 from pathlib import Path
@@ -20,6 +21,17 @@ def data_files(root):
     # K230 板端程序源码：抓取前核对板上文件哈希；以后板端部署也用它们。
     files += [(str(path), "canmv") for path in sorted((root / "canmv").glob("*.py"))]
     return files
+
+
+def external_files(root):
+    """工程目录（ROOT）之外、代码按 ROOT.parent 读取的文件：[(源文件, 相对安装目录的路径)]。
+
+    安装版里 ROOT 是 <安装目录>/_internal，ROOT.parent 就是安装目录；PyInstaller 只能往
+    _internal 里放文件，这些由 build_desktop.ps1 复制到产物根目录、再由安装包装到同一位置。
+    """
+    root = Path(root)
+    return [(str(root.parent / "K230" / "_Color_Blocks" / "config.py"),
+             "K230/_Color_Blocks/config.py")]
 
 
 def bundled_relative_paths(root):

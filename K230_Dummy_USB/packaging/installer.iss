@@ -50,6 +50,8 @@ Source: "{#Dist}\_internal\*"; DestDir: "{app}\_internal"; \
 ; 标定数据：只在第一次安装时放入，升级/卸载都不动用户自己的标定和记录
 Source: "{#Dist}\_internal\calibration_data\*"; DestDir: "{app}\_internal\calibration_data"; \
   Flags: onlyifdoesntexist uninsneveruninstall recursesubdirs createallsubdirs
+; 工程目录之外按 ROOT.parent 读取的文件（packaging/bundle_files.external_files）
+Source: "{#Dist}\K230\*"; DestDir: "{app}\K230"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "使用说明.txt"; DestDir: "{app}"; Flags: ignoreversion
 
 [Icons]

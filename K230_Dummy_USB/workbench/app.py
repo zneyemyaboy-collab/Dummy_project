@@ -522,6 +522,8 @@ class WorkbenchApp:
 
     def _start_grasp(self, client, mode, color, place):
         ok, message = self.link.start_grasp(mode, color, place)
+        if not ok:
+            self.link.note_refusal("抓取任务（%s %s）" % (color, mode), message)
         self._notify(client, "抓取任务", message, ok)
 
     # ================================================================== 回调：设备

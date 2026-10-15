@@ -252,6 +252,44 @@ class ExclusiveTaskTests(LinkTests):
         self.assertIn('<li class="fail"><span class="ic"></span>目标检测', card)
         self.assertIn('<li class="done"><span class="ic"></span>保存记录', card)
 
+    def test_unverified_carry_is_not_shown_as_completed_and_next_grasp_starts(self):
+        # 实机 2026-10-15：抓取后复查无法判定 → auto_grasp 停止搬运并正常返回记录
+        # （status=stopped_unverified）。界面不能显示“已完成”，失败位置是被跳过的复查阶段；
+        # 紧接着的下一次抓取必须能正常开始。
+        from tools.grasp import auto_grasp
+
+        from cli.task_logger import grasp_stages
+
+        stages = grasp_stages(True, True)
+        executed = ("DETECT", "PLAN", "CHECK", "VERIFY", "APPROACH", "DESCEND", "CLOSE", "LIFT",
+                    "VISION_STOP", "RECORD")     # 实机记录：抬升后跳过复查与搬运
+        runs = []
+
+        def fake_run(port_name, color, **kwargs):
+            runs.append(color)
+            log = auto_grasp.TaskLogger(kwargs["emit"], stages=stages)
+            for key in executed:
+                log.stage(key)
+            return {"status": "stopped_unverified", "result": "grasp_unverified_carry_stopped"}
+
+        with mock.patch.object(auto_grasp, "run", fake_run), \
+                mock.patch.object(auto_grasp, "require_operator_override_evidence"), \
+                mock.patch.object(auto_grasp, "require_no_board_alignment_hold"):
+            for color in ("BLUE", "RED"):
+                ok, message = self.link.start_grasp("override", color, (0, -75, 180, 0, 0, 0))
+                self.assertTrue(ok, message)
+                self.assertTrue(wait_for(lambda: not self.link.task_state().running))
+                task = self.link.task_state()
+                self.assertEqual(task.outcome, "aborted")
+                self.assertEqual(task.failed_stage, "VERIFY_GRASP")
+                self.assertIn("grasp_unverified_carry_stopped", task.message)
+        self.assertEqual(runs, ["BLUE", "RED"])
+
+    def test_refused_start_is_logged(self):
+        self.link.note_refusal("抓取任务（RED override）", "测试原因")
+        self.assertTrue(any("抓取任务（RED override）未开始：测试原因" in entry.text
+                            for entry in self.link.logs.since(0)))
+
     def test_grasp_refused_in_simulation(self):
         self.skipTest("非模拟标志下不验证该项")
 

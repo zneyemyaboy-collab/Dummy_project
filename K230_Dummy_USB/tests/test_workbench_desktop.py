@@ -47,6 +47,7 @@ class InstallerBundleTests(unittest.TestCase):
                          "需要 viser（工作台虚拟环境）")
     def test_every_runtime_file_is_bundled(self):
         import re
+        import sys
 
         root = Path(__file__).resolve().parents[1]
         spec = importlib.util.spec_from_file_location(
@@ -54,26 +55,37 @@ class InstallerBundleTests(unittest.TestCase):
         bundle = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(bundle)
         bundled = bundle.bundled_relative_paths(root)
+        external = {relative for _, relative in bundle.external_files(root)}
 
-        from tools.grasp import auto_grasp, cube_localization, grasp_planner, tool_tcp
-        from workbench import scene
-
-        required = [auto_grasp.BOARD_PATH, auto_grasp.PROFILE_PATH,
-                    auto_grasp.OVERRIDE_PROFILE_PATH, grasp_planner.BOARD_PATH,
-                    grasp_planner.COLLISION_PROFILE_PATH, cube_localization.MODEL_PATH,
-                    tool_tcp.DEFAULT_CONFIG, scene.VISION_MODEL_PATH, scene.GRIPPER_TCP_PATH,
-                    scene.BOARD_CONFIG_PATH, scene.BOARD_IMAGE_PATH]
-        # 抓取前核对哈希的板端源码（2026-10-15 安装版漏打包的就是它们）
-        source = (root / "tools" / "grasp" / "auto_grasp.py").read_text(encoding="utf-8")
-        board_files = {name for name in re.findall(r'"(\w+\.py)"', source)
-                       if (root / "canmv" / name).is_file()}
-        self.assertTrue({"grasp_observer.py", "vision_geometry.py"} <= board_files)
-        required += [root / "canmv" / name for name in board_files]
-        for path in required:
-            if not Path(path).exists():
-                continue   # 开发机上本来就没有的可选文件（例如未建立的放置位视角）
-            relative = Path(path).resolve().relative_to(root).as_posix()
-            self.assertIn(relative, bundled, "安装包缺少运行时文件")
+        # 导入工作台与抓取流程会用到的全部模块，再扫描它们源码里的 ROOT / "..." 路径常量。
+        import workbench.app  # noqa: F401
+        from tools.grasp import auto_grasp  # noqa: F401
+        modules = [Path(module.__file__).resolve() for module in list(sys.modules.values())
+                   if getattr(module, "__file__", None) and
+                   Path(module.__file__).resolve().is_relative_to(root) and
+                   "tests" not in Path(module.__file__).resolve().relative_to(root).parts]
+        pattern = re.compile(r"ROOT(\.parent)?((?:\s*/\s*['\"][^'\"\r\n]+['\"])+)")
+        checked = 0
+        for module in modules:
+            if module.suffix != ".py":
+                continue
+            for parent, chain in pattern.findall(module.read_text(encoding="utf-8")):
+                parts = re.findall(r"['\"]([^'\"\r\n]+)['\"]", chain)
+                relative = Path(*parts).as_posix()
+                base = root.parent if parent else root
+                path = base / relative
+                if not path.is_file() or "grasp_runs" in relative or relative.endswith(".log"):
+                    continue   # 运行时才生成的输出、或开发机上本来就没有的可选文件
+                checked += 1
+                if parent:
+                    self.assertIn(relative, external, "安装包缺少工程外文件（%s）" % module.name)
+                else:
+                    self.assertIn(relative, bundled, "安装包缺少运行时文件（%s）" % module.name)
+        # 抓取前核对哈希的板端源码（循环里拼接文件名，正则扫不到，单独核对）
+        for name in ("grasp_observer.py", "vision_geometry.py"):
+            self.assertIn("canmv/" + name, bundled)
+        self.assertIn("K230/_Color_Blocks/config.py", external)
+        self.assertGreater(checked, 8)
 
 
 class SwitchPortTests(unittest.TestCase):
