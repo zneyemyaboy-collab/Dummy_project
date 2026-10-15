@@ -33,11 +33,8 @@ from cli.logger import (  # noqa: E402
 )
 from cli.events import HeartbeatCoalescer  # noqa: E402
 from cli.history import CommandHistory  # noqa: E402
-from cli.main import DummyCli, SerialConnection, SerialLineFramer  # noqa: E402
 import cli.main  # noqa: E402
-
-# 测试里的 DummyCli 不得写实机事件日志 calibration_data/cli_events.log。
-cli.main.EVENT_LOG_PATH = None
+from cli.main import DummyCli, SerialConnection, SerialLineFramer  # noqa: E402
 from cli.terminal import InteractiveTerminal, LineBuffer, display_width  # noqa: E402
 from cli.terminal import (  # noqa: E402
     KEY_CTRL_A,
@@ -48,6 +45,9 @@ from cli.terminal import (  # noqa: E402
     KEY_ENTER,
     KEY_TAB,
 )
+
+# 测试里的 DummyCli 不得写实机事件日志 calibration_data/cli_events.log。
+cli.main.EVENT_LOG_PATH = None
 
 
 def test_log_classification_and_fallback():
