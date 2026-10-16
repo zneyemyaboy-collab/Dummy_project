@@ -1,0 +1,38 @@
+{
+  "capture_uptime_ms": 251757,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "joints_deg": [
+    9.999844,
+    -40.00026,
+    150.0002,
+    2.742609,
+    9.999844,
+    -0.140625
+  ],
+  "joints_before": [
+    9.999844,
+    -40.00026,
+    150.0002,
+    2.742609,
+    9.999844,
+    -0.140625
+  ],
+  "joints_after": [
+    9.999844,
+    -40.00026,
+    150.0002,
+    2.742609,
+    9.999844,
+    -0.140625
+  ],
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "capture_purpose": "J4 zero check after Dummy power cycle, stationary"
+}

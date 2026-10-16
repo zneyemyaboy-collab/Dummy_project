@@ -17,6 +17,11 @@ firmware/*.kdimg
 firmware/*.kdimg.gz
 
 .venv-build/
+.venv-nncase/
 calibration_data/workbench/settings.json
 calibration_data/workbench/desktop.log
 calibration_data/workbench/webview/
+
+# NPU 检测数据集：图片和生成的标注不入库，只保留 manifest.jsonl / 报告
+datasets/nn_cubes/*/images/
+datasets/nn_cubes/*/labels/
