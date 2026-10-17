@@ -7,7 +7,9 @@
 
 * 输入：1×3×256×416 uint8 RGB（NCHW）。400×240 的相机图上下左右各补 8 px 灰（114），
   与板上推理时的补边方式一致；kmodel 内部做 /255，板上直接送 uint8。
-* 量化校准：从训练集均匀取若干张；
+* 量化校准：从训练集均匀取若干张；默认 NoClip（取完整激活范围）。Kld 会裁掉框回归分支的激活
+  范围，smoke 模型上框的平均 IoU 只有 0.889，NoClip 为 0.925；--quant-type int16（a16w8）为 0.937。
+  不要用 16 位激活 × 16 位权重：K230 后端不支持，卷积会落到 CPU 上（见 mixed_quant_scheme.py）；
 * 比对：验证集每张在 ONNX（onnxruntime，浮点）与 kmodel（模拟器，int8）上各跑一遍，
   解码后比较检出框（同类 IoU）与对标注的召回，写 compare.json。
 本机只有 .NET 8：脚本内设置 DOTNET_ROLL_FORWARD=Major 与 nncase 插件路径（见第 0 步记录）。
@@ -39,6 +41,17 @@ def setup_nncase_env():
     os.environ.setdefault("DOTNET_ROLL_FORWARD", "Major")
     os.environ["NNCASE_PLUGIN_PATH"] = "%s;%s" % (site, site / "nncase" / "modules" / "kpu")
     os.environ["PATH"] = str(site) + os.pathsep + os.environ.get("PATH", "")
+
+
+def cpu_conv_count(dump_dir):
+    """数 IR dump 里没并进 KPU 融合块、留在 CPU 上做 float32 的 Conv2D。
+
+    nncase 2.11 的 K230 后端不支持“16 位激活 × 16 位权重”卷积，这类卷积会整个落到 CPU 上
+    （板上实测 7 s/帧）；没有 dump（未开 --export-scheme）时返回 None。"""
+    main = Path(dump_dir) / "7_TargetDependentAfterQuantPass" / "10_FusionToTirPass" / "End" / "main.il"
+    if not main.exists():
+        return None
+    return main.read_text(encoding="utf-8", errors="replace").count("= Conv2D(")
 
 
 def load_input(path):
@@ -122,6 +135,17 @@ def main(argv=None):
     parser.add_argument("--quant-type", default="uint8", choices=("uint8", "int8", "int16"),
                         help="激活量化位宽；int16 框坐标更准、模型更大更慢")
     parser.add_argument("--w-quant-type", default="uint8", choices=("uint8", "int8", "int16"))
+    parser.add_argument("--calibrate", default="NoClip", choices=("NoClip", "Kld"), help="激活范围校准方法")
+    parser.add_argument("--finetune", default="NoFineTuneWeights", choices=("NoFineTuneWeights", "UseSquant"),
+                        help="权重量化微调（UseSquant：按 SQuant 调整权重取整方向）")
+    parser.add_argument("--mse-w", action="store_true", help="权重量化范围按 MSE 最优选取（默认取最小/最大值）")
+    parser.add_argument("--export-scheme", action="store_true",
+                        help="导出本次量化方案 QuantScheme.json（在 dump 目录下，需同时打开 IR dump），"
+                             "作为混合量化的起点")
+    parser.add_argument("--no-eval", action="store_true", help="只编译，不跑 ONNX/模拟器比对")
+    parser.add_argument("--dump-quant-error", action="store_true", help="逐层量化误差写入 dump 目录")
+    parser.add_argument("--quant-scheme", type=Path,
+                        help="混合量化方案 JSON（由 mixed_quant_scheme.py 生成）；其余层仍按上面两个位宽")
     args = parser.parse_args(argv)
     setup_nncase_env()
     import nncase
@@ -143,6 +167,7 @@ def main(argv=None):
     options.std = [1, 1, 1]
     options.swapRB = False
     options.dump_dir = str(args.out / "dump")
+    options.dump_ir = args.export_scheme
     compiler = nncase.Compiler(options)
     compiler.import_onnx(args.onnx.read_bytes(), nncase.ImportOptions())
     ptq = nncase.PTQTensorOptions()
@@ -150,7 +175,14 @@ def main(argv=None):
     ptq.set_tensor_data([[load_input(p) for p in calib]])
     ptq.quant_type = args.quant_type
     ptq.w_quant_type = args.w_quant_type
-    ptq.calibrate_method = "Kld"
+    ptq.calibrate_method = args.calibrate
+    ptq.finetune_weights_method = args.finetune
+    ptq.use_mse_quant_w = args.mse_w
+    ptq.export_quant_scheme = args.export_scheme
+    ptq.export_weight_range_by_channel = args.export_scheme
+    ptq.dump_quant_error = args.dump_quant_error
+    if args.quant_scheme:
+        ptq.quant_scheme = str(args.quant_scheme.resolve())
     compiler.use_ptq(ptq)
     started = time.time()
     compiler.compile()
@@ -158,6 +190,13 @@ def main(argv=None):
     kpath = args.out / (args.onnx.stem + ".kmodel")
     kpath.write_bytes(kmodel)
     compile_s = time.time() - started
+    cpu_convs = cpu_conv_count(options.dump_dir)
+    if cpu_convs:
+        print("警告：%d 个卷积留在 CPU 上（float32），板上会极慢" % cpu_convs, file=sys.stderr)
+    if args.no_eval:
+        print(json.dumps({"kmodel": str(kpath), "kmodel_bytes": len(kmodel), "cpu_conv2d": cpu_convs,
+                          "compile_s": round(compile_s, 1)}, ensure_ascii=False))
+        return 0
 
     session = ort.InferenceSession(str(args.onnx), providers=["CPUExecutionProvider"])
     input_name = session.get_inputs()[0].name
@@ -185,7 +224,10 @@ def main(argv=None):
         agree.append(match([(c, 1.0, b) for c, _, b in od], [(c, b) for c, _, b in kd], 0.8)[0] ==
                      len(od) == len(kd))
     report = {"quant_type": args.quant_type, "w_quant_type": args.w_quant_type,
-              "kmodel": str(kpath), "kmodel_bytes": len(kmodel), "compile_s": round(compile_s, 1),
+              "quant_scheme": str(args.quant_scheme) if args.quant_scheme else None,
+              "calibrate": args.calibrate, "finetune": args.finetune, "mse_w": args.mse_w,
+              "kmodel": str(kpath), "kmodel_bytes": len(kmodel), "cpu_conv2d": cpu_convs,
+              "compile_s": round(compile_s, 1),
               "calib_images": len(calib), "val_images": len(val),
               "max_abs_score_diff": round(max_abs, 4),
               "frames_same_detections": "%d/%d" % (sum(agree), len(agree))}
