@@ -299,3 +299,19 @@ VISION_OBJECT_SURFACE_HEIGHT_MM = 25.0
 VISION_JOINT_SAMPLE_INTERVAL_MS = 180
 VISION_MAX_GEOMETRY_JOINT_AGE_MS = 250
 VISION_ARM_STATIC_TOLERANCE_DEG = 0.15
+
+# ---------------- NPU 方块检测（可选后端） ----------------
+# "LAB"：原有做法，按颜色阈值全画面 find_blobs；
+# "NPU"：先用 NPU 模型（红/蓝/绿/黄）找方块框并分颜色，只在框内做 LAB 连通域精修，
+#        几何/颜色复核/跟踪/锁定规则不变；SKIN 不在模型类别里，仍走全画面 LAB。
+#        模型加载或推理失败会自动退回 "LAB"，原因见 diagnostics()["npu_error"]。
+DETECTOR_BACKEND = "LAB"
+NPU_KMODEL_PATH = "/sdcard/nn_models/cubes.kmodel"
+NPU_CONF_THRESHOLD = 0.35
+NPU_NMS_IOU = 0.45
+NPU_MAX_BOXES = 12
+NPU_ROI_MARGIN = 6          # NPU 框四周外扩的像素，LAB 连通域只在这个范围内找
+# 框内原阈值没有合格连通域时，放宽阈值再试一次（NPU 已确认这里有该颜色的方块）；
+# 放宽后的候选仍须通过原有颜色分类/方差/几何门。
+NPU_RELAX_L = 8
+NPU_RELAX_AB = 8

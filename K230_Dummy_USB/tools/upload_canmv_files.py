@@ -215,14 +215,14 @@ def upload(port: serial.Serial, source_path: Path, remote_path: str,
         module_names = (
             ('vision_bridge', 'vision_geometry', 'vision_service', 'vision_main', 'grasp_observer',
              'cube_pose_runtime', 'cube_pose_app', 'cube_pose_config', 'marker_pose',
-             'vision_pipeline', 'color_detect', 'config') if vision_only else
+             'vision_pipeline', 'npu_detector', 'color_detect', 'config') if vision_only else
              ('rgb_test', 'dummy_interface', 'protocol_cache', 'dummy_robot', 'dummy_fibre',
              'dummy_controller', 'status_logger', 'cli_rpc', 'calibration_teach',
              'tcp_calibration',
              'local_gripper', 'vision_bridge', 'vision_geometry', 'vision_service',
              'grasp_observer', 'cube_pose_runtime', 'cube_pose_app',
              'cube_pose_config', 'marker_pose',
-             'calibration_capture', 'vision_main', 'vision_pipeline', 'color_detect',
+             'calibration_capture', 'vision_main', 'vision_pipeline', 'npu_detector', 'color_detect',
              'config', 'pca9685', 'gripper'))
     else:
         module_names = tuple(module_names)
@@ -308,6 +308,7 @@ def main() -> None:
         (project_root / "canmv" / "cube_pose_runtime.py", "/sdcard/cube_pose_runtime.py"),
         (vision_root / "config.py", "/sdcard/config.py"),
         (vision_root / "vision_pipeline.py", "/sdcard/vision_pipeline.py"),
+        (vision_root / "npu_detector.py", "/sdcard/npu_detector.py"),
         (vision_root / "color_detect.py", "/sdcard/color_detect.py"),
         (vision_root / "pca9685.py", "/sdcard/pca9685.py"),
         (vision_root / "gripper.py", "/sdcard/gripper.py"),
@@ -325,7 +326,7 @@ def main() -> None:
     )
     if arguments.vision_only:
         vision_names = ("vision_geometry.py", "vision_bridge.py", "grasp_observer.py", "config.py",
-                        "vision_pipeline.py", "color_detect.py", "vision_main.py",
+                        "vision_pipeline.py", "npu_detector.py", "color_detect.py", "vision_main.py",
                         "marker_pose.py", "cube_pose_config.py", "cube_pose_app.py",
                         "cube_pose_runtime.py")
         files = tuple(item for item in files if item[1].rsplit("/", 1)[-1] in vision_names)

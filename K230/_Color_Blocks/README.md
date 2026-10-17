@@ -6,6 +6,7 @@
 
 - `main.py`：视觉主入口；根据 `CALIBRATION_MODE` 进入识别或标定
 - `color_detect.py`：检测、筛选、颜色冲突消解、多帧跟踪和统一输出接口
+- `npu_detector.py`：可选的 NPU 方块检测（找框+分颜色），见下方“NPU 方块检测”
 - `vision_pipeline.py`：无硬件依赖的预处理、特征、质量判断、亮度适应和状态机
 - `color_threshold_calib.py`：中央 ROI 的 LAB 现场标定
 - `config.py`：所有颜色阈值、颜色中心、质量筛选和跟踪参数
@@ -28,11 +29,22 @@
 python K230_Dummy_USB/tools/upload_canmv_files.py --port COM11 --vision-only
 ```
 
-更新前检查脱机运行标记、停止并验证视觉线程退出；只替换六个视觉模块并校验SHA256。不会重启，不改变脱机启用标记，不修改脱机动作、boot或通信协议。不在运行机械臂动作时部署。
+更新前检查脱机运行标记、停止并验证视觉线程退出；只替换视觉模块并校验SHA256。不会重启，不改变脱机启用标记，不修改脱机动作、boot或通信协议。不在运行机械臂动作时部署。
 
 LCD 会显示边框、中心十字、颜色名、中心坐标、FPS 和目标数。`DEBUG=True` 时，串口定期输出候选数、面积、外接框、中心、平均 LAB、填充率和置信度。
 
 当前识别通道为 `400x240`，`get_detections()` 返回的中心和尺寸均属于该坐标系；OSD 会自动按 2 倍缩放到 `800x480` LCD。后续机械臂标定应直接使用稳定的识别坐标，或按需要换算成归一化坐标。
+
+## NPU 方块检测（可选后端）
+
+`config.py` 里 `DETECTOR_BACKEND = "NPU"` 时，`npu_detector.py` 先在 K230 NPU 上用 YOLOv8n 模型（红/蓝/绿/黄四类）找方块框并分颜色，`color_detect.py` 再只在这些框内（外扩 `NPU_ROI_MARGIN` 像素）做 LAB 连通域精修。连通域几何、颜色复核、跟踪、锁定与规划资格规则都不变，只是候选来源换成 NPU 框：
+
+- NPU 没有给出框的颜色不产生候选（压掉背景里的同色干扰）；但这一色已有目标、NPU 这一帧漏检（如被夹爪挡住大半）时，这一色仍按原方式全画面扫，保持遮挡续跟；
+- 框内原阈值找不到合格连通域时，按 `NPU_RELAX_L` / `NPU_RELAX_AB` 放宽阈值再试一次，结果仍须通过原有颜色分类和方差门；
+- `SKIN` 不在模型类别里，始终走全画面 LAB；
+- 模型加载或推理失败自动退回 `"LAB"`，原因见 `diagnostics()["npu_error"]`；LCD 左上角显示 `FPS xx NPU` 表示 NPU 正在用。
+
+模型放在 `NPU_KMODEL_PATH`（默认 `/sdcard/nn_models/cubes.kmodel`），由电脑端 `K230_Dummy_USB/tools/nn/` 训练、编译（推荐 `compile_kmodel.py --quant-type int16`，即 NoClip 校准 + 16 位激活 / 8 位权重）后用 `fast_upload.py` 上传。NPU 模式额外占用相机 chn1（400x240 RGBP888）。默认仍是 `"LAB"`，在现场验证前不要改。
 
 ## 五种颜色逐个标定
 

@@ -102,6 +102,7 @@ def main():
         files = {
             "config.py": VISION_ROOT / "config.py",
             "vision_pipeline.py": VISION_ROOT / "vision_pipeline.py",
+            "npu_detector.py": VISION_ROOT / "npu_detector.py",
             "color_detect.py": VISION_ROOT / "color_detect.py",
             "vision_main.py": VISION_ROOT / "main.py",
             "vision_bridge.py": ROOT / "canmv" / "vision_bridge.py",
