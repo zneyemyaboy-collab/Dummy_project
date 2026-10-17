@@ -18,6 +18,7 @@ firmware/*.kdimg.gz
 
 .venv-build/
 .venv-nncase/
+.venv-train/
 calibration_data/workbench/settings.json
 calibration_data/workbench/desktop.log
 calibration_data/workbench/webview/
@@ -30,3 +31,6 @@ datasets/nn_cubes/*/labels/
 datasets/nn_cubes/*/review/
 datasets/nn_cubes/*/sheets/
 datasets/nn_cubes/*/*.png
+datasets/nn_cubes/yolo/
+runs/
+*.pt
