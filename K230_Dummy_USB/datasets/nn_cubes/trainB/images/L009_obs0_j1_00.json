@@ -1,0 +1,50 @@
+{
+ "version": "2.4.0",
+ "flags": {},
+ "imagePath": "L009_obs0_j1_00.jpg",
+ "imageData": null,
+ "imageWidth": 400,
+ "imageHeight": 240,
+ "shapes": [
+  {
+   "label": "RED",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     233.64384914689163,
+     160.90001080241248
+    ],
+    [
+     271.40502240366175,
+     212.13908898629603
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=23",
+   "group_id": null
+  },
+  {
+   "label": "GREEN",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     85.9313676480534,
+     114.45465523533588
+    ],
+    [
+     132.49971888401967,
+     170.44430633700853
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=9",
+   "group_id": null
+  }
+ ]
+}

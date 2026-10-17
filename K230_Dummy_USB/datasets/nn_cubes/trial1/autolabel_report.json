@@ -1,0 +1,15 @@
+{
+ "session": "trial1",
+ "frames": 56,
+ "labelled": 56,
+ "instances": {
+  "BLUE": 22,
+  "GREEN": 24,
+  "YELLOW": 20,
+  "RED": 6
+ },
+ "truncated_boxes": 18,
+ "missing_images": [],
+ "joint_drift_over_0.3_deg": [],
+ "existing_review_files_kept": []
+}

@@ -1,0 +1,30 @@
+{
+ "version": "2.4.0",
+ "flags": {},
+ "imagePath": "L010_obs1_00.jpg",
+ "imageData": null,
+ "imageWidth": 400,
+ "imageHeight": 240,
+ "shapes": [
+  {
+   "label": "YELLOW",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     79.308855762908,
+     22.051124646873205
+    ],
+    [
+     124.80099995218968,
+     83.9874544018038
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=17",
+   "group_id": null
+  }
+ ]
+}

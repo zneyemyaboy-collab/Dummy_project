@@ -1,0 +1,30 @@
+{
+ "version": "2.4.0",
+ "flags": {},
+ "imagePath": "L015_obs1_j1_01.jpg",
+ "imageData": null,
+ "imageWidth": 400,
+ "imageHeight": 240,
+ "shapes": [
+  {
+   "label": "GREEN",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     63.12851532459851,
+     6.849611826912621
+    ],
+    [
+     137.97640023494404,
+     94.99072779807788
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=15",
+   "group_id": null
+  }
+ ]
+}

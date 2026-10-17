@@ -1,0 +1,70 @@
+{
+ "version": "2.4.0",
+ "flags": {},
+ "imagePath": "L014_obs0_j1_01.jpg",
+ "imageData": null,
+ "imageWidth": 400,
+ "imageHeight": 240,
+ "shapes": [
+  {
+   "label": "RED",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     342.8292725213587,
+     96.46360131968852
+    ],
+    [
+     389.9722462572587,
+     151.72870725788852
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=28",
+   "group_id": null
+  },
+  {
+   "label": "BLUE",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     113.78074190849905,
+     158.83444939742097
+    ],
+    [
+     162.12797762162077,
+     219.93590065131747
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=6",
+   "group_id": null
+  },
+  {
+   "label": "GREEN",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     198.09951337646805,
+     43.24308361588035
+    ],
+    [
+     233.953556979466,
+     93.85947468121086
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=14",
+   "group_id": null
+  }
+ ]
+}

@@ -1,0 +1,90 @@
+{
+ "version": "2.4.0",
+ "flags": {},
+ "imagePath": "L007_resting_end_00.jpg",
+ "imageData": null,
+ "imageWidth": 400,
+ "imageHeight": 240,
+ "shapes": [
+  {
+   "label": "RED",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     230.9211614340065,
+     158.28612188755577
+    ],
+    [
+     277.13137104084797,
+     221.28270553244786
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=21",
+   "group_id": null
+  },
+  {
+   "label": "BLUE",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     274.69748049792236,
+     60.21689069048143
+    ],
+    [
+     314.5707409521568,
+     108.58626774774271
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=29",
+   "group_id": null
+  },
+  {
+   "label": "GREEN",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     62.19303141308146,
+     104.03598367870995
+    ],
+    [
+     109.083970696864,
+     161.34172018493229
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=7",
+   "group_id": null
+  },
+  {
+   "label": "YELLOW",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     136.4468858385914,
+     47.62390341529721
+    ],
+    [
+     171.33776434182812,
+     96.13921735187775
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=14",
+   "group_id": null
+  }
+ ]
+}

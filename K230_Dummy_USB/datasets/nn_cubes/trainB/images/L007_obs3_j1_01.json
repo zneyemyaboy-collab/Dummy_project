@@ -1,0 +1,30 @@
+{
+ "version": "2.4.0",
+ "flags": {},
+ "imagePath": "L007_obs3_j1_01.jpg",
+ "imageData": null,
+ "imageWidth": 400,
+ "imageHeight": 240,
+ "shapes": [
+  {
+   "label": "GREEN",
+   "shape_type": "rectangle",
+   "points": [
+    [
+     273.6260529855247,
+     12.032409896053082
+    ],
+    [
+     327.40018369294125,
+     78.8272738317381
+    ]
+   ],
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "description": "auto: projection, tag=7",
+   "group_id": null
+  }
+ ]
+}

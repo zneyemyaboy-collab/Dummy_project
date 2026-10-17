@@ -23,5 +23,10 @@ calibration_data/workbench/desktop.log
 calibration_data/workbench/webview/
 
 # NPU 检测数据集：图片和生成的标注不入库，只保留 manifest.jsonl / 报告
-datasets/nn_cubes/*/images/
+# 人工复核后的 images/*.json 是最终标注，要入库；图片、由 json 生成的 labels/、复核副本、缩略图不入库
+datasets/nn_cubes/*/images/*.jpg
+datasets/nn_cubes/*/images/*.part
 datasets/nn_cubes/*/labels/
+datasets/nn_cubes/*/review/
+datasets/nn_cubes/*/sheets/
+datasets/nn_cubes/*/*.png

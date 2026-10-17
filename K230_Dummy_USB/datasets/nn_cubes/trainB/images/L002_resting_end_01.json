@@ -1,0 +1,140 @@
+{
+ "version": "4.1.3",
+ "flags": {},
+ "checked": false,
+ "shapes": [
+  {
+   "label": "RED",
+   "score": null,
+   "points": [
+    [
+     173.60483038518885,
+     161.6
+    ],
+    [
+     217.73333333333332,
+     161.6
+    ],
+    [
+     217.73333333333332,
+     222.34602928844993
+    ],
+    [
+     173.60483038518885,
+     222.34602928844993
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=16",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "BLUE",
+   "score": null,
+   "points": [
+    [
+     232.5145746441621,
+     62.666666666666664
+    ],
+    [
+     268.1333333333333,
+     62.666666666666664
+    ],
+    [
+     268.1333333333333,
+     108.4646431518049
+    ],
+    [
+     232.5145746441621,
+     108.4646431518049
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=24",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "GREEN",
+   "score": null,
+   "points": [
+    [
+     7.866666666666667,
+     108.26666666666667
+    ],
+    [
+     55.866666666666674,
+     108.26666666666667
+    ],
+    [
+     55.866666666666674,
+     152.8
+    ],
+    [
+     7.866666666666667,
+     152.8
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=2",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": true
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "YELLOW",
+   "score": null,
+   "points": [
+    [
+     89.03493338881674,
+     49.30751787323144
+    ],
+    [
+     127.28291443330855,
+     49.30751787323144
+    ],
+    [
+     127.28291443330855,
+     98.01953156737942
+    ],
+    [
+     89.03493338881674,
+     98.01953156737942
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=9",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  }
+ ],
+ "imagePath": "L002_resting_end_01.jpg",
+ "imageData": null,
+ "imageHeight": 240,
+ "imageWidth": 400,
+ "description": ""
+}

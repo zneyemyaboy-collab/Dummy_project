@@ -1,0 +1,15 @@
+{
+ "session": "trainB",
+ "frames": 484,
+ "labelled": 484,
+ "instances": {
+  "RED": 270,
+  "BLUE": 212,
+  "YELLOW": 308,
+  "GREEN": 260
+ },
+ "truncated_boxes": 198,
+ "missing_images": [],
+ "joint_drift_over_0.3_deg": [],
+ "existing_review_files_kept": []
+}

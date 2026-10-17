@@ -1,0 +1,140 @@
+{
+ "version": "4.1.3",
+ "flags": {},
+ "checked": false,
+ "shapes": [
+  {
+   "label": "RED",
+   "score": null,
+   "points": [
+    [
+     233.27670290577407,
+     47.13734913785444
+    ],
+    [
+     267.9673938679896,
+     47.13734913785444
+    ],
+    [
+     267.9673938679896,
+     94.10404901503074
+    ],
+    [
+     233.27670290577407,
+     94.10404901503074
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=24",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "BLUE",
+   "score": null,
+   "points": [
+    [
+     14.222294885346003,
+     108.26666666666667
+    ],
+    [
+     65.73333333333333,
+     108.26666666666667
+    ],
+    [
+     65.73333333333333,
+     152.53333333333333
+    ],
+    [
+     14.222294885346003,
+     152.53333333333333
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=2",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": true
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "GREEN",
+   "score": null,
+   "points": [
+    [
+     109.53027603702562,
+     203.46666666666667
+    ],
+    [
+     158.79999999999998,
+     203.46666666666667
+    ],
+    [
+     158.79999999999998,
+     240.0
+    ],
+    [
+     109.53027603702562,
+     240.0
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=10",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": true,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "YELLOW",
+   "score": null,
+   "points": [
+    [
+     184.66216071699736,
+     113.03789519980174
+    ],
+    [
+     221.34629271281185,
+     113.03789519980174
+    ],
+    [
+     221.34629271281185,
+     166.98744177018025
+    ],
+    [
+     184.66216071699736,
+     166.98744177018025
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=17",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  }
+ ],
+ "imagePath": "L010_obs2_00.jpg",
+ "imageData": null,
+ "imageHeight": 240,
+ "imageWidth": 400,
+ "description": ""
+}

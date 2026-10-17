@@ -155,8 +155,40 @@ def box_texture_std(image_bgr, xyxy):
     return float(cv2.cvtColor(roi, cv2.COLOR_BGR2GRAY).astype(float).std())
 
 
+# 颜色核对：框内（内缩 20%）饱和像素的色相中位数（OpenCV 0～180）。10-16 trainB 764 个完整框
+# 实测：红 -3～2、黄 29～33、绿 62～72、蓝 103～108，相邻类别间隔约 30，容差取 ±12。
+CLASS_HUE = {"RED": 0.0, "YELLOW": 31.0, "GREEN": 67.0, "BLUE": 105.0}
+HUE_TOLERANCE = 12.0
+
+
+def box_hue(image_bgr, xyxy):
+    import cv2
+    import numpy as np
+
+    x0, y0, x1, y1 = [int(round(v)) for v in xyxy]
+    w, h = x1 - x0, y1 - y0
+    roi = image_bgr[max(0, y0 + h // 5):max(0, y1 - h // 5), max(0, x0 + w // 5):max(0, x1 - w // 5)]
+    if roi.size == 0:
+        return None
+    hsv = cv2.cvtColor(roi, cv2.COLOR_BGR2HSV).reshape(-1, 3)
+    saturated = hsv[(hsv[:, 1] > 90) & (hsv[:, 2] > 50)]
+    if len(saturated) < 20:
+        return None
+    hue = saturated[:, 0].astype(float)
+    return float(np.median(np.where(hue > 90 + 45, hue - 180, hue)))   # 红色跨 0：150～180 记为负
+
+
+def hue_matches(color, hue):
+    if hue is None:
+        return False
+    return abs(hue - CLASS_HUE[color]) <= HUE_TOLERANCE
+
+
 def check_layout_present(image_bgr, labels):
-    """返回 (可核对的框数, 疑似没放方块的 [(颜色, 标签, std)])；被截断的框不核对。"""
+    """返回 (可核对的框数, 不符的 [(颜色, 标签, 原因)])；被截断的框不核对。
+
+    不符包括：框里像空标签格（亮度离散度大）、或框里是别的颜色（色相不在该类 ±12 内）。
+    """
     checked, missing = 0, []
     for label in labels:
         if label["truncated"]:
@@ -166,7 +198,12 @@ def check_layout_present(image_bgr, labels):
             continue
         checked += 1
         if std > PRESENCE_MAX_STD:
-            missing.append((label["color"], label.get("tag"), round(std, 1)))
+            missing.append((label["color"], label.get("tag"), "空标签格 std=%.0f" % std))
+            continue
+        hue = box_hue(image_bgr, label["xyxy"])
+        if not hue_matches(label["color"], hue):
+            missing.append((label["color"], label.get("tag"),
+                            "颜色不符 色相=%s" % ("无" if hue is None else "%.0f" % hue)))
     return checked, missing
 
 

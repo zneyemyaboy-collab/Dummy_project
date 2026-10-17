@@ -1,0 +1,134 @@
+{
+ "version": "4.1.3",
+ "flags": {},
+ "checked": false,
+ "shapes": [
+  {
+   "label": "GREEN",
+   "score": null,
+   "points": [
+    [
+     179.6,
+     176.53333333333333
+    ],
+    [
+     220.36782262392282,
+     176.53333333333333
+    ],
+    [
+     220.36782262392282,
+     230.8344430343936
+    ],
+    [
+     179.6,
+     230.8344430343936
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=16",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "YELLOW",
+   "score": null,
+   "points": [
+    [
+     220.39999999999998,
+     173.50642952220758
+    ],
+    [
+     261.0128955027048,
+     173.50642952220758
+    ],
+    [
+     261.0128955027048,
+     232.8
+    ],
+    [
+     220.39999999999998,
+     232.8
+    ]
+   ],
+   "group_id": null,
+   "description": "auto: projection, tag=None",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {
+    "truncated": false,
+    "review_gripper": false
+   },
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "RED",
+   "score": null,
+   "points": [
+    [
+     354.5333333333333,
+     94.93333333333334
+    ],
+    [
+     399.0,
+     94.93333333333334
+    ],
+    [
+     399.0,
+     150.93333333333334
+    ],
+    [
+     354.5333333333333,
+     150.93333333333334
+    ]
+   ],
+   "group_id": null,
+   "description": "",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  },
+  {
+   "label": "BLUE",
+   "score": null,
+   "points": [
+    [
+     344.4,
+     48.8
+    ],
+    [
+     397.46666666666664,
+     48.8
+    ],
+    [
+     397.46666666666664,
+     94.93333333333334
+    ],
+    [
+     344.4,
+     94.93333333333334
+    ]
+   ],
+   "group_id": null,
+   "description": "",
+   "difficult": false,
+   "shape_type": "rectangle",
+   "flags": {},
+   "attributes": {},
+   "kie_linking": []
+  }
+ ],
+ "imagePath": "L025_here_02.jpg",
+ "imageData": null,
+ "imageHeight": 240,
+ "imageWidth": 400,
+ "description": ""
+}

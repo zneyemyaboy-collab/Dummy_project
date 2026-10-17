@@ -185,6 +185,19 @@ class PresenceCheckTests(unittest.TestCase):
                         break
 
 
+    def test_wrong_colour_is_reported(self):
+        import cv2
+
+        locks = json.loads((self.TUNING / "round2_a_locks.json").read_text(encoding="utf-8"))
+        image = cv2.imread(str(self.TUNING / "r2a_0001.jpg"))
+        x, y, w, h = next(i for i in locks["colors"]["BLUE"] if i.get("locked"))["bbox"]
+        label = {"color": "RED", "tag": 3, "truncated": False, "xyxy": [x, y, x + w, y + h]}
+        checked, missing = dataset.check_layout_present(image, [label])
+        self.assertEqual(checked, 1)
+        self.assertIn("颜色不符", missing[0][2])
+        self.assertTrue(dataset.hue_matches("BLUE", dataset.box_hue(image, label["xyxy"])))
+
+
 class BoardModuleTests(unittest.TestCase):
     def test_board_capture_module_is_camera_only(self):
         source = BOARD_MODULE.read_text(encoding="utf-8")
@@ -243,3 +256,42 @@ class BoardModuleTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ReviewSetTests(unittest.TestCase):
+    def test_rectangles_with_two_or_four_points_convert_the_same(self):
+        from tools.nn import review_set
+
+        two = {"label": "GREEN", "shape_type": "rectangle", "points": [[100, 60], [140, 120]]}
+        four = dict(two, points=[[100, 60], [140, 60], [140, 120], [100, 120]])
+        hand = {"label": "HAND", "shape_type": "rectangle", "points": [[0, 0], [10, 10]]}
+        for shape in (two, four):
+            (line,) = review_set.doc_to_yolo({"imageWidth": 400, "imageHeight": 240,
+                                              "shapes": [shape, hand]})
+            self.assertEqual(line, "2 0.300000 0.375000 0.100000 0.250000")
+
+    def test_import_propagates_pose_edits_and_rebuilds_labels(self):
+        from tools.nn import review_set
+
+        layout = dataset.parse_layout("R0")          # obs3 下红块完整、obs2 下被左指挡住
+        pose = list(ag.BOARD_OBSERVATION_POSES[3])
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.object(dataset, "DATASET_DIR", pathlib.Path(tmp)), \
+                mock.patch.object(dataset, "FINGER_FLAG_FRACTION", 0.0):
+            folder = pathlib.Path(tmp) / "s1"
+            (folder / "images").mkdir(parents=True)
+            rows = [{"image": "L001_obs3_%02d.jpg" % i, "layout_id": 1, "pose": "obs3",
+                     "mode": "sweep", "layout": layout, "joints_deg": pose} for i in range(2)]
+            (folder / "manifest.jsonl").write_text(
+                "\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+            plan = review_set.export("s1")
+            self.assertEqual([p[0] for p in plan], ["L001_obs3_00.jpg"])
+            self.assertEqual(plan[0][2], ["L001_obs3_01.jpg"])
+            edited = {"imageWidth": 400, "imageHeight": 240, "shapes": [
+                {"label": "RED", "shape_type": "rectangle", "points": [[10, 20], [50, 70]]}]}
+            (folder / "review" / "L001_obs3_00.json").write_text(json.dumps(edited), encoding="utf-8")
+            updated, rebuilt = review_set.import_("s1")
+            self.assertEqual((updated, rebuilt), (2, 2))
+            for i in range(2):
+                txt = (folder / "labels" / ("L001_obs3_%02d.txt" % i)).read_text(encoding="utf-8")
+                self.assertTrue(txt.startswith("0 0.075000 0.187500"))

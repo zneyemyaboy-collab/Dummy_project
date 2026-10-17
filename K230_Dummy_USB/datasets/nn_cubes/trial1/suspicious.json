@@ -1,0 +1,36 @@
+{
+ "session": "trial1",
+ "frames_shown": 28,
+ "pages": [
+  "sheet_01.png"
+ ],
+ "missing_images": [],
+ "suspicious": [
+  {
+   "image": "L003_obs0_j0_00.jpg",
+   "color": "BLUE",
+   "xyxy": [
+    79.5,
+    154.9,
+    121.9,
+    206.0
+   ],
+   "reasons": [
+    "夹爪手指遮挡 20%"
+   ]
+  },
+  {
+   "image": "L003_obs3_j1_00.jpg",
+   "color": "GREEN",
+   "xyxy": [
+    376.1,
+    93.6,
+    400.0,
+    168.8
+   ],
+   "reasons": [
+    "夹爪手指遮挡 30%"
+   ]
+  }
+ ]
+}

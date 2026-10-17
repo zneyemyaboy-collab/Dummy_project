@@ -95,8 +95,8 @@ def verify_layout(runner, remote, layout, joints, colors=None):
               if colors is None or label["color"] in colors]
     checked, missing = dataset.check_layout_present(image, labels)
     if missing:
-        raise RuntimeError("摆放与画面不符，以下位置看起来没有方块（框内亮度 std > %.0f，是空的"
-                           "标签格）：%s；请按摆放表放好方块后重采" % (dataset.PRESENCE_MAX_STD, missing))
+        raise RuntimeError("摆放与画面不符（空标签格=该位置没放方块；颜色不符=放错了颜色）：%s；"
+                           "请按摆放表放好方块后重采" % (missing,))
     return {label["color"] for label in labels if not label["truncated"]} if checked else set()
 
 
