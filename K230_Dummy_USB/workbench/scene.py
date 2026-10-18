@@ -14,7 +14,6 @@
 from __future__ import annotations
 
 import json
-import math
 import time
 from collections import deque
 from pathlib import Path
@@ -42,6 +41,10 @@ GHOST_STYLES = {
     "executing": ((38, 214, 170), 0.26),
     "failed": ((240, 82, 72), 0.34),
 }
+FOV_LINE_RGB = (150, 214, 228)
+FOV_FILL_RGB = (170, 224, 236)
+FOV_FILL_OPACITY = 0.10
+FOV_MAX_RANGE_MM = 700.0     # 光线不与纸面相交（朝上/平行）时画到这么远为止
 CUBE_COLORS = {"RED": (220, 60, 50), "BLUE": (60, 120, 230), "GREEN": (60, 190, 90),
                "YELLOW": (235, 200, 40), "SKIN": (230, 175, 140)}
 # 夹爪（工具坐标系 = 固件 TCP/法兰，mm）。实测：法兰→夹持中心 125 mm、指尖 140 mm；
@@ -106,25 +109,30 @@ def load_calibration():
 def board_texture(config):
     """从打印用 PNG 裁出标签区域（板坐标原点 = ID0 外角，x 右 y 下）。"""
 
+    # 用 Pillow 而不是 OpenCV：安装包为控制体积排除了 cv2（1.0.0～1.0.3 因此
+    # 只剩“Board origin”标签、标定纸贴图消失），Pillow 是 viser 的依赖，一定在。
     try:
-        import cv2
+        from PIL import Image
     except ImportError:
         return None
-    image = cv2.imread(str(BOARD_IMAGE_PATH), cv2.IMREAD_COLOR)
-    if image is None or config is None:
+    if config is None:
         return None
-    gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
+    try:
+        with Image.open(BOARD_IMAGE_PATH) as source:
+            image = source.convert("RGB")
+    except OSError:
+        return None
+    gray = np.asarray(image.convert("L"))
     ys, xs = np.nonzero(gray < 128)
     if xs.size == 0:
         return None
     px_per_mm = (xs.max() + 1 - xs.min()) / float(config["board_width_mm"])
     left, top = int(xs.min()), int(ys.min())
     height = int(round(float(config["board_height_mm"]) * px_per_mm))
-    crop = image[top:top + height, left:xs.max() + 1]
+    crop = image.crop((left, top, int(xs.max()) + 1, top + height))
     # 4 px/mm 足够看清标签，又不让每个浏览器连接传几 MB。
     size = (int(round(config["board_width_mm"] * 4)), int(round(config["board_height_mm"] * 4)))
-    crop = cv2.resize(crop, size, interpolation=cv2.INTER_AREA)
-    return cv2.cvtColor(crop, cv2.COLOR_BGR2RGB)
+    return np.asarray(crop.resize(size, Image.Resampling.BOX), dtype=np.uint8)
 
 
 PREFERRED_APPEARANCES = ("dummy_v2b", "dummy_v164", robot_model.SHELL_APPEARANCE)
@@ -150,16 +158,74 @@ def camera_pose_mm(joints_deg, vision_model):
     return _camera_transform(np.asarray(joints_deg, float), vision_model)
 
 
-def camera_in_tool_mm(vision_model):
-    """K230 相机在工具（法兰）坐标系下的位姿；手眼标定是刚性的，与关节角无关。"""
+CAMERA_LINK = 5   # 相机挂在 J5 输出端连杆（RobotRig.links[5]，即 link_frames_mm()[4]）
+
+
+def camera_footprint_m(camera_mm, vision_model, board_mm):
+    """相机光心与四个图像角点射线落到纸面（板坐标 z=0 平面）的位置（米）。
+
+    角点先按标定的 k1、k2 去畸变；射线不与纸面相交时截断在 FOV_MAX_RANGE_MM。
+    纸面点离纸面 1 mm（朝相机一侧），避免和标定纸贴图闪烁。
+    """
+    camera = np.asarray(camera_mm, float)
+    k = np.asarray(vision_model["camera_matrix"], float)
+    d = vision_model["dist_coeffs"]
+    width, height = vision_model["image"]["width"], vision_model["image"]["height"]
+    corners = np.asarray([(0.0, 0.0), (width, 0.0), (width, height), (0.0, height)])
+    distorted = (corners - [k[0, 2], k[1, 2]]) / [k[0, 0], k[1, 1]]
+    normalized = distorted.copy()
+    for _ in range(10):
+        radius2 = np.sum(normalized ** 2, axis=1, keepdims=True)
+        normalized = distorted / (1.0 + d[0] * radius2 + d[1] * radius2 ** 2)
+    directions = (camera[:3, :3] @ np.column_stack([normalized, np.ones(4)]).T).T
+    directions /= np.linalg.norm(directions, axis=1, keepdims=True)
+    apex = camera[:3, 3]
+    if board_mm is None:
+        ground = apex + directions * FOV_MAX_RANGE_MM
+    else:
+        board = np.asarray(board_mm, float)
+        # 板坐标 z 轴指向桌面（x 右、y 下），所以“抬高”是沿 -z。
+        normal, origin = board[:3, 2], board[:3, 3] - board[:3, 2] * 1.0
+        denominator = directions @ normal
+        with np.errstate(divide="ignore", invalid="ignore"):
+            distance = ((origin - apex) @ normal) / denominator
+        distance = np.where((denominator != 0) & (distance > 0),
+                            np.minimum(distance, FOV_MAX_RANGE_MM), FOV_MAX_RANGE_MM)
+        ground = apex + directions * distance[:, None]
+    return apex / 1000.0, ground / 1000.0
+
+
+def camera_in_link_mm(vision_model):
+    """K230 相机在 J5 输出端连杆坐标系下的位姿（mm）。
+
+    手眼标定以 J6 之前的腕部坐标系为基准（相机随 J5 转、不随 J6 转），另有一个随 J5
+    线性变化的小修正；示意模型取 J5 = 标定中心角时的位姿。视锥仍逐帧按完整标定计算。
+    """
     if vision_model is None:
         return None
-    joints = robot_model.CAD_REFERENCE_JOINTS_DEG
+    joints = list(robot_model.CAD_REFERENCE_JOINTS_DEG)
+    joints[4] = float(vision_model.get("j5_pivot_deg", joints[4]))
     try:
         camera = camera_pose_mm(joints, vision_model)
     except Exception:
         return None
-    return np.linalg.inv(robot_model.link_frames_mm(joints)[-1]) @ np.asarray(camera, float)
+    link = robot_model.link_frames_mm(joints)[CAMERA_LINK - 1]
+    return np.linalg.inv(link) @ np.asarray(camera, float)
+
+
+def _housing_radius_mm(appearance, camera_in_link):
+    """J5 输出端连杆网格朝相机一侧离腕部轴线（连杆 y 轴）的最远距离。"""
+    center = np.asarray(camera_in_link, float)[:3, 3]
+    radial = center.copy()
+    radial[1] = 0.0
+    if np.linalg.norm(radial) < 1e-6:
+        return 0.0
+    outward = radial / np.linalg.norm(radial)
+    reach = 0.0
+    for entry in robot_model.mesh_set(appearance, "ghost"):
+        if entry["link"] == CAMERA_LINK:
+            reach = max(reach, float(np.max(np.asarray(entry["mesh"].vertices) @ outward)) * 1000.0)
+    return reach
 
 
 def srgb_to_linear(value):
@@ -186,7 +252,7 @@ class RobotRig:
     只在构造/``remove`` 时增删场景节点；``set_joints`` 只改连杆节点位姿。
     """
 
-    def __init__(self, server, root, appearance, *, ghost=False, camera_in_tool=None):
+    def __init__(self, server, root, appearance, *, ghost=False, camera_in_link=None):
         self.server = server
         self.root = root
         self.ghost = ghost
@@ -208,19 +274,21 @@ class RobotRig:
                 handle = server.scene.add_mesh_trimesh(name, _pbr_mesh(entry),
                                                        cast_shadow=True, receive_shadow=True)
             self.meshes.append(handle)
-        self._add_gripper(camera_in_tool)
+        self._add_gripper()
+        if camera_in_link is not None:
+            self._add_camera(appearance, camera_in_link)
         self.joints = None
 
-    # 夹爪（按实物照片建模的舵机平行连杆夹爪）与 K230 开发板挂在法兰下，随 J6 转动；
+    # 夹爪（按实物照片建模的舵机平行连杆夹爪）挂在法兰下，随 J6 转动；
     # 连杆绕各自转轴摆动、手指保持平行平移，开口由舵机脉宽换算。
-    def _add_gripper(self, camera_in_tool):
+    def _add_gripper(self):
         tcp = np.asarray(robot_model.LINK_VECTORS_MM[5], float)  # link6 → 法兰
         parent = "%s/link6/gripper" % self.root
         self.gripper = self.server.scene.add_frame(parent, show_axes=False,
                                                    position=tcp / 1000.0)
         handles = []
         for number, (label, mesh, look) in enumerate(
-                gripper_model.static_parts(camera_in_tool)):
+                gripper_model.static_parts()):
             handles.append(self._add_part("%s/%s%02d" % (parent, label, number), mesh, look))
         self.moving = {}
         for side in (-1, 1):
@@ -237,6 +305,14 @@ class RobotRig:
             self.moving[(side, "finger")] = frame
         self.meshes.extend(handles)
         self.set_gripper_gap(None)
+
+    def _add_camera(self, appearance, camera_in_link):
+        # K230 装在 J5 结构件的电机上面：挂在 J5 输出端连杆下，随 J5 转、不随 J6 转。
+        parent = "%s/link%d/k230" % (self.root, CAMERA_LINK)
+        radius = _housing_radius_mm(appearance, camera_in_link)
+        for number, (label, mesh, look) in enumerate(
+                gripper_model.k230_camera_parts(camera_in_link, radius)):
+            self.meshes.append(self._add_part("%s/%s%02d" % (parent, label, number), mesh, look))
 
     def _add_part(self, name, mesh, look):
         if self.ghost:
@@ -310,21 +386,28 @@ class TwinScene:
         self.ghost_style = "manual"
         self.gripper_gap = None
         self.layers = {"gripper": True, "camera": True}
+        # V1–V4 观察位标记默认不显示（10-15 用户要求），可在“视图”里打开。
+        self.observation_visible = False
         self.set_appearance(self.appearance)
 
         self.tcp_frame = scene.add_frame("/tcp_actual", axes_length=0.03,
                                          axes_radius=0.0015, origin_radius=0.0025)
         self.gripper_point = scene.add_icosphere("/gripper_center", radius=0.004,
                                                  color=(237, 158, 51))
-        self.camera = None
-        model = self.cal["vision_model"]
-        if model is not None:
-            k = np.asarray(model["camera_matrix"], float)
-            width, height = model["image"]["width"], model["image"]["height"]
-            fov = 2.0 * math.atan(height / 2.0 / k[1, 1])
-            self.camera = scene.add_camera_frustum(
-                "/camera", fov=fov, aspect=width / float(height), scale=0.06,
-                thickness=0.0012, color=(90, 200, 220))
+        # 相机视野：四条棱线从光心一直延伸到纸面，纸面上画出取景四边形和很淡的填充；
+        # 颜色浅、不投影、填充只有约 10% 不透明，不遮挡机械臂与方块。
+        self.camera = []
+        if self.cal["vision_model"] is not None:
+            self.camera = [
+                scene.add_line_segments(
+                    "/camera/rays", points=np.zeros((8, 2, 3), np.float32),
+                    colors=FOV_LINE_RGB, thickness=1.2, thickness_units="screen"),
+                scene.add_mesh_simple(
+                    "/camera/footprint", np.zeros((4, 3), np.float32),
+                    np.array([[0, 1, 2], [0, 2, 3]], np.uint32), color=FOV_FILL_RGB,
+                    opacity=FOV_FILL_OPACITY, side="double", cast_shadow=False,
+                    receive_shadow=False),
+            ]
         # 收到第一个实测姿态之前，实际臂及其附属元素（TCP、夹爪中心、相机）都不显示，
         # 不用默认姿态冒充实测；同时由 app 标注“尚无实测反馈”。
         for handle in self._measured_handles():
@@ -340,6 +423,11 @@ class TwinScene:
                                          color=(60, 120, 230), opacity=0.55, visible=False)
         self.target_label = scene.add_label("/plan/cube/label", " ",
                                             position=(0.0, 0.0, 0.03), visible=False)
+        # 夹起后的方块：独立节点，随夹爪移动/留原位/落到放置点；显示期间隐藏规划目标方块。
+        self.held_cube = scene.add_box("/held/cube", dimensions=(CUBE_SIZE_M,) * 3,
+                                       color=(60, 190, 90), visible=False)
+        self._held_active = False
+        self._target_request = (None, None)
         self.trail = deque()
         self.trail_handle = None
         self.observation_handles = []
@@ -349,9 +437,9 @@ class TwinScene:
         for rig in (self.actual, self.ghost):
             if rig is not None:
                 rig.remove()
-        camera = camera_in_tool_mm(self.cal["vision_model"])
-        self.actual = RobotRig(self.server, "/robot", key, camera_in_tool=camera)
-        self.ghost = RobotRig(self.server, "/ghost", key, ghost=True, camera_in_tool=camera)
+        camera = camera_in_link_mm(self.cal["vision_model"])
+        self.actual = RobotRig(self.server, "/robot", key, camera_in_link=camera)
+        self.ghost = RobotRig(self.server, "/ghost", key, ghost=True, camera_in_link=camera)
         self.appearance = key
         self.actual.visible = self.current_deg is not None
         if self.current_deg is not None:
@@ -411,13 +499,14 @@ class TwinScene:
                 axes_length=0.018, axes_radius=0.001, origin_radius=0.0018)
             label = self.server.scene.add_label("/observation/%d/label" % index,
                                                 "V%d" % (index + 1))
+            frame.visible = label.visible = self.observation_visible
             self.observation_handles += [frame, label]
 
     # ------------------------------------------------------------------ 实际臂
     def _measured_handles(self):
         handles = [self.tcp_frame, self.gripper_point] if self.layers["gripper"] else []
-        if self.camera is not None and self.layers["camera"]:
-            handles.append(self.camera)
+        if self.layers["camera"]:
+            handles.extend(self.camera)
         return handles
 
     def update_actual(self, joints_deg, *, record_trail=True):
@@ -431,9 +520,15 @@ class TwinScene:
         with self.server.atomic():
             self.tcp_frame.wxyz, self.tcp_frame.position = wxyz, position
             self.gripper_point.position = center / 1000.0
-            if self.camera is not None:
-                camera = camera_pose_mm(joints, self.cal["vision_model"])
-                self.camera.wxyz, self.camera.position = _pose(camera)
+            if self.camera:
+                apex, ground = camera_footprint_m(
+                    camera_pose_mm(joints, self.cal["vision_model"]),
+                    self.cal["vision_model"], self.cal["T_base_board"])
+                rays, fill = self.camera
+                rays.points = np.concatenate([
+                    np.stack([np.repeat(apex[None], 4, axis=0), ground], axis=1),
+                    np.stack([ground, np.roll(ground, -1, axis=0)], axis=1)]).astype(np.float32)
+                fill.vertices = ground.astype(np.float32)
             if first:   # 第一个实测姿态：此后实际臂一直显示（过期只加标注）
                 self.actual.visible = True
                 for handle in self._measured_handles():
@@ -515,8 +610,56 @@ class TwinScene:
     def hide_plan_path(self):
         self.plan_path.visible = False
 
+    def gripper_pose_mm(self, joints_deg):
+        """夹持中心位姿（Base，mm）：姿态同法兰，原点在夹持中心。"""
+        tcp = robot_model.link_frames_mm(finite_joints(joints_deg))[-1]
+        pose = tcp.copy()
+        pose[:3, 3] = tcp[:3, :3] @ self.cal["gripper_offset_mm"] + tcp[:3, 3]
+        return pose
+
+    def released_cube_pose_mm(self, joints_deg):
+        """松爪后方块的显示位置：夹持中心在标定纸上方时竖直落到纸面；否则（放到纸外的
+        接收盒，落点高度未标定）返回 None，方块不再显示。"""
+        board_T, board = self.cal["T_base_board"], self.cal["board"]
+        if board_T is None or board is None:
+            return None
+        center = self.gripper_pose_mm(joints_deg)[:3, 3]
+        local = np.linalg.inv(board_T) @ np.r_[center, 1.0]
+        width, height = float(board["board_width_mm"]), float(board["board_height_mm"])
+        if not (0.0 <= local[0] <= width and 0.0 <= local[1] <= height):
+            return None
+        pose = np.asarray(board_T, float).copy()
+        # 板坐标 z 指向桌面：方块中心在纸面上方 12.5 mm，即 z = -12.5。
+        pose[:3, 3] = (board_T @ np.r_[local[0], local[1], -CUBE_SIZE_M * 500.0, 1.0])[:3]
+        return pose
+
+    def show_held_cube(self, pose_mm, color_name):
+        """pose_mm 为 None 时隐藏，并恢复规划目标方块的显示。"""
+        if pose_mm is None:
+            self.held_cube.visible = False
+            if self._held_active:
+                self._held_active = False
+                self._apply_target()
+            return
+        pose = np.asarray(pose_mm, float)
+        if pose.shape != (4, 4) or not np.isfinite(pose).all():
+            raise ValueError("方块位姿无效：%r" % (pose_mm,))
+        with self.server.atomic():
+            self.held_cube.wxyz, self.held_cube.position = _pose(pose)
+            self.held_cube.color = CUBE_COLORS.get(str(color_name).upper(), (200, 200, 200))
+            self.held_cube.visible = True
+            if not self._held_active:
+                self._held_active = True
+                self.target_cube.visible = False
+                self.target_label.visible = False
+
     def show_target(self, center_mm, color_name):
-        if center_mm is None:
+        self._target_request = (center_mm, color_name)
+        self._apply_target()
+
+    def _apply_target(self):
+        center_mm, color_name = self._target_request
+        if center_mm is None or self._held_active:
             self.target_cube.visible = False
             self.target_label.visible = False
             return
@@ -533,9 +676,11 @@ class TwinScene:
         if layer in self.layers:
             self.layers[layer] = bool(visible)
             visible = visible and self.current_deg is not None
+        if layer == "observation":
+            self.observation_visible = bool(visible)
         handles = {
             "board": self.board_handles,
-            "camera": [self.camera] if self.camera is not None else [],
+            "camera": list(self.camera),
             "gripper": [self.gripper_point, self.tcp_frame],
             "observation": self.observation_handles,
             "trail": [self.trail_handle] if self.trail_handle is not None else [],

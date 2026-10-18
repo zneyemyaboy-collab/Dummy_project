@@ -129,7 +129,7 @@ class LinkPlanTests(unittest.TestCase):
         events = []
         measured = np.array(RESTING, float)
 
-        def fake_joints(port):
+        def fake_joints(port, **_k):
             return measured.copy()
 
         def fake_original_move(runner, target, speed, label, **kwargs):
@@ -178,7 +178,7 @@ class LinkPlanTests(unittest.TestCase):
             auto_grasp.GraspRunner.move(runner, [5, -60, 170, 0, 0, 0], 10.0, "相机观察位")
             return {"result": "ok"}
 
-        with mock.patch.object(auto_grasp, "_joints", lambda port: np.array(RESTING, float)), \
+        with mock.patch.object(auto_grasp, "_joints", lambda port, **_k: np.array(RESTING, float)), \
                 mock.patch.object(auto_grasp.GraspRunner, "move", fake_original_move), \
                 mock.patch.object(auto_grasp, "run", fake_run), \
                 mock.patch.object(grasp_hooks, "PREVIEW_LEAD_S", 0.01):

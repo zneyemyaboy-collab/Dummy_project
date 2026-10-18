@@ -149,6 +149,26 @@ class PlanState:
 
 
 @dataclass(frozen=True)
+class HeldCube:
+    """抓取任务中目标方块的**显示**状态（只供 3D 画面使用，从不回写抓取判断）。
+
+    state：held（夹爪已闭合，方块随夹爪移动）/ at_source（复查发现原位仍有方块，
+    画回原位）/ released（已松爪，按松爪时的实测关节角确定落点）。任务中止时保持
+    最后状态；下一次抓取开始时清除。
+    """
+    seq: int
+    state: str
+    color: Optional[str]
+    source_center_mm: Optional[tuple]
+    release_joints_deg: Optional[tuple] = None
+
+
+# 任务里夹爪脉宽的含义：≤1500 µs 视为闭合夹持（抓取用 1100 µs），≥1900 µs 视为张开。
+HELD_CLOSE_MAX_US = 1500
+HELD_OPEN_MIN_US = 1900
+
+
+@dataclass(frozen=True)
 class Snapshot:
     port: str
     connected: bool
@@ -260,6 +280,8 @@ class RobotLink:
         self._rejected_samples = 0
         self._gripper_pulse = None
         self._plan = PlanState(0, "cleared", "", None, (), None, None, "", 0.0)
+        self._held: Optional[HeldCube] = None
+        self._held_seq = 0
         self.cli = DummyCli(port, baud, color=False, stream=self.logs,
                             persist_history=False, show_banner=False,
                             serial_factory=serial_factory,
@@ -665,6 +687,7 @@ class RobotLink:
 
         def operation(port, emit, on_stage):
             self.clear_plan()
+            self.clear_held()
             try:
                 with grasp_hooks.observe_grasp(self, auto_grasp, color.upper(), on_stage):
                     record = auto_grasp.run(
@@ -737,6 +760,40 @@ class RobotLink:
     def set_gripper_pulse(self, pulse_us):
         with self._lock:
             self._gripper_pulse = int(pulse_us)
+
+    # ------------------------------------------------------------------ 方块显示状态
+    def held_state(self) -> Optional[HeldCube]:
+        with self._lock:
+            return self._held
+
+    def _set_held(self, state, **changes):
+        self._held_seq += 1
+        base = self._held or HeldCube(0, state, None, None)
+        self._held = replace(base, seq=self._held_seq, state=state, **changes)
+
+    def clear_held(self):
+        with self._lock:
+            if self._held is not None:
+                self._held_seq += 1
+                self._held = None
+
+    def note_task_gripper(self, pulse_us):
+        """抓取任务里夹爪指令已被确认：闭合 → 方块随夹爪；夹持中张开 → 松爪落点。"""
+        with self._lock:
+            plan, held = self._plan, self._held
+            if pulse_us <= HELD_CLOSE_MAX_US:
+                if plan.target_center_mm is not None:
+                    self._set_held("held", color=plan.target_color,
+                                   source_center_mm=plan.target_center_mm,
+                                   release_joints_deg=None)
+            elif pulse_us >= HELD_OPEN_MIN_US and held is not None and held.state == "held":
+                self._set_held("released", release_joints_deg=self._angles)
+
+    def note_source_check(self, state):
+        """抬升后原位复查：仍有方块（present）说明没夹走，画回原位。"""
+        with self._lock:
+            if state == "present" and self._held is not None and self._held.state == "held":
+                self._set_held("at_source")
 
     def start_pose6d_preview(self) -> tuple:
         from tools.grasp.pose6d_workflow import run_preview

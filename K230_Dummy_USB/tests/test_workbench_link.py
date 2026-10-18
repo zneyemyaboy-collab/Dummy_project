@@ -87,7 +87,6 @@ class LinkTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("模拟", message)
 
-
 class StuckReplTests(unittest.TestCase):
     def test_recovers_when_repl_ignores_the_handshake(self):
         # 2026-10-15 实机：旧实例被强制关闭后 K230 REPL 停在半截输入，新实例的握手
@@ -198,7 +197,7 @@ class ExclusiveTaskTests(LinkTests):
         sources = []
         self.link.add_angle_listener(lambda values, source: sources.append(source))
 
-        def fake_joints(port):
+        def fake_joints(port, **_k):
             return np.array([1.0, 2.0, 90.0, 4.0, 5.0, 6.0])
 
         def fake_run(port_name, color, **kwargs):

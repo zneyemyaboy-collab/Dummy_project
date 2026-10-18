@@ -8,7 +8,6 @@
 from __future__ import annotations
 
 import argparse
-import math
 import threading
 import time
 import webbrowser
@@ -20,6 +19,7 @@ import viser
 from canmv.dummy_interface import JOINT_LIMITS_DEG
 from workbench import robot_model, ui_html
 from workbench.ghost import GhostController
+from workbench.motion_display import MotionInterpolator
 from workbench.link import FRESH_S, RobotLink, command_risk
 from workbench.ports import (choose_port, detect_k230, list_ports, load_settings,
                              save_settings)
@@ -37,7 +37,10 @@ SAG_MARGIN_DEG = 1.0   # 未使能下垂约 J2=-78.3°、J3=182.7°，均越过�
 STALL_CHECK_S = 3.0
 STALE_LABEL_S = 4.0
 TARGET_EPSILON_DEG = 0.3
-DISPLAY_TAU_S = 0.09
+# 3D 刷新：实际臂/幽灵臂在动时 60 fps（插值只在渲染端做，不增加串口读取）；
+# 静止时 30 Hz 只检查状态，不向浏览器发消息。
+ACTIVE_FRAME_S = 1.0 / 60.0
+IDLE_FRAME_S = 1.0 / 30.0
 HISTORY_SECONDS = 60.0
 JOINT_COLORS = ("#e8590c", "#2f9e44", "#1c7ed6", "#ae3ec9", "#f59f00", "#0ca678")
 RISK_TITLES = {"motion": "运动", "maintenance": "维护"}
@@ -72,7 +75,9 @@ class WorkbenchApp:
         self._lock = threading.RLock()
         self._stop = threading.Event()
         self.target = None              # 目标关节角（度）
-        self.display = None             # 平滑后的显示角
+        self.display = None             # 插值后的显示角
+        self.motion = MotionInterpolator()
+        self._held_key = None
         self.raw = None
         self._suppress_slider = False
         self._last_log_seq = 0
@@ -269,7 +274,7 @@ class WorkbenchApp:
                 for label, layer, default in (("标定纸", "board", True),
                                               ("相机视锥", "camera", True),
                                               ("夹爪中心与 TCP", "gripper", True),
-                                              ("观察位", "observation", True),
+                                              ("观察位 V1–V4", "observation", False),
                                               ("夹爪轨迹", "trail", True)):
                     box = gui.add_checkbox(label, default)
                     box.on_update(lambda _, layer=layer, box=box:
@@ -653,6 +658,7 @@ class WorkbenchApp:
             first = self.raw is None
             self.raw = list(values)
             now = time.monotonic()
+            self.motion.add(now, values)
             self._history.append((now, values))
             while self._history and now - self._history[0][0] > HISTORY_SECONDS:
                 self._history.popleft()
@@ -669,7 +675,7 @@ class WorkbenchApp:
         while not self._stop.is_set():
             now = time.monotonic()
             dt, last = now - last, now
-            self._animate(dt)
+            busy = self._animate(dt)
             quiet = now < self._quiet_until
             if now - last_ui >= 0.2 and not quiet:
                 last_ui = now
@@ -680,7 +686,7 @@ class WorkbenchApp:
             if now - last_plot >= 1.0 and not quiet:
                 last_plot = now
                 self._refresh_plot(now)
-            time.sleep(1.0 / 30.0)
+            time.sleep(ACTIVE_FRAME_S if busy else IDLE_FRAME_S)
 
     def _animate(self, dt):
         """实际臂：永远显示最后一次有效实测姿态（平滑过渡），过期只加标注。
@@ -695,20 +701,44 @@ class WorkbenchApp:
         if snap.gripper_pulse_us != self._gripper_pulse:
             self._gripper_pulse = snap.gripper_pulse_us
             self.scene.set_gripper_gap(gripper_gap_mm(snap.gripper_pulse_us))
+        now = time.monotonic()
+        moving = False
         if raw is not None:
-            if self.display is None:
-                self.display = raw.copy()
-            else:
-                alpha = 1.0 - math.exp(-dt / DISPLAY_TAU_S)
-                self.display = self.display + (raw - self.display) * alpha
-            if np.max(np.abs(self.display - raw)) < 0.01:
-                self.display = raw.copy()
+            with self._lock:
+                shown = self.motion.at(now)
+                moving = not self.motion.settled(now)
+            self.display = raw.copy() if shown is None else shown
             # 只在显示角真的变化时推送，静止时不向浏览器发消息。
             if (self._sent_display is None or
                     np.max(np.abs(self.display - self._sent_display)) > 0.005):
                 self._sent_display = self.display.copy()
                 self.scene.update_actual(self.display)
-        self._render_ghost(raw)
+        self._render_held()
+        ghost_active = self._render_ghost(raw)
+        return moving or ghost_active
+
+    def _render_held(self):
+        """夹住的方块跟随夹爪；复查见原位仍有方块则画回原位；松爪后落到纸面或消失。"""
+        held = self.link.held_state()
+        joints = None if self.display is None else tuple(np.round(self.display, 3))
+        key = (None if held is None else held.seq,
+               joints if held is not None and held.state == "held" else None)
+        if key == self._held_key:
+            return
+        self._held_key = key
+        if held is None:
+            self.scene.show_held_cube(None, None)
+        elif held.state == "held" and self.display is not None:
+            self.scene.show_held_cube(self.scene.gripper_pose_mm(self.display), held.color)
+        elif held.state == "at_source" and held.source_center_mm is not None:
+            pose = np.eye(4)
+            pose[:3, 3] = held.source_center_mm
+            self.scene.show_held_cube(pose, held.color)
+        elif held.state == "released" and held.release_joints_deg is not None:
+            self.scene.show_held_cube(
+                self.scene.released_cube_pose_mm(held.release_joints_deg), held.color)
+        else:
+            self.scene.show_held_cube(None, None)
 
     def _render_feedback_label(self, snap):
         age = snap.angles_age_s
@@ -737,7 +767,8 @@ class WorkbenchApp:
         view = self.ghost.step(now, None if actual is None else list(actual))
         key = (None if view.joints is None else tuple(round(v, 2) for v in view.joints),
                view.visible, view.style, view.label)
-        if key != self._ghost_key:
+        changed = key != self._ghost_key
+        if changed:
             self._ghost_key = key
             self.scene.update_ghost(view.joints, visible=view.visible, style=view.style,
                                     label=view.label if view.style != "manual" else None)
@@ -749,6 +780,7 @@ class WorkbenchApp:
             else:
                 self.scene.hide_plan_path()
             self.scene.show_target(view.target_center_mm, view.target_color)
+        return changed   # 幽灵臂还在动画中：主循环保持 60 fps
 
     @staticmethod
     def _set_content(handle, content):

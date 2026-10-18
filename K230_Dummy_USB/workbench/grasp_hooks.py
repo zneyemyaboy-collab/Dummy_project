@@ -8,6 +8,8 @@
 虚实分离：
 * ``_joints`` 挂钩 → ``link._publish_angles(..., "task")``：只发布**实测**关节角。
 * 规划、MoveJ 目标 → ``link.publish_plan(...)``：只进入规划状态，绝不写进实测姿态。
+* 夹爪闭合/松开、原位复查结果 → ``link.note_task_gripper`` / ``note_source_check``：
+  只决定 3D 里方块画在哪里（随夹爪、留原位或落到放置点），不回写任何判断。
 """
 
 from __future__ import annotations
@@ -29,7 +31,7 @@ def missing_hook_points(auto_grasp):
     """auto_grasp 若改名/重构导致挂钩点缺失，工作台应在任务开始前拒绝运行。"""
     missing = [name for name in REQUIRED_ATTRIBUTES if not hasattr(auto_grasp, name)]
     runner = getattr(auto_grasp, "GraspRunner", None)
-    for name in ("move", "value"):
+    for name in ("move", "value", "_verify_source_with_retry"):
         if runner is not None and not hasattr(runner, name):
             missing.append("GraspRunner.%s" % name)
     return missing
@@ -64,9 +66,10 @@ def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
     original_validate = auto_grasp.validate_collision_path
     original_move = auto_grasp.GraspRunner.move
     original_value = auto_grasp.GraspRunner.value
+    original_source_check = auto_grasp.GraspRunner._verify_source_with_retry
 
-    def observed_joints(serial_port):
-        values = original_joints(serial_port)
+    def observed_joints(serial_port, *args, **kwargs):
+        values = original_joints(serial_port, *args, **kwargs)
         link._publish_angles(tuple(float(v) for v in values), "task")
         return values
 
@@ -78,7 +81,8 @@ def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
                         ("抓取后抬升", plan["lift"]["joints_deg"]))
             center = targets.get("physical_base_mm", {}).get("cube_center")
             link.publish_plan("preview", "抓取规划（IK 已解，路径待校验）", start=current,
-                              sequence=sequence, target_center_mm=center, target_color=color)
+                              sequence=sequence, target_center_mm=center,
+                              target_color=target.get("color", color))
         except Exception as error:  # 预演失败不影响抓取本身
             link.logs.add("[SYSTEM] ⚠ 规划预演数据无法解析：%s" % error, "warning")
         return targets, plan
@@ -116,6 +120,14 @@ def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
             pulse = result.get("last_cli_pulse_us")
             if isinstance(pulse, int):
                 link.set_gripper_pulse(pulse)
+                if result.get("pwm_active"):
+                    link.note_task_gripper(pulse)   # 只影响 3D 方块显示
+        return result
+
+    def observed_source_check(runner, color, expected_xy, view):
+        result = original_source_check(runner, color, expected_xy, view)
+        if isinstance(result, dict):
+            link.note_source_check(result.get("state"))
         return result
 
     with contextlib.ExitStack() as stack:
@@ -125,4 +137,6 @@ def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
         stack.enter_context(_patched(auto_grasp, "validate_collision_path", observed_validate))
         stack.enter_context(_patched(auto_grasp.GraspRunner, "move", observed_move))
         stack.enter_context(_patched(auto_grasp.GraspRunner, "value", observed_value))
+        stack.enter_context(_patched(auto_grasp.GraspRunner, "_verify_source_with_retry",
+                                     observed_source_check))
         yield
