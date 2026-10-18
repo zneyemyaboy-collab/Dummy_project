@@ -150,7 +150,7 @@ def main(argv=None):
                                       (observation.tolist(), np.round(current, 2).tolist()))
         record["gripper_status_before"] = runner.value("__import__('local_gripper').status()")
         target, fit, bias = ap.locate_target(port, runner, ag, color, board)
-        yaw = float(fit.get("cube_yaw_deg", 0.0))
+        yaw = (float(fit.get("cube_yaw_deg", 0.0)) + 45.0) % 90.0 - 45.0     # 正方体每 90° 对称
         record.update(cube_board_mm=fit["board_top_center_mm"], cube_yaw_deg=yaw, position_bias=bias)
         if not fit["footprint_inside_board"]:
             raise GraspPreflightError("只处理标定纸面内的方块")

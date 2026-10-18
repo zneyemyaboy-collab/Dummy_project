@@ -258,9 +258,12 @@ def servo_params(steps, *, reference_feature=None, blend_steps=4, gain=.5, max_m
     """把规划打包成板端参数。reference_feature：夹住摆正方块时实拍的特征（末段目标，不依赖标定）。"""
     features = [list(s["feature"]) for s in steps]
     if reference_feature is not None:
+        # 参考帧在夹取位拍；它与模型预测之差（相机模型误差 + 夹爪实际中线偏移）沿末段近似不变，
+        # 在实际停点之前 blend_steps 个点内逐渐加满，停点（提前停时也一样）用完整平移
         shift = np.asarray(reference_feature, float) - np.asarray(steps[-1]["feature"], float)
+        last = len(steps) - 1 - stop_before_end
         for k in range(len(steps)):
-            w = min(1.0, max(0.0, (k - (len(steps) - 1 - blend_steps)) / float(blend_steps)))
+            w = min(1.0, max(0.0, (k - (last - blend_steps)) / float(blend_steps)))
             features[k] = (np.asarray(features[k]) + w * shift).tolist()
     rois = []
     for s in steps:
@@ -542,7 +545,7 @@ def main(argv=None):
         if not fit["footprint_inside_board"]:
             raise GraspPreflightError("只处理标定纸面内的方块")
         xy = np.asarray(fit["board_top_center_mm"][:2], float)
-        yaw = float(fit.get("cube_yaw_deg", 0.0))
+        yaw = (float(fit.get("cube_yaw_deg", 0.0)) + 45.0) % 90.0 - 45.0     # 正方体每 90° 对称
         record.update(cube_board_mm=fit["board_top_center_mm"], cube_yaw_deg=yaw, position_bias=bias)
         steps, start_point = choose_path(xy, yaw, observation, board=board)
         record["start_point_mm"] = start_point
