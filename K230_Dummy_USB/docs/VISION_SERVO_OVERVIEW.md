@@ -91,6 +91,17 @@
 
   结论：**参考帧是必需的**——没有它，闭环只是把方块推到模型预测的像素，模型的 3～4 mm 偏差原样保留。
 - 本脚本**不发任何夹爪指令**；夹爪须事先张开（2000 μs、PWM 有效），否则拒绝运行。
+- 定位与正式抓取同口径（`locate_target`：拟合 + 主观察位常量补偿）。
+
+### 夹爪开口（10-18 拍帧估算）与参考帧拍摄
+
+- `tools/servo/snap_frame.py` 只读拍一帧（内存压 JPEG 经串口读回，不写 SD 卡）。resting 位实拍：两指尖在画面底部，
+  内沿约 x = 77 与 294 px；按相机模型投影反推两指内侧间距约 **65 mm**（64.9～66.0），中心相对模型偏约 4.5 mm。
+  近距离超出标定范围，深度误差按比例放大，可信区间约 60～70 mm。碰撞模型按 56.5 mm 算，偏保守。
+  拍帧时夹爪 PWM 未初始化（未上电保持），开口是上次停留的位置。
+- `tools/servo/capture_reference.py` 拍参考帧：方块摆正放在纸面上 → 主观察位定位（含补偿）→ 与正式抓取相同的检查 →
+  张开 → 悬停位 → 夹取位（J6 须 0 ± 1°）→ 张开拍 10 帧 → 闭合 → 拍 10 帧 → 张开 → 抬回悬停位 → 回主观察位。
+  方块留在原处。输出 `build/servo_approach/reference_<时间>.json`（feature 可直接给 `approach_servo --reference`）。
 
 ## 常用命令（在 `K230_Dummy_USB` 下，用 `.venv-workbench` 的 Python）
 
@@ -103,6 +114,8 @@
 | 抓取对比（补偿开/关） | `python tools/servo/grasp_bias_trial.py --bias on --execute I_UNDERSTAND_MOTION` | 会（抓放） |
 | 标定偏差离线拟合 | `python tools/servo/calibration_bias_fit.py` | 不连设备 |
 | 斜向接近 · 只规划检查 | `python tools/servo/approach_servo.py --color RED --plan-only` | 不会（会停视觉、读关节） |
+| 只读拍一帧 | `python tools/servo/snap_frame.py --name <名称>` | 不会（会停视觉） |
+| 参考帧拍摄 | `python tools/servo/capture_reference.py --color RED --execute I_UNDERSTAND_MOTION` | 会（下到夹取位、开合夹爪、方块留原处） |
 | 斜向接近 · 实机 | `python tools/servo/approach_servo.py --color RED --reference <参考帧.json> --stop-before-end 3 --execute I_UNDERSTAND_MOTION` | 会（只接近不闭合） |
 | 视觉快速模式（板上） | 视觉运行中：`vision_main.set_target_color('RED')` 后 `vision_main.set_fast_mode(True)` | 不会 |
 | SD 卡体检 | `python tools/check_sd_card.py [--hash --manifest ...]` | 不会 |

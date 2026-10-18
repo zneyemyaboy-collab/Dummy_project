@@ -166,5 +166,47 @@ class GateTests(unittest.TestCase):
                 ap.load_reference(bad)
 
 
+class ReferenceCaptureTests(unittest.TestCase):
+    def test_summary_uses_top_edge_and_median(self):
+        from tools.servo import capture_reference as cr
+
+        hits = [(0, 0, 150, 130, 90, 110, 1), None, (0, 0, 152, 131, 90, 109, 1), (0, 0, 151, 140, 90, 100, 1)]
+        s = cr.summarize_hits(hits)
+        self.assertEqual(s["feature"], [196.0, 131.0])
+        self.assertEqual((s["frames"], s["missed"]), (3, 1))
+        self.assertIsNone(cr.summarize_hits([None, None]))
+
+    def test_roi_is_clipped_to_frame(self):
+        from tools.servo import capture_reference as cr
+
+        self.assertEqual(cr.capture_roi([150, 136, 242, 240]), [104, 84, 184, 156])
+
+    def test_requires_token_and_gate_before_port(self):
+        from tools.servo import capture_reference as cr
+
+        with self.assertRaises(SystemExit):
+            cr.main([])
+        with mock.patch.object(ag, "require_no_board_alignment_hold"), \
+             mock.patch.object(ag, "require_operator_override_evidence",
+                               side_effect=GraspPreflightError("override blocked")), \
+             mock.patch("serial.Serial", side_effect=AssertionError("port opened")):
+            with self.assertRaisesRegex(GraspPreflightError, "override blocked"):
+                cr.main(["--plan-only"])
+
+    def test_board_capture_code_is_read_only(self):
+        from tools.servo import capture_reference as cr
+        from tools.servo import snap_frame as sf
+
+        for code in (cr.CAPTURE, sf.SNAP):
+            for word in ("move_j", "set_pulse", "arm_motion", "robot_enable", "open("):
+                self.assertNotIn(word, code)
+
+    def test_written_reference_loads_into_servo(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = pathlib.Path(tmp, "reference.json")
+            path.write_text(json.dumps({"status": "completed", "feature": [197.5, 133.0]}), encoding="utf-8")
+            np.testing.assert_allclose(ap.load_reference(path), [197.5, 133.0])
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -454,6 +454,27 @@ def _board_call(port, call, timeout_s):
     return ast.literal_eval(match.group(1).strip())
 
 
+def locate_target(port, runner, ag, color, board):
+    """主观察位定位，与正式抓取同口径：拟合方块 + 主观察位常量补偿，并把结果写回 target["geometry"]。"""
+    from tools.grasp import position_bias
+    from tools.grasp.cube_localization import fit_cube
+
+    runner.start_vision(color)
+    try:
+        raw = ag._collect(port, color, timeout_ms=8000)
+    finally:
+        runner.stop_vision()
+    if raw is None:
+        raise GraspPreflightError("主观察位未锁定 %s" % color)
+    joints = np.asarray(raw["geometry"]["joints_deg"], float)
+    fit = fit_cube(raw, joints, allow_adjacent_tabletop=True)
+    fit, bias = position_bias.apply(fit, joints, board)
+    geometry = dict(raw["geometry"], board_surface_mm=fit["board_top_center_mm"],
+                    base_mm=fit["base_top_center_mm"], camera_mm=fit["camera_top_center_mm"],
+                    pixel_source=fit["method"])
+    return dict(raw, geometry=geometry, cube_fit=fit), fit, bias
+
+
 def load_reference(path):
     """夹住摆正方块时实拍的特征 {"feature": [u, v]}（1f 拍摄）。"""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -487,7 +508,6 @@ def main(argv=None):
     reference = load_reference(args.reference) if args.reference else None
 
     from tools.grasp import auto_grasp as ag
-    from tools.grasp.cube_localization import fit_cube
 
     ag.require_no_board_alignment_hold()
     profile = ag.require_operator_override_evidence()
@@ -518,18 +538,12 @@ def main(argv=None):
         record["gripper_status"] = grip
         if not args.plan_only and (grip.get("last_cli_pulse_us") != 2000 or not grip.get("pwm_active")):
             raise GraspPreflightError("夹爪未确认张开（%s）；本脚本不发夹爪指令，请先张开" % grip)
-        runner.start_vision(color)
-        raw = ag._collect(port, color, timeout_ms=8000)
-        runner.stop_vision()
-        if raw is None:
-            raise GraspPreflightError("主观察位未锁定 %s" % color)
-        fit = fit_cube(raw, raw["geometry"]["joints_deg"])
+        raw, fit, bias = locate_target(port, runner, ag, color, board)
         if not fit["footprint_inside_board"]:
             raise GraspPreflightError("只处理标定纸面内的方块")
         xy = np.asarray(fit["board_top_center_mm"][:2], float)
         yaw = float(fit.get("cube_yaw_deg", 0.0))
-        record.update(cube_board_mm=fit["board_top_center_mm"], cube_yaw_deg=yaw,
-                      position_bias=fit.get("position_bias"))
+        record.update(cube_board_mm=fit["board_top_center_mm"], cube_yaw_deg=yaw, position_bias=bias)
         steps, start_point = choose_path(xy, yaw, observation, board=board)
         record["start_point_mm"] = start_point
         if steps is None:
