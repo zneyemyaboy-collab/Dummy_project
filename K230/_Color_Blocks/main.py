@@ -28,6 +28,7 @@ _runtime_status = {
     "diagnostics": {},
     "cube_pose": None,
     "cube_pose_error": None,
+    "fast_mode": False,
 }
 _active_bridge = None
 
@@ -37,10 +38,25 @@ def set_target_color(color):
     from vision_bridge import normalize_target_color
     color = normalize_target_color(color)
     config.INTEGRATION_TARGET_COLOR = color
+    # 切换目标（抓取流程每次都会调用）一律退出单目标快速模式，保证抓取时其他物块参与避障
+    config.VISION_FAST_MODE = False
     if _active_bridge is not None:
         _active_bridge.set_target_color(color)
-    _set_runtime(target=None, observation_target=None)
+    _set_runtime(target=None, observation_target=None, fast_mode=False)
     return color
+
+
+def set_fast_mode(enabled):
+    """单目标快速模式（只供视觉伺服测试）：只检测目标颜色、跳过 6D、缩短读关节等待。
+
+    须先 set_target_color 指定目标；任何 set_target_color 都会自动关闭本模式。"""
+    if not isinstance(enabled, bool):
+        raise ValueError("enabled 必须是 bool")
+    if enabled and config.INTEGRATION_TARGET_COLOR is None:
+        raise ValueError("快速模式须先 set_target_color 指定目标颜色")
+    config.VISION_FAST_MODE = enabled
+    _set_runtime(fast_mode=enabled)
+    return config.VISION_FAST_MODE
 
 
 def _copy_value(value):
@@ -125,7 +141,9 @@ def _start_dummy_bridge():
 
         def read_current_joints():
             # 只走 RISK_READ 高层接口；不会解锁或发送运动请求。
-            return controller.robot_api().joint_angles(True, 30)
+            wait = (config.VISION_FAST_JOINT_WAIT_MS if config.VISION_FAST_MODE
+                    else config.VISION_JOINT_WAIT_MS)
+            return controller.robot_api().joint_angles(True, wait)
 
         bridge = VisionBridge(
             controller=controller,
@@ -290,7 +308,8 @@ class VisionSession:
                 img = self.detector.snapshot()
                 frame_timestamp_ms = ticks_ms()
                 cube_pose = None
-                if self.cube_pose_runtime is not None:
+                fast = config.VISION_FAST_MODE
+                if self.cube_pose_runtime is not None and not fast:
                     try:
                         self.cube_pose_runtime.process(
                             img, frame + 1, frame_timestamp_ms)
@@ -305,7 +324,7 @@ class VisionSession:
                 detections = self.detector.detect(img, frame_timestamp_ms)
                 diagnostics = self.detector.diagnostics()
                 osd = self.detector.draw(detections, fps.fps())
-                if self.cube_pose_runtime is not None and osd is not None:
+                if self.cube_pose_runtime is not None and osd is not None and not fast:
                     try:
                         self.cube_pose_runtime.draw(self.detector, fps.fps())
                     except Exception as error:

@@ -319,3 +319,12 @@ NPU_RELAX_AB = 8
 # 实测真方块分数约 0.93～0.95（NoClip+a16w8 模型），框宽高比约 0.7～0.9（转 45° 时更接近 1）。
 NPU_RELAX_MIN_SCORE = 0.7
 NPU_RELAX_ASPECT_RANGE = (0.55, 1.6)
+
+# ---------------- 单目标快速模式（只供视觉伺服测试） ----------------
+# 开启后只检测当前目标颜色、跳过 AprilTag 6D、视觉桥读关节等待缩短，帧率约 7 → 20～30 FPS
+# （10-18 可行性实测）。代价：场景里其他物块不再被检测，抓取规划的避障检查会失效。
+# 因此默认关闭，只能在视觉运行时用 vision_main.set_fast_mode(True) 临时开启，且须先设目标颜色；
+# 任何 set_target_color（抓取流程每次启动视觉都会调用）都会自动把它关掉。
+VISION_FAST_MODE = False
+VISION_JOINT_WAIT_MS = 30          # 正常模式：视觉桥读关节时 update_angle 后的等待
+VISION_FAST_JOINT_WAIT_MS = 10     # 快速模式：实测 10 ms 时运动中读数仍有效

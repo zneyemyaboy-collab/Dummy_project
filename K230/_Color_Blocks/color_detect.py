@@ -518,7 +518,12 @@ class ColorDetector:
         self.feature_extractor.statistics_calls = 0
         self.candidate_judge.rejections = {}
         npu_boxes = self.npu_boxes
-        for name in config.COLOR_ORDER:
+        names = config.COLOR_ORDER
+        fast = getattr(config, "VISION_FAST_MODE", False)
+        if fast and config.INTEGRATION_TARGET_COLOR in names:
+            # 单目标快速模式：只扫目标颜色（其他物块不再检测，见 config 说明）
+            names = (config.INTEGRATION_TARGET_COLOR,)
+        for name in names:
             threshold = self.color_model.threshold(name)
             detection_roi = config.SKIN_DETECTION_ROI if name == "SKIN" else config.DETECTION_ROI
             minimum = max(config.MIN_AREA, config.SKIN_MIN_AREA if name == "SKIN" else 0)
@@ -542,7 +547,7 @@ class ColorDetector:
             raw_count += counts[0]
 
         # 保留旧矩形兜底供诊断，但无真实颜色像素/完整统计的结果禁止规划。
-        if (config.ENABLE_SKIN_RECT_FALLBACK and
+        if (config.ENABLE_SKIN_RECT_FALLBACK and not fast and
                 self._frame_index % config.SKIN_RECT_EVERY_N_FRAMES == 0):
             for candidate in self._skin_rect_candidates(img)[:config.MAX_FEATURE_CANDIDATES_PER_COLOR]:
                 if self.candidate_judge.geometry_allowed(
@@ -662,6 +667,7 @@ class ColorDetector:
                        "lab_l_shifts": copy_value(self.color_model.shifts),
                        "timings": copy_value(self._timings),
                        "detector_backend": self.backend,
+                       "fast_mode": bool(getattr(config, "VISION_FAST_MODE", False)),
                        "npu_boxes": None if self.npu_boxes is None else len(self.npu_boxes),
                        "npu_relaxed": self.npu_relaxed_count,
                        "npu_relax_skipped": self.npu_relax_skipped_count,
