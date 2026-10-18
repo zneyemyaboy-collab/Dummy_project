@@ -372,8 +372,8 @@ def check_plan(steps, profile, cube_xy, yaw_deg, max_mm, *, board=None, obstacle
             try:
                 ag._validate_swept_path(a, b, profile, board, name)
                 ag._validate_obstacle_path(a, b, profile, board, obstacles or {}, name)
-            except GraspPreflightError as error:
-                problems.append(str(error))
+            except (GraspPreflightError, ValueError) as error:          # ValueError：关节超限
+                problems.append("%s：%s" % (name, error))
                 break
     return problems
 
