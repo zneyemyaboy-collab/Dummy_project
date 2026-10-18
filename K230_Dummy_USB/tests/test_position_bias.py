@@ -33,9 +33,11 @@ class BiasTests(unittest.TestCase):
         pb.save(data, path)
         return path
 
-    def test_shipped_config_is_off_and_matches_measurement(self):
+    def test_shipped_config_is_on_and_matches_measurement(self):
+        # 10-18 抓取对比后开启；配置文件缺失时 DEFAULT 仍为关闭
         data = pb.load()
-        self.assertFalse(data["enabled"])
+        self.assertTrue(data["enabled"])
+        self.assertFalse(pb.DEFAULT["enabled"])
         np.testing.assert_allclose(data["correction_board_mm"], [1.93, -0.18])
         np.testing.assert_allclose(data["applies_to_joints_deg"][0], OBS, atol=1e-6)
 

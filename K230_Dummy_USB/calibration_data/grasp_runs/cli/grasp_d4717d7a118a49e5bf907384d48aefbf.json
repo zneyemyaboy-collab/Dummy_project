@@ -1,0 +1,1576 @@
+{
+  "schema_version": 1,
+  "time_utc": "2026-10-18T03:36:43.568127+00:00",
+  "color": "RED",
+  "mode": "operator_override_unverified",
+  "requested_place_joints_deg": [
+    -1.173236010965063,
+    53.85305481739808,
+    72.89140418769477,
+    2.742609,
+    10.0,
+    0.0
+  ],
+  "full_physical_envelope_accepted": false,
+  "status": "completed",
+  "target": {
+    "color": "RED",
+    "bbox_area": 1750,
+    "confirmation_hits": 15,
+    "visible_bounding_box": [
+      134,
+      83,
+      35,
+      50
+    ],
+    "center_y": 108.0,
+    "center_is_estimated": false,
+    "orientation_rad": 1.577369,
+    "pixel_speed_px_s": 0.0,
+    "last_observed_timestamp_ms": 4361470,
+    "center_x": 152.0,
+    "lab": [
+      36.0,
+      58.0,
+      44.0
+    ],
+    "quality_verified": true,
+    "last_full_observed_timestamp_ms": 4361470,
+    "observation_age_ms": 152,
+    "schema_version": 2,
+    "image_coordinate_frame": "400x240_rgb565_rotated180",
+    "center_definition": "visible_color_region_centroid",
+    "class_margin": 3.88981,
+    "track_id": 1,
+    "top_face_center_verified": false,
+    "frame_seq": 15,
+    "height": 50,
+    "cx": 152.0,
+    "cy": 108.0,
+    "actuation_enabled": false,
+    "source": "lab_blob",
+    "area": 1617,
+    "pixels": 1617,
+    "eligible_for_selection": true,
+    "solidity": 0.9705882,
+    "components": 1.0,
+    "color_distance": 0.7423108,
+    "confidence": 0.8270802,
+    "statistics_complete": true,
+    "geometry": {
+      "joint_timestamp_ms": 4361902,
+      "actuation_enabled": false,
+      "reference_command_board_mm": null,
+      "frame_timestamp_ms": 4361470,
+      "grasp_verified": false,
+      "inside_validated_region": true,
+      "coordinate_frame": "dummy_base_mm",
+      "calibration_model": "effective_camera_mount_pose_linear_in_j5",
+      "base_mm": [
+        413.5746892315089,
+        30.780144410177783,
+        16.80739481254075
+      ],
+      "camera_mm": [
+        -34.85731380678805,
+        -17.139547366727754,
+        365.54118497147874
+      ],
+      "camera_origin_base_mm": [
+        143.3356,
+        4.444943,
+        266.575
+      ],
+      "surface_height_prior_mm": 25.0,
+      "height_measured": false,
+      "pixel": [
+        152.0,
+        108.0
+      ],
+      "inside_board": true,
+      "pixel_source": "projected_25mm_cuboid_bbox_fit",
+      "projection_model": "ray_intersection_with_known_height_plane",
+      "board_surface_mm": [
+        129.4110681638551,
+        91.41463990673567,
+        -25.0
+      ],
+      "pose_quality_valid": true,
+      "reference_command_z_mm": null,
+      "joints_deg": [
+        0.0,
+        -44.99976,
+        149.9998,
+        2.742609,
+        9.999844,
+        0.0
+      ]
+    },
+    "base_coordinates_mm": [
+      400.5648,
+      30.19015,
+      15.89088
+    ],
+    "grasp_ready": false,
+    "strict_window": {
+      "track_id": 1,
+      "bbox_span": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "joint_span_deg": 0.0004217625,
+      "j6_span_deg": 0.0,
+      "timeout_ms": 2500,
+      "accepted_frames": 6,
+      "pixel_span": [
+        0.0,
+        0.0
+      ],
+      "unique_frames": 6
+    },
+    "timestamp_kind": "snapshot_return",
+    "scene_objects": [
+      {
+        "color": "RED",
+        "track_id": 1,
+        "bounding_box": [
+          134.0,
+          83.0,
+          36.0,
+          50.0
+        ],
+        "strict": true
+      }
+    ],
+    "h": 50,
+    "confidence_is_probability": false,
+    "color_purity": 1.0,
+    "w": 36,
+    "bounding_box": [
+      134.0,
+      83.0,
+      36.0,
+      50.0
+    ],
+    "illumination_jump": false,
+    "quality_scores": {
+      "color": 0.7319433,
+      "absolute_color": 0.5876051,
+      "shape": 0.7,
+      "contour": 0.9705882,
+      "class_separation": 1.0,
+      "uniformity": 0.8518518,
+      "purity": 1.0
+    },
+    "selection_hysteresis_active": true,
+    "aspect_ratio": 0.7,
+    "object_type": "color_block",
+    "full_observation_age_ms": 0,
+    "stability_score": 1.0,
+    "raw_center_x": 152.0,
+    "y": 83,
+    "x": 134,
+    "width": 36,
+    "visible_center_x": 152.0,
+    "visible_center_y": 108.0,
+    "is_partial": false,
+    "partial_observation_hits": 0,
+    "fill_ratio": 0.924,
+    "jitter_rms_px": 0.0,
+    "planning_ready": true,
+    "frame_timestamp_ms": 4361470,
+    "stable_state": "TRACK",
+    "roi_truncated_sides": [],
+    "raw_center_y": 108.0,
+    "fresh": true,
+    "missed_frames": 0,
+    "confidence_smoothed": 0.8250164,
+    "object_type_verified": false,
+    "cube_fit": {
+      "board_top_center_mm": [
+        129.4110681638551,
+        91.41463990673567,
+        -25.0
+      ],
+      "base_top_center_mm": [
+        413.5746892315089,
+        30.780144410177783,
+        16.80739481254075
+      ],
+      "camera_top_center_mm": [
+        -34.85731380678805,
+        -17.139547366727754,
+        365.54118497147874
+      ],
+      "top_center_pixel": [
+        152.1007409361605,
+        95.85079637690302
+      ],
+      "observed_bbox_xyxy": [
+        134.0,
+        170.0,
+        83.0,
+        133.0
+      ],
+      "fitted_bbox_xyxy": [
+        133.81000518234165,
+        170.2119320143522,
+        82.73023790255084,
+        133.23827104060325
+      ],
+      "bbox_residual_px": 0.45886587087593406,
+      "nominal_bbox_residual_px": 0.45886587087593406,
+      "visible_silhouette_side_mm": 25.0,
+      "cube_yaw_deg": 86.82126978216702,
+      "cube_size_mm": 25.0,
+      "footprint_inside_board": true,
+      "outside_board_margin_mm": 30.0,
+      "tabletop_y_plus_margin_mm": 50.0,
+      "tabletop_bounds_board_mm": [
+        -30.0,
+        212.0,
+        -30.0,
+        270.0
+      ],
+      "method": "projected_25mm_cuboid_bbox_fit",
+      "uncorrected_board_top_center_mm": [
+        127.4810681638551,
+        91.59463990673568,
+        -25.0
+      ],
+      "position_bias_correction_mm": [
+        1.93,
+        -0.18
+      ]
+    }
+  },
+  "plan": {
+    "pregrasp": {
+      "joints_deg": [
+        4.048475032977761,
+        41.760912869776284,
+        77.65975021857818,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "position_error_mm": 2.760163596285996e-13,
+      "joint_travel_norm_deg": 113.03515020342887
+    },
+    "descent": [
+      {
+        "joints_deg": [
+          4.031061053728475,
+          56.129061556529535,
+          70.61417229618476,
+          2.742609,
+          10.0,
+          0.0
+        ],
+        "position_error_mm": 8.070214144311583e-14,
+        "joint_travel_norm_deg": 16.002630039835328
+      }
+    ],
+    "lift": {
+      "joints_deg": [
+        4.048475032977761,
+        41.760912869776284,
+        77.65975021857818,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "position_error_mm": 2.760163596285996e-13,
+      "joint_travel_norm_deg": 113.03515020342887
+    },
+    "motion_implementation": "one_direct_MoveJ_per_phase"
+  },
+  "targets": {
+    "top_board_mm": [
+      129.4110681638551,
+      91.41463990673567,
+      -25.0
+    ],
+    "physical_board_mm": {
+      "cube_center": [
+        129.4110681638551,
+        91.41463990673567,
+        -12.5
+      ],
+      "grasp": [
+        129.4110681638551,
+        91.41463990673567,
+        -28.0
+      ],
+      "pregrasp": [
+        129.4110681638551,
+        91.41463990673567,
+        -90.0
+      ],
+      "lift": [
+        129.4110681638551,
+        91.41463990673567,
+        -90.0
+      ]
+    },
+    "physical_base_mm": {
+      "cube_center": [
+        414.45142820773367,
+        30.816734465237104,
+        4.3382332555057666
+      ],
+      "grasp": [
+        413.36427187721495,
+        30.771362796963544,
+        19.79999358622915
+      ],
+      "pregrasp": [
+        409.01564655514017,
+        30.589876123869303,
+        81.64703490912268
+      ],
+      "lift": [
+        409.01564655514017,
+        30.589876123869303,
+        81.64703490912268
+      ]
+    },
+    "command_board_mm": {
+      "cube_center": [
+        129.4110681638551,
+        91.41463990673567,
+        -12.5
+      ],
+      "grasp": [
+        129.4110681638551,
+        91.41463990673567,
+        -28.0
+      ],
+      "pregrasp": [
+        129.4110681638551,
+        91.41463990673567,
+        -90.0
+      ],
+      "lift": [
+        129.4110681638551,
+        91.41463990673567,
+        -90.0
+      ]
+    },
+    "command_base_mm": {
+      "cube_center": [
+        414.45142820773367,
+        30.816734465237104,
+        4.3382332555057666
+      ],
+      "grasp": [
+        413.36427187721495,
+        30.771362796963544,
+        19.79999358622915
+      ],
+      "pregrasp": [
+        409.01564655514017,
+        30.589876123869303,
+        81.64703490912268
+      ],
+      "lift": [
+        409.01564655514017,
+        30.589876123869303,
+        81.64703490912268
+      ]
+    },
+    "inside_empirical_correction_region": false,
+    "pointer_empirical_correction_applied": false,
+    "pointer_empirical_correction_disabled_reason": "tool_tcp_changed_to_gripper",
+    "command_model": "accepted_T_base_board_with_gripper_tcp",
+    "geometry_uncertainty_mm": 4.6
+  },
+  "position_bias": {
+    "enabled": true,
+    "applied": true,
+    "correction_board_mm": [
+      1.93,
+      -0.18
+    ],
+    "uncorrected_board_mm": [
+      127.4810681638551,
+      91.59463990673568,
+      -25.0
+    ],
+    "corrected_board_mm": [
+      129.4110681638551,
+      91.41463990673567,
+      -25.0
+    ]
+  },
+  "execution_evidence": {
+    "execution_allowed": false,
+    "block_reasons": [
+      "夹爪 TCP 仍标记为碰板后失效，自动抓取未解锁",
+      "碰撞包络尚未实测；两次监督抓取成功不等于全工作区验收"
+    ],
+    "operator_override_available": true,
+    "operator_override_note": "全域实物包络尚未验收；仅显式 grasp override <颜色> <J1> <J2> <J3> <J4> <J5> <J6> 可用",
+    "operator_override_block_reason": null,
+    "colors": [
+      "RED",
+      "BLUE",
+      "SKIN",
+      "YELLOW",
+      "GREEN"
+    ],
+    "cube_size_mm": 25,
+    "tcp_config": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\gripper_tcp_active.json",
+    "collision_profile": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\gripper_tcp\\first_grasp_conservative_profile.json"
+  },
+  "physical_grasp_verified": false,
+  "physical_place_verified": null,
+  "grasp_verdict": "likely_success",
+  "place_verdict": "likely_success",
+  "collision_check": {
+    "approach_waypoints": [
+      [
+        4.048475032977761,
+        41.760912869776284,
+        77.65975021857818,
+        2.742609,
+        10.0,
+        0.0
+      ]
+    ],
+    "descent_waypoints": [
+      [
+        4.031061053728475,
+        56.129061556529535,
+        70.61417229618476,
+        2.742609,
+        10.0,
+        0.0
+      ]
+    ],
+    "lift_waypoints": [
+      [
+        4.048475032977761,
+        41.760912869776284,
+        77.65975021857818,
+        2.742609,
+        10.0,
+        0.0
+      ]
+    ],
+    "approach_validation_samples": 868,
+    "descent_validation_samples": 289,
+    "max_direct_descent_line_deviation_mm": 1.4792700160229284,
+    "minimum_tool_board_clearance_mm": 16.453814198293493,
+    "collision_profile_source": "operator_override_math_only_unverified",
+    "direct_lift_validation": {
+      "samples": 501,
+      "minimum_tool_board_clearance_mm": 16.453814198293493
+    }
+  },
+  "place_plan": {
+    "release_joints_deg": [
+      -1.173236010965063,
+      53.85305481739808,
+      72.89140418769477,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    "predicted_cube_center_board_mm": [
+      129.00323051675667,
+      129.0987423785859,
+      -17.500314857829316
+    ],
+    "predicted_cube_bottom_gap_mm": 4.911700286873394,
+    "destination_inside_board": true,
+    "return_waypoints_deg": [
+      [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    ],
+    "validation": {
+      "carry_to_release": {
+        "samples": 122,
+        "minimum_clearance_mm": 4.911700286873348
+      },
+      "return_to_rest_1": {
+        "samples": 1290,
+        "minimum_clearance_mm": 21.723132776893642
+      }
+    },
+    "release_pulse_us": 2000,
+    "direct_carry_from_source_view": {
+      "enabled": true,
+      "validation": {
+        "samples": 201,
+        "minimum_clearance_mm": 4.911700286873348
+      }
+    }
+  },
+  "outcome_view_plan": {
+    "source_view": {
+      "joints_deg": [
+        0.0,
+        40.0,
+        75.0,
+        2.742609,
+        30.0,
+        0.0
+      ],
+      "visibility": {
+        "usable": true,
+        "projected_bbox_xyxy": [
+          87.95484369255634,
+          40.059526764835255,
+          156.85058288360682,
+          119.11342007080145
+        ],
+        "roi_margin_px": 22.059526764835255
+      },
+      "held_cube_bbox_xyxy": [
+        139.32026560516775,
+        136.05000759030187,
+        231.36085466818375,
+        242.13039477835753
+      ]
+    },
+    "source_unavailable_reasons": [
+      "预计轮廓未完整进入检测区域",
+      "夹爪指可能遮挡原位置",
+      "目标与机械臂视觉遮挡区重叠",
+      "夹持区可能遮挡目标位置"
+    ],
+    "release_view": {
+      "joints_deg": [
+        -1.173236010965063,
+        53.85305481739808,
+        72.89140418769477,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "held_cube_roi_xyxy": [
+        141.6603086421736,
+        127.90372067829895,
+        249.8719655483095,
+        240.0
+      ],
+      "predicted_held_bbox_xyxy": [
+        149.6603086421736,
+        135.90372067829895,
+        241.8719655483095,
+        242.86225371571015
+      ]
+    },
+    "destination_view": {
+      "joints_deg": [
+        0.0,
+        -65.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visibility": {
+        "usable": true,
+        "projected_bbox_xyxy": [
+          185.72011015164745,
+          73.44593911199414,
+          219.8307826726699,
+          123.59997814779837
+        ],
+        "roi_margin_px": 55.445939111994136
+      }
+    },
+    "destination_baseline_view": {
+      "joints_deg": [
+        0.0,
+        -44.99976,
+        149.9998,
+        2.742609,
+        9.999844,
+        0.0
+      ],
+      "visibility": {
+        "usable": true,
+        "projected_bbox_xyxy": [
+          185.6056991939027,
+          82.59938373657408,
+          220.75390537502903,
+          134.1528916811162
+        ],
+        "roi_margin_px": 64.59938373657408
+      }
+    },
+    "destination_method": "board_cube_fit",
+    "destination_unavailable_reasons": [
+      "预计轮廓未完整进入检测区域",
+      "预计轮廓未完整进入检测区域"
+    ]
+  },
+  "destination_baseline": {
+    "state": "unknown",
+    "reason": "同色物体仍可见但与预测位置不符，无法确认原位已空",
+    "frames": 6,
+    "present_frames": 0,
+    "ambiguous_frames": 0,
+    "same_color_elsewhere_frames": 6,
+    "held_cube_frames": 0,
+    "held_consecutive_frames": 0,
+    "held_track_ids": [],
+    "held_center_span_px": [],
+    "fitted_board_xy_mm": [],
+    "view_joints_deg": [
+      0.0,
+      -44.99976,
+      149.9998,
+      2.742609,
+      9.999844,
+      0.0
+    ],
+    "frame_seq": [
+      50,
+      51,
+      52,
+      53,
+      54,
+      55
+    ],
+    "projected_bbox_xyxy": [
+      185.6056991939027,
+      82.59938373657408,
+      220.75390537502903,
+      134.1528916811162
+    ],
+    "sample_detections": [
+      {
+        "frame_seq": 50,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 51,
+            "confidence_smoothed": 0.8222881,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4367712,
+            "full_observation_age_ms": 0,
+            "track_id": 1,
+            "confidence": 0.8235172,
+            "color": "RED",
+            "bounding_box": [
+              134,
+              83,
+              36,
+              50
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 51,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 52,
+            "confidence_smoothed": 0.8179009,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4367895,
+            "full_observation_age_ms": 0,
+            "track_id": 1,
+            "confidence": 0.8113202,
+            "color": "RED",
+            "bounding_box": [
+              134,
+              83,
+              36,
+              50
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 52,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 53,
+            "confidence_smoothed": 0.818749,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4368025,
+            "full_observation_age_ms": 0,
+            "track_id": 1,
+            "confidence": 0.8200209,
+            "color": "RED",
+            "bounding_box": [
+              134,
+              83,
+              36,
+              51
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 53,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 54,
+            "confidence_smoothed": 0.8185206,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4368197,
+            "full_observation_age_ms": 0,
+            "track_id": 1,
+            "confidence": 0.8181782,
+            "color": "RED",
+            "bounding_box": [
+              134,
+              83,
+              36,
+              50
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 54,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 55,
+            "confidence_smoothed": 0.8186572,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4368327,
+            "full_observation_age_ms": 0,
+            "track_id": 1,
+            "confidence": 0.8188621,
+            "color": "RED",
+            "bounding_box": [
+              134,
+              83,
+              36,
+              50
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 55,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 56,
+            "confidence_smoothed": 0.819445,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4368499,
+            "full_observation_age_ms": 0,
+            "track_id": 1,
+            "confidence": 0.8206267,
+            "color": "RED",
+            "bounding_box": [
+              134,
+              83,
+              36,
+              50
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      }
+    ]
+  },
+  "grasp_verification_attempts": [
+    {
+      "state": "absent",
+      "reason": "六帧中目标区域无对应完整方块；夹持区 6 帧可见同色物块",
+      "frames": 6,
+      "present_frames": 0,
+      "ambiguous_frames": 0,
+      "same_color_elsewhere_frames": 0,
+      "held_cube_frames": 6,
+      "held_consecutive_frames": 6,
+      "held_track_ids": [
+        8
+      ],
+      "held_center_span_px": [
+        0.5,
+        0.5
+      ],
+      "fitted_board_xy_mm": [],
+      "view_joints_deg": [
+        0.0,
+        40.0,
+        75.0,
+        2.742609,
+        30.0,
+        0.0
+      ],
+      "frame_seq": [
+        233,
+        234,
+        235,
+        236,
+        237,
+        238
+      ],
+      "projected_bbox_xyxy": [
+        87.95484369255634,
+        40.059526764835255,
+        156.85058288360682,
+        119.11342007080145
+      ],
+      "sample_detections": [
+        {
+          "frame_seq": 233,
+          "detections": [
+            {
+              "fresh": true,
+              "quality_verified": true,
+              "frame_seq": 234,
+              "confidence_smoothed": 0.8681668,
+              "is_partial": true,
+              "missed_frames": 0,
+              "last_observed_timestamp_ms": 4394503,
+              "full_observation_age_ms": null,
+              "track_id": 8,
+              "confidence": 0.869128,
+              "color": "RED",
+              "bounding_box": [
+                142,
+                132,
+                89,
+                90
+              ],
+              "stable_state": "OCCLUDED"
+            }
+          ]
+        },
+        {
+          "frame_seq": 234,
+          "detections": [
+            {
+              "fresh": true,
+              "quality_verified": true,
+              "frame_seq": 234,
+              "confidence_smoothed": 0.8681668,
+              "is_partial": true,
+              "missed_frames": 0,
+              "last_observed_timestamp_ms": 4394503,
+              "full_observation_age_ms": null,
+              "track_id": 8,
+              "confidence": 0.869128,
+              "color": "RED",
+              "bounding_box": [
+                142,
+                132,
+                89,
+                90
+              ],
+              "stable_state": "OCCLUDED"
+            }
+          ]
+        },
+        {
+          "frame_seq": 235,
+          "detections": [
+            {
+              "fresh": true,
+              "quality_verified": true,
+              "frame_seq": 235,
+              "confidence_smoothed": 0.8695295,
+              "is_partial": true,
+              "missed_frames": 0,
+              "last_observed_timestamp_ms": 4394630,
+              "full_observation_age_ms": null,
+              "track_id": 8,
+              "confidence": 0.8715735,
+              "color": "RED",
+              "bounding_box": [
+                142,
+                132,
+                89,
+                90
+              ],
+              "stable_state": "OCCLUDED"
+            }
+          ]
+        },
+        {
+          "frame_seq": 236,
+          "detections": [
+            {
+              "fresh": true,
+              "quality_verified": true,
+              "frame_seq": 236,
+              "confidence_smoothed": 0.8707451,
+              "is_partial": true,
+              "missed_frames": 0,
+              "last_observed_timestamp_ms": 4394755,
+              "full_observation_age_ms": null,
+              "track_id": 8,
+              "confidence": 0.8725684,
+              "color": "RED",
+              "bounding_box": [
+                141,
+                132,
+                90,
+                89
+              ],
+              "stable_state": "OCCLUDED"
+            }
+          ]
+        },
+        {
+          "frame_seq": 237,
+          "detections": [
+            {
+              "fresh": true,
+              "quality_verified": true,
+              "frame_seq": 237,
+              "confidence_smoothed": 0.8704531,
+              "is_partial": true,
+              "missed_frames": 0,
+              "last_observed_timestamp_ms": 4394878,
+              "full_observation_age_ms": null,
+              "track_id": 8,
+              "confidence": 0.8700152,
+              "color": "RED",
+              "bounding_box": [
+                141,
+                132,
+                90,
+                90
+              ],
+              "stable_state": "OCCLUDED"
+            }
+          ]
+        },
+        {
+          "frame_seq": 238,
+          "detections": [
+            {
+              "fresh": true,
+              "quality_verified": true,
+              "frame_seq": 238,
+              "confidence_smoothed": 0.8709969,
+              "is_partial": true,
+              "missed_frames": 0,
+              "last_observed_timestamp_ms": 4395002,
+              "full_observation_age_ms": null,
+              "track_id": 8,
+              "confidence": 0.8718124,
+              "color": "RED",
+              "bounding_box": [
+                141,
+                132,
+                90,
+                90
+              ],
+              "stable_state": "OCCLUDED"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "grasp_verification": {
+    "state": "absent",
+    "reason": "六帧中目标区域无对应完整方块；夹持区 6 帧可见同色物块",
+    "frames": 6,
+    "present_frames": 0,
+    "ambiguous_frames": 0,
+    "same_color_elsewhere_frames": 0,
+    "held_cube_frames": 6,
+    "held_consecutive_frames": 6,
+    "held_track_ids": [
+      8
+    ],
+    "held_center_span_px": [
+      0.5,
+      0.5
+    ],
+    "fitted_board_xy_mm": [],
+    "view_joints_deg": [
+      0.0,
+      40.0,
+      75.0,
+      2.742609,
+      30.0,
+      0.0
+    ],
+    "frame_seq": [
+      233,
+      234,
+      235,
+      236,
+      237,
+      238
+    ],
+    "projected_bbox_xyxy": [
+      87.95484369255634,
+      40.059526764835255,
+      156.85058288360682,
+      119.11342007080145
+    ],
+    "sample_detections": [
+      {
+        "frame_seq": 233,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 234,
+            "confidence_smoothed": 0.8681668,
+            "is_partial": true,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4394503,
+            "full_observation_age_ms": null,
+            "track_id": 8,
+            "confidence": 0.869128,
+            "color": "RED",
+            "bounding_box": [
+              142,
+              132,
+              89,
+              90
+            ],
+            "stable_state": "OCCLUDED"
+          }
+        ]
+      },
+      {
+        "frame_seq": 234,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 234,
+            "confidence_smoothed": 0.8681668,
+            "is_partial": true,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4394503,
+            "full_observation_age_ms": null,
+            "track_id": 8,
+            "confidence": 0.869128,
+            "color": "RED",
+            "bounding_box": [
+              142,
+              132,
+              89,
+              90
+            ],
+            "stable_state": "OCCLUDED"
+          }
+        ]
+      },
+      {
+        "frame_seq": 235,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 235,
+            "confidence_smoothed": 0.8695295,
+            "is_partial": true,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4394630,
+            "full_observation_age_ms": null,
+            "track_id": 8,
+            "confidence": 0.8715735,
+            "color": "RED",
+            "bounding_box": [
+              142,
+              132,
+              89,
+              90
+            ],
+            "stable_state": "OCCLUDED"
+          }
+        ]
+      },
+      {
+        "frame_seq": 236,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 236,
+            "confidence_smoothed": 0.8707451,
+            "is_partial": true,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4394755,
+            "full_observation_age_ms": null,
+            "track_id": 8,
+            "confidence": 0.8725684,
+            "color": "RED",
+            "bounding_box": [
+              141,
+              132,
+              90,
+              89
+            ],
+            "stable_state": "OCCLUDED"
+          }
+        ]
+      },
+      {
+        "frame_seq": 237,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 237,
+            "confidence_smoothed": 0.8704531,
+            "is_partial": true,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4394878,
+            "full_observation_age_ms": null,
+            "track_id": 8,
+            "confidence": 0.8700152,
+            "color": "RED",
+            "bounding_box": [
+              141,
+              132,
+              90,
+              90
+            ],
+            "stable_state": "OCCLUDED"
+          }
+        ]
+      },
+      {
+        "frame_seq": 238,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 238,
+            "confidence_smoothed": 0.8709969,
+            "is_partial": true,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4395002,
+            "full_observation_age_ms": null,
+            "track_id": 8,
+            "confidence": 0.8718124,
+            "color": "RED",
+            "bounding_box": [
+              141,
+              132,
+              90,
+              90
+            ],
+            "stable_state": "OCCLUDED"
+          }
+        ]
+      }
+    ]
+  },
+  "held_before_release": {
+    "state": "unknown",
+    "reason": "放置位夹持区不在可复查画面内"
+  },
+  "held_after_release": {
+    "state": "unknown",
+    "reason": "放置位夹持区不在可复查画面内"
+  },
+  "release_verification": {
+    "state": "unknown",
+    "reason": "松爪前未确认夹持区有物块"
+  },
+  "release_verdict": "unknown",
+  "place_verification": {
+    "state": "present",
+    "reason": "至少三帧完整方块位于目标区域",
+    "frames": 6,
+    "present_frames": 6,
+    "ambiguous_frames": 0,
+    "same_color_elsewhere_frames": 0,
+    "held_cube_frames": 0,
+    "held_consecutive_frames": 0,
+    "held_track_ids": [],
+    "held_center_span_px": [],
+    "fitted_board_xy_mm": [
+      [
+        125.08087460381603,
+        123.88933462057742
+      ],
+      [
+        125.08087460381603,
+        123.88933462057742
+      ],
+      [
+        125.08087460381603,
+        123.88933462057742
+      ],
+      [
+        125.08087460381603,
+        123.88933462057742
+      ],
+      [
+        125.08087460381603,
+        123.88933462057742
+      ],
+      [
+        125.08087460381603,
+        123.88933462057742
+      ]
+    ],
+    "view_joints_deg": [
+      0.0,
+      -65.0,
+      165.0,
+      2.742609,
+      10.0,
+      0.0
+    ],
+    "frame_seq": [
+      398,
+      399,
+      400,
+      401,
+      402,
+      403
+    ],
+    "projected_bbox_xyxy": [
+      185.72011015164745,
+      73.44593911199414,
+      219.8307826726699,
+      123.59997814779837
+    ],
+    "sample_detections": [
+      {
+        "frame_seq": 398,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 399,
+            "confidence_smoothed": 0.8221542,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4418555,
+            "full_observation_age_ms": 0,
+            "track_id": 14,
+            "confidence": 0.8236966,
+            "color": "RED",
+            "bounding_box": [
+              180,
+              78,
+              33,
+              48
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 399,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 400,
+            "confidence_smoothed": 0.8242405,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4418736,
+            "full_observation_age_ms": 0,
+            "track_id": 14,
+            "confidence": 0.8273697,
+            "color": "RED",
+            "bounding_box": [
+              180,
+              78,
+              33,
+              48
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 400,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 401,
+            "confidence_smoothed": 0.8236079,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4418861,
+            "full_observation_age_ms": 0,
+            "track_id": 14,
+            "confidence": 0.8226591,
+            "color": "RED",
+            "bounding_box": [
+              180,
+              78,
+              33,
+              48
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 401,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 402,
+            "confidence_smoothed": 0.8236434,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4419026,
+            "full_observation_age_ms": 0,
+            "track_id": 14,
+            "confidence": 0.8236966,
+            "color": "RED",
+            "bounding_box": [
+              180,
+              78,
+              33,
+              48
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 402,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 403,
+            "confidence_smoothed": 0.8236525,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4419152,
+            "full_observation_age_ms": 0,
+            "track_id": 14,
+            "confidence": 0.823666,
+            "color": "RED",
+            "bounding_box": [
+              180,
+              78,
+              33,
+              48
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      },
+      {
+        "frame_seq": 403,
+        "detections": [
+          {
+            "fresh": true,
+            "quality_verified": true,
+            "frame_seq": 404,
+            "confidence_smoothed": 0.8236701,
+            "is_partial": false,
+            "missed_frames": 0,
+            "last_observed_timestamp_ms": 4419318,
+            "full_observation_age_ms": 0,
+            "track_id": 14,
+            "confidence": 0.8236966,
+            "color": "RED",
+            "bounding_box": [
+              180,
+              78,
+              33,
+              48
+            ],
+            "stable_state": "TRACK"
+          }
+        ]
+      }
+    ]
+  },
+  "final_joints_deg": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.028125
+  ],
+  "result": "placed_visual_likely_resting",
+  "vision_stop_confirmed": true,
+  "motion_commands_sent": 8,
+  "timeline_s": [
+    [
+      "vision_start_begin",
+      0.546
+    ],
+    [
+      "vision_start_done",
+      2.64
+    ],
+    [
+      "target_acquired",
+      5.484
+    ],
+    [
+      "preflight_done",
+      7.64
+    ],
+    [
+      "pre_motion_recheck_done",
+      10.234
+    ],
+    [
+      "scene_window_start:运动前目标复核",
+      10.234
+    ],
+    [
+      "scene_window_done:运动前目标复核",
+      12.937
+    ],
+    [
+      "move_start:接近悬停位",
+      13.781
+    ],
+    [
+      "move_done:接近悬停位",
+      21.703
+    ],
+    [
+      "move_start:下降到抓取位",
+      22.203
+    ],
+    [
+      "move_done:下降到抓取位",
+      25.921
+    ],
+    [
+      "gripper_close_start",
+      25.921
+    ],
+    [
+      "gripper_close_commanded",
+      27.328
+    ],
+    [
+      "gripper_close_settled",
+      28.328
+    ],
+    [
+      "move_start:抓取后抬升",
+      28.656
+    ],
+    [
+      "move_done:抓取后抬升",
+      32.5
+    ],
+    [
+      "move_start:抬升后视觉复查位",
+      32.812
+    ],
+    [
+      "move_done:抬升后视觉复查位",
+      37.015
+    ],
+    [
+      "scene_window_start:抬升后视觉复查位",
+      37.015
+    ],
+    [
+      "scene_window_done:抬升后视觉复查位",
+      39.781
+    ],
+    [
+      "move_start:带物搬运到 MoveJ 放置位",
+      40.093
+    ],
+    [
+      "move_done:带物搬运到 MoveJ 放置位",
+      43.765
+    ],
+    [
+      "gripper_open_start",
+      43.765
+    ],
+    [
+      "gripper_open_commanded",
+      44.921
+    ],
+    [
+      "gripper_open_settled",
+      45.421
+    ],
+    [
+      "move_start:松爪后返回 resting",
+      45.812
+    ],
+    [
+      "move_done:松爪后返回 resting",
+      56.468
+    ],
+    [
+      "move_start:放置后视觉复查位",
+      57.828
+    ],
+    [
+      "move_done:放置后视觉复查位",
+      61.093
+    ],
+    [
+      "scene_window_start:放置后视觉复查位",
+      61.093
+    ],
+    [
+      "scene_window_done:放置后视觉复查位",
+      63.703
+    ],
+    [
+      "move_start:放置复查后返回 resting",
+      64.14
+    ],
+    [
+      "move_done:放置复查后返回 resting",
+      67.234
+    ],
+    [
+      "vision_stop_start",
+      67.234
+    ],
+    [
+      "vision_stop_done",
+      68.546
+    ]
+  ],
+  "pre_motion_recheck": {
+    "attempt_track_ids": [
+      1
+    ],
+    "retry_used": false
+  }
+}
