@@ -1,0 +1,20 @@
+{
+ "schema_version": 1,
+ "enabled": false,
+ "correction_board_mm": [
+  1.93,
+  -0.18
+ ],
+ "applies_to_joints_deg": [
+  [
+   0.0,
+   -45.0,
+   150.0,
+   2.742609,
+   10.0,
+   0.0
+  ]
+ ],
+ "pose_tolerance_deg": 0.5,
+ "source": "2026-10-18 标签格真值对比 7 格（13/18/14/4/21/19/7），估计−真值均值 (−1.93, +0.18) mm，扣常量后残差平均 0.45 / 最大 0.85 mm；见 docs/VISUAL_SERVO_FEASIBILITY.md"
+}

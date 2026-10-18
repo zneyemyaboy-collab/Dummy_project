@@ -39,6 +39,7 @@ from tools.grasp.grasp_planner import (
     GraspPreflightError, build_grasp_targets, solve_position_ik,
     require_measured_collision_profile, validate_collision_path,
 )
+from tools.grasp import position_bias
 from tools.grasp.tool_tcp import DEFAULT_CONFIG, load_active_gripper_tcp
 from tools.upload_canmv_files import enter_friendly_repl
 
@@ -1534,6 +1535,11 @@ class GraspRunner:
         if np.abs(current - image_joints).max() > .3:
             raise GraspPreflightError("目标采集后机械臂已移动")
         fit = fit_cube(target, image_joints, allow_adjacent_tabletop=True)
+        board = np.asarray(json.loads(BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
+        fit, bias = position_bias.apply(fit, image_joints, board)
+        if bias["applied"]:
+            self.log.vision("主观察位定位常量补偿 %s mm（纸面 xy）" % bias["correction_board_mm"],
+                            level="NOTE")
         geometry = dict(target["geometry"], board_surface_mm=fit["board_top_center_mm"],
                         base_mm=fit["base_top_center_mm"], camera_mm=fit["camera_top_center_mm"],
                         pixel_source=fit["method"])
@@ -1551,6 +1557,7 @@ class GraspRunner:
         targets, plan = make_plan(target, current)
         self.log.debug("抓取规划目标=%s | IK=%s" % (targets, plan))
         result = {"target": target, "plan": plan, "targets": targets,
+                  "position_bias": bias,
                   "execution_evidence": execution_status(),
                   "physical_grasp_verified": False,
                   "physical_place_verified": None,
@@ -1604,6 +1611,8 @@ class GraspRunner:
         fresh = self._recheck_target_before_motion(color, target)
         self.last_vision_target = fresh
         fresh_fit = fit_cube(fresh, current, allow_adjacent_tabletop=True)
+        # 与首次定位同一口径比较：补偿开启时复核结果也要加同样的修正
+        fresh_fit, _ = position_bias.apply(fresh_fit, current, board)
         planning_drift = np.abs(_stable_joints(self.port) - current)
         if np.max(planning_drift[:5]) > .1 or planning_drift[5] > .5:
             raise GraspPreflightError("规划期间机械臂被移动")
