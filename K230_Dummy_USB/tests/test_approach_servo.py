@@ -166,6 +166,46 @@ class GateTests(unittest.TestCase):
                 ap.load_reference(bad)
 
 
+class CloseTestTests(unittest.TestCase):
+    def setUp(self):
+        self.params = {"q": [[0.0] * 6, [1.0] * 6], "jq": [[[0, 0]] * 6, [[0, 0]] * 6], "arm_s": 60}
+        self.runner = mock.Mock()
+        self.calls = []
+
+    def run_case(self, result, here):
+        from tools.servo import capture_reference as cr
+
+        record = {"gripper_commands": 0}
+        with mock.patch.object(ag, "_stable_joints", return_value=np.asarray(here, float)), \
+             mock.patch.object(cr, "set_gripper", side_effect=lambda r, pulse, *a: self.calls.append(pulse)), \
+             mock.patch.object(ap, "_board_call", side_effect=lambda port, call, **kw:
+                               self.calls.append(call.split("(")[0]) or {"retreated": True}):
+            ap.close_test_at_grasp(None, self.runner, ag, self.params, result, record, 5.0)
+        return record
+
+    def test_converged_at_grasp_closes_then_opens_then_retreats(self):
+        record = self.run_case({"status": "converged", "offset_mm": [0, 0], "last_step": 1}, [1.0] * 6)
+        self.assertEqual(self.calls, [ag.GRASP_PULSE_US, 2000, "_ap_back"])
+        self.assertTrue(record["closed"])
+        self.assertEqual(record["gripper_commands"], 2)
+
+    def test_not_converged_never_touches_gripper(self):
+        record = self.run_case({"status": "not_converged", "offset_mm": [0, 0], "last_step": 1}, [1.0] * 6)
+        self.assertEqual(self.calls, ["_ap_back"])
+        self.assertFalse(record["closed"])
+
+    def test_arm_not_at_final_point_stops_without_gripper(self):
+        with self.assertRaises(GraspPreflightError):
+            self.run_case({"status": "converged", "offset_mm": [0, 0], "last_step": 1}, [2.0] * 6)
+        self.assertEqual(self.calls, [])
+
+    def test_close_test_requires_full_path_and_reference(self):
+        with self.assertRaises(SystemExit):
+            ap.main(["--close-test", "--execute", "I_UNDERSTAND_MOTION", "--reference", "x.json"])
+        with self.assertRaises(SystemExit):
+            ap.main(["--close-test", "--execute", "I_UNDERSTAND_MOTION", "--stop-before-end", "0"])
+
+
 class ReferenceCaptureTests(unittest.TestCase):
     def test_summary_uses_top_edge_and_median(self):
         from tools.servo import capture_reference as cr

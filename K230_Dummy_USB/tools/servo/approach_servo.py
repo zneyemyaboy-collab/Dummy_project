@@ -17,7 +17,8 @@
   末段特征目标按参考帧（夹住摆正方块的实拍特征）平滑过渡，丢帧过多即停在原地；
   到最后一点（或 stop_before_end 指定的提前停点）后原地反复看、反复修，直到误差连续 settle 帧在 tol_px 内；
 * simulate：在电脑上用投影模型（可给“真实相机”加安装误差、给方块加真实偏差、加延迟和噪声）跑同一段板端代码；
-* main：实机。放行门同 grasp override；起点须在主观察位、夹爪须已张开（本脚本不发任何夹爪指令）；
+* main：实机。放行门同 grasp override；起点须在主观察位、夹爪须已张开（默认不发任何夹爪指令；--close-test 验收时
+  在夹取位收敛后闭合→张开、只夹不提，退回主观察位复测方块位移，开环对照约 5.5 mm）；
   主观察位定位 → 规划 → 检查（可见性、纸面扫掠、其他物块、目标方块含 ±max_mm 修正范围）→ 10°/s 到起点 →
   板端逐点闭环（每点等关节到位再停 dwell_ms 取帧）→ 原路逐点退回起点 → 回主观察位；记录写 build/servo_approach/。
 """
@@ -379,12 +380,12 @@ def check_plan(steps, profile, cube_xy, yaw_deg, max_mm, *, board=None, obstacle
 
 BOARD_IO = r'''
 class _ApIO:
-    def __init__(self, color, speed):
+    def __init__(self, color, speed, camera=True):
         import time
         self.time = time
         self.dc, self.c, self.api = _vs_api()
         self.color, self.speed, self.target = color, speed, None
-        self.s = _vs_sensor()
+        self.s = _vs_sensor() if camera else None
 
     def move(self, q):
         self.target = list(q)
@@ -412,14 +413,15 @@ class _ApIO:
         return (hit[2] + hit[4] / 2, hit[3])
 
     def close(self):
-        _vs_close(self.s)
+        if self.s is not None:
+            _vs_close(self.s)
 
 def _ap_retreat(p, io, off, k):
     for j in range(k, -1, -1):
         io.move([p['q'][j][i] + p['jq'][j][i][0] * off[0] + p['jq'][j][i][1] * off[1] for i in range(6)])
         io.wait(0)
 
-def _ap_run(p, color, speed):
+def _ap_run(p, color, speed, retreat=True):
     io = _ApIO(color, speed)
     io.c.arm_motion('I_UNDERSTAND_MOTION', p['arm_s'])
     res = None
@@ -427,14 +429,27 @@ def _ap_run(p, color, speed):
         io.api.set_joint_speed(speed)
         res = _ap_servo(p, io)
         res['last_box'] = getattr(io, 'last_box', None)
-        _ap_retreat(p, io, res['offset_mm'], res['last_step'])
-        res['retreated'] = True
+        if retreat:
+            _ap_retreat(p, io, res['offset_mm'], res['last_step'])
+        res['retreated'] = retreat
         return res
     except Exception as error:
         return {'status': 'error', 'error': repr(error), 'partial': res}
     finally:
         io.c.disarm()
         io.close()
+
+def _ap_back(p, off, k, speed):
+    io = _ApIO(None, speed, camera=False)
+    io.c.arm_motion('I_UNDERSTAND_MOTION', p['arm_s'])
+    try:
+        io.api.set_joint_speed(speed)
+        _ap_retreat(p, io, off, k)
+        return {'retreated': True}
+    except Exception as error:
+        return {'retreated': False, 'error': repr(error)}
+    finally:
+        io.c.disarm()
 '''
 
 
@@ -478,6 +493,36 @@ def locate_target(port, runner, ag, color, board):
     return dict(raw, geometry=geometry, cube_fit=fit), fit, bias
 
 
+def close_test_at_grasp(port, runner, ag, params, result, record, speed):
+    """验收：闭环在夹取位收敛才闭合→张开（只夹不提），再让板端原路退回；没收敛就不开合、直接退回。"""
+    from tools.servo.capture_reference import OPEN_PULSE_US, set_gripper
+
+    n = len(params["q"])
+    off, k = result["offset_mm"], result["last_step"]
+    if result.get("status") == "converged" and k == n - 1:
+        commanded = np.asarray(params["q"][k]) + np.asarray(params["jq"][k]) @ np.asarray(off)
+        here = np.asarray(ag._stable_joints(port), float)
+        if np.max(np.abs(here[:5] - commanded[:5])) > .5:
+            raise GraspPreflightError("收敛后关节不在末点（%s），停在原地，未开合夹爪" % np.round(here, 2).tolist())
+        record["grasp_joints_measured"] = here.tolist()
+        runner.arm()
+        try:
+            record["gripper_commands"] += 1
+            set_gripper(runner, ag.GRASP_PULSE_US, ag.GRIP_CLOSE_SETTLE_S, "闭合")
+            record["closed"] = True
+            record["gripper_commands"] += 1
+            set_gripper(runner, OPEN_PULSE_US, ag.GRIP_OPEN_SETTLE_S, "张开")
+        finally:
+            runner.lock()
+    else:
+        record["closed"] = False
+        print("闭环未在夹取位收敛（%s，停在第 %d 点），不开合夹爪，直接退回" % (result.get("status"), k))
+    back = _board_call(port, "_ap_back(%r, %r, %d, %r)" % (params, off, k, speed), timeout_s=params["arm_s"] + 30)
+    record["retreat"] = back
+    if not back.get("retreated"):
+        raise GraspPreflightError("原路退回失败（%s），停在原地等待人工处理" % back.get("error"))
+
+
 def load_reference(path):
     """夹住摆正方块时实拍的特征 {"feature": [u, v]}（1f 拍摄）。"""
     data = json.loads(Path(path).read_text(encoding="utf-8"))
@@ -502,12 +547,16 @@ def main(argv=None):
     parser.add_argument("--max-mm", type=float, default=8.0)
     parser.add_argument("--dwell-ms", type=int, default=250)
     parser.add_argument("--speed", type=float, default=5.0, help="闭环逐点运动的关节速度 °/s")
+    parser.add_argument("--close-test", action="store_true",
+                        help="验收：走到底收敛后在夹取位闭合→张开（只夹不提），退回后复测方块位移")
     args = parser.parse_args(argv)
     if not args.plan_only and args.execute != "I_UNDERSTAND_MOTION":
         parser.error("会动臂：须 --execute I_UNDERSTAND_MOTION（或用 --plan-only）")
     if (not 0 < args.gain <= .8 or not 0 < args.max_mm <= 10 or not 0 < args.speed <= 10
             or args.stop_before_end < 0):
         parser.error("增益 ≤ 0.8、修正限幅 ≤ 10 mm、速度 ≤ 10°/s、提前停点 ≥ 0")
+    if args.close_test and (args.stop_before_end != 0 or not args.reference):
+        parser.error("--close-test 须 --stop-before-end 0 并给 --reference")
     reference = load_reference(args.reference) if args.reference else None
 
     from tools.grasp import auto_grasp as ag
@@ -576,11 +625,13 @@ def main(argv=None):
                         max_joint_delta_deg=110, max_j2_delta_deg=140, max_j3_delta_deg=140)
         finally:
             runner.lock()
-        result = _board_call(port, "_ap_run(%r, %r, %r)" % (params, color, args.speed),
+        result = _board_call(port, "_ap_run(%r, %r, %r, %r)" % (params, color, args.speed, not args.close_test),
                              timeout_s=params["arm_s"] + 30)
         record["result"] = result
         print("闭环：%s，修正 %s mm，末点像素误差 %s，饱和 %s" %
               (result.get("status"), result.get("offset_mm"), result.get("final_err_px"), result.get("saturated")))
+        if args.close_test and result.get("status") != "error":
+            close_test_at_grasp(port, runner, ag, params, result, record, args.speed)
         after = np.asarray(ag._stable_joints(port), float)
         record["after_servo_joints"] = after.tolist()
         if result.get("status") == "error" or np.max(np.abs(after - q0)) > 3:
@@ -593,10 +644,19 @@ def main(argv=None):
                         max_joint_delta_deg=110, max_j2_delta_deg=140, max_j3_delta_deg=140)
         finally:
             runner.lock()
+        if args.close_test and record.get("closed"):
+            _, fit_after, _ = locate_target(port, runner, ag, color, board)
+            moved = np.asarray(fit_after["board_top_center_mm"][:2]) - xy
+            record.update(cube_after_mm=fit_after["board_top_center_mm"],
+                          cube_displacement_mm=np.round(moved, 2).tolist(),
+                          cube_displacement_norm_mm=round(float(np.linalg.norm(moved)), 2))
+            print("验收：闭合前方块 %s mm → 张开退回后 %s mm，位移 %s mm（%.2f mm；开环对照 5.5 mm）" %
+                  (np.round(xy, 2).tolist(), np.round(fit_after["board_top_center_mm"][:2], 2).tolist(),
+                   record["cube_displacement_mm"], record["cube_displacement_norm_mm"]))
         record["status"] = "completed"
     except BaseException as error:
         record.update(status="aborted", error="%s: %s" % (type(error).__name__, error))
-        print("斜向接近停止：%s" % error)
+        print("斜向接近停止：%s（夹爪保持当前状态，未自动开合）" % error)
         try:
             runner.lock()
         except Exception:
