@@ -195,6 +195,45 @@ class NpuBackendTests(unittest.TestCase):
         self.assertEqual(relaxed[3], min(127, base[3] + cfg.NPU_RELAX_AB))
         self.assertEqual(detector.diagnostics()["npu_relaxed"], 1)
 
+    def _relax_gate_case(self, box):
+        detector = self.detector(FakeNpu([box]))
+        image = Image()
+        thresholds = []
+        original = image.find_blobs
+        base = tuple(detector.color_model.threshold("YELLOW"))
+
+        def find_blobs(values, **kwargs):
+            if kwargs["roi"] == cfg.SKIN_DETECTION_ROI:
+                return []
+            thresholds.append(tuple(values[0]))
+            if tuple(values[0]) == base:
+                return []                      # 原阈值在框内找不到
+            return original(values, **kwargs)
+        image.find_blobs = find_blobs
+        return detector, self.run_frames(detector, image, 6), thresholds, base
+
+    def test_low_score_box_is_not_relaxed(self):
+        # 10-17 现场：干扰物被报成蓝框，放宽阈值后连出假候选。
+        detector, out, thresholds, base = self._relax_gate_case(
+            npu_box(score=cfg.NPU_RELAX_MIN_SCORE - .05))
+        self.assertEqual(out, [])
+        self.assertTrue(all(t == base for t in thresholds))
+        diag = detector.diagnostics()
+        self.assertEqual((diag["npu_relaxed"], diag["npu_relax_skipped"]), (0, 1))
+
+    def test_elongated_box_is_not_relaxed(self):
+        low, high = cfg.NPU_RELAX_ASPECT_RANGE
+        for w, h in ((int(60 * high) + 6, 60), (30, int(30 / low) + 6)):
+            detector, out, thresholds, base = self._relax_gate_case(npu_box(w=w, h=h))
+            self.assertEqual(out, [], (w, h))
+            self.assertTrue(all(t == base for t in thresholds))
+
+    def test_confident_cube_box_still_relaxes(self):
+        detector, out, thresholds, base = self._relax_gate_case(npu_box(score=.93))
+        self.assertEqual(out[0]["color"], "YELLOW")
+        self.assertNotEqual(thresholds[1], base)
+        self.assertEqual(detector.diagnostics()["npu_relax_skipped"], 0)
+
     def test_partial_only_hit_is_replaced_by_full_relaxed_candidate(self):
         detector = self.detector(FakeNpu([npu_box()]))
         image = Image()

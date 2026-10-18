@@ -315,3 +315,7 @@ NPU_ROI_MARGIN = 6          # NPU 框四周外扩的像素，LAB 连通域只在
 # 放宽后的候选仍须通过原有颜色分类/方差/几何门。
 NPU_RELAX_L = 8
 NPU_RELAX_AB = 8
+# 放宽只用于“NPU 很有把握、框也像方块”的情况：分数门槛与框宽高比范围。
+# 实测真方块分数约 0.93～0.95（NoClip+a16w8 模型），框宽高比约 0.7～0.9（转 45° 时更接近 1）。
+NPU_RELAX_MIN_SCORE = 0.7
+NPU_RELAX_ASPECT_RANGE = (0.55, 1.6)

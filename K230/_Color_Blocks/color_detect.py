@@ -111,6 +111,7 @@ class ColorDetector:
         self._npu_frame = None
         self.npu_boxes = None
         self.npu_relaxed_count = 0
+        self.npu_relax_skipped_count = 0
         self.npu_lab_fallback_count = 0
 
         try:
@@ -454,7 +455,9 @@ class ColorDetector:
 
     def _scan_npu_boxes(self, img, name, boxes, threshold, detection_roi, minimum, counts):
         """只在 NPU 框内找连通域；连通域中心须落在原 NPU 框内（排除框边缘带进来的邻块）。
-        原阈值没有合格候选时放宽阈值再试一次，放宽后的候选仍须通过全部原有门。"""
+        原阈值没有合格候选时放宽阈值再试一次，放宽后的候选仍须通过全部原有门。
+        只有 NPU 分数够高、框形状像方块时才放宽（10-17 现场：试训模型把干扰物报成
+        蓝框，放宽阈值后在假框里连出了短暂的假候选）。"""
         found = []
         for box in boxes:
             roi = self._npu_scan_roi(box, detection_roi)
@@ -463,7 +466,10 @@ class ColorDetector:
             relaxed = False
             hits = self._scan_color(img, name, threshold, roi, detection_roi, minimum, counts)
             hits = [item for item in hits if self._center_inside(item, box)]
-            if not any(not item.get("is_partial", False) for item in hits):
+            if (not any(not item.get("is_partial", False) for item in hits) and
+                    not self._relax_allowed(box)):
+                self.npu_relax_skipped_count += 1
+            elif not any(not item.get("is_partial", False) for item in hits):
                 # 没有候选，或只有残缺候选（如绿块暗侧面按原阈值连不上）：放宽再试，
                 # 放宽后有完整候选才替换；否则保留原结果（残缺续跟照旧）。
                 retry = self._scan_color(img, name, self._relaxed_threshold(threshold),
@@ -479,6 +485,11 @@ class ColorDetector:
                 item["npu_relaxed_threshold"] = relaxed
             found += hits
         return found
+
+    def _relax_allowed(self, box):
+        aspect = box["w"] / float(max(1, box["h"]))
+        low, high = config.NPU_RELAX_ASPECT_RANGE
+        return box["score"] >= config.NPU_RELAX_MIN_SCORE and low <= aspect <= high
 
     def _center_inside(self, item, box):
         return (box["x"] <= item["cx"] <= box["x"] + box["w"] and
@@ -502,6 +513,7 @@ class ColorDetector:
         self.budget_dropped_count = 0
         self.partial_rescues = {}
         self.npu_relaxed_count = 0
+        self.npu_relax_skipped_count = 0
         self.npu_lab_fallback_count = 0
         self.feature_extractor.statistics_calls = 0
         self.candidate_judge.rejections = {}
@@ -652,6 +664,7 @@ class ColorDetector:
                        "detector_backend": self.backend,
                        "npu_boxes": None if self.npu_boxes is None else len(self.npu_boxes),
                        "npu_relaxed": self.npu_relaxed_count,
+                       "npu_relax_skipped": self.npu_relax_skipped_count,
                        "npu_lab_fallback": self.npu_lab_fallback_count,
                        "npu_error": self.npu_error})
         return status
