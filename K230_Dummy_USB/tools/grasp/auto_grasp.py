@@ -128,6 +128,10 @@ STABLE_JOINTS_WAIT_S = 3.0
 EMPTY_OBSERVATION_TIMEOUT_MS = 2500
 GRIP_CLOSE_SETTLE_S = 1.0
 GRIP_OPEN_SETTLE_S = .5
+# 斜向接近视觉伺服（tools/servo/approach_servo.py）；10-18 实机闭合验收位移 0.29/0.64 mm（开环 5.5 mm）
+SERVO_SPEED_DEG_S = 5.0
+SERVO_MAX_MM = 8.0
+SERVO_MAX_YAW_DEG = 10.0     # 参考帧按摆正方块拍；实机只验证过 |偏航| ≤ 3°
 
 
 def observation_poses_for_color(color):
@@ -1128,6 +1132,9 @@ class GraspRunner:
         self._commanded_accel = None
         self.robot_state = "UNKNOWN"
         self.outcome = {}
+        # "direct"：悬停 → 垂直下探（开环）；"servo"：斜向接近、一路视觉闭环到夹取位
+        self.approach_mode = "direct"
+        self.servo_reference_path = None
 
     def mark(self, event):
         self.timeline_s.append([event, round(time.monotonic() - self.started_at, 3)])
@@ -1507,6 +1514,90 @@ class GraspRunner:
                 self.log.vision("目标轮廓不完整，继续调整相机视角")
         return None
 
+    def _plan_servo_approach(self, fit, current, profile, board, obstacles):
+        """斜向接近伺服的规划与全部检查；任何一项不过就拒绝（不退回开环，避免操作者以为用了伺服）。"""
+        from tools.servo import approach_servo as ap
+
+        reference = ap.load_reference(self.servo_reference_path or ap.REFERENCE_PATH)
+        if not fit["footprint_inside_board"]:
+            raise GraspPreflightError("视觉伺服只处理标定纸面内的方块")
+        xy = np.asarray(fit["board_top_center_mm"][:2], float)
+        yaw = (float(fit.get("cube_yaw_deg", 0.0)) + 45.0) % 90.0 - 45.0
+        if abs(yaw) > SERVO_MAX_YAW_DEG:
+            raise GraspPreflightError("方块偏航 %.1f°，超出视觉伺服范围 ±%.0f°；请摆正" % (yaw, SERVO_MAX_YAW_DEG))
+        steps, start = ap.choose_path(xy, yaw, current, board=board)
+        if steps is None:
+            raise GraspPreflightError("找不到全程看得见方块的斜向接近路径（纸面边角或靠底座一侧）")
+        problems = ap.check_plan(steps, profile, xy, yaw, SERVO_MAX_MM, board=board,
+                                 obstacles=obstacles, start=current)
+        if problems:
+            raise GraspPreflightError("斜向接近检查未通过：" + "；".join(problems[:3]))
+        params = ap.servo_params(steps, reference_feature=reference, max_mm=SERVO_MAX_MM)
+        params["arm_s"] = int(len(steps) * 8 + params["final_iters"] * 3 + 60)
+        self.log.success("CHECK", "斜向接近：%d 点，起点后撤 %d mm、离纸 %d mm；可见性与目标方块（含 ±%.0f mm 修正）检查通过" %
+                         (len(steps), start[0], start[1], SERVO_MAX_MM))
+        return {"steps": steps, "params": params,
+                "summary": {"points": len(steps), "start_back_height_mm": list(start), "yaw_deg": yaw,
+                            "reference_feature": reference.tolist(), "max_mm": SERVO_MAX_MM}}
+
+    def _servo_approach(self, color, servo_plan, result):
+        """到接近起点 → 板端逐点闭环到夹取位（不退回）。没在夹取位收敛就原路退回起点并停止，不闭合。"""
+        from tools.servo import approach_servo as ap
+
+        params = servo_plan["params"]
+        self.move(servo_plan["steps"][0]["q"], OBSERVATION_MOTION_SPEED_DEG_S, "移到斜向接近起点",
+                  max_joint_delta_deg=110.0, max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
+        self.log.stage("DESCEND")
+        self.lock()                  # 板端闭环自己申请/锁回运动授权
+        self.stop_vision()           # 板端闭环直接占用相机
+        self.phase = "斜向接近视觉闭环"
+        self.mark("servo_start")
+        self.motion_may_be_active = True
+        res = ap._board_call(self.port, "_ap_run(%r, %r, %r, False)" % (params, color, SERVO_SPEED_DEG_S),
+                             timeout_s=params["arm_s"] + 30)
+        self.motion_may_be_active = False
+        self.mark("servo_done")
+        n = len(params["q"])
+        summary = {k: res.get(k) for k in ("status", "offset_mm", "final_err_px", "saturated",
+                                           "last_step", "last_box", "error")}
+        summary["log"] = res.get("log")
+        result["servo"] = summary
+        self.outcome["servo"] = {k: v for k, v in summary.items() if k != "log"}
+        if res.get("status") != "converged" or res.get("last_step") != n - 1:
+            back = {"retreated": False}
+            if res.get("status") != "error":
+                back = ap._board_call(self.port, "_ap_back(%r, %r, %d, %r)" % (
+                    params, res["offset_mm"], res["last_step"], SERVO_SPEED_DEG_S), timeout_s=params["arm_s"] + 30)
+            result["servo"]["retreat"] = back
+            raise GraspPreflightError("视觉伺服未在夹取位收敛（%s，第 %s/%d 点）；%s，未闭合夹爪" % (
+                res.get("status"), res.get("last_step"), n - 1,
+                "已原路退回接近起点" if back.get("retreated") else "停在原地"))
+        commanded = (np.asarray(params["q"][-1], float) +
+                     np.asarray(params["jq"][-1], float) @ np.asarray(res["offset_mm"], float))
+        here = _stable_joints(self.port)
+        if np.max(np.abs(here[:5] - commanded[:5])) > .5:
+            raise GraspPreflightError("视觉伺服收敛后关节不在末点，未闭合夹爪")
+        self.log.success("MOTION", "视觉伺服在夹取位收敛：修正 [%.2f, %.2f] mm，末点误差 %.2f px" % (
+            res["offset_mm"][0], res["offset_mm"][1], res["final_err_px"]), essential=True)
+        self.arm()
+        return here
+
+    def _servo_lift(self, color, grasp_joints, plan, targets, profile, board, obstacles):
+        """伺服夹取位与开环夹取位沿夹紧方向差约 5 mm：先在伺服位正上方抬到悬停高度，再平移回规划的悬停位。"""
+        tcp = np.asarray(forward_kinematics(grasp_joints)["T_base_tcp"], float) @ [0, 0, 125, 1]
+        tcp_board = np.linalg.inv(board) @ tcp
+        hover_z = float(targets["command_board_mm"]["pregrasp"][2])
+        lift = np.asarray(solve_position_ik((board @ [tcp_board[0], tcp_board[1], hover_z, 1])[:3],
+                                            grasp_joints, [0, 0, 125])["joints_deg"], float)
+        _lift_check(grasp_joints, lift, profile, board)
+        self.move(lift, GRASP_MOTION_SPEED_DEG_S, "伺服抓取后垂直抬升")
+        hover = np.asarray(plan["pregrasp"]["joints_deg"], float)
+        _validate_swept_path(lift, hover, profile, board, "抬升后回悬停位")
+        _validate_obstacle_path(lift, hover, profile, board, obstacles, "抬升后回悬停位")
+        self.move(hover, GRASP_MOTION_SPEED_DEG_S, "抬升后回悬停位")
+        self.start_vision(color)     # 后续抓取复查要用视觉
+        self.vision_stopped = False
+
     def workflow(self, color, execute, profile, place_joints_deg=None):
         self.log.stage("DETECT")
         if self.value("__import__('dummy_controller').get_controller().state") != "READY":
@@ -1580,6 +1671,10 @@ class GraspRunner:
             self.log.warning("CHECK", note)
         _check_other_blocks(current, plan, profile, board, obstacles)
         result["collision_check"] = path
+        servo_plan = None
+        if self.approach_mode == "servo":
+            servo_plan = self._plan_servo_approach(fit, current, profile, board, obstacles)
+            result["servo_plan"] = servo_plan["summary"]
         self.log.debug("路径检查=%s" % path)
         place_plan = None
         if place_joints_deg is not None:
@@ -1654,11 +1749,14 @@ class GraspRunner:
         # The old 50° per-command cap interrupted a verified observation-to-
         # pregrasp transition (J2 about -35° to +29°) after one camera move.
         self.log.stage("APPROACH")
-        self.move(plan["pregrasp"]["joints_deg"], TRANSIT_MOTION_SPEED_DEG_S, "接近悬停位",
-                  max_joint_delta_deg=110.0, max_j2_delta_deg=140.0,
-                  max_j3_delta_deg=140.0)
-        self.log.stage("DESCEND")
-        self.move(plan["descent"][-1]["joints_deg"], GRASP_MOTION_SPEED_DEG_S, "下降到抓取位")
+        if servo_plan is not None:
+            grasp_joints = self._servo_approach(color, servo_plan, result)
+        else:
+            self.move(plan["pregrasp"]["joints_deg"], TRANSIT_MOTION_SPEED_DEG_S, "接近悬停位",
+                      max_joint_delta_deg=110.0, max_j2_delta_deg=140.0,
+                      max_j3_delta_deg=140.0)
+            self.log.stage("DESCEND")
+            self.move(plan["descent"][-1]["joints_deg"], GRASP_MOTION_SPEED_DEG_S, "下降到抓取位")
         self.log.stage("CLOSE")
         self.log.gripper("闭合指令待发送", essential=True)
         self.mark("gripper_close_start")
@@ -1671,7 +1769,10 @@ class GraspRunner:
         time.sleep(GRIP_CLOSE_SETTLE_S)
         self.mark("gripper_close_settled")
         self.log.stage("LIFT")
-        self.move(plan["pregrasp"]["joints_deg"], GRASP_MOTION_SPEED_DEG_S, "抓取后抬升")
+        if servo_plan is not None:
+            self._servo_lift(color, grasp_joints, plan, targets, profile, board, obstacles)
+        else:
+            self.move(plan["pregrasp"]["joints_deg"], GRASP_MOTION_SPEED_DEG_S, "抓取后抬升")
         source_view = verification_plan["source_view"]
         if source_view is not None:
             self.log.stage("VERIFY_GRASP")
@@ -1855,9 +1956,15 @@ class GraspRunner:
 def run(port_name, color, *, execute=False, operator_override=False,
         place_joints_deg=None,
         port=None, emit=print, output_dir=RUN_DIR, log_mode="NORMAL",
-        log_color=False, log_stream=None):
-    """Use an exclusive CLI port, or open without toggling DTR/RTS reset."""
+        log_color=False, log_stream=None, approach="direct", servo_reference=None):
+    """Use an exclusive CLI port, or open without toggling DTR/RTS reset.
+
+    approach="servo"：斜向接近、一路视觉闭环到夹取位（只用于临时放行执行模式）。"""
     color = color.strip().upper()
+    if approach not in ("direct", "servo"):
+        raise ValueError("接近方式必须是 direct 或 servo")
+    if approach == "servo" and not operator_override:
+        raise ValueError("视觉伺服斜向接近目前只用于 grasp override（临时放行执行模式）")
     if color not in COLORS:
         raise ValueError("颜色必须为 RED/BLUE/SKIN/YELLOW/GREEN")
     if operator_override and not execute:
@@ -1881,6 +1988,8 @@ def run(port_name, color, *, execute=False, operator_override=False,
                      stages=grasp_stages(execute, place_joints_deg is not None),
                      compact=True)
     runner = GraspRunner(port, log)
+    runner.approach_mode = approach
+    runner.servo_reference_path = servo_reference
     if execute:
         runner.preferred_observation_pose = recent_stable_observation_pose(
             color, output_dir)
@@ -1888,6 +1997,8 @@ def run(port_name, color, *, execute=False, operator_override=False,
     if operator_override:
         log.warning("SAFETY", "%s 尚未完成全工作空间实测，当前为操作者临时放行" % color,
                     details=("执行期间 Ctrl+C 可中止后续动作",))
+    if approach == "servo":
+        log.warning("SAFETY", "接近方式：视觉伺服斜向接近（实机已做 2 次闭合验收，抓取全流程未经验收）")
     record = {"schema_version": 1, "time_utc": datetime.now(timezone.utc).isoformat(),
               "color": color,
               "mode": "operator_override_unverified" if operator_override else
@@ -1895,6 +2006,7 @@ def run(port_name, color, *, execute=False, operator_override=False,
               "requested_place_joints_deg": (list(place_joints_deg)
                                              if place_joints_deg is not None else None),
               "full_physical_envelope_accepted": False if operator_override else None,
+              "approach": approach,
               "status": "started"}
     destination = Path(output_dir) / ("grasp_" + uuid.uuid4().hex + ".json")
     outcome, failure = "aborted", ""

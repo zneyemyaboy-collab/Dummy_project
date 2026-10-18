@@ -655,9 +655,10 @@ class RobotLink:
 
     def start_grasp(self, mode: str, color: str, place_joints_deg=None) -> tuple:
         mode = mode.lower()
-        if mode not in ("preview", "execute", "override"):
-            return False, "模式必须是 preview / execute / override"
-        if (mode == "override") != (place_joints_deg is not None):
+        if mode not in ("preview", "execute", "override", "servo"):
+            return False, "模式必须是 preview / execute / override / servo"
+        override = mode in ("override", "servo")
+        if override != (place_joints_deg is not None):
             return False, "只有临时放行模式需要、也必须提供放置关节角"
         if place_joints_deg is not None:
             place_joints_deg = tuple(float(value) for value in place_joints_deg)
@@ -675,14 +676,15 @@ class RobotLink:
         try:
             if mode == "execute":
                 auto_grasp.require_execution_evidence()
-            elif mode == "override":
+            elif override:
                 auto_grasp.require_operator_override_evidence()
             if mode != "preview":
                 auto_grasp.require_no_board_alignment_hold()
         except Exception as error:
             return False, "抓取未开始：%s" % error
         title = "%s · %s" % (color.upper(), {"preview": "只读预览", "execute": "抓取",
-                                             "override": "临时放行抓取"}[mode])
+                                             "override": "临时放行抓取",
+                                             "servo": "视觉伺服抓取"}[mode])
         stages = tuple(grasp_stages(mode != "preview", place_joints_deg is not None))
 
         def operation(port, emit, on_stage):
@@ -692,7 +694,8 @@ class RobotLink:
                 with grasp_hooks.observe_grasp(self, auto_grasp, color.upper(), on_stage):
                     record = auto_grasp.run(
                         self.cli.port, color, execute=mode != "preview",
-                        operator_override=mode == "override",
+                        operator_override=override,
+                        approach="servo" if mode == "servo" else "direct",
                         place_joints_deg=place_joints_deg, port=port, emit=emit,
                         log_mode="NORMAL", log_color=False, log_stream=self.logs)
             except BaseException as error:
@@ -811,7 +814,7 @@ class RobotLink:
             return self.start_pose6d_preview()
         parts = payload.split()
         mode, color = parts[:2]
-        place = tuple(float(v) for v in parts[2:8]) if mode == "override" else None
+        place = tuple(float(v) for v in parts[2:8]) if mode in ("override", "servo") else None
         return self.start_grasp(mode, color, place)
 
     @staticmethod

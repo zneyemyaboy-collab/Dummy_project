@@ -508,14 +508,15 @@ class DummyCli:
             return
         parts = payload.split()
         mode, color = parts[:2]
-        place_joints_deg = tuple(float(value) for value in parts[2:8]) if mode == "override" else None
+        place_joints_deg = (tuple(float(value) for value in parts[2:8])
+                            if mode in ("override", "servo") else None)
         if mode == "execute":
             try:
                 require_execution_evidence()
             except Exception as error:
                 self._event(ERROR, "抓取未开始：%s；输入 grasp status 查看条件" % error)
                 return
-        elif mode == "override":
+        elif mode in ("override", "servo"):
             try:
                 require_operator_override_evidence()
             except Exception as error:
@@ -528,7 +529,8 @@ class DummyCli:
             exclusive = True
             run_started = True
             run(self.port, color, execute=mode != "preview",
-                         operator_override=mode == "override",
+                         operator_override=mode in ("override", "servo"),
+                         approach="servo" if mode == "servo" else "direct",
                          place_joints_deg=place_joints_deg, port=port,
                          emit=self.terminal.write_event, log_mode=self.log_mode,
                          log_color=self.logger.color, log_stream=self.terminal.stream)

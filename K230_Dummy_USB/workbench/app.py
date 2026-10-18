@@ -30,7 +30,8 @@ from workbench.scene import TwinScene, gripper_gap_mm
 COLORS = (("蓝色 BLUE", "BLUE"), ("绿色 GREEN", "GREEN"), ("红色 RED", "RED"),
           ("黄色 YELLOW", "YELLOW"), ("肤色 SKIN", "SKIN"))
 MODES = (("只读预览（不动臂）", "preview"), ("执行抓取", "execute"),
-         ("临时放行 + 放置", "override"))
+         ("临时放行 + 放置", "override"), ("临时放行 + 视觉伺服斜向接近", "servo"))
+PLACE_MODES = ("override", "servo")
 BIG_MOVE_CONFIRM_DEG = 30.0
 CONNECT_QUIET_S = 4.0
 SAG_MARGIN_DEG = 1.0   # 未使能下垂约 J2=-78.3°、J3=182.7°，均越过限位
@@ -486,7 +487,7 @@ class WorkbenchApp:
 
     # ================================================================== 回调：抓取
     def _on_grasp_mode(self, _event):
-        visible = dict(MODES)[self.grasp_mode.value] == "override"
+        visible = dict(MODES)[self.grasp_mode.value] in PLACE_MODES
         for widget in self._place_widgets:
             widget.visible = visible
 
@@ -508,7 +509,7 @@ class WorkbenchApp:
         color = dict(COLORS)[self.grasp_color.value]
         mode = dict(MODES)[self.grasp_mode.value]
         place = None
-        if mode == "override":
+        if mode in PLACE_MODES:
             try:
                 place = [float(v) for v in self.place_text.value.replace(",", " ").split()]
             except ValueError:
@@ -519,9 +520,11 @@ class WorkbenchApp:
         if mode == "preview":
             self._start_grasp(event.client, mode, color, place)
             return
-        body = ("颜色 **%s**，模式 **%s**。机械臂会自动移动到观察位、下探并闭合夹爪%s。\n\n"
+        approach = ("从方块后上方斜向接近、一路看着方块修正到夹取位（逐点约 5°/s，十几秒）"
+                    if mode == "servo" else "下探")
+        body = ("颜色 **%s**，模式 **%s**。机械臂会自动移动到观察位、%s并闭合夹爪%s。\n\n"
                 "确认：工作区无人、方块位于纸面、能随时使用实体急停。" % (
-                    color, self.grasp_mode.value, "，再搬运到放置位" if place else ""))
+                    color, self.grasp_mode.value, approach, "，再搬运到放置位" if place else ""))
         self._confirm(event.client, "开始抓取", body, "开始",
                       lambda: self._start_grasp(event.client, mode, color, place))
 

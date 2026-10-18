@@ -50,6 +50,7 @@ FINGER_GAP_X = (88.0, 288.0)          # 两指尖在画面中的内侧范围（�
 MIN_VISIBLE_HEIGHT_PX = 30.0         # 方块下部可以出画面，但画面内至少留这么高
 START_CANDIDATES = [(60, 65), (50, 65), (50, 58), (45, 55), (70, 65), (40, 50)]   # (back0, h0) 依次试
 OUT = ROOT / "build" / "servo_approach"
+REFERENCE_PATH = ROOT / "calibration_data" / "results" / "approach_servo_reference.json"
 START_TOLERANCE_DEG = 0.5
 
 

@@ -437,6 +437,17 @@ COMMAND_SPECS = (
                        "松爪后停止视觉并回到 resting。"),
           requires="夹爪张开、桌面清空、当前板标定有效；明确接受包络尚未全域实测",
           examples=("grasp override yellow -8 45 85 2.74 10 0",)),
+    _spec((literal("grasp"), literal("servo"),
+           argument("颜色", suggestions=("red", "blue", "skin", "yellow", "green")),
+           argument("J1"), argument("J2"), argument("J3"),
+           argument("J4"), argument("J5"), argument("J6")),
+          "vision", "同 grasp override，但用视觉伺服斜向接近：一路看着方块闭环到夹取位再闭合", risk=RISK_MOTION,
+          description=("视觉伺服斜向接近：主观察位定位后，TCP 从方块后上方沿斜线、末段水平推进到夹取位，每 5 mm 停下看一次并修正"
+                       "（逐点 5°/s），目标是“夹正方块”的参考帧；在夹取位收敛才闭合，否则原路退回、不闭合。"
+                       "方块须在纸面内、偏航 ≤ 10°（实机只验证过 ≤ 3°），纸面靠底座一侧与边角走不了。"
+                       "抬升、复查、搬运、松爪与 grasp override 相同。"),
+          requires="同 grasp override；另需参考帧 calibration_data/results/approach_servo_reference.json",
+          examples=("grasp servo red -8 45 85 2.74 10 0",)),
     _spec((literal("grasp"), literal("status")), "vision",
           "离线查看自主抓取验收状态，不连接或控制机械臂"),
     _spec((literal("grasp6d"), literal("preview")), "vision",
@@ -593,6 +604,7 @@ class CommandRegistry:
             "  grasp6d preview              同帧纸面 6D 只读预览",
             "  grasp yellow                 自主抓取（须通过验收门）",
             "  grasp override yellow -8 45 85 2.74 10 0  搬运到六轴角度后松爪并回位",
+            "  grasp servo red -8 45 85 2.74 10 0       同上，视觉伺服斜向接近",
             "",
             "帮助用法：",
             "  help <分类>                  例如 help robot",

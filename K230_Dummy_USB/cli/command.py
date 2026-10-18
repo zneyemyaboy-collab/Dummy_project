@@ -651,8 +651,8 @@ class CommandParser:
             return ParsedCommand(GRASP, "status")
         mode = "execute"
         destination = ""
-        if len(words) == 9 and words[1].lower() == "override":
-            mode, raw = "override", words[2]
+        if len(words) == 9 and words[1].lower() in ("override", "servo"):
+            mode, raw = words[1].lower(), words[2]
             try:
                 joints = [float(word) for word in words[3:9]]
             except ValueError:
@@ -667,14 +667,14 @@ class CommandParser:
             destination = " " + " ".join("%.6f" % value for value in joints)
         elif len(words) == 3 and words[1].lower() == "preview":
             mode, raw = "preview", words[2]
-        elif len(words) >= 2 and words[1].lower() == "override":
+        elif len(words) >= 2 and words[1].lower() in ("override", "servo"):
             return ParsedCommand(
                 INVALID,
-                error="用法：grasp override <颜色> <J1> <J2> <J3> <J4> <J5> <J6>")
+                error="用法：grasp %s <颜色> <J1> <J2> <J3> <J4> <J5> <J6>" % words[1].lower())
         elif len(words) == 2:
             raw = words[1]
         else:
-            return ParsedCommand(INVALID, error="用法：grasp <颜色> | grasp override <颜色> <J1> <J2> <J3> <J4> <J5> <J6> | grasp preview <颜色> | grasp status")
+            return ParsedCommand(INVALID, error="用法：grasp <颜色> | grasp override <颜色> <J1> <J2> <J3> <J4> <J5> <J6> | grasp servo <颜色> <J1> <J2> <J3> <J4> <J5> <J6> | grasp preview <颜色> | grasp status")
         color = aliases.get(raw, raw.upper())
         if color not in ("RED", "BLUE", "SKIN", "YELLOW", "GREEN"):
             return ParsedCommand(INVALID, error="颜色支持 red/blue/skin/yellow/green，也可输入中文颜色")

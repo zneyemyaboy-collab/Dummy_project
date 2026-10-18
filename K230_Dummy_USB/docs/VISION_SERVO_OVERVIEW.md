@@ -131,6 +131,17 @@
 - 两次纸面 y 修正都约 +5.2～5.6 mm，与参考帧测出的夹爪中线偏移一致 → 这是夹爪/TCP 模型的系统偏差，开环夹取会把它带进夹爪。
 - 斜向接近能走的标签格（离线规划，偏航 0）：3、8、9、10～29；0～2、4～7 不行（IK 无解、纸面原点角禁区等）。
 
+## 已接入抓取流程（10-18 晚，未实机跑全流程）
+
+- `auto_grasp.run(..., approach="servo")`：只用于临时放行执行模式（grasp override）。检查阶段多做斜向接近规划与检查
+  （偏航 ≤ 10°、纸面内、全程可见、目标方块含 ±8 mm 修正），任何一项不过就**拒绝**，不退回开环；
+  接近：到斜向起点 → 停视觉 → 板端逐点闭环到夹取位（不退回）→ 只有在夹取位收敛且关节到位才闭合；
+  否则原路退回起点并停止、不闭合；抬升：在伺服位正上方垂直抬到悬停高度（带物抬升检查）→ 平移回规划悬停位 →
+  重启视觉 → 之后的复查、搬运、松爪、回位与 grasp override 完全相同。记录里有 `servo_plan`、`servo`。
+- CLI：`grasp servo <颜色> <J1> … <J6>`（参数同 grasp override）。改代码后要重启 CLI。
+- 工作台：抓取页“模式”多一项“临时放行 + 视觉伺服斜向接近”，同样填放置关节角。桌面安装包未重新打包。
+- 板端不用部署：伺服代码每次经 raw-paste 送进内存执行。
+
 ## 常用命令（在 `K230_Dummy_USB` 下，用 `.venv-workbench` 的 Python）
 
 | 用途 | 命令 | 会不会动臂 |
@@ -144,6 +155,7 @@
 | 斜向接近 · 只规划检查 | `python tools/servo/approach_servo.py --color RED --plan-only` | 不会（会停视觉、读关节） |
 | 只读拍一帧 | `python tools/servo/snap_frame.py --name <名称>` | 不会（会停视觉） |
 | 参考帧拍摄 | `python tools/servo/capture_reference.py --color RED --execute I_UNDERSTAND_MOTION` | 会（下到夹取位、开合夹爪、方块留原处） |
+| 视觉伺服抓取（CLI） | `grasp servo red <J1> … <J6>` | 会（抓取、搬运、松爪、回位） |
 | 斜向接近 · 实机 | `python tools/servo/approach_servo.py --color RED --reference <参考帧.json> --stop-before-end 3 --execute I_UNDERSTAND_MOTION` | 会（只接近不闭合） |
 | 视觉快速模式（板上） | 视觉运行中：`vision_main.set_target_color('RED')` 后 `vision_main.set_fast_mode(True)` | 不会 |
 | SD 卡体检 | `python tools/check_sd_card.py [--hash --manifest ...]` | 不会 |

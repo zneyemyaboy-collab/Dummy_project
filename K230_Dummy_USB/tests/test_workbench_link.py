@@ -284,6 +284,26 @@ class ExclusiveTaskTests(LinkTests):
                 self.assertIn("grasp_unverified_carry_stopped", task.message)
         self.assertEqual(runs, ["BLUE", "RED"])
 
+    def test_servo_mode_runs_override_with_servo_approach(self):
+        from tools.grasp import auto_grasp
+
+        calls = []
+
+        def fake_run(port_name, color, **kwargs):
+            calls.append(kwargs)
+            return {"status": "completed", "result": "placed"}
+
+        with mock.patch.object(auto_grasp, "run", fake_run), \
+                mock.patch.object(auto_grasp, "require_operator_override_evidence"), \
+                mock.patch.object(auto_grasp, "require_no_board_alignment_hold"):
+            ok, message = self.link.start_grasp("servo", "RED", (0, -75, 180, 0, 0, 0))
+            self.assertTrue(ok, message)
+            self.assertTrue(wait_for(lambda: not self.link.task_state().running))
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0]["operator_override"])
+        self.assertEqual(calls[0]["approach"], "servo")
+        self.assertFalse(self.link.start_grasp("servo", "RED")[0])      # 必须给放置角
+
     def test_refused_start_is_logged(self):
         self.link.note_refusal("抓取任务（RED override）", "测试原因")
         self.assertTrue(any("抓取任务（RED override）未开始：测试原因" in entry.text
