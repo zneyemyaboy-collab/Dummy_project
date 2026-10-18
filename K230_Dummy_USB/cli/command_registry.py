@@ -430,7 +430,8 @@ COMMAND_SPECS = (
            argument("J1"), argument("J2"), argument("J3"),
            argument("J4"), argument("J5"), argument("J6")),
           "vision", "抓取、搬运到 MoveJ 目标、松爪、停止视觉并回 resting", risk=RISK_MOTION,
-          description=("六轴参数是松爪时的关节角（度）；任务 MoveJ 速度为 10°/s。"
+          description=("六轴参数是松爪时的关节角（度）；下探/抬升 10°/s，空爪移动 20°/s，"
+                       "带物搬运 15°/s，相机观察/复查 10°/s。"
                        "可搜索板边 30 mm 内的同高桌面物块，板外抓取仍须通过路径预检。"
                        "先检查放置位和全程扫掠；板外目标可用，但外部接收面未标定；"
                        "松爪后停止视觉并回到 resting。"),

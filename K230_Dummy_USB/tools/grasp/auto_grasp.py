@@ -108,9 +108,22 @@ RESTING_FEEDBACK_TOLERANCE_DEG = .6
 # Covers firmware resting (true J4 is the J4 zero offset) and the unpowered sag.
 RESTING_VIEW_RADIUS_DEG = 10.0
 RESTING_LIMIT_OVERSHOOT_TOLERANCE_DEG = .25
+# 2026-10-15 提速：贴近方块的下探/抬升保持 10°/s 不变；空爪在已做扫掠碰撞检查的
+# 自由空间里移动（接近悬停位、松爪后回 resting）用 20°/s，带物搬运用 15°/s，
+# 相机观察/复查位由 5°/s 提到 10°/s（拍照前仍要求连续六帧静止，速度不影响取景）。
+# 固件 MoveJ 各轴同步插值，关节空间路径与速度无关，原有扫掠校验仍然有效。
 GRASP_MOTION_SPEED_DEG_S = 10.0
-OBSERVATION_MOTION_SPEED_DEG_S = 5.0
+TRANSIT_MOTION_SPEED_DEG_S = 20.0
+CARRY_MOTION_SPEED_DEG_S = 15.0
+OBSERVATION_MOTION_SPEED_DEG_S = 10.0
 MOVE_ACCEL_PERCENT = 3.0
+# 到位判定：J1–J5 决定相机与夹爪位置，保持 0.3°；相机装在 J6 之前，J6 只转动
+# 夹爪，夹住方块后会被带偏约 0.35° 再缓慢回落（10-15 实测抬升多等了 5.5 s），
+# 1° 对 25 mm 方块的夹持朝向影响约 0.2 mm。
+ARRIVAL_TOLERANCE_DEG = .3
+J6_ARRIVAL_TOLERANCE_DEG = 1.0
+ARRIVAL_CONFIRMATIONS = 3
+STABLE_JOINTS_WAIT_S = 3.0
 EMPTY_OBSERVATION_TIMEOUT_MS = 2500
 GRIP_CLOSE_SETTLE_S = 1.0
 GRIP_OPEN_SETTLE_S = .5
@@ -254,7 +267,13 @@ def _value(port, expression, timeout=20):
     return ast.literal_eval(response)
 
 
-def _joints(port):
+def _joints(port, goal=None):
+    """Read six finite joint angles; refuse feedback outside the joint limits.
+
+    ``goal`` is the MoveJ target being tracked. An axis whose target sits
+    exactly on its limit (resting: J2=-75°, J3=180°) may read a hair past it
+    while the other axes are still moving; see the goal clause below.
+    """
     raw = _value(port, "__import__('dummy_controller').joint_angles(True,60)")
     try:
         values = np.asarray(raw, float)
@@ -288,6 +307,19 @@ def _joints(port):
         # boundary. Clamp only this known resting pose for host planning;
         # larger excursions and all non-resting poses still fail closed.
         return np.clip(values, JOINT_MIN, JOINT_MAX)
+    if violations and goal is not None:
+        # 2026-10-15 21:34（记录 fe710f53…）：20°/s 回 resting 途中 J3 先到终点读到
+        # 180.003°，J1 还差 1.5° 在走，上面的 resting 容差（各轴 ≤0.6°）不适用，任务被
+        # 误中止。只放过“该轴的 MoveJ 目标就在这条限位上、越过不超过 0.25°”的读数；
+        # 其他轴越界、越过另一侧限位或超出量更大，仍按超限中止。
+        target = np.asarray(goal, float)
+        on_upper = np.abs(target - JOINT_MAX) <= 1e-6
+        on_lower = np.abs(target - JOINT_MIN) <= 1e-6
+        explained = np.where(values > JOINT_MAX, on_upper,
+                             np.where(values < JOINT_MIN, on_lower, True))
+        if (target.shape == (6,) and explained.all() and
+                np.max(overshoot) <= RESTING_LIMIT_OVERSHOOT_TOLERANCE_DEG):
+            return np.clip(values, JOINT_MIN, JOINT_MAX)
     if violations:
         snapshot = ", ".join("%.3f" % value for value in values)
         raise GraspPreflightError(
@@ -295,11 +327,23 @@ def _joints(port):
     return values
 
 
-def _stable_joints(port):
-    readings = np.array([_joints(port) for _ in range(3)])
-    if np.ptp(readings, axis=0).max() > .1:
-        raise GraspPreflightError("机械臂尚未静止")
-    return readings[-1]
+def _joint_errors_within(actual, goal, tolerance=ARRIVAL_TOLERANCE_DEG,
+                         j6_tolerance=J6_ARRIVAL_TOLERANCE_DEG):
+    error = np.abs(np.asarray(actual, float) - np.asarray(goal, float))
+    return bool(np.all(error[:5] <= tolerance) and error[5] <= j6_tolerance)
+
+
+def _stable_joints(port, wait_s=None):
+    # 上一段运动刚结束时 J6 可能还在缓慢回落：在短时间内等它静止，
+    # 判据（三次读数极差 ≤0.1°）不变，只是不再第一次不稳就放弃任务。
+    deadline = time.monotonic() + (STABLE_JOINTS_WAIT_S if wait_s is None else wait_s)
+    while True:
+        readings = np.array([_joints(port) for _ in range(3)])
+        if np.ptp(readings, axis=0).max() <= .1:
+            return readings[-1]
+        if time.monotonic() >= deadline:
+            raise GraspPreflightError("机械臂尚未静止")
+        time.sleep(.3)
 
 
 def _collect(port, color, timeout_ms=4000):
@@ -345,6 +389,33 @@ def _observation_snapshot(port, color):
             for row in rows if isinstance(row, dict)]
 
 
+def _detector_rejections(port):
+    """Latest detector frame's rejection counters, for offline threshold review."""
+    expression = ("(lambda d: None if d is None else "
+                  "{'rejections': dict(d.candidate_judge.rejections), "
+                  "'partial_rescues': dict(d.partial_rescues)})"
+                  "(__import__('color_detect')._active_detector)")
+    try:
+        status = _value(port, expression, 8)
+    except Exception:
+        return None
+    return status if isinstance(status, dict) else None
+
+
+# 完整大小、未贴 ROI 边、已有完整参考的方块，只因“轮廓实心度”这一帧低于门限被
+# 降级为部分轮廓（10-15 绿块：框 44×52 与完整时 43×53 相同）。这是阈值附近的抖动，
+# 不是遮挡；原位多等一个窗口即可，六帧严格锁定条件不变。
+CONTOUR_FLICKER_REASONS = ("incomplete_contour",)
+
+
+def _is_contour_flicker(item):
+    return (item.get("is_partial") is True and item.get("fresh") is True and
+            item.get("missed_frames") == 0 and
+            item.get("occlusion_reason") in CONTOUR_FLICKER_REASONS and
+            not item.get("roi_truncated_sides") and
+            item.get("full_center_known") is True)
+
+
 def _observation_failure_reason(snapshot):
     """Return a concise reason and whether one same-pose retry is useful."""
     if snapshot is None:
@@ -352,6 +423,8 @@ def _observation_failure_reason(snapshot):
     if not snapshot:
         return "当前帧无对应颜色检测", False
     item = max(snapshot, key=lambda row: float(row.get("confidence") or 0))
+    if _is_contour_flicker(item):
+        return "完整目标轮廓质量在门限附近抖动，原观察位重采", True
     if item.get("is_partial") is True:
         return "目标只显示部分轮廓", False
     if item.get("fresh") is not True or item.get("missed_frames") != 0:
@@ -380,6 +453,21 @@ def _partial_candidate(snapshot):
                   item.get("missed_frames") == 0]
     return (max(candidates, key=lambda item: float(item.get("confidence") or 0))
             if candidates else None)
+
+
+def _fresh_candidate(snapshot):
+    """Any current detection of the color, complete or not, for view choice only."""
+    if not isinstance(snapshot, list):
+        return None
+    candidates = [item for item in snapshot
+                  if item.get("fresh") is True and item.get("missed_frames") == 0]
+    return (max(candidates, key=lambda item: float(item.get("confidence") or 0))
+            if candidates else None)
+
+
+# resting 视角的定位约偏 9 mm（10-14 PnP 核对），只够判断方块落在哪个观察位的
+# 视野里；要求投影框离 ROI 边至少这么多像素，才把该观察位提到最前。
+RESTING_HINT_MIN_CLEARANCE_PX = 12.0
 
 
 def _partial_board_hint(item, joints, model):
@@ -442,9 +530,11 @@ def _project_observation_box(board_xy, goal, model):
     return float(lower[0]), float(lower[1]), float(upper[0]), float(upper[1])
 
 
-def _rank_reveal_poses(remaining, snapshot, current, color, profile=None):
+def _rank_reveal_poses(remaining, snapshot, current, color, profile=None, *,
+                       item=None, min_clearance_px=0.0):
     """Prefer predefined, collision-checked views likely to reveal a fragment."""
-    item = _partial_candidate(snapshot)
+    if item is None:
+        item = _partial_candidate(snapshot)
     if item is None or not remaining:
         return list(remaining)
     try:
@@ -481,7 +571,7 @@ def _rank_reveal_poses(remaining, snapshot, current, color, profile=None):
         # transition or its full-tool board clearance.
         board = np.asarray(model["T_base_board"], float)
         for candidate in sorted(remaining, key=score, reverse=True):
-            if score(candidate) <= 0:
+            if score(candidate) <= min_clearance_px:
                 break
             route = [candidate] + [goal for goal in remaining if goal != candidate]
             previous = current
@@ -1093,7 +1183,8 @@ class GraspRunner:
         current, drift, fault = self._scene_joint_feedback(evidence)
         if fault:
             return {"state": "unknown", "reason": fault}
-        if np.max(np.abs(current - view["joints_deg"])) > .3:
+        # Same per-axis tolerance as move(): J6 is after the camera.
+        if not _joint_errors_within(current, view["joints_deg"]):
             return {"state": "unknown", "reason": "复查时相机姿态偏离计划"}
         # The camera is mounted before J6. A small J6 servo correction after
         # MoveJ does not move the camera enough to invalidate this view.
@@ -1132,7 +1223,7 @@ class GraspRunner:
         current, drift, fault = self._scene_joint_feedback(evidence)
         if fault:
             return {"state": "unknown", "reason": fault}
-        if np.max(np.abs(current - view["joints_deg"])) > .3:
+        if not _joint_errors_within(current, view["joints_deg"]):
             return {"state": "unknown", "reason": "%s复查时相机姿态偏离计划" %
                     region_name}
         if np.max(drift[:5]) > .1 or drift[5] > .5:
@@ -1218,7 +1309,7 @@ class GraspRunner:
         best, progress_at, hits = float("inf"), time.monotonic(), 0
         feedback_started = time.monotonic()
         while time.monotonic() < deadline:
-            actual = _joints(self.port)
+            actual = _joints(self.port, goal=goal)
             error = float(np.abs(actual - goal).max())
             # Reuse the existing feedback read. File-only, nonblocking samples
             # distinguish joint oscillation from flex in the arm or camera mount.
@@ -1226,15 +1317,18 @@ class GraspRunner:
                            "q_deg=[%s] | max_error_deg=%.3f" % (
                                label, time.monotonic() - feedback_started,
                                ",".join("%.3f" % value for value in actual), error))
-            hits = hits + 1 if error <= .3 else 0
-            if hits >= 3:
+            arrived = _joint_errors_within(actual, goal)
+            hits = hits + 1 if arrived else 0
+            if hits >= ARRIVAL_CONFIRMATIONS:
                 self.motion_may_be_active = False
                 self.mark("move_done:" + label)
                 self.log.debug("%s | 到位反馈=%s | 最大误差=%.3f°" %
                                (label, actual.tolist(), error))
-                self.log.success("MOTION", "%s 已到达，关节反馈连续 3 次在 0.3° 内" % label)
+                self.log.success("MOTION", "%s 已到达，关节反馈连续 %d 次在 J1–J5 %.1f°、J6 %.1f° 内" %
+                                 (label, ARRIVAL_CONFIRMATIONS, ARRIVAL_TOLERANCE_DEG,
+                                  J6_ARRIVAL_TOLERANCE_DEG))
                 return actual
-            if error < best - .03 or error <= .3:
+            if error < best - .03 or arrived:
                 best, progress_at = min(best, error), time.monotonic()
             elif time.monotonic() - progress_at > 5:
                 raise GraspPreflightError("%s 连续 5 秒无进展" % label)
@@ -1292,7 +1386,8 @@ class GraspRunner:
         snapshot = _observation_snapshot(self.port, color)
         reason, retry = _observation_failure_reason(snapshot)
         diagnostic = {"pose_joints_deg": list(pose), "reason": reason,
-                      "detector_snapshot": snapshot}
+                      "detector_snapshot": snapshot,
+                      "detector_rejections": _detector_rejections(self.port)}
         self.observation_diagnostics.append(diagnostic)
         self.log.trace("OBSERVATION_LOCK_FAILED | %s" % diagnostic)
         if retry:
@@ -1323,10 +1418,26 @@ class GraspRunner:
                 self.outcome["pre_motion_recheck"] = {
                     "attempt_track_ids": attempts, "retry_used": bool(attempt)}
                 return fresh
-        self.outcome["pre_motion_recheck"] = {
-            "attempt_track_ids": attempts,
-            "expected_track_id": target.get("track_id"),
-            "detector_snapshot": _observation_snapshot(self.port, color)}
+        snapshot = _observation_snapshot(self.port, color)
+        reason, retry = _observation_failure_reason(snapshot)
+        record = {"attempt_track_ids": attempts,
+                  "expected_track_id": target.get("track_id"),
+                  "detector_snapshot": snapshot, "snapshot_reason": reason}
+        same_track = bool(snapshot) and max(
+            snapshot, key=lambda row: float(row.get("confidence") or 0)
+        ).get("track_id") == target.get("track_id")
+        if retry and same_track:
+            # 10-15 绿块：同一轨迹仍在原处，只是轮廓质量在门限附近抖动，两个 4 s
+            # 窗口都没凑齐六帧。机械臂未动，再给一个长窗口；锁定条件不变。
+            self.log.vision("运动前复核：%s；同一观察位延长重采一次" % reason)
+            fresh = _collect(self.port, color, 8000)
+            attempts.append(None if fresh is None else fresh.get("track_id"))
+            if fresh is not None and fresh.get("track_id") == target.get("track_id"):
+                record.update(retry_used=True, long_window_used=True)
+                self.outcome["pre_motion_recheck"] = record
+                return fresh
+        record["detector_rejections"] = _detector_rejections(self.port)
+        self.outcome["pre_motion_recheck"] = record
         raise GraspPreflightError("接近前目标已丢失或发生身份切换")
 
     def find_target(self, color, execute, profile):
@@ -1354,6 +1465,21 @@ class GraspRunner:
         if _partial_candidate(snapshot) is not None:
             pending = _rank_reveal_poses(pending, snapshot, current, color, profile)
             self.log.vision("目标轮廓不完整，调整相机视角寻找完整目标")
+        elif snapshot is None:
+            # resting 不锁定，但它的画面足以粗判方块在哪个观察位视野里：
+            # 10-15 红块按固定顺序扫了 4 个观察位（约 50 s）才找到。只调整
+            # 先去哪个观察位，锁定仍在观察位按六帧严格条件进行。
+            hint = _observation_snapshot(self.port, color)
+            item = _fresh_candidate(hint)
+            if item is not None:
+                ranked = _rank_reveal_poses(
+                    pending, hint, current, color, profile, item=item,
+                    min_clearance_px=RESTING_HINT_MIN_CLEARANCE_PX)
+                if ranked and pending and ranked[0] != pending[0]:
+                    self.log.vision("resting 画面已见 %s，先去覆盖它的观察位" % color)
+                self.outcome["resting_view_hint"] = {
+                    "detection": item, "first_pose": list(ranked[0]) if ranked else None}
+                pending = ranked
         board = np.asarray(json.loads(BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
         while pending:
             goal = pending.pop(0)
@@ -1519,7 +1645,7 @@ class GraspRunner:
         # The old 50° per-command cap interrupted a verified observation-to-
         # pregrasp transition (J2 about -35° to +29°) after one camera move.
         self.log.stage("APPROACH")
-        self.move(plan["pregrasp"]["joints_deg"], GRASP_MOTION_SPEED_DEG_S, "接近悬停位",
+        self.move(plan["pregrasp"]["joints_deg"], TRANSIT_MOTION_SPEED_DEG_S, "接近悬停位",
                   max_joint_delta_deg=110.0, max_j2_delta_deg=140.0,
                   max_j3_delta_deg=140.0)
         self.log.stage("DESCEND")
@@ -1582,7 +1708,7 @@ class GraspRunner:
                       max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
         if place_plan is not None:
             self.log.stage("CARRY")
-            self.move(place_plan["release_joints_deg"], GRASP_MOTION_SPEED_DEG_S, "带物搬运到 MoveJ 放置位",
+            self.move(place_plan["release_joints_deg"], CARRY_MOTION_SPEED_DEG_S, "带物搬运到 MoveJ 放置位",
                       max_joint_delta_deg=110.0, max_j2_delta_deg=140.0,
                       max_j3_delta_deg=140.0)
             release_view = verification_plan.get("release_view")
@@ -1635,7 +1761,7 @@ class GraspRunner:
                                  release_check["reason"])
             self.log.stage("RETURN")
             for waypoint in place_plan["return_waypoints_deg"]:
-                self.move(waypoint, GRASP_MOTION_SPEED_DEG_S, "松爪后返回 resting",
+                self.move(waypoint, TRANSIT_MOTION_SPEED_DEG_S, "松爪后返回 resting",
                           max_joint_delta_deg=110.0, max_j2_delta_deg=140.0,
                           max_j3_delta_deg=140.0)
             self.phase = "确认 resting"

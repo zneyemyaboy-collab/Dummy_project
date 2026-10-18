@@ -372,7 +372,7 @@ class AutoGraspTests(unittest.TestCase):
         checked = ag.validate_collision_path(observed["plan"], observed["targets"],
                                              runner.q, profile)
         self.assertGreater(checked["minimum_tool_board_clearance_mm"], 10.0)
-        with patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+        with patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             with self.assertRaisesRegex(ag.GraspPreflightError, "接近悬停位：J2.*超过 50.0"):
                 runner.move(pregrasp, 4, "接近悬停位")
@@ -385,7 +385,7 @@ class AutoGraspTests(unittest.TestCase):
     def test_large_move_raises_j2_and_j3_thresholds_to_140(self):
         runner = SimulatedRunner()
         runner.q = np.array([-8, -50, 150, 1, 12, 0], dtype=float)
-        with patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+        with patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             runner.move([-8, 90, 150, 1, 12, 0], 4, "J2大角度测试",
                         max_joint_delta_deg=110.0, max_j2_delta_deg=140.0)
@@ -426,7 +426,7 @@ class AutoGraspTests(unittest.TestCase):
         # Simulation-only fixture; never write this acceptance to real files.
         profile.update(measured=True, measurement_source="offline_test_fixture")
         with patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag, "_collect", side_effect=[target(), target()]) as collect, \
                 patch("tools.grasp.grasp_planner.load_active_gripper_tcp",
                       return_value={"gripper_tcp_offset_tool_mm": [0, 0, 125]}), \
@@ -452,7 +452,7 @@ class AutoGraspTests(unittest.TestCase):
 
         runner.value = value
         with patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(runner, "find_target", return_value=None), \
                 patch.object(ag.time, "sleep") as sleep:
             with self.assertRaises(ag.GraspPreflightError):
@@ -477,7 +477,7 @@ class AutoGraspTests(unittest.TestCase):
         release_joints = ag.make_place_plan(
             (150, 180), observed["plan"], observed["targets"])["place"]["joints_deg"]
         with patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag, "_collect", side_effect=[target(), target()]), \
                 patch.object(ag, "_outcome_view_plan", return_value=NO_VERIFICATION_VIEWS), \
                 patch.object(ag.time, "sleep") as sleep:
@@ -499,7 +499,7 @@ class AutoGraspTests(unittest.TestCase):
         runner.log.trace = traces.append
         goal = runner.q.copy()
         goal[0] += 1.0
-        with patch.object(ag, "_joints", side_effect=lambda _: runner.q.copy()) as joints, \
+        with patch.object(ag, "_joints", side_effect=lambda _, **_k: runner.q.copy()) as joints, \
                 patch.object(ag.time, "sleep"):
             runner.move(goal, 20.0, "抓取后抬升")
         self.assertEqual(joints.call_count, 4)  # One start read, three arrival reads.
@@ -578,7 +578,7 @@ class AutoGraspTests(unittest.TestCase):
         # 起点不是标定观察位：不在原地锁定，第一次采集就发生在移到观察位之后。
         with patch.object(ag, "_collect", side_effect=[target()]) as collect, \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNotNone(runner.find_target("YELLOW", True, profile))
         self.assertEqual(collect.call_count, 1)
@@ -614,7 +614,7 @@ class AutoGraspTests(unittest.TestCase):
         with patch.object(ag, "_collect", side_effect=[target()]) as collect, \
                 patch.object(ag, "_observation_snapshot", return_value=[]), \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNotNone(runner.find_target("GREEN", True, profile))
         self.assertEqual(collect.call_count, 1)
@@ -631,10 +631,11 @@ class AutoGraspTests(unittest.TestCase):
                    "quality_verified": True, "missed_frames": 0,
                    "confidence": .9, "bounding_box": [100, 80, 40, 45],
                    "frame_seq": 51}
+        # 第一次快照是 resting 粗判（画面无目标，不改观察位顺序），第二次是观察位锁定失败后的诊断。
         with patch.object(ag, "_collect", side_effect=[None, target()]) as collect, \
-                patch.object(ag, "_observation_snapshot", side_effect=[[visible]]), \
+                patch.object(ag, "_observation_snapshot", side_effect=[[], [visible]]), \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNotNone(runner.find_target("YELLOW", True, profile))
         self.assertEqual(collect.call_count, 2)
@@ -659,7 +660,7 @@ class AutoGraspTests(unittest.TestCase):
         with patch.object(ag, "_collect", return_value=None), \
                 patch.object(ag, "_observation_snapshot", return_value=[]), \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNone(runner.find_target("GREEN", True, profile))
         moves = [call for call in runner.calls if ".move_j(" in call]
@@ -674,7 +675,7 @@ class AutoGraspTests(unittest.TestCase):
         with patch.object(ag, "_collect", return_value=None), \
                 patch.object(ag, "_observation_snapshot", return_value=[]), \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNone(runner.find_target("GREEN", True, profile))
         moves = [call for call in runner.calls if ".move_j(" in call]
@@ -714,7 +715,7 @@ class AutoGraspTests(unittest.TestCase):
                 patch.object(ag, "_observation_snapshot", return_value=[partial]), \
                 patch.object(ag, "_rank_reveal_poses", return_value=[chosen]), \
                 patch.object(ag, "_stable_joints", side_effect=lambda p: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda p: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda p, **_k: runner.q.copy()), \
                 patch.object(ag.time, "sleep"):
             self.assertIsNotNone(runner.find_target("YELLOW", True, profile))
         sent = [call for call in runner.calls if ".move_j(" in call]

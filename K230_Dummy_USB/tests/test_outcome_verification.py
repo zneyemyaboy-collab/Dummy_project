@@ -388,7 +388,7 @@ class OutcomeVerificationTests(unittest.TestCase):
                  "destination_view": None, "destination_baseline_view": None,
                  "destination_unavailable_reasons": []}
         with patch.object(ag, "_stable_joints", side_effect=lambda _: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda _: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda _, **_k: runner.q.copy()), \
                 patch.object(ag, "_collect", side_effect=[target(), target()]), \
                 patch.object(ag, "_outcome_view_plan", return_value=views), \
                 patch.object(runner, "_verify_region", return_value={"state": "present"}), \
@@ -413,7 +413,7 @@ class OutcomeVerificationTests(unittest.TestCase):
                  "destination_view": None, "destination_baseline_view": None,
                  "destination_unavailable_reasons": []}
         with patch.object(ag, "_stable_joints", side_effect=lambda _: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda _: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda _, **_k: runner.q.copy()), \
                 patch.object(ag, "_collect", side_effect=[target(), target()]), \
                 patch.object(ag, "_outcome_view_plan", return_value=views), \
                 patch.object(runner, "_verify_region", return_value={
@@ -441,7 +441,7 @@ class OutcomeVerificationTests(unittest.TestCase):
                  "destination_unavailable_reasons": []}
         reports = [{"state": "absent"}, {"state": "absent"}, {"state": "present"}]
         with patch.object(ag, "_stable_joints", side_effect=lambda _: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda _: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda _, **_k: runner.q.copy()), \
                 patch.object(ag, "_collect", side_effect=[target(), target()]), \
                 patch.object(ag, "_outcome_view_plan", return_value=views), \
                 patch.object(runner, "_verify_region", side_effect=reports), \
@@ -473,7 +473,7 @@ class OutcomeVerificationTests(unittest.TestCase):
                  "destination_method": "receiver_roi",
                  "destination_unavailable_reasons": []}
         with patch.object(ag, "_stable_joints", side_effect=lambda _: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda _: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda _, **_k: runner.q.copy()), \
                 patch.object(ag, "_collect", side_effect=[target(), target()]), \
                 patch.object(ag, "_outcome_view_plan", return_value=views), \
                 patch.object(runner, "_verify_region", return_value={"state": "absent"}), \
@@ -506,7 +506,7 @@ class OutcomeVerificationTests(unittest.TestCase):
                  "destination_view": None, "destination_baseline_view": None,
                  "destination_unavailable_reasons": ["接收盒观察位未标定"]}
         with patch.object(ag, "_stable_joints", side_effect=lambda _: runner.q.copy()), \
-                patch.object(ag, "_joints", side_effect=lambda _: runner.q.copy()), \
+                patch.object(ag, "_joints", side_effect=lambda _, **_k: runner.q.copy()), \
                 patch.object(ag, "_collect", side_effect=[target(), target()]), \
                 patch.object(ag, "make_joint_place_plan", return_value=place_plan), \
                 patch.object(ag, "_outcome_view_plan", return_value=views), \
