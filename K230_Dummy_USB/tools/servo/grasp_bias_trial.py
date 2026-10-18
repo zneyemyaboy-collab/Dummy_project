@@ -118,7 +118,7 @@ def main(argv=None):
     port.dtr, port.rts, port.port = False, False, args.port
     port.open()
     try:
-        grasp = ag.run(args.port, record["color"], execute=True, operator_override=True,
+        grasp = ag.run(args.port, record["color"], execute=True, operator_override=True, approach="direct",
                        place_joints_deg=place, port=port)
         plan = grasp.get("place_plan") or {}
         record.update(grasp_status=grasp.get("status"), grasp_result=grasp.get("result"),

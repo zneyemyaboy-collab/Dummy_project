@@ -23,7 +23,11 @@ datas += copy_metadata("imageio")
 hiddenimports = (collect_submodules("viser") +
                  [name for name in collect_submodules("workbench")
                   if name != "workbench.cad_build"] +
-                 ["tools.grasp.auto_grasp", "workbench.simulator"])
+                 ["tools.grasp.auto_grasp", "workbench.simulator",
+                  # 视觉伺服斜向接近（auto_grasp 在函数内按需导入）
+                  "tools.servo.approach_servo", "tools.servo.calibration_bias_fit",
+                  "tools.servo.feasibility", "tools.servo.capture_reference", "tools.servo.snap_frame",
+                  "tools.nn.fast_upload"])
 
 a = Analysis(
     [str(ROOT / "packaging" / "launcher.py")],

@@ -284,7 +284,7 @@ class ExclusiveTaskTests(LinkTests):
                 self.assertIn("grasp_unverified_carry_stopped", task.message)
         self.assertEqual(runs, ["BLUE", "RED"])
 
-    def test_servo_mode_runs_override_with_servo_approach(self):
+    def test_override_uses_run_default_servo_and_servo_mode_is_gone(self):
         from tools.grasp import auto_grasp
 
         calls = []
@@ -296,13 +296,14 @@ class ExclusiveTaskTests(LinkTests):
         with mock.patch.object(auto_grasp, "run", fake_run), \
                 mock.patch.object(auto_grasp, "require_operator_override_evidence"), \
                 mock.patch.object(auto_grasp, "require_no_board_alignment_hold"):
-            ok, message = self.link.start_grasp("servo", "RED", (0, -75, 180, 0, 0, 0))
+            ok, message = self.link.start_grasp("override", "RED", (0, -75, 180, 0, 0, 0))
             self.assertTrue(ok, message)
             self.assertTrue(wait_for(lambda: not self.link.task_state().running))
         self.assertEqual(len(calls), 1)
-        self.assertTrue(calls[0]["operator_override"])
-        self.assertEqual(calls[0]["approach"], "servo")
-        self.assertFalse(self.link.start_grasp("servo", "RED")[0])      # 必须给放置角
+        self.assertTrue(calls[0]["operator_override"] and calls[0]["execute"])
+        self.assertNotIn("approach", calls[0])          # 用 run 的默认：执行模式 = 视觉伺服
+        self.assertEqual(auto_grasp.resolve_approach(calls[0]["execute"]), "servo")
+        self.assertFalse(self.link.start_grasp("servo", "RED", (0, -75, 180, 0, 0, 0))[0])
 
     def test_refused_start_is_logged(self):
         self.link.note_refusal("抓取任务（RED override）", "测试原因")

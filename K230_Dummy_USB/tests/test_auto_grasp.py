@@ -128,7 +128,7 @@ class AutoGraspTests(unittest.TestCase):
                     "grasp override yellow 0 -76 100 0 0 0",
                     "grasp __import__('os')"):
             self.assertEqual(parser.parse(bad).action, INVALID)
-        self.assertIn("一次 MoveJ", help_text("grasp yellow"))
+        self.assertIn("视觉伺服斜向接近", help_text("grasp yellow"))
         self.assertIn("yellow", parser.complete("grasp preview y", 15).options)
         self.assertIn("yellow", parser.complete("grasp override y", 16).options)
 

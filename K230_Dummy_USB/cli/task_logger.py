@@ -86,7 +86,7 @@ STAGES_PREVIEW = (("DETECT", "目标检测"), ("PLAN", "坐标解析"),
                   ("VISION_STOP", "停止视觉"), ("RECORD", "保存记录"))
 STAGES_EXECUTE = (("DETECT", "目标检测"), ("PLAN", "坐标解析"),
                   ("CHECK", "抓取前检查"), ("VERIFY", "运动前复核"),
-                  ("APPROACH", "接近目标"), ("DESCEND", "下探"),
+                  ("APPROACH", "接近目标"), ("DESCEND", "闭环到夹取位"),
                   ("CLOSE", "闭合夹爪"), ("LIFT", "抬升"),
                   ("VERIFY_GRASP", "抓取结果复查"),
                   ("VISION_STOP", "停止视觉"), ("RECORD", "保存记录"))

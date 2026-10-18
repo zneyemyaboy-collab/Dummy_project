@@ -150,37 +150,42 @@ class LiftTests(unittest.TestCase):
 
 
 class CliTests(unittest.TestCase):
-    def test_grasp_servo_command(self):
+    def test_no_separate_servo_command_and_help_describes_servo(self):
         from cli.command import GRASP, INVALID, CommandParser
         from cli.command_registry import help_text
 
         parser = CommandParser()
-        parsed = parser.parse("grasp servo 红色 -8 45 85 2.74 10 0")
-        self.assertEqual(parsed.action, GRASP)
-        self.assertEqual(parsed.payload,
-                         "servo RED -8.000000 45.000000 85.000000 2.740000 10.000000 0.000000")
-        for bad in ("grasp servo red", "grasp servo red 0 -76 100 0 0 0", "grasp servo purple 0 0 90 0 0 0"):
-            self.assertEqual(parser.parse(bad).action, INVALID)
-        self.assertIn("视觉伺服", help_text("grasp servo red -8 45 85 2.74 10 0"))
+        self.assertEqual(parser.parse("grasp servo red -8 45 85 2.74 10 0").action, INVALID)
+        self.assertEqual(parser.parse("grasp override red -8 45 85 2.74 10 0").action, GRASP)
+        self.assertIn("视觉伺服斜向接近", help_text("grasp yellow"))
+        self.assertIn("视觉伺服斜向接近", help_text("grasp override yellow -8 45 85 2.74 10 0"))
 
-    def test_cli_dispatch_passes_servo_approach(self):
-        import cli.main as cm
-
-        source = pathlib.Path(cm.__file__).read_text(encoding="utf-8")
-        body = source[source.index("    def _run_grasp(self"):source.index("    def _run_grasp6d(")]
-        self.assertIn('approach="servo" if mode == "servo" else "direct"', body)
-        self.assertIn('operator_override=mode in ("override", "servo")', body)
+    def test_cli_and_workbench_rely_on_run_default(self):
+        for rel in ("cli/main.py", "workbench/link.py"):
+            source = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotIn("approach=", source)
 
 
 class RunArgumentTests(unittest.TestCase):
-    def test_servo_requires_override_and_valid_name(self):
+    def test_execute_defaults_to_servo_preview_to_direct(self):
+        self.assertEqual(ag.resolve_approach(True), "servo")
+        self.assertEqual(ag.resolve_approach(False), "direct")
+        self.assertEqual(ag.resolve_approach(True, "direct"), "direct")
         with self.assertRaises(ValueError):
-            ag.run("COM0", "RED", execute=True, approach="servo")
+            ag.resolve_approach(True, "fast")
         with self.assertRaises(ValueError):
             ag.run("COM0", "RED", approach="fast")
 
-    def test_default_runner_is_direct(self):
+    def test_default_runner_is_direct_until_run_sets_it(self):
         self.assertEqual(ag.GraspRunner(None, emit=lambda *a, **k: None).approach_mode, "direct")
+
+    def test_open_loop_bias_trial_keeps_direct(self):
+        source = (ROOT / "tools/servo/grasp_bias_trial.py").read_text(encoding="utf-8")
+        self.assertIn('approach="direct"', source)
+
+    def test_descend_stage_label_is_servo(self):
+        from cli.task_logger import STAGES_EXECUTE
+        self.assertEqual(dict(STAGES_EXECUTE)["DESCEND"], "闭环到夹取位")
 
 
 if __name__ == "__main__":

@@ -1953,18 +1953,24 @@ class GraspRunner:
         return result
 
 
+def resolve_approach(execute, approach=None):
+    if approach is None:
+        return "servo" if execute else "direct"
+    if approach not in ("direct", "servo"):
+        raise ValueError("接近方式必须是 direct 或 servo")
+    return approach
+
+
 def run(port_name, color, *, execute=False, operator_override=False,
         place_joints_deg=None,
         port=None, emit=print, output_dir=RUN_DIR, log_mode="NORMAL",
-        log_color=False, log_stream=None, approach="direct", servo_reference=None):
+        log_color=False, log_stream=None, approach=None, servo_reference=None):
     """Use an exclusive CLI port, or open without toggling DTR/RTS reset.
 
-    approach="servo"：斜向接近、一路视觉闭环到夹取位（只用于临时放行执行模式）。"""
+    approach：执行模式默认 "servo"（1.1.0 起：斜向接近、一路视觉闭环到夹取位，取代开环）；
+    "direct" 为原来的悬停 → 垂直下探开环，只留给脚本/对比试验，界面与 CLI 不再提供。"""
     color = color.strip().upper()
-    if approach not in ("direct", "servo"):
-        raise ValueError("接近方式必须是 direct 或 servo")
-    if approach == "servo" and not operator_override:
-        raise ValueError("视觉伺服斜向接近目前只用于 grasp override（临时放行执行模式）")
+    approach = resolve_approach(execute, approach)
     if color not in COLORS:
         raise ValueError("颜色必须为 RED/BLUE/SKIN/YELLOW/GREEN")
     if operator_override and not execute:
@@ -1998,7 +2004,7 @@ def run(port_name, color, *, execute=False, operator_override=False,
         log.warning("SAFETY", "%s 尚未完成全工作空间实测，当前为操作者临时放行" % color,
                     details=("执行期间 Ctrl+C 可中止后续动作",))
     if approach == "servo":
-        log.warning("SAFETY", "接近方式：视觉伺服斜向接近（实机已做 2 次闭合验收，抓取全流程未经验收）")
+        log.vision("接近方式：视觉伺服斜向接近（一路看着方块闭环到夹取位，收敛才闭合）", level="NOTE")
     record = {"schema_version": 1, "time_utc": datetime.now(timezone.utc).isoformat(),
               "color": color,
               "mode": "operator_override_unverified" if operator_override else
