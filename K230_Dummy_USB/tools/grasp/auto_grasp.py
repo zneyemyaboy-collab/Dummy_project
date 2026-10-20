@@ -44,7 +44,8 @@ from tools.grasp.tool_tcp import DEFAULT_CONFIG, load_active_gripper_tcp
 from tools.upload_canmv_files import enter_friendly_repl
 
 ROOT = Path(__file__).resolve().parents[2]
-BOARD_PATH = ROOT / "calibration_data/results/board_in_base_vision_active.json"
+from tools.active_calibration import BOARD_IN_BASE_PATH  # noqa: E402
+BOARD_PATH = BOARD_IN_BASE_PATH
 BOARD_ALIGNMENT_HOLD_PATH = ROOT / "calibration_data/results/board_alignment_hold.json"
 PROFILE_PATH = ROOT / "calibration_data/gripper_tcp/first_grasp_conservative_profile.json"
 OVERRIDE_PROFILE_PATH = ROOT / "calibration_data/gripper_tcp/operator_override_profile_20261006.json"

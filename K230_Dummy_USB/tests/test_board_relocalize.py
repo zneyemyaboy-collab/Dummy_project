@@ -61,6 +61,22 @@ class BoardRelocalizeTests(unittest.TestCase):
                                expected, delta=0.6)
         self.assertEqual(self.reloc.verdict(report)[0], "accept")
 
+    def test_board_rotated_90_degrees_converges_from_snapshot_estimate(self):
+        from tools.calibration.replay_board_alignment import Replay, _pose_delta
+
+        # 10-20 实机：纸被转了约 90°。“旧纸面”与照片相差 90° 时，从单帧粗估起步必须收敛到真实位置。
+        replay = Replay()
+        truth = replay.T_base_board.copy()
+        replay.T_base_board = truth @ _pose_delta([0.0, 0.0, 90.0, 120.0, -40.0, 0.0])
+        samples, _ = self.reloc.session_samples(replay, self.folder)
+        rough = samples[0]["T_base_board_implied"]          # 单帧粗估（与快照同口径）
+        report = self.reloc.fit_session(replay, samples, rough)
+        recovered = np.asarray(report["board_moved"]["T_base_board"])
+        centre = np.array([95.0, 114.0, 0.0, 1.0])
+        self.assertLess(np.linalg.norm((recovered @ centre)[:3] - (truth @ centre)[:3]), 0.6)
+        self.assertAlmostEqual(report["board_moved"]["change"]["rotation_deg"], 90.0, delta=0.5)
+        self.assertEqual(self.reloc.verdict(report)[0], "accept")
+
     def test_j4_zero_jump_is_detected_and_rejected(self):
         # 模拟断电后 J4 零点跳 7°：关节记录比真实角大 7°
         jumped = Path(tempfile.mkdtemp(prefix="reloc_j4_"))

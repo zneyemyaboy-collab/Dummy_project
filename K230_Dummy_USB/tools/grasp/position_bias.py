@@ -24,7 +24,10 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
-BIAS_PATH = ROOT / "calibration_data/results/grasp_position_bias.json"
+if str(ROOT) not in sys.path:      # 作为脚本直接运行时
+    sys.path.insert(0, str(ROOT))
+from tools.active_calibration import POSITION_BIAS_PATH  # noqa: E402
+BIAS_PATH = POSITION_BIAS_PATH
 DEFAULT = {
     "schema_version": 1,
     "enabled": False,

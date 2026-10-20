@@ -1,0 +1,208 @@
+{
+  "time": "2026-10-20T20:53:28",
+  "board_source": "snapshot",
+  "plan": [
+    {
+      "label": "观察位1（主）",
+      "joints_deg": [
+        0.0,
+        -45.0,
+        150.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 10
+    },
+    {
+      "label": "高位A",
+      "joints_deg": [
+        -3.0,
+        -35.0,
+        150.0,
+        1.0,
+        12.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "高位B",
+      "joints_deg": [
+        4.0,
+        -35.0,
+        150.0,
+        10.0,
+        5.0,
+        0.0
+      ],
+      "visible_tags": 12
+    },
+    {
+      "label": "高位C",
+      "joints_deg": [
+        -4.0,
+        -30.0,
+        145.0,
+        -6.0,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 11
+    },
+    {
+      "label": "高位D",
+      "joints_deg": [
+        0.0,
+        -25.0,
+        140.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "高位E",
+      "joints_deg": [
+        2.0,
+        -20.0,
+        135.0,
+        7.0,
+        15.0,
+        0.0
+      ],
+      "visible_tags": 13
+    },
+    {
+      "label": "高位F",
+      "joints_deg": [
+        0.0,
+        -10.0,
+        125.0,
+        3.0,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "观察位2",
+      "joints_deg": [
+        -10.0,
+        -55.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 16
+    },
+    {
+      "label": "观察位3",
+      "joints_deg": [
+        0.0,
+        -65.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "观察位4",
+      "joints_deg": [
+        15.0,
+        -55.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 12
+    }
+  ],
+  "captures": [
+    {
+      "label": "观察位1（主）",
+      "image": "reloc_01_0001.jpg",
+      "clearance_mm": 110.10999739340659,
+      "joint_drift_deg": 0.00043000000000148475,
+      "tags": 8,
+      "pnp_rms_px": 0.4728315284064303
+    },
+    {
+      "label": "高位A",
+      "image": "reloc_02_0001.jpg",
+      "clearance_mm": 119.65150786353078,
+      "joint_drift_deg": 0.00042000000000008697,
+      "tags": 12,
+      "pnp_rms_px": 0.4496704506498381
+    },
+    {
+      "label": "高位B",
+      "image": "reloc_03_0001.jpg",
+      "clearance_mm": 119.64926753785521,
+      "joint_drift_deg": 0.0004220000000003665,
+      "tags": 10,
+      "pnp_rms_px": 0.4196347393562244
+    },
+    {
+      "label": "高位C",
+      "image": "reloc_04_0001.jpg",
+      "clearance_mm": 105.25155184415988,
+      "joint_drift_deg": 0.0006000000000199179,
+      "tags": 11,
+      "pnp_rms_px": 0.3371151553856385
+    },
+    {
+      "label": "高位D",
+      "image": "reloc_05_0001.jpg",
+      "clearance_mm": 105.24023143156393,
+      "joint_drift_deg": 0.028124999999999997,
+      "tags": 11,
+      "pnp_rms_px": 0.3872303484416004
+    },
+    {
+      "label": "高位E",
+      "image": "reloc_06_0001.jpg",
+      "clearance_mm": 124.12057262120771,
+      "joint_drift_deg": 0.000560000000000116,
+      "tags": 13,
+      "pnp_rms_px": 0.4430758687516148
+    },
+    {
+      "label": "高位F",
+      "image": "reloc_07_0001.jpg",
+      "clearance_mm": 119.94453160404551,
+      "joint_drift_deg": 0.0004199999999983106,
+      "tags": 8,
+      "pnp_rms_px": 0.3363953177837625
+    },
+    {
+      "label": "观察位2",
+      "image": "reloc_08_0001.jpg",
+      "clearance_mm": 110.64054041079416,
+      "joint_drift_deg": 0.0005660000000009546,
+      "tags": 14,
+      "pnp_rms_px": 0.39895524837546437
+    },
+    {
+      "label": "观察位3",
+      "image": "reloc_09_0001.jpg",
+      "clearance_mm": 110.64096557245657,
+      "joint_drift_deg": 0.0005660000000009546,
+      "tags": 11,
+      "pnp_rms_px": 0.49082456846818967
+    },
+    {
+      "label": "观察位4",
+      "image": "reloc_10_0001.jpg",
+      "clearance_mm": 109.23890814636084,
+      "joint_drift_deg": 0.0005660000000009546,
+      "tags": 9,
+      "pnp_rms_px": 0.3850043551607589
+    }
+  ]
+}

@@ -131,8 +131,22 @@ def board_change(old, new):
             "rotation_deg": round(float(np.degrees(np.linalg.norm(rotation))), 3)}
 
 
-def fit_session(replay, samples):
-    """拟合两种假设并按姿态留一；返回报告（纯计算）。"""
+def fit_session(replay, samples, reference=None):
+    """拟合两种假设并按姿态留一；返回报告（纯计算）。
+
+    ``reference``：迭代起点（纸面转动很大时用快照粗估值，否则从活动纸面起步可能收敛不到）。
+    报告里的 change 始终相对活动纸面。
+    """
+    active = replay.T_base_board.copy()
+    if reference is not None:
+        replay.T_base_board = np.asarray(reference, float)
+    try:
+        return _fit_session(replay, samples, active)
+    finally:
+        replay.T_base_board = active
+
+
+def _fit_session(replay, samples, active):
     from scipy.optimize import least_squares
 
     from tools.calibration.replay_board_alignment import _pose_delta, _residuals, _rms, pose_key
@@ -171,7 +185,7 @@ def fit_session(replay, samples):
             "loo_worst_image_px": max(loo.values()) if loo else None,
             "per_image_px": per_image,
             "loo_px": loo,
-            "change": board_change(replay.T_base_board, board),
+            "change": board_change(active, board),
         }
     return report
 
@@ -228,16 +242,24 @@ class Rig:
             self.port, "repr(__import__('dummy_controller').joint_angles(True,60))",
             "__RELOC__")), float)
 
-    def photo(self, folder, label, purpose):
+    def still_raw_joints(self):
+        """不做软件限位检查的静止读数：断电后电机失能下垂（J2≈−78°、J3≈182°）时也能拍快照。"""
+        readings = np.array([self.raw_joints() for _ in range(3)])
+        if np.ptp(readings, axis=0).max() > 0.1:
+            raise RuntimeError("机械臂没有静止：三次读数相差 %.2f°" % np.ptp(readings, axis=0).max())
+        return readings.mean(axis=0)
+
+    def photo(self, folder, label, purpose, *, raw=False):
         from tools.calibration.capture_client import (download_capture, request_capture,
                                                       start_capture)
 
+        read = self.still_raw_joints if raw else (lambda: self.ag._stable_joints(self.port))
         if not self.capturing:
             start_capture(self.port, 30)
             self.capturing = True
-        before = self.ag._stable_joints(self.port)
+        before = read()
         remote = request_capture(self.port, label, 95)
-        after = self.ag._stable_joints(self.port)
+        after = read()
         image, metadata = download_capture(self.port, remote, folder)
         data = _load_json(metadata, {})
         data.update(joints_deg=((before + after) / 2).tolist(), joints_before=before.tolist(),
@@ -303,7 +325,8 @@ def cmd_snapshot(args):
         report["joints_deg"] = joints.tolist()
         if joints[1] < -75.25 or joints[2] > 180.25:
             report["warning"] = "电机失能下垂；capture 会先使能（臂会自己抬回 resting）"
-        image, drift = rig.photo(session, "reloc_snapshot", "board relocalization snapshot")
+        image, drift = rig.photo(session, "reloc_snapshot", "board relocalization snapshot",
+                                 raw=True)
         report["image"] = image.name
         report["joint_drift_during_capture_deg"] = float(drift)
     except BaseException as caught:
@@ -439,7 +462,8 @@ def cmd_solve(args):
     if len(samples) < 3:
         print("可用照片 %d 张，不足 3 张" % len(samples))
         return 1
-    report = fit_session(replay, samples)
+    reference, source = rough_board(session)
+    report = fit_session(replay, samples, reference if source == "snapshot" else None)
     status, reasons = verdict(report)
     for name, item in report.items():
         print("%-16s 拟合 %.2f px  最差 %.2f px  留一最差 %s  dJ4 %+.2f°  纸面中部平移 %s mm  转 %.2f°" % (

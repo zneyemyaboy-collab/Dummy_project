@@ -28,7 +28,8 @@ from workbench import gripper_model, robot_model
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "calibration_data" / "results"
-VISION_MODEL_PATH = RESULTS / "vision_calibration_active.json"
+from tools.active_calibration import VISION_MODEL_PATH as ACTIVE_VISION_MODEL_PATH
+VISION_MODEL_PATH = ACTIVE_VISION_MODEL_PATH
 GRIPPER_TCP_PATH = RESULTS / "gripper_tcp_active.json"
 BOARD_CONFIG_PATH = ROOT / "calibration_data" / "board" / "apriltag_36h11_5x6_a4.json"
 BOARD_IMAGE_PATH = ROOT / "calibration_data" / "board" / "apriltag_36h11_5x6_a4.png"

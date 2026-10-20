@@ -21,7 +21,8 @@ OLD_BOARD = ROOT / 'calibration_data/results/board_in_base.json'
 OLD_TOOL = ROOT / 'calibration_data/results/tool_tip_tcp_active.json'
 RUN = ROOT / 'calibration_data/recalibration_20261005/resume_20261005'
 NEW_BOARD = RUN / 'repeat_anchor/fresh_batch_plan.json'
-ACTIVE_BOARD = ROOT / 'calibration_data/results/board_in_base_vision_active.json'
+from tools.active_calibration import BOARD_IN_BASE_PATH  # noqa: E402
+ACTIVE_BOARD = BOARD_IN_BASE_PATH
 TOOL_PROFILE = ROOT / 'calibration_data/gripper_tcp/first_grasp_conservative_profile.json'
 
 

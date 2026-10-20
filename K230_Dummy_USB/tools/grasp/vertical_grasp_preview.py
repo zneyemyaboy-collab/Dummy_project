@@ -22,7 +22,8 @@ from tools.grasp.plan_observation_views import DETECTOR_CONFIG, _view_quality
 
 
 ROOT = Path(__file__).resolve().parents[2]
-BOARD = ROOT / "calibration_data/results/board_in_base_vision_active.json"
+from tools.active_calibration import BOARD_IN_BASE_PATH  # noqa: E402
+BOARD = BOARD_IN_BASE_PATH
 TCP = ROOT / "calibration_data/results/gripper_tcp_active.json"
 OBSERVATION = ROOT / "calibration_data/grasp_runs/pose6d/front_observation_yellow_20261011.json"
 CAPTURES = [

@@ -18,7 +18,8 @@ from tools.calibration.dummy_fk import forward_kinematics
 
 
 ROOT = Path(__file__).resolve().parents[2]
-MODEL_PATH = ROOT / "calibration_data/results/vision_calibration_active.json"
+from tools.active_calibration import VISION_MODEL_PATH  # noqa: E402
+MODEL_PATH = VISION_MODEL_PATH
 BOARD_SIZE_MM = (182.0, 220.0)
 CUBE_SIZE_MM = 25.0
 # The operator confirmed the paper lies flat on the same tabletop. The

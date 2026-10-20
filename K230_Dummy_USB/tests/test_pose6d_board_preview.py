@@ -61,7 +61,8 @@ def test_capture_manifest_binding_and_tamper_rejection(evidence):
                                          for p in (image, image.with_suffix('.json'))]
     manifest = {'schema_version': 1, 'status': 'complete',
                 'files': {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
-                'deployment_sha256': {name: hashlib.sha256((ROOT/'canmv'/name).read_bytes()).hexdigest()
+                'deployment_sha256': {name: hashlib.sha256((preview.GEOMETRY_PATH if name == 'vision_geometry.py'
+                                                            else ROOT/'canmv'/name).read_bytes()).hexdigest()
                                       for name in ('cube_pose_config.py','vision_geometry.py',
                                                    'cube_pose_runtime.py','marker_pose.py')},
                 'calibration_sha256': {p.name: hashlib.sha256(p.read_bytes()).hexdigest()

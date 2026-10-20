@@ -94,7 +94,12 @@ class InstallerBundleTests(unittest.TestCase):
         for name in ("grasp_observer.py", "vision_geometry.py"):
             self.assertIn("canmv/" + name, bundled)
         self.assertIn("K230/_Color_Blocks/config.py", external)
-        self.assertGreater(checked, 8)
+        # 随摆放变化的现场标定集中在 tools/active_calibration（RESULTS / 文件名，正则扫不到）
+        from tools import active_calibration
+        for path in (active_calibration.VISION_MODEL_PATH, active_calibration.BOARD_IN_BASE_PATH,
+                     active_calibration.POSITION_BIAS_PATH):
+            self.assertIn("calibration_data/results/" + path.name, bundled)
+        self.assertGreaterEqual(checked, 6)
 
 
 class SwitchPortTests(unittest.TestCase):

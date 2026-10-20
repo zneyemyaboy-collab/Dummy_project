@@ -61,22 +61,22 @@
   ],
   "T_base_board": [
     [
-      0.9967571329391077,
-      -0.039442642500822765,
-      0.07013911809798071,
-      289.9423968715496
+      -0.02910805564673878,
+      -0.996521454432828,
+      0.07808784765600771,
+      425.22416220670584
     ],
     [
-      -0.03974550812753908,
-      -0.9992055474516025,
-      0.0029272044047458775,
-      127.33884849489738
+      -0.9995591648332336,
+      0.02856157003058035,
+      -0.008106337969552773,
+      83.73541055517245
     ],
     [
-      0.06996793922000219,
-      -0.005705426758422943,
-      -0.997532924562799,
-      -16.66399452057791
+      0.005847828174178488,
+      -0.07828938352337288,
+      -0.996913524501085,
+      -8.394222922768114
     ],
     [
       0.0,
@@ -130,5 +130,28 @@
   },
   "actuation_enabled": false,
   "pointer_board_command_correction_revalidated": false,
-  "source_candidate": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\pose_dependent_eye_in_hand_candidate.json"
+  "source_candidate": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\pose_dependent_eye_in_hand_candidate.json",
+  "relocalization": {
+    "time": "20261020_210247",
+    "session": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board_relocalize\\20261020_204723",
+    "method": "board_relocalize.py board_moved",
+    "images": 10,
+    "fit_rms_px": 2.067,
+    "loo_worst_image_px": 3.582,
+    "dJ4_check_deg": -0.211,
+    "change": {
+      "origin_shift_mm": [
+        135.28,
+        -43.6,
+        8.27
+      ],
+      "centre_shift_mm": [
+        -71.28,
+        -17.62,
+        -6.1
+      ],
+      "rotation_deg": 89.363
+    },
+    "backup": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\backup_before_relocalize_20261020_210247"
+  }
 }

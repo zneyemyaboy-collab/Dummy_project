@@ -36,7 +36,8 @@ from tools.calibration.board_model import (  # noqa: E402
 )
 from tools.calibration.dummy_fk import forward_kinematics  # noqa: E402
 
-MODEL_PATH = ROOT / "calibration_data/results/vision_calibration_active.json"
+from tools.active_calibration import VISION_MODEL_PATH  # noqa: E402
+MODEL_PATH = VISION_MODEL_PATH
 BOARD_MANIFEST = ROOT / "calibration_data/board/apriltag_36h11_5x6_a4.json"
 IMAGE_SUFFIXES = (".jpg", ".png", ".pgm")
 # 10-12 右上角蓝块的纸面顶面中心（只读重拟合值），用于把误差换算到目标处。

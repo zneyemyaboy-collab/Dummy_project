@@ -24,7 +24,8 @@ from canmv.retreat_safety import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-BOARD_PATH = ROOT / "calibration_data/results/board_in_base_vision_active.json"
+from tools.active_calibration import BOARD_IN_BASE_PATH  # noqa: E402
+BOARD_PATH = BOARD_IN_BASE_PATH
 COLLISION_PROFILE_PATH = ROOT / "calibration_data/gripper_tcp/first_grasp_conservative_profile.json"
 JOINT_MIN = np.asarray([-170.0, -75.0, 35.0, -180.0, -120.0, -720.0])
 JOINT_MAX = np.asarray([170.0, 90.0, 180.0, 180.0, 120.0, 720.0])

@@ -42,9 +42,13 @@ def _span(transforms):
             'rotation_span_deg': max(_angle(a, b) for a in transforms for b in transforms)}
 
 
+# 板端内嵌常量的来源文件；测试固定到 10-05 摆放的副本（与 DUMMY_ACTIVE_CALIBRATION_DIR 同口径）
+GEOMETRY_PATH = ROOT / 'canmv/vision_geometry.py'
+
+
 def _configuration():
     """Read geometry constants without importing the embedded control stack."""
-    geometry = ROOT / 'canmv/vision_geometry.py'
+    geometry = GEOMETRY_PATH
     constants = {}
     for node in ast.parse(geometry.read_text(encoding='utf-8')).body:
         if isinstance(node, ast.Assign):
@@ -105,7 +109,8 @@ def _provenance(directory, report, model):
     if manifest.get('files') != expected_files:
         raise ValueError('采集清单中的原图、元数据或关节哈希不匹配')
     for name in ('cube_pose_config.py', 'vision_geometry.py', 'cube_pose_runtime.py', 'marker_pose.py'):
-        if manifest.get('deployment_sha256', {}).get(name) != _hash(ROOT / 'canmv' / name):
+        local = GEOMETRY_PATH if name == 'vision_geometry.py' else ROOT / 'canmv' / name
+        if manifest.get('deployment_sha256', {}).get(name) != _hash(local):
             raise ValueError('采集时板端代码与本地文件不一致：' + name)
     for source in (diagnosis.MODEL_PATH, diagnosis.INTRINSICS, diagnosis.BOARD):
         if manifest.get('calibration_sha256', {}).get(source.name) != _hash(source):

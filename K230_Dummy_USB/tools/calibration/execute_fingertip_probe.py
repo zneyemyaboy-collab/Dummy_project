@@ -25,7 +25,8 @@ from tools.calibration.resume_capture_batch import open_port
 
 ROOT = Path(__file__).resolve().parents[2]
 PLAN_PATH = ROOT / 'calibration_data/recalibration_20261005/resume_20261005/second_grasp/second_grasp_plan.json'
-BOARD_PATH = ROOT / 'calibration_data/results/board_in_base_vision_active.json'
+from tools.active_calibration import BOARD_IN_BASE_PATH  # noqa: E402
+BOARD_PATH = BOARD_IN_BASE_PATH
 PROFILE_PATH = ROOT / 'calibration_data/gripper_tcp/first_grasp_conservative_profile.json'
 MEASUREMENT_PATH = ROOT / 'calibration_data/gripper_tcp/finger_tip_measurement_20261006.json'
 STAGES = {
