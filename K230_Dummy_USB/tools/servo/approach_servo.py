@@ -189,76 +189,236 @@ def check_target_clearance(qs, profile, cube_xy, yaw_deg, *, board=None, margin_
 
 
 ALIGN = r'''
+# 板端闭环状态机（10-19）。每次迭代：按当前路径点 k 与修正 off 下发 → 等关节到位 → 取一帧新图 → 检测。
+# 由图像算两个量（纸面 mm，都相对规划时的方块位置）：
+#   d   = off + J⁻¹·(实测特征 − 模型预测特征)：方块位移估计，不含参考帧过渡，用来判断方块是否在动；
+#   est = off + J⁻¹·(实测特征 − 目标特征)  ：对准目标特征需要的修正量（含参考帧），用来控制。
+# 状态：
+#   APPROACH  方块稳定：按增益修正；本帧残差 ≤ approach_gate_mm 才前进一个路径点；末点连续 settle 帧在
+#             tol_px 内 = 收敛。d 偏离锚点 > move_mm 或时间窗速度 > move_speed_mm_s：第 1 帧原地停下
+#             （不修正、不前进），连续第 2 帧 → TRACK。
+#   TRACK     暂停接近：纸面 y（横向）每帧最多跟 track_step_mm；纸面 x（接近方向）只允许后退、不追近；
+#             比规划离得近（缺口 > gap_tol_mm）或已在末段水平推进中，沿原路逐点退 backoff_steps 个点；
+#             方块移动快于 track_speed_mm_s 时不跟随、只保持（必要时照样后退）；
+#             最近 stable_frames 帧 d 都在中位数 stable_mm 内、且进入 TRACK 后持续 ≥ stable_ms 才回 APPROACH。
+#   丢帧/框尺寸不符：不前进、不改修正，原地重拍；连续 lost_timeout_ms 以上 = lost。
+#   需修正量 > max_mm：第一帧只保持（防单帧跳变），连续 2 帧 = replan（交给电脑端回观察位重新定位）。
+# 结束：converged / not_converged / lost / replan / unstable（持续移动超过 wait_timeout_ms）/ timeout（超出
+#       budget_ms 或迭代超限）。
+# 每次迭代 io.emit 一条事件；原因只用 ASCII 代码（why + 数值 v），由电脑端翻成中文。
+def _ap_med(vals):
+    s = sorted(vals)
+    m = len(s)
+    return s[m // 2] if m % 2 else (s[m // 2 - 1] + s[m // 2]) / 2.0
+
+def _ap_mul(inv, e):
+    return [inv[0][0] * e[0] + inv[0][1] * e[1], inv[1][0] * e[0] + inv[1][1] * e[1]]
+
+def _ap_dist(a, b):
+    return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5
+
+def _ap_roi(planned, box):
+    # 规划框附近 ∪ 上一次检测框附近：方块被挪动后仍在搜索范围内
+    if box is None:
+        return planned
+    x0 = min(planned[0], box[0] - box[2])
+    y0 = min(planned[1], box[1] - box[3])
+    x1 = max(planned[0] + planned[2], box[0] + 2 * box[2])
+    y1 = max(planned[1] + planned[3], box[1] + 2 * box[3])
+    x0, y0 = max(0, int(x0)), max(0, int(y0))
+    x1, y1 = min(400, int(x1)), min(240, int(y1))
+    return [x0, y0, x1 - x0, y1 - y0]
+
+def _ap_r2(v):
+    return None if v is None else [round(v[0], 2), round(v[1], 2)]
+
 def _ap_servo(p, io):
-    import math
-    log = []
-    off = [0.0, 0.0]
-    lost, status, saturated = 0, 'completed', False
+    g = p.get
     n = len(p['q'])
-    for k in range(n):
+    last = n - 1 - g('stop_before_end', 0)
+    slide_from = min(g('slide_from', last), last)
+    model = g('feature_model', p['feature'])
+    sizes = g('box_w', None)
+    move_mm, stable_n = g('move_mm', 4.0), g('stable_frames', 4)
+    off = [0.0, 0.0]
+    k, state = 0, 'APPROACH'
+    log, hist = [], []
+    anchor, outside, over, edge_run, tracks = None, 0, 0, 0, 0
+    lost_since, seen_t, moving_since, retreat_to, stable_since = None, None, None, None, None
+    good, final_frames, err, status, saturated = 0, 0, None, None, False
+    box, d, est, e, why, val = None, None, None, None, 'start', None
+    t0 = io.now()
+    now, iters = 0, 0
+    while status is None:
+        iters += 1
         q = [p['q'][k][i] + p['jq'][k][i][0] * off[0] + p['jq'][k][i][1] * off[1] for i in range(6)]
         io.move(q)
-        io.wait(p['dwell_ms'])
-        hit = io.detect(p['roi'][k])
-        target = p['feature'][k]
-        if hit is None:
-            lost += 1
-            log.append((k, None, None, round(off[0], 3), round(off[1], 3)))
-            if lost > p['max_lost']:
-                status = 'lost'
-                break
-            continue
-        lost = 0
-        e = [hit[0] - target[0], hit[1] - target[1]]
-        inv = p['jfeat_inv'][k]
-        r = [inv[0][0] * e[0] + inv[0][1] * e[1], inv[1][0] * e[0] + inv[1][1] * e[1]]
-        off = [off[0] + p['gain'] * r[0], off[1] + p['gain'] * r[1]]
-        norm = math.sqrt(off[0] ** 2 + off[1] ** 2)
+        qm = io.wait(p['dwell_ms'])
+        hit = io.detect(_ap_roi(p['roi'][k], box))
+        now = io.now() - t0
+        why, val, e = None, None, None
+        seen = getattr(io, 'last_box', None) if hit is not None else None
+        clipped_top = False
+        if hit is not None and seen is not None and (seen[1] <= 0 or seen[0] <= 0 or seen[0] + seen[2] >= 400):
+            # 上沿或左右沿被画面截断：特征被“卡”在边界上，误差不可信（下沿出画面是末段正常现象）。
+            # 只有上沿截断时方块比预测更远（接近方向缺口更大），斜线段上允许不修正地前进一点
+            clipped_top = seen[1] <= 0 and seen[0] > 0 and seen[0] + seen[2] < 400
+            hit, why, val = None, 'edge', None
+        if hit is not None and sizes is not None and seen is not None:
+            ratio = seen[2] / max(1.0, sizes[k])
+            if ratio < g('min_w_ratio', .5) or ratio > g('max_w_ratio', 2.0):
+                hit, why, val = None, 'size', round(ratio, 2)
+        if hit is None and clipped_top and state == 'APPROACH' and k < slide_from and \
+                edge_run < g('edge_advance', 3):
+            edge_run += 1
+            lost_since = None
+            k += 1
+            why, val = 'edge_adv', k
+        elif hit is None:
+            good, outside = 0, 0
+            if lost_since is None:
+                lost_since = now
+            if now - lost_since > g('lost_timeout_ms', 2500):
+                status, why, val = 'lost', 'lost', now - lost_since
+            elif why is None:
+                why = 'miss'
+        else:
+            lost_since, seen_t, box, edge_run = None, now, seen, 0
+            tf, tm, inv = p['feature'][k], model[k], p['jfeat_inv'][k]
+            e = [hit[0] - tf[0], hit[1] - tf[1]]
+            r = _ap_mul(inv, e)
+            rm = _ap_mul(inv, [hit[0] - tm[0], hit[1] - tm[1]])
+            est = [off[0] + r[0], off[1] + r[1]]
+            d = [off[0] + rm[0], off[1] + rm[1]]
+            hist.append((now, d))
+            if len(hist) > 12:
+                hist.pop(0)
+            win = [h for h in hist if now - h[0] <= g('speed_window_ms', 1500)]
+            speed = 0.0
+            if len(win) >= 2 and win[-1][0] > win[0][0]:
+                speed = _ap_dist(win[-1][1], win[0][1]) * 1000.0 / (win[-1][0] - win[0][0])
+            if anchor is None:
+                anchor = [d[0], d[1]]
+            dev = _ap_dist(d, anchor)
+            need = (est[0] ** 2 + est[1] ** 2) ** .5
+            if need > p['max_mm']:
+                over += 1
+                saturated = True
+                if over >= 2:
+                    status, why, val = 'replan', 'replan', round(need, 1)
+                else:
+                    why, val = 'jump', round(need, 1)
+            elif state == 'APPROACH':
+                over = 0
+                moving = dev > move_mm or speed > g('move_speed_mm_s', 3.0)
+                outside = outside + 1 if moving else 0
+                if outside >= 2:
+                    state, moving_since, good, retreat_to, stable_since = 'TRACK', now, 0, None, None
+                    why, val = 'moving', round(max(dev, speed), 1)
+                    tracks += 1
+                    if tracks > g('max_tracks', 4):
+                        # 方块反复“停一下又动”：不再一次次重试接近，交给电脑端退回后重新定位
+                        status, why, val = 'unstable', 'restless', tracks
+                elif moving:
+                    # 第一帧疑似移动：立即停下（不修正、不前进），等下一帧确认再进入跟随
+                    good = 0
+                    why, val = 'suspect', round(max(dev, speed), 1)
+                else:
+                    # 稳定时锚点缓慢跟随（吸收沿路径的模型误差），一次真实移动拖不走它
+                    anchor = [anchor[0] + .2 * (d[0] - anchor[0]), anchor[1] + .2 * (d[1] - anchor[1])]
+                    if k == last:
+                        final_frames += 1
+                        err = (e[0] ** 2 + e[1] ** 2) ** .5
+                        good = good + 1 if err <= p['tol_px'] else 0
+                        if good >= p['settle']:
+                            status, why, val = 'converged', 'converged', round(err, 2)
+                        elif final_frames >= p['final_iters']:
+                            status, why, val = 'not_converged', 'not_converged', round(err, 2)
+                        else:
+                            why, val = 'final', round(err, 2)
+                    else:
+                        why = 'adv' if (r[0] ** 2 + r[1] ** 2) ** .5 <= g('approach_gate_mm', 2.5) else 'align'
+                    if status is None:
+                        off = [off[0] + p['gain'] * r[0], off[1] + p['gain'] * r[1]]
+                        if why == 'adv':
+                            k += 1
+            else:
+                over, outside = 0, 0
+                window = hist[-stable_n:]
+                spread = None
+                if len(window) >= stable_n:
+                    mx = _ap_med([w[1][0] for w in window])
+                    my = _ap_med([w[1][1] for w in window])
+                    spread = max([_ap_dist(w[1], [mx, my]) for w in window])
+                if spread is None or spread > g('stable_mm', 1.2):
+                    stable_since = None
+                elif stable_since is None:
+                    # 从进入跟随起算：判定移动之后必须再连续静止 stable_ms
+                    stable_since = max(window[0][0], moving_since)
+                if stable_since is not None and now - stable_since >= g('stable_ms', 1200):
+                    state, anchor, good, final_frames, retreat_to = 'APPROACH', [mx, my], 0, 0, None
+                    stable_since = None
+                    why, val = 'stable', round(spread, 2)
+                elif now - moving_since > g('wait_timeout_ms', 15000):
+                    status, why, val = 'unstable', 'unstable', now - moving_since
+                else:
+                    step = g('track_step_mm', 2.0)
+                    if speed > g('track_speed_mm_s', 20.0):
+                        why, val = 'fast', round(speed, 1)
+                    else:
+                        why = 'track'
+                        dy = est[1] - off[1]
+                        off[1] += max(-step, min(step, dy))
+                        if est[0] < off[0]:          # 方块靠近（纸面 −x）：末端可以后退；方块远离时不追近
+                            off[0] += max(-step, est[0] - off[0])
+                    if (off[0] - est[0] > g('gap_tol_mm', 2.0) or k >= slide_from) and \
+                            (retreat_to is None or k <= retreat_to):
+                        retreat_to = max(0, k - g('backoff_steps', 3))
+                    if retreat_to is not None and k > retreat_to:
+                        k -= 1
+                        why, val = 'backoff', k
+        if status is None and (now > g('budget_ms', 600000) or iters >= g('max_iters', 600)):
+            status, why, val = 'timeout', 'timeout', now
+        norm = (off[0] ** 2 + off[1] ** 2) ** .5
         if norm > p['max_mm']:
             off = [off[0] * p['max_mm'] / norm, off[1] * p['max_mm'] / norm]
             saturated = True
-        log.append((k, round(e[0], 2), round(e[1], 2), round(off[0], 3), round(off[1], 3)))
-        if k >= n - 1 - p.get('stop_before_end', 0):
-            break
-    # 末点收敛：停在最后一点反复看、反复修，直到特征误差连续在容差内（参考帧在这里起决定作用）
-    good, err = 0, None
-    if status == 'completed':
-        for j in range(p['final_iters']):
-            q = [p['q'][k][i] + p['jq'][k][i][0] * off[0] + p['jq'][k][i][1] * off[1] for i in range(6)]
-            io.move(q)
-            io.wait(p['dwell_ms'])
-            hit = io.detect(p['roi'][k])
-            if hit is None:
-                lost += 1
-                if lost > p['max_lost']:
-                    status = 'lost'
-                    break
-                continue
-            target = p['feature'][k]
-            e = [hit[0] - target[0], hit[1] - target[1]]
-            err = math.sqrt(e[0] ** 2 + e[1] ** 2)
-            log.append((k, round(e[0], 2), round(e[1], 2), round(off[0], 3), round(off[1], 3)))
-            good = good + 1 if err <= p['tol_px'] else 0
-            if good >= p['settle']:
-                break
-            inv = p['jfeat_inv'][k]
-            r = [inv[0][0] * e[0] + inv[0][1] * e[1], inv[1][0] * e[0] + inv[1][1] * e[1]]
-            off = [off[0] + p['gain'] * r[0], off[1] + p['gain'] * r[1]]
-            norm = math.sqrt(off[0] ** 2 + off[1] ** 2)
-            if norm > p['max_mm']:
-                off = [off[0] * p['max_mm'] / norm, off[1] * p['max_mm'] / norm]
-                saturated = True
-        if status == 'completed':
-            status = 'converged' if good >= p['settle'] else 'not_converged'
-    return {'status': status, 'offset_mm': off, 'saturated': saturated, 'log': log,
-            'last_step': k, 'final_err_px': err}
+        io.emit({'t': now, 'k': k, 's': state, 'q': [round(v, 2) for v in qm],
+                 'box': box if hit is not None else None, 'e': _ap_r2(e), 'd': _ap_r2(d), 'est': _ap_r2(est),
+                 'off': _ap_r2(off), 'why': why, 'v': val, 'age': None if seen_t is None else now - seen_t})
+        log.append((k, None if e is None else round(e[0], 2), None if e is None else round(e[1], 2),
+                    round(off[0], 3), round(off[1], 3), state, why))
+    return {'status': status, 'offset_mm': off, 'saturated': saturated, 'log': log, 'last_step': k,
+            'final_err_px': err, 'why': why, 'why_value': val, 'target_offset_mm': _ap_r2(d), 'state': state,
+            'elapsed_ms': now, 'last_seen_ms': seen_t, 't0_ms': t0}
 '''
 
 
+# 板端状态机的阈值（含义见 ALIGN 注释）。时间都按板端 ticks_ms 计，帧间隔约 0.5～1 s（到位 + dwell + 取帧）。
+SERVO_DEFAULTS = {
+    "move_mm": 4.0, "move_speed_mm_s": 3.0, "speed_window_ms": 1500,
+    "stable_mm": 1.2, "stable_frames": 4, "stable_ms": 1200,
+    "track_step_mm": 2.0, "track_speed_mm_s": 20.0, "gap_tol_mm": 2.0, "backoff_steps": 3,
+    "approach_gate_mm": 2.5, "wait_timeout_ms": 15000, "lost_timeout_ms": 2500,
+    "min_w_ratio": .5, "max_w_ratio": 2.0, "edge_advance": 3, "max_tracks": 4, "budget_ms": 600000, "max_iters": 600,
+}
+
+
+def slide_start(steps):
+    """末段水平推进的起点（第一个到达夹取高度的点）：此后两指开始包住方块，方块移动时必须先后退。"""
+    h1 = min(s["height_mm"] for s in steps)
+    return next(i for i, s in enumerate(steps) if abs(s["height_mm"] - h1) < .5)
+
+
 def servo_params(steps, *, reference_feature=None, blend_steps=4, gain=.5, max_mm=8.0, dwell_ms=250,
-                 max_lost=3, roi_margin=1.0, stop_before_end=0, final_iters=20, tol_px=1.5, settle=3):
-    """把规划打包成板端参数。reference_feature：夹住摆正方块时实拍的特征（末段目标，不依赖标定）。"""
-    features = [list(s["feature"]) for s in steps]
+                 roi_margin=1.0, stop_before_end=0, final_iters=20, tol_px=1.5, settle=3, **state):
+    """把规划打包成板端参数。reference_feature：夹住摆正方块时实拍的特征（末段目标，不依赖标定）。
+    state：覆盖 SERVO_DEFAULTS 里的状态机阈值。"""
+    unknown = set(state) - set(SERVO_DEFAULTS)
+    if unknown:
+        raise TypeError("未知的闭环参数 %s" % sorted(unknown))
+    model = [list(s["feature"]) for s in steps]
+    features = [list(f) for f in model]
     if reference_feature is not None:
         # 参考帧在夹取位拍；它与模型预测之差（相机模型误差 + 夹爪实际中线偏移）沿末段近似不变，
         # 在实际停点之前 blend_steps 个点内逐渐加满，停点（提前停时也一样）用完整平移
@@ -274,38 +434,75 @@ def servo_params(steps, *, reference_feature=None, blend_steps=4, gain=.5, max_m
         rx0, ry0 = max(0, x0 - roi_margin * w), max(0, y0 - roi_margin * h)
         rx1, ry1 = min(400, x1 + roi_margin * w), min(240, y1 + roi_margin * h)
         rois.append([int(rx0), int(ry0), int(rx1 - rx0), int(ry1 - ry0)])
-    return {"q": [s["q"] for s in steps], "jq": [s["jq"] for s in steps], "jfeat_inv": [s["jfeat_inv"] for s in steps],
-            "feature": features, "roi": rois, "gain": gain, "max_mm": max_mm, "dwell_ms": dwell_ms,
-            "max_lost": max_lost, "stop_before_end": stop_before_end, "final_iters": final_iters,
-            "tol_px": tol_px, "settle": settle}
+    return dict(SERVO_DEFAULTS, **state,
+                q=[s["q"] for s in steps], jq=[s["jq"] for s in steps], jfeat_inv=[s["jfeat_inv"] for s in steps],
+                feature=features, feature_model=model, box_w=[round(s["box"][2] - s["box"][0], 1) for s in steps],
+                roi=rois, slide_from=slide_start(steps), gain=gain, max_mm=max_mm, dwell_ms=dwell_ms,
+                stop_before_end=stop_before_end, final_iters=final_iters, tol_px=tol_px, settle=settle)
 
 
 class SimIO:
-    """电脑端仿真：真实方块 = 估计 + true_offset；“真实相机”可带安装误差；观测有噪声。
+    """电脑端仿真：真实方块 = 估计 + true_offset (+ motion(t))；“真实相机”可带安装误差；观测有噪声。
 
-    delay=0 对应板端“下发后停留 dwell_ms 等运动结束再取帧”；delay>0 模拟停留不够、拍到上一点的姿态。"""
+    带虚拟时钟：move 按关节速度计时、wait 加 dwell、detect 加取帧耗时，与板端时间尺度一致。
+    motion(t_ms) → 方块在 true_offset 之外的额外位移（纸面 mm），模拟人手挪动方块；
+    lose_window = [(t0, t1), ...] 这段时间里检测不到（遮挡/丢帧）；lose_after = 第几次下发之后再也检测不到。
+    delay=0 对应板端“等关节到位再停 dwell_ms 取帧”；delay>0 模拟拍到上一点的姿态。"""
 
     def __init__(self, cube_xy, yaw_deg, true_offset, *, mount_delta=None, delay=0, noise=.3, seed=0,
-                 lose_after=None):
-        self.true_xy = np.asarray(cube_xy, float) + np.asarray(true_offset, float)
+                 lose_after=None, motion=None, lose_window=(), speed_deg_s=5.0, snap_ms=35):
+        self.base_xy = np.asarray(cube_xy, float) + np.asarray(true_offset, float)
         self.yaw, self.mount, self.noise = yaw_deg, mount_delta, noise
         self.history, self.delay = [], delay
         self.rng = np.random.default_rng(seed)
         self.moves, self.lose_after = [], lose_after
+        self.motion, self.lose_window = motion, list(lose_window)
+        self.speed, self.snap_ms = speed_deg_s, snap_ms
+        self.clock, self.events, self.last_box = 0.0, [], None
+
+    def true_at(self, t_ms):
+        extra = np.zeros(2) if self.motion is None else np.asarray(self.motion(t_ms), float)
+        return self.base_xy + extra
+
+    @property
+    def true_xy(self):
+        return self.true_at(self.clock)
+
+    def now(self):
+        return int(self.clock)
 
     def move(self, q):
+        if self.history:
+            self.clock += 1000.0 * float(np.max(np.abs(np.subtract(q, self.history[-1])))) / self.speed
         self.moves.append(list(q))
         self.history.append(list(q))
 
     def wait(self, ms):
-        pass
+        self.clock += 20 + ms
+        return list(self.history[-1])
+
+    def emit(self, event):
+        self.events.append(dict(event))
 
     def detect(self, roi):
+        self.clock += self.snap_ms
+        t = self.clock
         if self.lose_after is not None and len(self.moves) > self.lose_after:
             return None
+        if any(a <= t < b for a, b in self.lose_window):
+            return None
         q = self.history[max(0, len(self.history) - 1 - self.delay)]
-        f = feature(_box(self.true_xy, self.yaw, q, mount_delta=self.mount))
-        return tuple(f + self.rng.normal(0, self.noise, 2))
+        box = _box(self.true_at(t), self.yaw, q, mount_delta=self.mount)
+        if not np.isfinite(box).all():
+            return None
+        box = np.clip(box, [0, 0, 0, 0], [400, 240, 400, 240])     # 色块框和实拍一样被画面边界截断
+        if box[2] - box[0] < 2 or box[3] - box[1] < 2:
+            return None
+        f = feature(box) + self.rng.normal(0, self.noise, 2)
+        if roi is not None and not (roi[0] <= f[0] <= roi[0] + roi[2] and roi[1] <= f[1] <= roi[1] + roi[3]):
+            return None
+        self.last_box = [int(box[0]), int(box[1]), int(box[2] - box[0]), int(box[3] - box[1])]
+        return (float(f[0]), float(f[1]))
 
 
 def board_servo():
@@ -323,9 +520,16 @@ def tcp_error_mm(q, true_xy, height_mm=GRASP_TCP_HEIGHT_MM, board=None):
     return (tcp_board[:2] - np.asarray(true_xy, float)).tolist()
 
 
-def simulate(cube_xy, yaw_deg, seed, true_offset, *, mount_delta=None, reference=True, **kw):
-    """跑一遍仿真闭环，返回末点 TCP 相对真实方块的偏差与日志。"""
-    steps = plan_path(cube_xy, yaw_deg, seed)
+SIM_IO_KEYS = ("delay", "noise", "lose_after", "motion", "lose_window", "speed_deg_s")
+PARAM_KEYS = ("gain", "max_mm", "blend_steps", "stop_before_end", "final_iters", "tol_px", "settle", "dwell_ms")
+
+
+def simulate(cube_xy, yaw_deg, seed, true_offset, *, mount_delta=None, reference=True, steps=None, **kw):
+    """跑一遍仿真闭环，返回末点 TCP 相对真实方块（结束时刻）的偏差、日志与事件。"""
+    unknown = set(kw) - set(SERVO_DEFAULTS) - set(SIM_IO_KEYS) - set(PARAM_KEYS)
+    if unknown:
+        raise TypeError("未知的仿真参数 %s" % sorted(unknown))
+    steps = plan_path(cube_xy, yaw_deg, seed) if steps is None else steps
     ref = None
     if reference:
         # 参考帧：真实相机下“TCP 正对真实方块”时的特征——实机由夹住摆正方块实拍得到
@@ -334,14 +538,16 @@ def simulate(cube_xy, yaw_deg, seed, true_offset, *, mount_delta=None, reference
         p = (board @ [true_xy[0], true_xy[1], -GRASP_TCP_HEIGHT_MM, 1])[:3]
         q_true = solve_position_ik(p, steps[-1]["q"], TOOL)["joints_deg"]
         ref = feature(_box(true_xy, yaw_deg, q_true, mount_delta=mount_delta))
-    params = servo_params(steps, reference_feature=ref, **{k: v for k, v in kw.items()
-                                                           if k in ("gain", "max_mm", "blend_steps")})
+    state = {k: v for k, v in kw.items() if k in SERVO_DEFAULTS}
+    params = servo_params(steps, reference_feature=ref, **{k: v for k, v in kw.items() if k in PARAM_KEYS}, **state)
     io = SimIO(cube_xy, yaw_deg, true_offset, mount_delta=mount_delta,
-               **{k: v for k, v in kw.items() if k in ("delay", "noise", "lose_after")})
+               **{k: v for k, v in kw.items() if k in SIM_IO_KEYS})
     result = board_servo()(params, io)
     final = io.moves[-1] if io.moves else steps[0]["q"]
     result["final_tcp_error_mm"] = tcp_error_mm(final, io.true_xy)
     result["moves"] = io.moves
+    result["events"] = io.events
+    result["io"] = io
     return result, steps, params
 
 
@@ -384,16 +590,20 @@ class _ApIO:
     def __init__(self, color, speed, camera=True):
         import time
         self.time = time
+        self.t_start = time.ticks_ms()
         self.dc, self.c, self.api = _vs_api()
         self.color, self.speed, self.target = color, speed, None
         self.s = _vs_sensor() if camera else None
+
+    def now(self):
+        return self.time.ticks_diff(self.time.ticks_ms(), self.t_start)
 
     def move(self, q):
         self.target = list(q)
         self.api.move_j(*q)
 
     def wait(self, ms):
-        # 先等关节到位（J1～J5 0.3° 内；超时 = 最大角度差/速度 ×3 + 2 s），再停 ms 让相机跟上
+        # 先等关节到位（J1～J5 0.3° 内；超时 = 最大角度差/速度 ×3 + 2 s），再停 ms 让相机跟上；返回实测关节
         t0 = self.time.ticks_ms()
         q = self.api.joint_angles(True, 10)
         limit = 3000 * max(abs(q[i] - self.target[i]) for i in range(6)) / self.speed + 2000
@@ -402,16 +612,23 @@ class _ApIO:
                 raise RuntimeError('wait joints timeout')
             q = self.api.joint_angles(True, 10)
         self.time.sleep_ms(ms)
+        return list(q)
 
     def detect(self, roi):
         from media.sensor import CAM_CHN_ID_2
+        self.last_box = None
         img = self.s.snapshot(chn=CAM_CHN_ID_2, timeout=1500)
         hit = _vs_blob(img, self.color, tuple(roi))
+        img = None
         if hit is None:
             return None
-        self.last_box = hit[2:6]
+        self.last_box = list(hit[2:6])
         # 与电脑端 feature() 同口径：左右沿中点 x、上沿 y
         return (hit[2] + hit[4] / 2, hit[3])
+
+    def emit(self, ev):
+        # 每次迭代一行，电脑端边读边解析（实时显示、记录）；结束符前的最后一行是 AP= 结果
+        print('APEV ' + repr(ev))
 
     def close(self):
         if self.s is not None:
@@ -420,7 +637,8 @@ class _ApIO:
 def _ap_retreat(p, io, off, k):
     for j in range(k, -1, -1):
         io.move([p['q'][j][i] + p['jq'][j][i][0] * off[0] + p['jq'][j][i][1] * off[1] for i in range(6)])
-        io.wait(0)
+        q = io.wait(0)
+        io.emit({'t': io.now(), 'k': j, 's': 'RETREAT', 'q': [round(v, 2) for v in q], 'why': 'retreat', 'v': j})
 
 def _ap_run(p, color, speed, retreat=True):
     io = _ApIO(color, speed)
@@ -433,6 +651,8 @@ def _ap_run(p, color, speed, retreat=True):
         if retreat:
             _ap_retreat(p, io, res['offset_mm'], res['last_step'])
         res['retreated'] = retreat
+        # 最后一帧距今（板端同一时钟）：电脑端闭合前据此判断收敛结果是否已过期
+        res['since_final_ms'] = io.now() - (res['t0_ms'] + res['elapsed_ms'])
         return res
     except Exception as error:
         return {'status': 'error', 'error': repr(error), 'partial': res}
@@ -454,7 +674,82 @@ def _ap_back(p, off, k, speed):
 '''
 
 
-def _board_call(port, call, timeout_s):
+EVENT_PREFIX = b"APEV "
+
+STATE_LABELS = {"APPROACH": "接近", "TRACK": "跟随等待", "RETREAT": "原路退回"}
+# 板端原因代码 → 中文（v 为附带数值）
+REASONS = {
+    "start": "开始", "miss": "未检测到方块，原地重拍", "edge": "方块框被画面边界截断，本帧不用",
+    "edge_adv": "方块上沿出画面（比预测更远），不修正前进到第 {v} 点",
+    "size": "检测框宽度与预测不符（{v} 倍），本帧不用", "lost": "连续 {v} ms 未检测到方块",
+    "adv": "对准，前进一点", "align": "修正中，暂不前进", "final": "夹取位对准中（误差 {v} px）",
+    "converged": "夹取位收敛（误差 {v} px）", "not_converged": "夹取位未收敛（误差 {v} px）",
+    "suspect": "疑似移动（{v}），停下等下一帧确认", "moving": "方块移动（{v}），暂停接近、横向跟随", "track": "横向跟随，接近方向不前进",
+    "fast": "方块移动过快（{v} mm/s），保持不追", "backoff": "保持安全间距，沿原路退到第 {v} 点",
+    "stable": "方块已稳定（散布 {v} mm），用最新位置重新对准",
+    "jump": "需修正 {v} mm 超出范围，等下一帧确认", "replan": "方块需修正 {v} mm，超出跟随范围，退回重新定位",
+    "unstable": "方块持续移动 {v} ms 未稳定", "restless": "方块反复移动（第 {v} 次），退回重新定位",
+    "timeout": "闭环超时（{v} ms）", "retreat": "原路退回第 {v} 点",
+}
+# 需要电脑端退回观察位、重新定位方块的结束状态（error 不在此列：板端异常时停在原地）
+REACQUIRE_STATUSES = ("replan", "lost", "unstable", "timeout", "not_converged")
+
+
+def describe_event(event):
+    """一条板端事件的中文说明：状态 · 原因。"""
+    why = event.get("why")
+    text = REASONS.get(why, str(why)).replace("{v}", "%s" % event.get("v"))
+    return "%s · %s" % (STATE_LABELS.get(event.get("s"), event.get("s")), text)
+
+
+def _stream_result(repl, timeout_s, on_event):
+    """raw REPL 的输出段（到第一个 \\x04）边读边按行处理：APEV 行解析后交给 on_event，其余行照常收集。
+
+    板端闭环期间电脑端不再“黑屏等结果”：每次迭代的关节、检测框、状态都能实时显示与记录。"""
+    deadline = time.monotonic() + timeout_s
+    out = bytearray()
+
+    def take(line):
+        out.extend(line)
+        text = line.strip()
+        if text.startswith(EVENT_PREFIX) and on_event is not None:
+            try:
+                event = ast.literal_eval(text[len(EVENT_PREFIX):].decode("utf-8", "replace"))
+            except (ValueError, SyntaxError):
+                return
+            event["pc_time"] = time.time()
+            try:
+                on_event(event)
+            except Exception:                      # 显示出错不影响闭环结果的读取
+                pass
+
+    while True:
+        end = repl.buffer.find(b"\x04")
+        stop = end if end >= 0 else len(repl.buffer)
+        newline = repl.buffer.find(b"\n", 0, stop)
+        while newline >= 0:
+            take(bytes(repl.buffer[:newline + 1]))
+            del repl.buffer[:newline + 1]
+            stop -= newline + 1
+            end = end - (newline + 1) if end >= 0 else end
+            newline = repl.buffer.find(b"\n", 0, stop)
+        if end >= 0:
+            take(bytes(repl.buffer[:end]))
+            del repl.buffer[:end + 1]
+            break
+        if time.monotonic() >= deadline:
+            raise TimeoutError("等待板端闭环结果超时；最后收到 %r" % bytes(out[-200:]))
+        chunk = repl.port.read(repl.port.in_waiting or 1)
+        if chunk:
+            repl.buffer += chunk
+    err = repl._read_until(b"\x04", timeout_s)[:-1]
+    repl._read_until(b">", timeout_s)
+    if err.strip():
+        raise RuntimeError(err.decode("utf-8", "replace"))
+    return bytes(out).decode("utf-8", "replace")
+
+
+def _board_call(port, call, timeout_s, on_event=None):
     from tools.nn.fast_upload import RawRepl
     from tools.servo.feasibility import COMMON
 
@@ -462,12 +757,11 @@ def _board_call(port, call, timeout_s):
     repl.enter()
     try:
         repl.exec(COMMON + ALIGN + BOARD_IO)
-        old = repl._result
-        repl._result = lambda timeout: old(max(timeout, timeout_s))
+        repl._result = lambda timeout: _stream_result(repl, max(timeout, timeout_s), on_event)
         out = repl.exec("print('AP=' + repr(%s))" % call)
     finally:
         repl.exit()
-    match = re.search(r"AP=(.*)", out, re.S)
+    match = re.search(r"^AP=(.*)", out, re.S | re.M)
     if not match:
         raise RuntimeError("板端没有返回结果：%r" % out[-400:])
     return ast.literal_eval(match.group(1).strip())

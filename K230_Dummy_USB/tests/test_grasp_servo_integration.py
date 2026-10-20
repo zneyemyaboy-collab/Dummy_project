@@ -65,22 +65,36 @@ class PlanTests(unittest.TestCase):
 
 
 class ApproachTests(unittest.TestCase):
-    def run_approach(self, board_result, here=None):
-        plan = servo_plan()
+    EVENTS = [{"t": 300, "k": 0, "s": "APPROACH", "q": [0.0] * 6, "why": "align", "v": None},
+              {"t": 900, "k": 3, "s": "TRACK", "q": [0.0] * 6, "why": "moving", "v": 5.2}]
+
+    def run_approach(self, board_result, here=None, reacquire=True):
+        plan = dict(servo_plan())
+        if reacquire:
+            plan.update(return_joints=OBS.tolist(), board=BOARD, profile=ag.require_operator_override_evidence(),
+                        obstacles={})
         params = plan["params"]
         off = board_result.get("offset_mm", [0.0, 0.0])
         commanded = np.asarray(params["q"][-1]) + np.asarray(params["jq"][-1]) @ np.asarray(off)
         calls = []
         self.full = []
+        self.forwarded = []
         r = runner()
+        r.on_servo_event = lambda event, text: self.forwarded.append((event, text))
         result = {}
 
-        def board_call(port, call, timeout_s):
+        def board_call(port, call, timeout_s, on_event=None):
             calls.append(call.split("(")[0])
             self.full.append(call)
-            return board_result if call.startswith("_ap_run") else {"retreated": True}
+            if call.startswith("_ap_run"):
+                for event in self.EVENTS:
+                    on_event(dict(event))
+                return board_result
+            return {"retreated": True}
+        if here is None:
+            here = commanded if board_result.get("status") == "converged" else params["q"][0]
         with mock.patch.object(ap, "_board_call", side_effect=board_call), \
-             mock.patch.object(ag, "_stable_joints", return_value=commanded if here is None else here):
+             mock.patch.object(ag, "_stable_joints", return_value=np.asarray(here, float)):
             try:
                 out = r._servo_approach("RED", plan, result)
             except GraspPreflightError as error:
@@ -90,7 +104,8 @@ class ApproachTests(unittest.TestCase):
     def test_converged_returns_measured_joints_and_rearms(self):
         n = len(servo_plan()["params"]["q"])
         r, calls, result, out = self.run_approach(
-            {"status": "converged", "last_step": n - 1, "offset_mm": [0.3, 5.2], "final_err_px": .4})
+            {"status": "converged", "last_step": n - 1, "offset_mm": [0.3, 5.2], "final_err_px": .4,
+             "since_final_ms": 300})
         self.assertEqual(calls, ["_ap_run"])
         self.assertIsInstance(out, np.ndarray)
         r.lock.assert_called()
@@ -101,26 +116,74 @@ class ApproachTests(unittest.TestCase):
         self.assertTrue(self.full[0].endswith(", False)"))
         self.assertNotIn("gripper", self.full[0])
 
-    def test_not_converged_retreats_and_never_rearms(self):
+    def test_board_events_are_forwarded_live_and_kept_in_record(self):
+        n = len(servo_plan()["params"]["q"])
+        r, calls, result, out = self.run_approach(
+            {"status": "converged", "last_step": n - 1, "offset_mm": [0, 0], "final_err_px": .4, "log": [(0,)]})
+        self.assertEqual([e["why"] for e, _ in self.forwarded], ["align", "moving"])
+        self.assertIn("暂停接近", self.forwarded[1][1])
+        self.assertEqual(len(result["servo"]["events"]), 2)
+        self.assertEqual(r.outcome["servo"]["log"], [(0,)])
+
+    def test_not_converged_retreats_returns_to_observation_and_requests_reacquire(self):
         n = len(servo_plan()["params"]["q"])
         r, calls, result, error = self.run_approach(
-            {"status": "not_converged", "last_step": n - 1, "offset_mm": [1.0, 1.0], "final_err_px": 3.0})
-        self.assertIsInstance(error, GraspPreflightError)
+            {"status": "not_converged", "why": "not_converged", "why_value": 3.0, "state": "APPROACH",
+             "last_step": n - 1, "offset_mm": [1.0, 1.0], "final_err_px": 3.0, "log": [(15, 3.0, 0.0, 1, 1)]})
+        self.assertIsInstance(error, ag.ServoReacquire)
         self.assertEqual(calls, ["_ap_run", "_ap_back"])
-        r.arm.assert_not_called()
         self.assertIn("未闭合夹爪", str(error))
+        # 退回接近起点后回定位观察位（唯一一次 arm 就是这段回位移动）
+        np.testing.assert_allclose(r.move.call_args_list[-1][0][0], OBS)
+        r.arm.assert_called_once()
+        # 失败时逐点日志与事件都保留在记录里
+        self.assertEqual(r.outcome["servo"]["log"], [(15, 3.0, 0.0, 1, 1)])
+        self.assertEqual(len(r.outcome["servo"]["events"]), 2)
+        self.assertTrue(r.outcome["servo"]["returned_to_observation"])
+
+    def test_target_moved_out_of_range_reacquires(self):
+        r, calls, result, error = self.run_approach(
+            {"status": "replan", "why": "replan", "why_value": 9.4, "state": "APPROACH",
+             "last_step": 6, "offset_mm": [0.5, 4.0]})
+        self.assertIsInstance(error, ag.ServoReacquire)
+        self.assertIn("超出跟随范围", str(error))
+        self.assertIn("_ap_back", self.full[1])
+        self.assertIn("[0.5, 4.0], 6,", self.full[1])
 
     def test_lost_target_mid_path_retreats(self):
         r, calls, result, error = self.run_approach(
-            {"status": "lost", "last_step": 5, "offset_mm": [0.0, 0.0], "final_err_px": None})
-        self.assertIsInstance(error, GraspPreflightError)
+            {"status": "lost", "why": "lost", "why_value": 2600, "last_step": 5, "offset_mm": [0.0, 0.0]})
+        self.assertIsInstance(error, ag.ServoReacquire)
         self.assertEqual(calls, ["_ap_run", "_ap_back"])
+
+    def test_without_return_pose_stops_after_retreat(self):
+        r, calls, result, error = self.run_approach(
+            {"status": "lost", "why": "lost", "last_step": 5, "offset_mm": [0.0, 0.0]}, reacquire=False)
+        self.assertIsInstance(error, GraspPreflightError)
+        self.assertNotIsInstance(error, ag.ServoReacquire)
+        self.assertEqual(calls, ["_ap_run", "_ap_back"])
+        r.arm.assert_not_called()
+
+    def test_retreat_not_reaching_start_stops_in_place(self):
+        far = np.asarray(servo_plan()["params"]["q"][0]) + 5.0
+        r, calls, result, error = self.run_approach(
+            {"status": "replan", "why": "replan", "last_step": 6, "offset_mm": [0, 0]}, here=far)
+        self.assertNotIsInstance(error, ag.ServoReacquire)
+        self.assertIn("不在接近起点", str(error))
+        r.arm.assert_not_called()
 
     def test_board_error_does_not_try_to_move(self):
         r, calls, result, error = self.run_approach({"status": "error", "error": "timeout"})
         self.assertIsInstance(error, GraspPreflightError)
+        self.assertNotIsInstance(error, ag.ServoReacquire)
         self.assertEqual(calls, ["_ap_run"])
         self.assertIn("停在原地", str(error))
+
+    def test_board_error_keeps_partial_log(self):
+        r, calls, result, error = self.run_approach(
+            {"status": "error", "error": "wait joints timeout", "partial": None})
+        self.assertEqual(r.outcome["servo"]["error"], "wait joints timeout")
+        self.assertEqual(len(r.outcome["servo"]["events"]), 2)
 
     def test_joint_mismatch_after_convergence_refuses_close(self):
         n = len(servo_plan()["params"]["q"])
@@ -129,6 +192,92 @@ class ApproachTests(unittest.TestCase):
             {"status": "converged", "last_step": n - 1, "offset_mm": [0, 0], "final_err_px": .2}, here=far)
         self.assertIsInstance(error, GraspPreflightError)
         r.arm.assert_not_called()
+
+
+class CloseGateTests(unittest.TestCase):
+    def gate(self, done_ago_s, since_final_s=0.0):
+        plan = dict(servo_plan(), return_joints=OBS.tolist(), board=BOARD,
+                    profile=ag.require_operator_override_evidence(), obstacles={})
+        r = runner()
+        r._servo_done_at = None if done_ago_s is None else ag.time.monotonic() - done_ago_s
+        r._servo_since_final_s = since_final_s
+        r.servo_attempts = [{"status": "converged"}]
+        calls = []
+        last = plan["params"]["q"][-1]
+        with mock.patch.object(ap, "_board_call", side_effect=lambda port, call, timeout_s, on_event=None:
+                               calls.append(call) or {"retreated": True}), \
+             mock.patch.object(ag, "_stable_joints", return_value=np.asarray(plan["params"]["q"][0])):
+            try:
+                r._servo_close_gate(plan, [0.0, 0.0])
+            except GraspPreflightError as error:
+                return r, calls, error, last
+        return r, calls, None, last
+
+    def test_fresh_convergence_allows_close(self):
+        r, calls, error, _ = self.gate(.4, .3)
+        self.assertIsNone(error)
+        self.assertEqual(calls, [])
+        self.assertAlmostEqual(r.outcome["servo_close_age_s"], .7, delta=.1)
+
+    def test_stale_convergence_retreats_without_closing(self):
+        r, calls, error, _ = self.gate(2.5, 1.0)
+        self.assertIsInstance(error, ag.ServoReacquire)
+        self.assertIn("可能已变", str(error))
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(calls[0].startswith("_ap_back"))
+        self.assertIn(", %d," % (len(servo_plan()["params"]["q"]) - 1), calls[0])
+
+    def test_missing_convergence_record_refuses(self):
+        r, calls, error, _ = self.gate(None)
+        self.assertIsInstance(error, GraspPreflightError)
+
+
+class ReacquireLoopTests(unittest.TestCase):
+    def run_with(self, outcomes):
+        import json
+        import tempfile
+
+        seen = []
+
+        def workflow(runner, *args):
+            seen.append(1)
+            item = outcomes[len(seen) - 1]
+            if isinstance(item, BaseException):
+                raise item
+            return item
+        with tempfile.TemporaryDirectory() as directory, mock.patch.object(ag, "enter_friendly_repl"), \
+                mock.patch.object(ag, "require_no_board_alignment_hold"), \
+                mock.patch.object(ag, "require_execution_evidence", return_value={}), \
+                mock.patch.object(ag, "recent_stable_observation_pose", return_value=None), \
+                mock.patch.object(ag.GraspRunner, "workflow", autospec=True, side_effect=workflow), \
+                mock.patch.object(ag.GraspRunner, "recover"), \
+                mock.patch.object(ag.GraspRunner, "stop_vision", return_value=True):
+            try:
+                out = ag.run("unused", "RED", execute=True, port=object(), output_dir=directory,
+                             emit=lambda *_: None)
+            except GraspPreflightError as error:
+                out = error
+            record = json.loads(next(pathlib.Path(directory).glob("*.json")).read_text(encoding="utf-8"))
+        return out, record, len(seen)
+
+    def test_reacquire_then_success(self):
+        out, record, count = self.run_with([ag.ServoReacquire("方块移动", "replan"), {"result": "ok"}])
+        self.assertEqual(count, 2)
+        self.assertEqual(record["status"], "completed")
+        self.assertEqual(record["servo_reacquired"], 1)
+
+    def test_reacquire_is_bounded(self):
+        moved = [ag.ServoReacquire("方块移动", "replan") for _ in range(5)]
+        out, record, count = self.run_with(moved)
+        self.assertIsInstance(out, GraspPreflightError)
+        self.assertEqual(count, ag.SERVO_REACQUIRE_MAX + 1)
+        self.assertEqual(record["status"], "aborted")
+        self.assertIn("仍未收敛", record["error"])
+
+    def test_other_errors_are_not_retried(self):
+        out, record, count = self.run_with([GraspPreflightError("夹爪未确认"), {"result": "ok"}])
+        self.assertEqual(count, 1)
+        self.assertEqual(record["status"], "aborted")
 
 
 class LiftTests(unittest.TestCase):

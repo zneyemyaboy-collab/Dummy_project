@@ -163,6 +163,39 @@ class HeldCube:
     release_joints_deg: Optional[tuple] = None
 
 
+@dataclass(frozen=True)
+class ServoState:
+    """斜向接近视觉闭环的实时状态（来自板端逐帧事件，10-19）。
+
+    三类位置严格分开：planned_center_mm = 主观察位锁定、规划所用的方块位置（不再更新）；
+    estimate_center_mm = 板端由最新一帧算出的方块位置**估计**（d，纸面 xy 位移），
+    estimate_age_ms = 它距最后一次有效检测的时间（丢帧时增长，绝不冒充实时）；
+    控制目标 = 路径点 k + 修正 off_mm。实测关节另走 _publish_angles。
+    """
+    seq: int
+    running: bool
+    status: str                       # running / converged / replan / lost / ...
+    state: str                        # APPROACH / TRACK / RETREAT
+    why: str
+    reason: str
+    step: int
+    steps: int
+    color: Optional[str]
+    planned_center_mm: Optional[tuple]
+    estimate_center_mm: Optional[tuple]
+    estimate_age_ms: Optional[int]
+    offset_mm: Optional[tuple]        # 控制修正（纸面 x 接近方向、y 横向）
+    target_offset_mm: Optional[tuple]  # d：方块相对规划位置的位移估计
+    error_px: Optional[tuple]         # 特征误差（像素）
+    box: Optional[tuple]              # 检测框 (x, y, w, h)，400×240
+    feature_target: Optional[tuple]   # 本帧特征目标（像素）
+    board_t_ms: Optional[int]         # 板端时间戳（闭环开始起算）
+    received_at: float                # 电脑收到这一帧的时间（time.time）
+    approach_allowed: bool
+    close_allowed: bool
+    frames: int
+
+
 # 任务里夹爪脉宽的含义：≤1500 µs 视为闭合夹持（抓取用 1100 µs），≥1900 µs 视为张开。
 HELD_CLOSE_MAX_US = 1500
 HELD_OPEN_MIN_US = 1900
@@ -282,6 +315,8 @@ class RobotLink:
         self._plan = PlanState(0, "cleared", "", None, (), None, None, "", 0.0)
         self._held: Optional[HeldCube] = None
         self._held_seq = 0
+        self._servo: Optional[ServoState] = None
+        self._servo_seq = 0
         self.cli = DummyCli(port, baud, color=False, stream=self.logs,
                             persist_history=False, show_banner=False,
                             serial_factory=serial_factory,
@@ -689,6 +724,7 @@ class RobotLink:
         def operation(port, emit, on_stage):
             self.clear_plan()
             self.clear_held()
+            self.clear_servo()
             try:
                 with grasp_hooks.observe_grasp(self, auto_grasp, color.upper(), on_stage):
                     record = auto_grasp.run(
@@ -795,6 +831,63 @@ class RobotLink:
         with self._lock:
             if state == "present" and self._held is not None and self._held.state == "held":
                 self._set_held("at_source")
+
+    # ------------------------------------------------------------------ 视觉闭环状态
+    def servo_state(self) -> Optional[ServoState]:
+        with self._lock:
+            return self._servo
+
+    def start_servo(self, *, steps, color, planned_center_mm):
+        with self._lock:
+            self._servo_seq += 1
+            center = None if planned_center_mm is None else tuple(float(v) for v in planned_center_mm)
+            self._servo = ServoState(
+                self._servo_seq, True, "running", "APPROACH", "start", "等待板端第一帧", 0, int(steps),
+                color, center, None, None, None, None, None, None, None, None, time.time(), False, False, 0)
+
+    def publish_servo(self, event, reason, *, estimate_center_mm=None):
+        """板端一帧事件 → 显示状态。只转述板端判断，不在电脑端另做控制决策。"""
+        def pair(value):
+            return None if value is None else tuple(float(v) for v in value)
+
+        with self._lock:
+            previous = self._servo
+            if previous is None:
+                return
+            self._servo_seq += 1
+            state = str(event.get("s") or previous.state)
+            box = event.get("box")
+            error = pair(event.get("e"))
+            feature = None
+            if box is not None and error is not None:
+                feature = (box[0] + box[2] / 2.0 - error[0], box[1] - error[1])
+            estimate = (previous.estimate_center_mm if estimate_center_mm is None
+                        else tuple(float(v) for v in estimate_center_mm))
+            self._servo = replace(
+                previous, seq=self._servo_seq, state=state, why=str(event.get("why")), reason=str(reason),
+                step=int(event.get("k", previous.step)),
+                estimate_center_mm=estimate, estimate_age_ms=event.get("age"),
+                offset_mm=pair(event.get("off")) or previous.offset_mm,
+                target_offset_mm=pair(event.get("d")) or previous.target_offset_mm,
+                error_px=error, box=None if box is None else tuple(box), feature_target=feature,
+                board_t_ms=event.get("t"), received_at=float(event.get("pc_time") or time.time()),
+                approach_allowed=state == "APPROACH" and box is not None and event.get("why") in ("adv", "final"),
+                close_allowed=False, frames=previous.frames + 1)
+
+    def finish_servo(self, status, reason):
+        with self._lock:
+            if self._servo is None:
+                return
+            self._servo_seq += 1
+            self._servo = replace(self._servo, seq=self._servo_seq, running=False, status=str(status),
+                                  reason=str(reason), approach_allowed=False,
+                                  close_allowed=status == "converged")
+
+    def clear_servo(self):
+        with self._lock:
+            if self._servo is not None:
+                self._servo_seq += 1
+                self._servo = None
 
     def start_pose6d_preview(self) -> tuple:
         from tools.grasp.pose6d_workflow import run_preview

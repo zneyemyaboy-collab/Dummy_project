@@ -132,6 +132,18 @@ GRIP_OPEN_SETTLE_S = .5
 SERVO_SPEED_DEG_S = 5.0
 SERVO_MAX_MM = 8.0
 SERVO_MAX_YAW_DEG = 10.0     # 参考帧按摆正方块拍；实机只验证过 |偏航| ≤ 3°
+# 10-19：方块在闭环中被挪出跟随范围 / 丢失 / 持续移动时，板端原路退回 → 回定位观察位 → 从目标检测整轮重来
+SERVO_REACQUIRE_MAX = 2
+# 板端最后一帧收敛到电脑端发闭合指令之间允许的最长间隔；超过就不闭合（期间方块可能已被挪动）
+SERVO_CLOSE_FRESH_S = 3.0
+
+
+class ServoReacquire(GraspPreflightError):
+    """视觉伺服没有在夹取位收敛、已原路退回并回到定位观察位：方块位置已过期，须重新检测后再规划。"""
+
+    def __init__(self, message, status=None):
+        super().__init__(message)
+        self.status = status
 
 
 def observation_poses_for_color(color):
@@ -1135,6 +1147,10 @@ class GraspRunner:
         # "direct"：悬停 → 垂直下探（开环）；"servo"：斜向接近、一路视觉闭环到夹取位
         self.approach_mode = "direct"
         self.servo_reference_path = None
+        self.servo_events = []           # 本次板端闭环逐帧事件（带板端时间戳 t 与电脑接收时间 pc_time）
+        self.servo_attempts = []         # 每次伺服接近的结果摘要（含退回、重新定位）
+        self._servo_last_tag = None
+        self._servo_done_at = None
 
     def mark(self, event):
         self.timeline_s.append([event, round(time.monotonic() - self.started_at, 3)])
@@ -1381,6 +1397,7 @@ class GraspRunner:
                 raise GraspPreflightError("视觉服务启动失败")
         if self.value("__import__('vision_main').set_target_color(%r)" % color) != color:
             raise GraspPreflightError("视觉颜色切换失败")
+        self.vision_stopped = False      # 伺服后重新定位会再次启动视觉，之后的 stop_vision 不能被跳过
         self.mark("vision_start_done")
 
     def _collect_at_observation(self, color, pose):
@@ -1540,8 +1557,27 @@ class GraspRunner:
                 "summary": {"points": len(steps), "start_back_height_mm": list(start), "yaw_deg": yaw,
                             "reference_feature": reference.tolist(), "max_mm": SERVO_MAX_MM}}
 
+    def on_servo_event(self, event, text):
+        """板端闭环每帧一次（工作台在这里接实时显示）；默认什么都不做。"""
+
+    def _servo_event(self, event):
+        from tools.servo import approach_servo as ap
+
+        self.servo_events.append(event)
+        text = ap.describe_event(event)
+        tag = (event.get("s"), event.get("why"))
+        if tag != self._servo_last_tag and event.get("why") not in ("adv", "align", "final", "track", "retreat"):
+            self.log.vision("伺服 %s" % text, level="NOTE")
+        self._servo_last_tag = tag
+        self.on_servo_event(event, text)
+
     def _servo_approach(self, color, servo_plan, result):
-        """到接近起点 → 板端逐点闭环到夹取位（不退回）。没在夹取位收敛就原路退回起点并停止，不闭合。"""
+        """到接近起点 → 板端逐帧闭环（状态机见 approach_servo.ALIGN）到夹取位（不退回）。
+
+        收敛：核对关节在末点后返回实测关节，由 workflow 在新鲜度门限内闭合。
+        replan/lost/unstable/timeout/not_converged：板端原路退回起点 → 回定位观察位 → 抛 ServoReacquire，
+        由 run() 从目标检测整轮重来（悬停、抬升、复查、放置规划都依赖方块位置，不能沿用旧值）。
+        error：板端异常，停在原地。任何情况下都不闭合夹爪。"""
         from tools.servo import approach_servo as ap
 
         params = servo_plan["params"]
@@ -1552,35 +1588,92 @@ class GraspRunner:
         self.stop_vision()           # 板端闭环直接占用相机
         self.phase = "斜向接近视觉闭环"
         self.mark("servo_start")
+        self.servo_events, self._servo_last_tag = [], None
         self.motion_may_be_active = True
         res = ap._board_call(self.port, "_ap_run(%r, %r, %r, False)" % (params, color, SERVO_SPEED_DEG_S),
-                             timeout_s=params["arm_s"] + 30)
+                             timeout_s=params["arm_s"] + 30, on_event=self._servo_event)
+        self._servo_done_at = time.monotonic()
         self.motion_may_be_active = False
         self.mark("servo_done")
         n = len(params["q"])
-        summary = {k: res.get(k) for k in ("status", "offset_mm", "final_err_px", "saturated",
-                                           "last_step", "last_box", "error")}
+        if res.get("status") == "error" and isinstance(res.get("partial"), dict):
+            res = dict(res["partial"], status="error", error=res.get("error"))
+        status = res.get("status")
+        summary = {k: res.get(k) for k in ("status", "why", "why_value", "offset_mm", "target_offset_mm",
+                                           "final_err_px", "saturated", "last_step", "last_box", "state",
+                                           "elapsed_ms", "last_seen_ms", "since_final_ms", "error")}
+        summary["reason"] = ap.describe_event({"s": res.get("state"), "why": res.get("why"),
+                                               "v": res.get("why_value")}) if res.get("why") else None
+        # 失败时也完整保留逐点日志与逐帧事件：10-18 失败记录只剩摘要，无法复盘方块何时被挪动
         summary["log"] = res.get("log")
+        summary["events"] = list(self.servo_events)
         result["servo"] = summary
-        self.outcome["servo"] = {k: v for k, v in summary.items() if k != "log"}
-        if res.get("status") != "converged" or res.get("last_step") != n - 1:
-            back = {"retreated": False}
-            if res.get("status") != "error":
-                back = ap._board_call(self.port, "_ap_back(%r, %r, %d, %r)" % (
-                    params, res["offset_mm"], res["last_step"], SERVO_SPEED_DEG_S), timeout_s=params["arm_s"] + 30)
-            result["servo"]["retreat"] = back
-            raise GraspPreflightError("视觉伺服未在夹取位收敛（%s，第 %s/%d 点）；%s，未闭合夹爪" % (
-                res.get("status"), res.get("last_step"), n - 1,
-                "已原路退回接近起点" if back.get("retreated") else "停在原地"))
-        commanded = (np.asarray(params["q"][-1], float) +
-                     np.asarray(params["jq"][-1], float) @ np.asarray(res["offset_mm"], float))
+        self.servo_attempts.append(summary)
+        self.outcome["servo"] = summary
+        self.outcome["servo_attempts"] = self.servo_attempts
+        if status == "converged" and res.get("last_step") == n - 1:
+            commanded = (np.asarray(params["q"][-1], float) +
+                         np.asarray(params["jq"][-1], float) @ np.asarray(res["offset_mm"], float))
+            here = _stable_joints(self.port)
+            if np.max(np.abs(here[:5] - commanded[:5])) > .5:
+                raise GraspPreflightError("视觉伺服收敛后关节不在末点，未闭合夹爪")
+            self._servo_since_final_s = float(res.get("since_final_ms") or 0) / 1000.0
+            self.log.success("MOTION", "视觉伺服在夹取位收敛：修正 [%.2f, %.2f] mm，末点误差 %.2f px" % (
+                res["offset_mm"][0], res["offset_mm"][1], res["final_err_px"]), essential=True)
+            self.arm()
+            return here
+        if status == "error" or res.get("last_step") is None:
+            raise GraspPreflightError("视觉伺服板端异常（%s）；停在原地等待人工处理，未闭合夹爪" % res.get("error"))
+        message = "视觉伺服未在夹取位收敛（%s，第 %s/%d 点）" % (summary["reason"] or status, res.get("last_step"), n - 1)
+        self._servo_retreat(servo_plan, res["offset_mm"], res["last_step"], message,
+                            status in ap.REACQUIRE_STATUSES, summary)
+
+    def _servo_retreat(self, servo_plan, offset_mm, last_step, message, reacquire, summary):
+        """板端沿伺服路径原路退回起点；reacquire 时再回定位观察位并抛 ServoReacquire，否则抛普通停止。"""
+        from tools.servo import approach_servo as ap
+
+        params = servo_plan["params"]
+        back = ap._board_call(self.port, "_ap_back(%r, %r, %d, %r)" % (
+            params, list(offset_mm), int(last_step), SERVO_SPEED_DEG_S), timeout_s=params["arm_s"] + 30,
+            on_event=self._servo_event)
+        summary["retreat"] = back
+        if not back.get("retreated"):
+            raise GraspPreflightError("%s；原路退回失败（%s），停在原地，未闭合夹爪" % (message, back.get("error")))
+        start = np.asarray(servo_plan["steps"][0]["q"], float)
         here = _stable_joints(self.port)
-        if np.max(np.abs(here[:5] - commanded[:5])) > .5:
-            raise GraspPreflightError("视觉伺服收敛后关节不在末点，未闭合夹爪")
-        self.log.success("MOTION", "视觉伺服在夹取位收敛：修正 [%.2f, %.2f] mm，末点误差 %.2f px" % (
-            res["offset_mm"][0], res["offset_mm"][1], res["final_err_px"]), essential=True)
+        if np.max(np.abs(here[:5] - start[:5])) > 3.0:
+            raise GraspPreflightError("%s；退回后不在接近起点（%s），停在原地，未闭合夹爪" %
+                                      (message, np.round(here, 2).tolist()))
+        message += "；已原路退回接近起点，未闭合夹爪"
+        if not reacquire or servo_plan.get("return_joints") is None:
+            raise GraspPreflightError(message)
+        observation = np.asarray(servo_plan["return_joints"], float)
+        board, profile = servo_plan["board"], servo_plan["profile"]
+        _validate_swept_path(here, observation, profile, board, "伺服退回后回定位观察位")
+        _validate_obstacle_path(here, observation, profile, board, servo_plan.get("obstacles") or {},
+                                "伺服退回后回定位观察位")
         self.arm()
-        return here
+        try:
+            self.move(observation, OBSERVATION_MOTION_SPEED_DEG_S, "伺服退回后回定位观察位",
+                      max_joint_delta_deg=110.0, max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
+        finally:
+            self.lock()
+        summary["returned_to_observation"] = True
+        raise ServoReacquire(message + "；已回定位观察位，方块位置作废、需重新检测", summary.get("status"))
+
+    def _servo_close_gate(self, servo_plan, offset_mm):
+        """闭合前最后一道：板端最后一帧收敛距今不超过 SERVO_CLOSE_FRESH_S；超过就原路退回、重新定位，不闭合。"""
+        age = None if self._servo_done_at is None else (
+            time.monotonic() - self._servo_done_at + getattr(self, "_servo_since_final_s", 0.0))
+        self.outcome["servo_close_age_s"] = None if age is None else round(age, 2)
+        if age is not None and age <= SERVO_CLOSE_FRESH_S:
+            return
+        summary = self.servo_attempts[-1] if self.servo_attempts else {}
+        message = ("视觉伺服收敛已过去 %.1f s（上限 %.1f s），方块位置可能已变" % (age, SERVO_CLOSE_FRESH_S)
+                   if age is not None else "没有视觉伺服收敛记录")
+        summary["status"] = "stale"
+        self.lock()                  # 板端退回自己申请运动授权
+        self._servo_retreat(servo_plan, offset_mm, len(servo_plan["params"]["q"]) - 1, message, True, summary)
 
     def _servo_lift(self, color, grasp_joints, plan, targets, profile, board, obstacles):
         """伺服夹取位与开环夹取位沿夹紧方向差约 5 mm：先在伺服位正上方抬到悬停高度，再平移回规划的悬停位。"""
@@ -1674,6 +1767,8 @@ class GraspRunner:
         servo_plan = None
         if self.approach_mode == "servo":
             servo_plan = self._plan_servo_approach(fit, current, profile, board, obstacles)
+            # 伺服没收敛时退回到这里重新定位（与观察位 → 接近起点同一段已校验路径）
+            servo_plan.update(return_joints=current.tolist(), board=board, profile=profile, obstacles=obstacles)
             result["servo_plan"] = servo_plan["summary"]
         self.log.debug("路径检查=%s" % path)
         place_plan = None
@@ -1758,6 +1853,8 @@ class GraspRunner:
             self.log.stage("DESCEND")
             self.move(plan["descent"][-1]["joints_deg"], GRASP_MOTION_SPEED_DEG_S, "下降到抓取位")
         self.log.stage("CLOSE")
+        if servo_plan is not None:
+            self._servo_close_gate(servo_plan, result["servo"]["offset_mm"])
         self.log.gripper("闭合指令待发送", essential=True)
         self.mark("gripper_close_start")
         grip = self.value("__import__('local_gripper').set_pulse_us(%d)" % GRASP_PULSE_US)
@@ -2021,7 +2118,19 @@ def run(port_name, color, *, execute=False, operator_override=False,
     saved_path = None
     try:
         enter_friendly_repl(port)
-        record.update(runner.workflow(color, execute, profile, place_joints_deg))
+        reacquired = 0
+        while True:
+            try:
+                record.update(runner.workflow(color, execute, profile, place_joints_deg))
+                break
+            except ServoReacquire as error:
+                # 已原路退回并回到定位观察位、夹爪未动：从目标检测整轮重来（有限次）
+                reacquired += 1
+                record["servo_reacquired"] = reacquired
+                if reacquired > SERVO_REACQUIRE_MAX:
+                    raise GraspPreflightError("%s；已重新定位 %d 次仍未收敛，停止（请让方块保持静止后重试）" %
+                                              (error, SERVO_REACQUIRE_MAX)) from error
+                log.warning("VISION", "%s；重新检测方块（第 %d/%d 次）" % (error, reacquired, SERVO_REACQUIRE_MAX))
         if not execute:
             log.success("SYSTEM", "预览已生成；未发送运动和夹爪命令")
             for reason in record.get("execution_evidence", {}).get("block_reasons", ()):

@@ -100,15 +100,21 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(with_ref["status"], "converged")
         self.assertLess(np.linalg.norm(with_ref["final_tcp_error_mm"]), .5)
 
-    def test_correction_is_clamped(self):
-        r, _, params = ap.simulate(MID, 0.0, SEED, [15, 0], noise=0)
-        self.assertTrue(r["saturated"])
-        self.assertLessEqual(np.linalg.norm(r["offset_mm"]), params["max_mm"] + 1e-9)
+    def test_correction_is_clamped_and_far_target_is_handed_back(self):
+        steps, _ = plan()
+        r, _, params = ap.simulate(MID, 0.0, SEED, [0, 12], steps=steps, noise=0)
+        self.assertEqual(r["status"], "replan")
+        for event in r["events"]:
+            self.assertLessEqual(np.hypot(*event["off"]), params["max_mm"] + 1e-6)
 
     def test_lost_target_stops_without_moving_further(self):
         r, steps, params = ap.simulate(MID, 0.0, SEED, [3, -2], lose_after=4)
         self.assertEqual(r["status"], "lost")
-        self.assertLessEqual(len(r["moves"]), 4 + params["max_lost"] + 1)
+        # 丢失后原地重拍：路径点不再前进
+        ks = [e["k"] for e in r["events"]]
+        self.assertEqual(len(set(ks[4:])), 1)
+        self.assertGreaterEqual(r["elapsed_ms"] - r["last_seen_ms"], params["lost_timeout_ms"])
+
 
     def test_stop_before_end_never_commands_later_points(self):
         steps, _ = plan()
@@ -135,6 +141,189 @@ class SimulationTests(unittest.TestCase):
         self.assertEqual(len(io.moves), len(steps))
         expect = np.asarray(steps[0]["q"]) + np.asarray(steps[0]["jq"]) @ off
         np.testing.assert_allclose(io.moves[-1], expect, atol=1e-9)
+
+
+def ramp(t0, t1, dxy):
+    """t0～t1 ms 内把方块匀速挪 dxy（纸面 mm），之后停住。"""
+    dxy = np.asarray(dxy, float)
+    return lambda t: dxy * min(1.0, max(0.0, (t - t0) / float(t1 - t0)))
+
+
+def segments(events):
+    """把逐帧事件压成 (状态, 原因) 序列，便于断言状态转换。"""
+    out = []
+    for e in events:
+        tag = (e["s"], e["why"])
+        if not out or out[-1] != tag:
+            out.append(tag)
+    return out
+
+
+class StateMachineTests(unittest.TestCase):
+    """验收场景 1～6 的离线仿真（虚拟时钟：到位按 5°/s、dwell 250 ms、取帧 35 ms）。"""
+
+    def sim(self, true_offset, **kw):
+        steps, _ = plan()
+        r, _, params = ap.simulate(MID, 0.0, SEED, true_offset, steps=steps, **kw)
+        return r, params
+
+    def assert_track_never_advances(self, events):
+        for a, b in zip(events, events[1:]):
+            if b["s"] == "TRACK" and a["s"] == "TRACK":
+                self.assertLessEqual(b["k"], a["k"], "跟随状态下不能沿接近路径前进")
+                self.assertLessEqual(b["off"][0], a["off"][0] + 1e-6, "跟随状态下接近方向只许后退")
+
+    def test_1_static_target_converges_without_tracking(self):
+        r, _ = self.sim([3, -2])
+        self.assertEqual(r["status"], "converged")
+        self.assertLess(np.linalg.norm(r["final_tcp_error_mm"]), .3)
+        self.assertNotIn("TRACK", {e["s"] for e in r["events"]})
+
+    def test_2_target_moved_early_pauses_tracks_then_regrasps_latest_position(self):
+        r, params = self.sim([2, -1], motion=ramp(2000, 3000, [0, 6]))
+        tags = segments(r["events"])
+        self.assertIn(("TRACK", "moving"), tags)
+        self.assertIn(("APPROACH", "stable"), tags)
+        self.assert_track_never_advances(r["events"])
+        self.assertEqual(r["status"], "converged")
+        # 对准的是挪动之后的位置，不是规划时的旧坐标
+        self.assertLess(np.linalg.norm(r["final_tcp_error_mm"]), .5)
+
+    def test_3_continuous_motion_never_closes(self):
+        r, _ = self.sim([0, 0], motion=lambda t: np.array([0, 3 * np.sin(t / 900.0)]))
+        self.assertIn(r["status"], ("unstable", "replan", "not_converged"))
+        self.assert_track_never_advances(r["events"])
+
+    def test_4_resume_needs_continuous_stability_not_one_frame(self):
+        r, params = self.sim([1, 1], motion=ramp(7000, 8000, [-3, 4]))
+        self.assertEqual(r["status"], "converged")
+        events = r["events"]
+        start = next(i for i, e in enumerate(events) if e["why"] == "moving")
+        stable = next(i for i, e in enumerate(events) if e["why"] == "stable" and i > start)
+        self.assertGreaterEqual(stable - start, 2)
+        self.assertGreaterEqual(events[stable]["t"] - events[start]["t"], params["stable_ms"])
+        # 疑似移动的第一帧就停下：不修正、不前进
+        suspect = [i for i, e in enumerate(events) if e["why"] == "suspect"]
+        self.assertTrue(suspect)
+        for i in suspect:
+            self.assertEqual(events[i]["k"], events[i - 1]["k"])
+            self.assertEqual(events[i]["off"], events[i - 1]["off"])
+
+    def test_5_moved_during_final_slide_backs_off_then_regrasps(self):
+        r, params = self.sim([0, 0], motion=ramp(10500, 11200, [-5, -4]))
+        events = r["events"]
+        moving = next(e for e in events if e["why"] == "moving")
+        self.assertGreaterEqual(moving["k"], params["slide_from"])
+        backs = [e for e in events if e["why"] == "backoff"]
+        self.assertTrue(backs)
+        # 两指已包住方块时方块移动：先沿原路后退，重新对准后才再推进
+        self.assertLess(min(e["k"] for e in backs), moving["k"])
+        first_back = events.index(backs[0])
+        self.assertEqual(events[first_back - 1]["why"], "moving")
+        self.assert_track_never_advances(events)
+        self.assertEqual(r["status"], "converged")
+        self.assertLess(np.linalg.norm(r["final_tcp_error_mm"]), .5)
+
+    def test_6_short_dropout_holds_position_and_continues(self):
+        r, params = self.sim([2, 1], lose_window=[(5000, 6200)])
+        events = r["events"]
+        missing = [e for e in events if e["box"] is None and e["why"] == "miss"]
+        self.assertTrue(missing)
+        self.assertEqual(len({e["k"] for e in missing}), 1, "丢帧期间不能前进")
+        self.assertTrue(all(e["age"] > 0 for e in missing), "丢帧时显示的数据年龄必须增长")
+        self.assertEqual(r["status"], "converged")
+
+    def test_6_long_dropout_is_lost(self):
+        r, params = self.sim([2, 1], lose_window=[(5000, 9000)])
+        self.assertEqual(r["status"], "lost")
+
+    def test_single_frame_jump_needs_confirmation(self):
+        # 只有一帧看到的大跳变（误检/反光）不触发重新规划
+        r, _ = self.sim([1, 1], motion=lambda t: np.array([0, 20.0]) if 4000 <= t < 4650 else np.zeros(2))
+        tags = segments(r["events"])
+        self.assertIn(("APPROACH", "jump"), tags)
+        self.assertEqual(r["status"], "converged")
+
+    def test_target_moved_out_of_follow_range_hands_back(self):
+        r, params = self.sim([0, 0], motion=ramp(4000, 5000, [0, 14]))
+        self.assertEqual(r["status"], "replan")
+        self.assertLess(r["last_step"], params["slide_from"])
+
+    def test_events_have_monotonic_board_timestamps(self):
+        r, _ = self.sim([2, -1], motion=ramp(2000, 3000, [0, 6]))
+        ts = [e["t"] for e in r["events"]]
+        self.assertEqual(ts, sorted(ts))
+        for e in r["events"]:
+            self.assertEqual(len(e["q"]), 6)
+            self.assertIn(e["why"], ap.REASONS)
+
+
+class BoardRunTests(unittest.TestCase):
+    def test_since_final_uses_one_board_clock(self):
+        """_ap_run 的“最后一帧距今”不能把相机初始化时间算进去（否则闭合前新鲜度检查误判过期）。"""
+        steps, _ = plan()
+        params = dict(ap.servo_params(steps), arm_s=60)
+        ns = {}
+        exec(ap.ALIGN + ap.BOARD_IO, ns)
+
+        class BoardSim(ap.SimIO):
+            def __init__(self, color, speed, camera=True):
+                super().__init__(MID, 0.0, [1, 1], noise=0)
+                self.clock = 2500.0                      # 构造时相机初始化已用掉 2.5 s
+                self.c = mock.Mock()
+                self.api = mock.Mock()
+
+            def close(self):
+                pass
+
+        ns["_ApIO"] = BoardSim
+        res = ns["_ap_run"](params, "RED", 5.0, False)
+        self.assertEqual(res["status"], "converged")
+        self.assertLess(res["since_final_ms"], 100)
+        self.assertGreaterEqual(res["since_final_ms"], 0)
+
+
+class FakePort:
+    def __init__(self, chunks):
+        self.chunks = [bytes(c) for c in chunks]
+
+    @property
+    def in_waiting(self):
+        return len(self.chunks[0]) if self.chunks else 0
+
+    def read(self, n):
+        return self.chunks.pop(0) if self.chunks else b""
+
+
+class StreamTests(unittest.TestCase):
+    def test_events_are_parsed_as_they_arrive(self):
+        from tools.nn.fast_upload import RawRepl
+
+        line1 = b"APEV {'t': 10, 'k': 0, 's': 'APPROACH', 'why': 'adv', 'v': None}\r\n"
+        line2 = b"APEV {'t': 20, 'k': 1, 's': 'TRACK', 'why': 'moving', 'v': 4.2}\r\n"
+        chunks = [line1[:20], line1[20:] + line2[:5], line2[5:] + b"noise\r\nAP={'status': 'converged'}\r\n",
+                  b"\x04", b"\x04>"]
+        repl = RawRepl(FakePort(chunks))
+        seen = []
+        out = ap._stream_result(repl, 5, seen.append)
+        self.assertEqual([e["why"] for e in seen], ["adv", "moving"])
+        self.assertIn("pc_time", seen[0])
+        self.assertIn("AP={'status': 'converged'}", out)
+
+    def test_bad_event_line_and_callback_errors_do_not_break_result(self):
+        from tools.nn.fast_upload import RawRepl
+
+        chunks = [b"APEV {broken\r\nAPEV {'t': 1}\r\nAP={'status': 'lost'}\r\n\x04\x04>"]
+        repl = RawRepl(FakePort(chunks))
+        out = ap._stream_result(repl, 5, lambda e: 1 / 0)
+        self.assertIn("AP={'status': 'lost'}", out)
+
+    def test_board_error_is_raised(self):
+        from tools.nn.fast_upload import RawRepl
+
+        repl = RawRepl(FakePort([b"\x04Traceback: boom\x04>"]))
+        with self.assertRaisesRegex(RuntimeError, "boom"):
+            ap._stream_result(repl, 5, None)
 
 
 class GateTests(unittest.TestCase):

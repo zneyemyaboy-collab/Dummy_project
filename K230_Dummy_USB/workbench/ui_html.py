@@ -230,12 +230,83 @@ def tcp_card(summary):
 def legend_card():
     items = (("#b9bec4", "实际机械臂（实测）"), (BLUE, "手动目标（未发送）"),
              (TEAL, "规划预演 / 下一目标"), (RED, "规划失败"),
-             ("#3c78e6", "识别到的目标方块"), ("#7a8189", "夹爪：示意几何"))
+             ("#3c78e6", "目标方块 · 锁定位置（规划用）"), ("#ffffff", "线框方块 · 视觉闭环估计"),
+             ("#7a8189", "夹爪：示意几何"))
     body = "".join('<div><span class="sw" style="background:%s"></span>%s</div>'
                    % (color, _esc(text)) for color, text in items)
     note = ('<div class="muted" style="font-size:12.5px;margin-top:8px">夹爪无 CAD：法兰→夹持中心 '
             '125 mm、指尖 +15 mm 为实测，主体尺寸与开口为估计。</div>')
     return _card("Legend", "图例", '<div class="legend">%s</div>%s' % (body, note))
+
+
+SERVO_STATES = {"APPROACH": ("接近", GREEN), "TRACK": ("跟随等待", YELLOW), "RETREAT": ("原路退回", ORANGE)}
+SERVO_RESULTS = {"running": ("闭环中", ORANGE), "converged": ("夹取位收敛", GREEN),
+                 "error": ("板端异常 · 停在原地", RED), "stopped": ("已停止", RED)}
+
+
+def _servo_camera_svg(servo):
+    """检测框示意（400×240 处理分辨率）：框、实测特征点（框上沿中点）、本帧特征目标。不是实拍画面。"""
+    parts = ['<rect x="0" y="0" width="400" height="240" fill="#101316" stroke="#3a414a"/>',
+             '<rect x="88" y="0" width="200" height="240" fill="none" stroke="#2b3138" '
+             'stroke-dasharray="4 4"/>']
+    if servo.box is not None:
+        x, y, w, h = servo.box
+        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" '
+                     'stroke-width="2"/>' % (x, y, w, h, GREEN if servo.state == "APPROACH" else YELLOW))
+        parts.append('<circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>' % (x + w / 2.0, y, ORANGE))
+    if servo.feature_target is not None:
+        u, v = servo.feature_target
+        parts.append('<path d="M%.1f %.1f h16 M%.1f %.1f v16" stroke="%s" stroke-width="2"/>'
+                     % (u - 8, v, u, v - 8, BLUE))
+    if servo.box is None:
+        parts.append('<text x="200" y="125" fill="%s" font-size="18" text-anchor="middle">本帧未检测到</text>'
+                     % RED)
+    return ('<svg viewBox="0 0 400 240" style="width:100%%;max-width:400px;display:block;'
+            'margin:6px 0">%s</svg>' % "".join(parts))
+
+
+def servo_card(servo, now=None):
+    if servo is None:
+        return _card("Servo", "视觉闭环", '<span class="muted">本次任务尚未进入视觉闭环</span>')
+    now = time.time() if now is None else now
+    state = SERVO_STATES.get(servo.state, (servo.state, GREY))
+    result = SERVO_RESULTS.get(servo.status, ("已退回 · 重新定位", YELLOW))
+    transfer = max(0.0, now - servo.received_at) if servo.running else None
+    if servo.estimate_age_ms is None:
+        age = "尚无有效检测"
+    else:
+        age = "%.1f s" % (servo.estimate_age_ms / 1000.0 + (transfer or 0.0))
+    stale = servo.running and servo.estimate_age_ms is not None and (
+        servo.estimate_age_ms / 1000.0 + (transfer or 0.0)) > 1.5
+
+    def mm(value):
+        return "—" if value is None else "%+.1f, %+.1f" % tuple(value)
+
+    gap = None
+    if servo.offset_mm is not None and servo.target_offset_mm is not None:
+        gap = (servo.target_offset_mm[0] - servo.offset_mm[0], servo.target_offset_mm[1] - servo.offset_mm[1])
+    error = "—" if servo.error_px is None else "%.1f px" % (sum(v * v for v in servo.error_px) ** .5)
+    tiles = [
+        _tile("闭环状态", state[0], state[1]),
+        _tile("结果", result[0], result[1]),
+        _tile("路径点", "%d / %d" % (servo.step, max(0, servo.steps - 1)), GREY),
+        _tile("估计数据年龄", age, RED if stale else GREY),
+        _tile("允许接近", "是" if servo.approach_allowed else "否", GREEN if servo.approach_allowed else GREY),
+        _tile("允许闭合", "是" if servo.close_allowed else "否", GREEN if servo.close_allowed else GREY),
+    ]
+    rows = [("原因", servo.reason),
+            ("特征误差", error),
+            ("方块位移估计 d", mm(servo.target_offset_mm) + " mm（纸面 x 接近 / y 横向）"),
+            ("控制修正 off", mm(servo.offset_mm) + " mm"),
+            ("对准残差 d−off", mm(gap) + " mm（相对当前路径点）"),
+            ("板端时间戳", "—" if servo.board_t_ms is None else "%.2f s · 第 %d 帧" % (
+                servo.board_t_ms / 1000.0, servo.frames))]
+    body = "".join('<div class="k">%s</div><div class="v num">%s</div>' % (_esc(k), _esc(v)) for k, v in rows)
+    note = ('<div class="muted" style="font-size:12.5px">检测框示意（K230 处理分辨率 400×240），非实拍画面；'
+            '橙点 = 实测特征，蓝十字 = 本帧目标，虚线 = 两指之间。3D 线框方块 = 视觉估计位置，'
+            '实心半透明方块 = 锁定时的规划位置。</div>')
+    return _card("Servo", "视觉闭环", '<div class="grid">%s</div><div class="kv">%s</div>%s%s' % (
+        "".join(tiles), body, _servo_camera_svg(servo), note))
 
 
 def task_card(task):

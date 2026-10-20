@@ -86,6 +86,7 @@ class WorkbenchApp:
         self._last_result_seq = 0
         self._history = deque()
         self._task_seen = None
+        self._servo_key = None
         self._sent_display = None
         self.ghost = GhostController()
         self._plan_seq_drawn = None
@@ -201,6 +202,7 @@ class WorkbenchApp:
         buttons.on_click(self._on_grasp_buttons)
         self.task_progress = gui.add_progress_bar(0.0, animated=False, color="orange")
         self.task_html = gui.add_html(ui_html.task_card(None))
+        self.servo_html = gui.add_html(ui_html.servo_card(None))
         self.grasp_check_md = gui.add_markdown("")
 
     def _build_device_tab(self):
@@ -685,6 +687,7 @@ class WorkbenchApp:
                 self._refresh_logs()
                 self._refresh_results()
                 self._refresh_task()
+                self._refresh_servo()
             if now - last_plot >= 1.0 and not quiet:
                 last_plot = now
                 self._refresh_plot(now)
@@ -844,6 +847,26 @@ class WorkbenchApp:
         self.task_progress.color = ("red" if task.outcome == "aborted" else
                                     "green" if task.outcome == "completed" else "orange")
         self.task_progress.animated = task.running
+
+    def _refresh_servo(self):
+        """视觉闭环卡片与 3D 估计方块：只转述板端事件；数据年龄随时间增长，不冒充实时。"""
+        servo = self.link.servo_state()
+        now = time.time()
+        if servo is not None and servo.running:
+            age_key = round(now - servo.received_at, 1)
+        else:
+            age_key = None
+        key = (None if servo is None else servo.seq, age_key)
+        if key == self._servo_key:
+            return
+        self._servo_key = key
+        self._set_content(self.servo_html, ui_html.servo_card(servo, now))
+        if servo is None or not servo.running or servo.estimate_center_mm is None:
+            self.scene.show_servo_estimate(None, None, "")
+        else:
+            age = (servo.estimate_age_ms or 0) / 1000.0 + max(0.0, now - servo.received_at)
+            self.scene.show_servo_estimate(servo.estimate_center_mm, servo.color,
+                                           "视觉估计 · %.1f s 前" % age)
 
     def _refresh_plot(self, now):
         with self._lock:

@@ -426,6 +426,11 @@ class TwinScene:
         # 夹起后的方块：独立节点，随夹爪移动/留原位/落到放置点；显示期间隐藏规划目标方块。
         self.held_cube = scene.add_box("/held/cube", dimensions=(CUBE_SIZE_M,) * 3,
                                        color=(60, 190, 90), visible=False)
+        # 视觉闭环期间板端由最新一帧估计的方块位置：线框、单独标注数据年龄，与锁定位置分开显示
+        self.estimate_cube = scene.add_box("/servo/estimate", dimensions=(CUBE_SIZE_M,) * 3,
+                                           color=(255, 255, 255), wireframe=True, visible=False)
+        self.estimate_label = scene.add_label("/servo/estimate/label", " ",
+                                              position=(0.0, 0.0, -0.03), visible=False)
         self._held_active = False
         self._target_request = (None, None)
         self.trail = deque()
@@ -652,6 +657,8 @@ class TwinScene:
                 self._held_active = True
                 self.target_cube.visible = False
                 self.target_label.visible = False
+                self.estimate_cube.visible = False
+                self.estimate_label.visible = False
 
     def show_target(self, center_mm, color_name):
         self._target_request = (center_mm, color_name)
@@ -668,9 +675,24 @@ class TwinScene:
             raise ValueError("目标方块位置无效：%r" % (center_mm,))
         self.target_cube.position = center / 1000.0
         self.target_cube.color = CUBE_COLORS.get(str(color_name).upper(), (200, 200, 200))
-        self.target_label.text = "Target %s" % str(color_name).upper()
+        self.target_label.text = "Target %s · 锁定位置" % str(color_name).upper()
         self.target_cube.visible = True
         self.target_label.visible = True
+
+    def show_servo_estimate(self, center_mm, color_name, label):
+        """视觉闭环的方块位置估计（不是锁定位置，也不是实测真值）；None = 隐藏。"""
+        if center_mm is None or self._held_active:
+            self.estimate_cube.visible = False
+            self.estimate_label.visible = False
+            return
+        center = np.asarray(center_mm, float)
+        if center.shape != (3,) or not np.isfinite(center).all():
+            raise ValueError("方块估计位置无效：%r" % (center_mm,))
+        self.estimate_cube.position = center / 1000.0
+        self.estimate_cube.color = CUBE_COLORS.get(str(color_name).upper(), (255, 255, 255))
+        self.estimate_label.text = label
+        self.estimate_cube.visible = True
+        self.estimate_label.visible = True
 
     def set_layer(self, layer, visible):
         if layer in self.layers:

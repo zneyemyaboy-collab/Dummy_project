@@ -193,6 +193,82 @@ class LinkPlanTests(unittest.TestCase):
 
         self.assertEqual(grasp_hooks.missing_hook_points(auto_grasp), [])
 
+    def test_servo_events_drive_measured_arm_and_labelled_estimate(self):
+        """10-19 根因：闭环期间电脑端阻塞在一次板端调用里，3D 的实际臂与方块停在闭环开始时。
+        现在每帧事件都转发：实测关节进实际臂；方块位置作为“估计”单独显示、带数据年龄；
+        锁定位置不被改写。"""
+        from tools.grasp import auto_grasp
+        from workbench import grasp_hooks
+
+        board = np.eye(4)
+        board[:3, 3] = [100.0, 0.0, 0.0]
+        q_seen = [11.0, -40.0, 150.0, 0.0, 30.0, 0.0]
+        events = [
+            {"t": 400, "k": 2, "s": "APPROACH", "q": q_seen, "box": [180, 20, 70, 80], "e": [1.0, -2.0],
+             "d": [0.5, 0.0], "off": [0.2, 0.0], "why": "adv", "v": None, "age": 0, "pc_time": time.time()},
+            {"t": 900, "k": 2, "s": "TRACK", "q": q_seen, "box": [200, 22, 70, 80], "e": [20.0, -1.0],
+             "d": [0.5, 6.0], "off": [0.2, 2.0], "why": "moving", "v": 6.0, "age": 0, "pc_time": time.time()},
+            {"t": 1300, "k": 2, "s": "TRACK", "q": q_seen, "box": None, "e": None,
+             "d": [0.5, 6.0], "off": [0.2, 2.0], "why": "miss", "v": None, "age": 400, "pc_time": time.time()},
+        ]
+        seen_states = []
+
+        def fake_plan(runner, fit, current, profile, board_, obstacles):
+            return {"steps": [{}] * 16, "params": {"q": [[0.0] * 6] * 16}}
+
+        def fake_servo(runner, color, servo_plan, result):
+            for event in events:
+                runner._servo_event(dict(event))
+                seen_states.append(self.link.servo_state())
+            return np.asarray(q_seen)
+
+        def fake_run(port_name, color, **kwargs):
+            runner = auto_grasp.GraspRunner(kwargs["port"], emit=lambda *a, **k: None)
+            fit = {"board_top_center_mm": [129.0, 91.0, -25.0]}
+            plan = runner._plan_servo_approach(fit, None, None, board, {})
+            runner._servo_approach("BLUE", plan, {})
+            return {"result": "ok"}
+
+        with mock.patch.object(auto_grasp.GraspRunner, "_plan_servo_approach", fake_plan), \
+                mock.patch.object(auto_grasp.GraspRunner, "_servo_approach", fake_servo), \
+                mock.patch.object(auto_grasp, "run", fake_run):
+            self.assertTrue(self.link.start_grasp("preview", "BLUE")[0])
+            self.assertTrue(wait_for(lambda: not self.link.task_state().running))
+        first, moving, missing = seen_states
+        # 锁定位置 = 板坐标 (129, 91, -12.5) 经 board 变换；估计 = 锁定位置 + d
+        np.testing.assert_allclose(first.planned_center_mm, [229.0, 91.0, -12.5])
+        np.testing.assert_allclose(moving.estimate_center_mm, [229.5, 97.0, -12.5])
+        np.testing.assert_allclose(moving.planned_center_mm, first.planned_center_mm)
+        self.assertEqual(moving.state, "TRACK")
+        self.assertIn("暂停接近", moving.reason)
+        self.assertFalse(moving.approach_allowed)
+        self.assertTrue(first.approach_allowed)
+        # 丢帧：保留上一帧估计但年龄增长、本帧无检测框，不允许接近
+        self.assertIsNone(missing.box)
+        self.assertEqual(missing.estimate_age_ms, 400)
+        self.assertEqual(missing.estimate_center_mm, moving.estimate_center_mm)
+        self.assertFalse(missing.approach_allowed)
+        # 实际臂用的是板端实测关节
+        self.assertEqual(self.link.snapshot().last_angles_deg, tuple(q_seen))
+        final = self.link.servo_state()
+        self.assertFalse(final.running)
+        self.assertEqual(final.status, "converged")
+        self.assertTrue(final.close_allowed)
+
+    def test_servo_card_shows_age_and_missing_detection(self):
+        from workbench import ui_html
+        from workbench.link import ServoState
+
+        servo = ServoState(3, True, "running", "TRACK", "miss", "跟随等待 · 未检测到方块", 4, 16, "BLUE",
+                           (1.0, 2.0, 3.0), (1.5, 2.0, 3.0), 400, (0.2, 2.0), (0.5, 6.0), None, None, None,
+                           1300, 1000.0, False, False, 3)
+        text = ui_html.servo_card(servo, now=1001.5)
+        self.assertIn("本帧未检测到", text)
+        self.assertIn("1.9 s", text)            # 板端 0.4 s + 传输后 1.5 s
+        self.assertIn("跟随等待", text)
+        self.assertIn("非实拍画面", text)
+        self.assertIn("尚未进入视觉闭环", ui_html.servo_card(None))
+
 
 @unittest.skipUnless(HAS_VISER, "需要 viser（工作台虚拟环境）")
 class RenderStabilityTests(unittest.TestCase):

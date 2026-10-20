@@ -10,6 +10,10 @@
 * 规划、MoveJ 目标 → ``link.publish_plan(...)``：只进入规划状态，绝不写进实测姿态。
 * 夹爪闭合/松开、原位复查结果 → ``link.note_task_gripper`` / ``note_source_check``：
   只决定 3D 里方块画在哪里（随夹爪、留原位或落到放置点），不回写任何判断。
+* 斜向接近视觉闭环（10-19）：板端逐帧事件 → ``on_servo_event`` 挂钩。事件里的关节角是板端
+  到位后**实测**的（``_publish_angles``），方块位置是板端由最新一帧算出的**估计**
+  （``link.publish_servo``，带数据年龄）；锁定/规划时的方块位置保持不变、单独显示。
+  此前闭环期间电脑端整段阻塞在一次板端调用里，3D 的实际臂和方块都停在闭环开始时。
 """
 
 from __future__ import annotations
@@ -31,7 +35,8 @@ def missing_hook_points(auto_grasp):
     """auto_grasp 若改名/重构导致挂钩点缺失，工作台应在任务开始前拒绝运行。"""
     missing = [name for name in REQUIRED_ATTRIBUTES if not hasattr(auto_grasp, name)]
     runner = getattr(auto_grasp, "GraspRunner", None)
-    for name in ("move", "value", "_verify_source_with_retry"):
+    for name in ("move", "value", "_verify_source_with_retry", "_plan_servo_approach",
+                 "_servo_approach", "on_servo_event"):
         if runner is not None and not hasattr(runner, name):
             missing.append("GraspRunner.%s" % name)
     return missing
@@ -67,6 +72,14 @@ def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
     original_move = auto_grasp.GraspRunner.move
     original_value = auto_grasp.GraspRunner.value
     original_source_check = auto_grasp.GraspRunner._verify_source_with_retry
+    original_plan_servo = auto_grasp.GraspRunner._plan_servo_approach
+    original_servo = auto_grasp.GraspRunner._servo_approach
+    original_servo_event = auto_grasp.GraspRunner.on_servo_event
+    servo = {}
+
+    def board_to_base(xy):
+        point = servo["board"] @ np.array([xy[0], xy[1], -12.5, 1.0])   # 方块中心：顶面下 12.5 mm
+        return tuple(float(v) for v in point[:3])
 
     def observed_joints(serial_port, *args, **kwargs):
         values = original_joints(serial_port, *args, **kwargs)
@@ -130,6 +143,37 @@ def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
             link.note_source_check(result.get("state"))
         return result
 
+    def observed_plan_servo(runner, fit, current, profile, board, obstacles):
+        plan = original_plan_servo(runner, fit, current, profile, board, obstacles)
+        servo.update(board=np.asarray(board, float), xy=np.asarray(fit["board_top_center_mm"][:2], float),
+                     steps=len(plan["steps"]))
+        return plan
+
+    def observed_servo(runner, color_name, servo_plan, result):
+        planned = board_to_base(servo["xy"]) if "board" in servo else None
+        link.start_servo(steps=len(servo_plan["params"]["q"]), color=color_name, planned_center_mm=planned)
+        try:
+            joints = original_servo(runner, color_name, servo_plan, result)
+        except BaseException as error:
+            summary = runner.servo_attempts[-1] if getattr(runner, "servo_attempts", None) else {}
+            link.finish_servo(summary.get("status") or "stopped", str(error))
+            raise
+        link.finish_servo("converged", "夹取位收敛，等待闭合前新鲜度检查")
+        return joints
+
+    def observed_servo_event(runner, event, text):
+        try:
+            joints = event.get("q")
+            if joints is not None:
+                link._publish_angles(tuple(float(v) for v in joints), "task")   # 板端到位后实测
+            estimate = None
+            if event.get("d") is not None and "board" in servo:
+                estimate = board_to_base(servo["xy"] + np.asarray(event["d"], float))
+            link.publish_servo(event, text, estimate_center_mm=estimate)
+        except Exception as error:      # 显示失败不影响闭环
+            link.logs.add("[SYSTEM] ⚠ 闭环事件无法显示：%s" % error, "warning")
+        return original_servo_event(runner, event, text)
+
     with contextlib.ExitStack() as stack:
         stack.enter_context(_patched(auto_grasp, "TaskLogger", StageLogger))
         stack.enter_context(_patched(auto_grasp, "_joints", observed_joints))
@@ -139,4 +183,7 @@ def observe_grasp(link, auto_grasp, color, on_stage, *, lead_s=PREVIEW_LEAD_S):
         stack.enter_context(_patched(auto_grasp.GraspRunner, "value", observed_value))
         stack.enter_context(_patched(auto_grasp.GraspRunner, "_verify_source_with_retry",
                                      observed_source_check))
+        stack.enter_context(_patched(auto_grasp.GraspRunner, "_plan_servo_approach", observed_plan_servo))
+        stack.enter_context(_patched(auto_grasp.GraspRunner, "_servo_approach", observed_servo))
+        stack.enter_context(_patched(auto_grasp.GraspRunner, "on_servo_event", observed_servo_event))
         yield
