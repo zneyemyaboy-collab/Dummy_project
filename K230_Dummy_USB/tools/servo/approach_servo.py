@@ -5,8 +5,11 @@
     .venv-workbench/Scripts/python.exe tools/servo/approach_servo.py --color RED --stop-before-end 3 --execute I_UNDERSTAND_MOTION
 
 10-18：夹取高度时相机能同时看到两指尖与方块顶面，夹爪越低方块越进画面。因此不再“悬停 → 闭眼垂直下探”，
-而是 TCP 从“沿纸面 x 后撤 back0、离纸 h0”沿斜线到“后撤 slide、离纸 h1（夹取高度）”，再水平推进到夹取位，
-全程看着方块修正。夹取高度时两指沿纸面 y 分开，方块只能从正前方（纸面 −x 侧）滑进两指之间。
+而是 TCP 从“沿接近方向后撤 back0、离纸 h0”沿斜线到“后撤 slide、离纸 h1（夹取高度）”，再水平推进到夹取位，
+全程看着方块修正。接近方向 = 底座 J1 轴指向方块（平行纸面，即沿夹爪自身前进方向）；夹取高度时两指沿横向分开，
+方块只能从正前方（底座一侧）滑进两指之间。闭环修正量 off = (接近方向, 横向) 两个分量，单位 mm。
+10-20 之前接近方向写死为纸面 +x（当时纸面 +x 恰好背离底座）；标定纸转约 90° 后改为按底座方向计算，
+旧摆放下二者一致（approach_axes 给出 a≈(1,0)、l≈(0,1)）。
 
 * plan_path：逐 5 mm 生成路径点：关节角 q、预测方块框、闭环特征（框左右沿中点 x、上沿 y——方块下部末段会出画面，
   不用下沿）、TCP 平移 1 mm 的关节变化 jq、方块相对 TCP 平移 1 mm 的特征变化 jfeat；
@@ -54,8 +57,15 @@ REFERENCE_PATH = ROOT / "calibration_data" / "results" / "approach_servo_referen
 START_TOLERANCE_DEG = 0.5
 
 
-def _tcp_board(cube_xy, back_mm, height_mm):
-    return np.array([cube_xy[0] - back_mm, cube_xy[1], -height_mm])
+def approach_axes(cube_xy, board):
+    """纸面坐标下的接近方向 a（底座 J1 轴 → 方块，平行纸面）与横向 l（a 逆时针转 90°），都是单位向量。"""
+    point = np.asarray(board, float) @ [cube_xy[0], cube_xy[1], 0.0, 1.0]
+    radial = np.array([point[0], point[1], 0.0])
+    if np.linalg.norm(radial) < 1.0:
+        raise GraspPreflightError("方块在 J1 轴上，无法确定接近方向")
+    a = (np.asarray(board, float)[:3, :3].T @ (radial / np.linalg.norm(radial)))[:2]
+    a = a / np.linalg.norm(a)
+    return a, np.array([-a[1], a[0]])
 
 
 _MODEL = None
@@ -118,10 +128,13 @@ def path_points(back0=60.0, h0=65.0, slide=15.0, h1=GRASP_TCP_HEIGHT_MM, step=ST
 def plan_path(cube_xy, yaw_deg, seed, *, board=None, model=None, **path_kw):
     board = load_board_transform() if board is None else board
     cube_xy = np.asarray(cube_xy, float)
+    a, l = approach_axes(cube_xy, board)
+    frame = np.column_stack([a, l])          # (接近, 横向) → 纸面 xy
     steps, q_prev = [], np.asarray(seed, float)
     for back, height in path_points(**path_kw):
         def ik(offset):
-            p = (board @ [*(_tcp_board(cube_xy, back, height)[:2] + offset), -height, 1])[:3]
+            xy = cube_xy - back * a + frame @ offset
+            p = (board @ [xy[0], xy[1], -height, 1])[:3]
             return np.asarray(solve_position_ik(p, q_prev, TOOL)["joints_deg"], float)
 
         q = ik(np.zeros(2))
@@ -132,9 +145,10 @@ def plan_path(cube_xy, yaw_deg, seed, *, board=None, model=None, **path_kw):
             e[axis] = 1.0
             jq[:, axis] = (ik(e) - ik(-e)) / 2.0
             # 方块相对 TCP 平移 1 mm 的特征变化（TCP 不动、方块动）
-            jfeat[:, axis] = (feature(_box(cube_xy + e, yaw_deg, q, model)) -
-                              feature(_box(cube_xy - e, yaw_deg, q, model))) / 2.0
+            jfeat[:, axis] = (feature(_box(cube_xy + frame @ e, yaw_deg, q, model)) -
+                              feature(_box(cube_xy - frame @ e, yaw_deg, q, model))) / 2.0
         steps.append({"back_mm": float(back), "height_mm": float(height), "q": q.tolist(),
+                      "approach_axes_board": [a.round(6).tolist(), l.round(6).tolist()],
                       "box": box.tolist(), "feature": feature(box).tolist(), "jq": jq.tolist(),
                       "jfeat": jfeat.tolist(), "jfeat_inv": np.linalg.inv(jfeat).tolist()})
         q_prev = q
@@ -197,7 +211,7 @@ ALIGN = r'''
 #   APPROACH  方块稳定：按增益修正；本帧残差 ≤ approach_gate_mm 才前进一个路径点；末点连续 settle 帧在
 #             tol_px 内 = 收敛。d 偏离锚点 > move_mm 或时间窗速度 > move_speed_mm_s：第 1 帧原地停下
 #             （不修正、不前进），连续第 2 帧 → TRACK。
-#   TRACK     暂停接近：纸面 y（横向）每帧最多跟 track_step_mm；纸面 x（接近方向）只允许后退、不追近；
+#   TRACK     暂停接近：横向每帧最多跟 track_step_mm；接近方向只允许后退、不追近；
 #             比规划离得近（缺口 > gap_tol_mm）或已在末段水平推进中，沿原路逐点退 backoff_steps 个点；
 #             方块移动快于 track_speed_mm_s 时不跟随、只保持（必要时照样后退）；
 #             最近 stable_frames 帧 d 都在中位数 stable_mm 内、且进入 TRACK 后持续 ≥ stable_ms 才回 APPROACH。
@@ -369,7 +383,7 @@ def _ap_servo(p, io):
                         why = 'track'
                         dy = est[1] - off[1]
                         off[1] += max(-step, min(step, dy))
-                        if est[0] < off[0]:          # 方块靠近（纸面 −x）：末端可以后退；方块远离时不追近
+                        if est[0] < off[0]:          # 方块朝底座靠近：末端可以后退；方块远离时不追近
                             off[0] += max(-step, est[0] - off[0])
                     if (off[0] - est[0] > g('gap_tol_mm', 2.0) or k >= slide_from) and \
                             (retreat_to is None or k <= retreat_to):

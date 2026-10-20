@@ -44,7 +44,7 @@ from tools.grasp.tool_tcp import DEFAULT_CONFIG, load_active_gripper_tcp
 from tools.upload_canmv_files import enter_friendly_repl
 
 ROOT = Path(__file__).resolve().parents[2]
-from tools.active_calibration import BOARD_IN_BASE_PATH  # noqa: E402
+from tools.active_calibration import BOARD_IN_BASE_PATH, OBSERVATION_POSES_PATH  # noqa: E402
 BOARD_PATH = BOARD_IN_BASE_PATH
 BOARD_ALIGNMENT_HOLD_PATH = ROOT / "calibration_data/results/board_alignment_hold.json"
 PROFILE_PATH = ROOT / "calibration_data/gripper_tcp/first_grasp_conservative_profile.json"
@@ -89,17 +89,38 @@ LEGACY_SKIN_OBSERVATION_POSES = LEGACY_COMMON_OBSERVATION_POSES + (
 # camera model these frame 297/320 on-paper positions of a 10 mm grid
 # (260/320 when also avoiding the fingers) and a cube on every printed tag
 # except IDs 5 and 20.  Listed in route order from resting.
-BOARD_OBSERVATION_POSES = (
+DEFAULT_BOARD_OBSERVATION_POSES = (
     (0., -45., 150., 2.742609, 10., 0.),
     (-10., -55., 165., 2.742609, 10., 0.),
     (0., -65., 165., 2.742609, 10., 0.),
     (15., -55., 165., 2.742609, 10., 0.),
 )
+
+
+def load_observation_poses(path=OBSERVATION_POSES_PATH, default=DEFAULT_BOARD_OBSERVATION_POSES):
+    """观察位随摆放变化：现场文件存在就用它（第一个为主观察位），否则用上面的 10-05 摆放四位。
+
+    2026-10-20 标定纸转约 90° 并移近 77 mm 后，上面四位只能完整看到 18/30 个标签格，
+    新摆放的观察位见 calibration_data/results/observation_poses.json。
+    """
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return tuple(tuple(float(v) for v in pose) for pose in default)
+    poses = tuple(tuple(float(v) for v in pose) for pose in data["poses"])
+    if not poses or any(len(pose) != 6 or not np.all(np.isfinite(pose)) or
+                        np.any(np.asarray(pose) < JOINT_MIN) or np.any(np.asarray(pose) > JOINT_MAX)
+                        for pose in poses):
+        raise ValueError("观察位文件无效：%s" % path)
+    return poses
+
+
+JOINT_MIN = np.array([-170., -75., 35., -180., -120., -720.])
+JOINT_MAX = np.array([170., 90., 180., 180., 120., 720.])
+BOARD_OBSERVATION_POSES = load_observation_poses()
 OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 YELLOW_OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 SKIN_OBSERVATION_POSES = BOARD_OBSERVATION_POSES
-JOINT_MIN = np.array([-170., -75., 35., -180., -120., -720.])
-JOINT_MAX = np.array([170., 90., 180., 180., 120., 720.])
 LARGE_MOVE_LIMITS_DEG = np.array([110., 140., 140., 110., 110., 110.])
 # Firmware resting is J4 motor reading 0, i.e. actual J4 = the J4 zero offset in
 # canmv/dummy_robot.py (JOINT_ZERO_OFFSETS_DEG).  Return to the same pose as the
