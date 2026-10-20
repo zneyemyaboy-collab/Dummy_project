@@ -12,6 +12,8 @@
             静止拍纸，最后回 resting。必须带 --execute I_UNDERSTAND_MOTION
   solve     离线：拟合“纸面移动”（6 参数）与“纸面移动 + J4 零点”（7 参数），按姿态留一验证
   apply     备份并写入候选 T_base_board（仓库两份文件；--installed 同时写安装版的那两份）
+  capture --poses observation   在当前抓取观察位拍纸（新会话），用于 check
+  check     离线：活动纸面在每张照片里的预测误差（px），并换算成该视角能看到的标签格上的定位偏差（mm）
 
 数据保存在 calibration_data/board_relocalize/<时间>/，``latest`` 文本文件指向最近一次会话。
 """
@@ -354,9 +356,25 @@ def cmd_snapshot(args):
     return 0
 
 
-def plan_poses(replay, board):
+SAFE_WAYPOINT = (0.0, -45.0, 150.0, 2.742609, 10.0, 0.0)   # 与 resting 及各高位都在 50° 以内
+
+
+def pose_set(name, poses_file=None):
+    if poses_file:
+        data = _load_json(poses_file)
+        return tuple(("候选%d" % (index + 1), tuple(float(v) for v in pose))
+                     for index, pose in enumerate(data["poses"]))
+    if name == "observation":
+        from tools.grasp import auto_grasp as ag
+
+        return tuple(("观察位%d" % (index + 1), tuple(pose))
+                     for index, pose in enumerate(ag.BOARD_OBSERVATION_POSES))
+    return CAPTURE_POSES
+
+
+def plan_poses(replay, board, poses=CAPTURE_POSES):
     plan = []
-    for label, joints in CAPTURE_POSES:
+    for label, joints in poses:
         plan.append({"label": label, "joints_deg": list(joints),
                      "visible_tags": visible_tags(replay, joints, board)})
     return plan
@@ -384,11 +402,15 @@ def cmd_capture(args):
     if args.execute != "I_UNDERSTAND_MOTION":
         print("会动臂：确认现场无人、标定纸上没有方块、能随时按实体急停后加 --execute I_UNDERSTAND_MOTION")
         return 2
-    session = latest_session()
+    checking = args.poses == "observation" or bool(args.poses_file)
+    session = new_session() if checking else latest_session()
     replay = Replay()
     board, source = rough_board(session)
-    plan = [row for row in plan_poses(replay, board) if row["visible_tags"] >= MIN_VISIBLE_TAGS]
-    if len(plan) < 3:
+    # 观察位核对不做拟合，每张照片有 4 个标签（16 个角点）就足够算定位误差
+    min_tags = 4 if checking else MIN_VISIBLE_TAGS
+    plan = [row for row in plan_poses(replay, board, pose_set(args.poses, args.poses_file))
+            if row["visible_tags"] >= min_tags]
+    if len(plan) < (1 if checking else 3):
         print("按%s纸面只有 %d 个姿态能看到足够标签，不足 3 个，不动臂" % (source, len(plan)))
         return 1
     rig = Rig(args.port)
@@ -424,6 +446,10 @@ def cmd_capture(args):
             print("[CAPTURE] %d/%d %-8s 标签 %2s  PnP %s px  净空 %.0f mm" % (
                 index, len(plan), row["label"], entry["tags"],
                 "%.2f" % entry["pnp_rms_px"] if sample else "—", clearance))
+        here = rig.ag._stable_joints(rig.port)
+        if np.abs(here - rig.ag.RESTING_JOINTS_DEG).max() > 45.0:
+            # 单段变化超过 45° 时经中间点回 resting（10-20 实机：观察位 J2=−10 直接回 resting 被拒）
+            rig.move(SAFE_WAYPOINT, "回程中间点", board, profile)
         rig.move(rig.ag.RESTING_JOINTS_DEG, "重标定后回 resting", board, profile)
     except BaseException as caught:
         error = caught
@@ -481,6 +507,51 @@ def cmd_solve(args):
     return 0 if status == "accept" else 1
 
 
+def ray_board_points(replay, joints, pixels, board):
+    """像素 → 相机射线 → 与纸面（z=0）交点的纸面坐标（mm）；与方块定位同一条射线求交口径。"""
+    import cv2
+
+    from tools.calibration.replay_board_alignment import _camera_transform
+
+    T_base_camera = _camera_transform(np.asarray(joints, float), replay.model)
+    normalized = cv2.undistortPoints(np.asarray(pixels, float).reshape(-1, 1, 2),
+                                     replay.k, replay.dist).reshape(-1, 2)
+    rays = (T_base_camera[:3, :3] @ np.column_stack([normalized, np.ones(len(normalized))]).T).T
+    origin, normal, point = T_base_camera[:3, 3], board[:3, 2], board[:3, 3]
+    scale = ((point - origin) @ normal) / (rays @ normal)
+    hits = origin + rays * scale[:, None]
+    return (np.linalg.inv(board) @ np.column_stack([hits, np.ones(len(hits))]).T).T[:, :2]
+
+
+def cmd_check(args):
+    """每张照片：检测到的标签角点按射线投到活动纸面，与印刷位置之差 = 该视角在纸面上的定位误差。"""
+    from tools.calibration.replay_board_alignment import Replay
+
+    session = Path(args.session) if args.session else latest_session()
+    replay = Replay()
+    rows = []
+    for image in sorted(session.glob("reloc_*.jpg")):
+        sample = _sample(replay, image)
+        if not sample:
+            print("  %s：标签不足" % image.name)
+            continue
+        located = ray_board_points(replay, sample["joints"], sample["image_points"],
+                                   replay.T_base_board)
+        error = located - sample["object_points"][:, :2]
+        norms = np.linalg.norm(error, axis=1)
+        row = {"image": image.name, "joints_deg": np.round(sample["joints"], 3).tolist(),
+               "tags": sample["tags"], "model_rms_px": round(sample["model_rms_px"], 2),
+               "board_error_mm_mean_vector": error.mean(axis=0).round(2).tolist(),
+               "board_error_mm_rms": round(float(np.sqrt(np.mean(norms ** 2))), 2),
+               "board_error_mm_max": round(float(norms.max()), 2)}
+        rows.append(row)
+        print("%-18s J=%s 标签 %2d  模型 %.2f px  纸面定位误差 RMS %.2f / 最大 %.2f mm  平均偏移 %s mm" % (
+            image.stem, row["joints_deg"][:5], row["tags"], row["model_rms_px"],
+            row["board_error_mm_rms"], row["board_error_mm_max"], row["board_error_mm_mean_vector"]))
+    _write_json(session / "check.json", {"session": session.name, "images": rows})
+    return 0
+
+
 def _apply_to(folder, board, session, solve, stamp):
     backup = folder / ("backup_before_relocalize_" + stamp)
     backup.mkdir(parents=True, exist_ok=True)
@@ -532,7 +603,11 @@ def main(argv=None):
         item.add_argument("--port", default="COM11")
         if name == "capture":
             item.add_argument("--execute", default=None)
+            item.add_argument("--poses", choices=("relocalize", "observation"), default="relocalize")
+            item.add_argument("--poses-file", help="候选观察位 JSON（{\"poses\": [[J1..J6], ...]}），只拍照核对")
     sub.add_parser("plan")
+    item = sub.add_parser("check")
+    item.add_argument("--session")
     item = sub.add_parser("solve")
     item.add_argument("--session")
     item = sub.add_parser("apply")
@@ -541,7 +616,7 @@ def main(argv=None):
     item.add_argument("--force", action="store_true")
     args = parser.parse_args(argv)
     return {"snapshot": cmd_snapshot, "plan": cmd_plan, "capture": cmd_capture,
-            "solve": cmd_solve, "apply": cmd_apply}[args.command](args)
+            "solve": cmd_solve, "apply": cmd_apply, "check": cmd_check}[args.command](args)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,81 @@
+{
+  "session": "20261020_220034",
+  "images": [
+    {
+      "image": "reloc_01_0002.jpg",
+      "joints_deg": [
+        0.0,
+        -55.0,
+        145.0,
+        2.743,
+        30.0,
+        -0.042
+      ],
+      "tags": 16,
+      "model_rms_px": 5.81,
+      "board_error_mm_mean_vector": [
+        -1.92,
+        4.41
+      ],
+      "board_error_mm_rms": 4.92,
+      "board_error_mm_max": 7.53
+    },
+    {
+      "image": "reloc_02_0002.jpg",
+      "joints_deg": [
+        0.0,
+        -45.0,
+        150.0,
+        2.743,
+        30.0,
+        0.049
+      ],
+      "tags": 7,
+      "model_rms_px": 3.12,
+      "board_error_mm_mean_vector": [
+        -1.62,
+        0.5
+      ],
+      "board_error_mm_rms": 1.76,
+      "board_error_mm_max": 2.56
+    },
+    {
+      "image": "reloc_03_0002.jpg",
+      "joints_deg": [
+        5.0,
+        -50.0,
+        160.0,
+        2.743,
+        30.0,
+        0.316
+      ],
+      "tags": 7,
+      "model_rms_px": 4.92,
+      "board_error_mm_mean_vector": [
+        -2.03,
+        1.12
+      ],
+      "board_error_mm_rms": 2.4,
+      "board_error_mm_max": 3.45
+    },
+    {
+      "image": "reloc_04_0002.jpg",
+      "joints_deg": [
+        -10.0,
+        -10.0,
+        130.0,
+        2.743,
+        20.0,
+        0.0
+      ],
+      "tags": 5,
+      "model_rms_px": 4.2,
+      "board_error_mm_mean_vector": [
+        0.61,
+        -1.98
+      ],
+      "board_error_mm_rms": 2.21,
+      "board_error_mm_max": 2.93
+    }
+  ]
+}

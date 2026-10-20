@@ -1,0 +1,88 @@
+{
+  "time": "2026-10-20T22:06:56",
+  "board_source": "active",
+  "plan": [
+    {
+      "label": "候选1",
+      "joints_deg": [
+        0.0,
+        -35.0,
+        155.0,
+        2.742609,
+        5.0,
+        0.0
+      ],
+      "visible_tags": 19
+    },
+    {
+      "label": "候选2",
+      "joints_deg": [
+        -5.0,
+        -35.0,
+        160.0,
+        2.742609,
+        15.0,
+        0.0
+      ],
+      "visible_tags": 8
+    },
+    {
+      "label": "候选3",
+      "joints_deg": [
+        0.0,
+        -25.0,
+        140.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "候选4",
+      "joints_deg": [
+        5.0,
+        -25.0,
+        145.0,
+        2.742609,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 8
+    }
+  ],
+  "captures": [
+    {
+      "label": "候选1",
+      "image": "reloc_01_0003.jpg",
+      "clearance_mm": 110.2060881174621,
+      "joint_drift_deg": 0.00042099999999978266,
+      "tags": 14,
+      "pnp_rms_px": 0.40367553451994576
+    },
+    {
+      "label": "候选2",
+      "image": "reloc_02_0003.jpg",
+      "clearance_mm": 68.20422850023255,
+      "joint_drift_deg": 0.02812500000000001,
+      "tags": 6,
+      "pnp_rms_px": 0.38694933539714776
+    },
+    {
+      "label": "候选3",
+      "image": "reloc_03_0003.jpg",
+      "clearance_mm": 68.20322482197139,
+      "joint_drift_deg": 0.00042000000000008697,
+      "tags": 12,
+      "pnp_rms_px": 0.38751646067848844
+    },
+    {
+      "label": "候选4",
+      "image": "reloc_04_0003.jpg",
+      "clearance_mm": 89.58834615519551,
+      "joint_drift_deg": 0.00042100000000022675,
+      "tags": 6,
+      "pnp_rms_px": 0.26365763614934584
+    }
+  ]
+}

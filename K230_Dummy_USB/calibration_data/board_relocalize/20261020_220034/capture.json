@@ -1,0 +1,89 @@
+{
+  "time": "2026-10-20T22:00:34",
+  "board_source": "active",
+  "plan": [
+    {
+      "label": "观察位1",
+      "joints_deg": [
+        0.0,
+        -55.0,
+        145.0,
+        2.742609,
+        30.0,
+        0.0
+      ],
+      "visible_tags": 20
+    },
+    {
+      "label": "观察位2",
+      "joints_deg": [
+        0.0,
+        -45.0,
+        150.0,
+        2.742609,
+        30.0,
+        0.0
+      ],
+      "visible_tags": 10
+    },
+    {
+      "label": "观察位3",
+      "joints_deg": [
+        5.0,
+        -50.0,
+        160.0,
+        2.742609,
+        30.0,
+        0.0
+      ],
+      "visible_tags": 8
+    },
+    {
+      "label": "观察位4",
+      "joints_deg": [
+        -10.0,
+        -10.0,
+        130.0,
+        2.742609,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 6
+    }
+  ],
+  "captures": [
+    {
+      "label": "观察位1",
+      "image": "reloc_01_0002.jpg",
+      "clearance_mm": 110.22501651061738,
+      "joint_drift_deg": 0.0005699999999997374,
+      "tags": 16,
+      "pnp_rms_px": 0.40998644211101637
+    },
+    {
+      "label": "观察位2",
+      "image": "reloc_02_0002.jpg",
+      "clearance_mm": 106.53065539759488,
+      "joint_drift_deg": 0.0005699999999997374,
+      "tags": 7,
+      "pnp_rms_px": 0.2869546806069965
+    },
+    {
+      "label": "观察位3",
+      "image": "reloc_03_0002.jpg",
+      "clearance_mm": 76.89440583203219,
+      "joint_drift_deg": 0.02812500000000001,
+      "tags": 7,
+      "pnp_rms_px": 0.29331341858678434
+    },
+    {
+      "label": "观察位4",
+      "image": "reloc_04_0002.jpg",
+      "clearance_mm": 76.9046502382146,
+      "joint_drift_deg": 0.0004199999999983106,
+      "tags": 5,
+      "pnp_rms_px": 0.23150423556276056
+    }
+  ],
+  "error": "GraspPreflightError: 直接运动超出关节范围或单轴变化超过 50 度"
+}

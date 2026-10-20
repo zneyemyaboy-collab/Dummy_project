@@ -1,0 +1,160 @@
+{
+  "schema_version": 1,
+  "layout": "2026-10-20 机械臂与标定纸重新摆放（纸面转约 89.4°、中部移近约 77 mm）",
+  "poses": [
+    [
+      0.0,
+      -55.0,
+      145.0,
+      2.742609,
+      30.0,
+      0.0
+    ],
+    [
+      0.0,
+      -45.0,
+      150.0,
+      2.742609,
+      30.0,
+      0.0
+    ],
+    [
+      5.0,
+      -50.0,
+      160.0,
+      2.742609,
+      30.0,
+      0.0
+    ],
+    [
+      -10.0,
+      -10.0,
+      130.0,
+      2.742609,
+      20.0,
+      0.0
+    ]
+  ],
+  "status": "rejected_after_live_check",
+  "source": "按新纸面位姿与相机模型离线搜索（|J1|≤15、J2 −55～−10、纸面净空 ≥50 mm，覆盖可伺服标签格优先）",
+  "predicted_coverage": {
+    "label_squares_fully_visible": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28
+    ],
+    "label_squares_missing": [
+      29
+    ],
+    "old_route_coverage_under_new_layout": "18/30（缺 15、18、20～29）"
+  },
+  "notes": "J5 为 20～30°（旧观察位都是 10°），定位精度未实测；主观察位定位补偿已关闭，需标签格真值复核",
+  "live_check": {
+    "session": "20261020_220034",
+    "images": [
+      {
+        "image": "reloc_01_0002.jpg",
+        "joints_deg": [
+          0.0,
+          -55.0,
+          145.0,
+          2.743,
+          30.0,
+          -0.042
+        ],
+        "tags": 16,
+        "model_rms_px": 5.81,
+        "board_error_mm_mean_vector": [
+          -1.92,
+          4.41
+        ],
+        "board_error_mm_rms": 4.92,
+        "board_error_mm_max": 7.53
+      },
+      {
+        "image": "reloc_02_0002.jpg",
+        "joints_deg": [
+          0.0,
+          -45.0,
+          150.0,
+          2.743,
+          30.0,
+          0.049
+        ],
+        "tags": 7,
+        "model_rms_px": 3.12,
+        "board_error_mm_mean_vector": [
+          -1.62,
+          0.5
+        ],
+        "board_error_mm_rms": 1.76,
+        "board_error_mm_max": 2.56
+      },
+      {
+        "image": "reloc_03_0002.jpg",
+        "joints_deg": [
+          5.0,
+          -50.0,
+          160.0,
+          2.743,
+          30.0,
+          0.316
+        ],
+        "tags": 7,
+        "model_rms_px": 4.92,
+        "board_error_mm_mean_vector": [
+          -2.03,
+          1.12
+        ],
+        "board_error_mm_rms": 2.4,
+        "board_error_mm_max": 3.45
+      },
+      {
+        "image": "reloc_04_0002.jpg",
+        "joints_deg": [
+          -10.0,
+          -10.0,
+          130.0,
+          2.743,
+          20.0,
+          0.0
+        ],
+        "tags": 5,
+        "model_rms_px": 4.2,
+        "board_error_mm_mean_vector": [
+          0.61,
+          -1.98
+        ],
+        "board_error_mm_rms": 2.21,
+        "board_error_mm_max": 2.93
+      }
+    ],
+    "reason": "主观察位 (0,−55,145,J5=30) 纸面定位误差 RMS 4.9 mm/最大 7.5 mm；观察位4 回 resting 需 J2 变化 65°，超过单段 50° 限制"
+  }
+}
