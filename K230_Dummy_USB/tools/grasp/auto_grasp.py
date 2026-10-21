@@ -152,7 +152,10 @@ GRIP_CLOSE_SETTLE_S = 1.0
 GRIP_OPEN_SETTLE_S = .5
 # 斜向接近视觉伺服（tools/servo/approach_servo.py）；10-18 实机闭合验收位移 0.29/0.64 mm（开环 5.5 mm）
 SERVO_SPEED_DEG_S = 5.0
-SERVO_MAX_MM = 8.0
+# 修正量限幅（纸面 mm，模长）。10-21 由 8 加到 10：参考帧本身要吃掉约 4 mm 横向（夹爪中线偏移），
+# 8 mm 时留给方块挪动的只剩约 4 mm。再大受手指间距限制：横向修过头 12 mm 时手指会压到未移动的方块
+# （8 方向满幅检查，新摆放 0～25 号格在 10 mm 下全部通过，12 mm 只剩 20 格）。
+SERVO_MAX_MM = 10.0
 SERVO_MAX_YAW_DEG = 10.0     # 参考帧按摆正方块拍；实机只验证过 |偏航| ≤ 3°
 # 10-19：方块在闭环中被挪出跟随范围 / 丢失 / 持续移动时，板端原路退回 → 回定位观察位 → 从目标检测整轮重来
 SERVO_REACQUIRE_MAX = 2
@@ -206,6 +209,18 @@ def recent_stable_observation_pose(color, directory=RUN_DIR):
     return None
 
 
+# 碰撞包络文件里的 cube_bounds_board_mm 是模板占位（纸面原点角一块 25 mm 方块），现场那里没有东西。
+# 目标方块另有专门检查（开环：grasp_planner 换成实测位置；伺服：check_target_clearance），
+# 其他物块走 _validate_obstacle_path；占位盒留着只会把原点角附近（0、1、5 号格）的路径误判为碰撞。
+NO_CUBE_BOUNDS_BOARD_MM = [10000, 10000, 10000, 10025, 10025, 10025]
+
+
+def _without_placeholder_cube(profile):
+    checked = copy.deepcopy(profile)
+    checked["cube_bounds_board_mm"] = list(NO_CUBE_BOUNDS_BOARD_MM)
+    return checked
+
+
 def require_execution_evidence():
     data = json.loads(DEFAULT_CONFIG.read_text(encoding="utf-8"))
     if (data.get("status") != "active" or
@@ -218,7 +233,7 @@ def require_execution_evidence():
     if profile.get("measured") is not True:
         raise GraspPreflightError("自动抓取需要实测碰撞包络")
     _require_board_alignment()
-    return profile
+    return _without_placeholder_cube(profile)
 
 
 def _require_board_alignment():
@@ -254,7 +269,7 @@ def require_operator_override_evidence():
     reasons = profile_block_reasons(checked)
     if reasons:
         raise GraspPreflightError("操作者放行包络无效：" + ",".join(reasons))
-    return checked
+    return _without_placeholder_cube(checked)
 
 
 def require_no_board_alignment_hold():
@@ -868,7 +883,7 @@ def _carrying_profile(profile, targets, grasp_joints):
     cube_base = (board @ cube_board)[:3]
     center_tcp = pose[:3, :3].T @ (cube_base - pose[:3, 3])
     rotation_tcp_cube = pose[:3, :3].T @ board[:3, :3]
-    checked["cube_bounds_board_mm"] = [10000, 10000, 10000, 10025, 10025, 10025]
+    checked["cube_bounds_board_mm"] = list(NO_CUBE_BOUNDS_BOARD_MM)
     checked["components"].append({
         "name": "carried_cube",
         "role": "carried_object",
@@ -954,7 +969,7 @@ def validate_place_plan(place_plan, grasp_plan, targets, profile, obstacles):
             destination_hover, destination_low, carrying, board, "带物放置下降"),
     }
     released = copy.deepcopy(profile)
-    released["cube_bounds_board_mm"] = [10000, 10000, 10000, 10025, 10025, 10025]
+    released["cube_bounds_board_mm"] = list(NO_CUBE_BOUNDS_BOARD_MM)
     checks["post_release_retreat"] = _validate_swept_path(
         destination_low, destination_hover, released, board, "松爪后抬升")
     _validate_obstacle_path(source_hover, destination_hover, carrying, board, obstacles, "带物搬运")
@@ -1005,7 +1020,7 @@ def make_joint_place_plan(place_joints_deg, grasp_plan, targets, profile, obstac
     _validate_obstacle_path(source_hover, goal, carrying, board, obstacles, "带物搬运")
 
     released = copy.deepcopy(profile)
-    released["cube_bounds_board_mm"] = [10000, 10000, 10000, 10025, 10025, 10025]
+    released["cube_bounds_board_mm"] = list(NO_CUBE_BOUNDS_BOARD_MM)
     # One direct return if allowed, otherwise a distinct retreat via the
     # already checked source hover before the final resting move.
     route = ([RESTING_JOINTS_DEG] if np.all(
@@ -1564,19 +1579,21 @@ class GraspRunner:
         yaw = (float(fit.get("cube_yaw_deg", 0.0)) + 45.0) % 90.0 - 45.0
         if abs(yaw) > SERVO_MAX_YAW_DEG:
             raise GraspPreflightError("方块偏航 %.1f°，超出视觉伺服范围 ±%.0f°；请摆正" % (yaw, SERVO_MAX_YAW_DEG))
-        steps, start = ap.choose_path(xy, yaw, current, board=board)
+        steps, start, problems = ap.choose_checked_path(xy, yaw, current, profile, SERVO_MAX_MM, board=board,
+                                                        obstacles=obstacles, start=current)
         if steps is None:
             raise GraspPreflightError("找不到全程看得见方块的斜向接近路径（纸面边角或靠底座一侧）")
-        problems = ap.check_plan(steps, profile, xy, yaw, SERVO_MAX_MM, board=board,
-                                 obstacles=obstacles, start=current)
         if problems:
             raise GraspPreflightError("斜向接近检查未通过：" + "；".join(problems[:3]))
         params = ap.servo_params(steps, reference_feature=reference, max_mm=SERVO_MAX_MM)
         params["arm_s"] = int(len(steps) * 8 + params["final_iters"] * 3 + 60)
-        self.log.success("CHECK", "斜向接近：%d 点，起点后撤 %d mm、离纸 %d mm；可见性与目标方块（含 ±%.0f mm 修正）检查通过" %
-                         (len(steps), start[0], start[1], SERVO_MAX_MM))
+        grasp_height = steps[-1]["height_mm"]
+        self.log.success("CHECK", "斜向接近：%d 点，起点后撤 %d mm、离纸 %d mm，夹取高度 %.0f mm；"
+                         "可见性与目标方块（含 ±%.0f mm 修正）检查通过" %
+                         (len(steps), start[0], start[1], grasp_height, SERVO_MAX_MM))
         return {"steps": steps, "params": params,
                 "summary": {"points": len(steps), "start_back_height_mm": list(start), "yaw_deg": yaw,
+                            "grasp_height_mm": grasp_height,
                             "reference_feature": reference.tolist(), "max_mm": SERVO_MAX_MM}}
 
     def on_servo_event(self, event, text):

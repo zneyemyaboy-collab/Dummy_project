@@ -49,6 +49,11 @@ from tools.grasp.grasp_planner import GraspPreflightError, load_board_transform,
 TOOL = [0, 0, 125]
 STEP_MM = 5.0
 GRASP_TCP_HEIGHT_MM = 28.0
+# 末段夹爪中心离纸高度，深的优先、过不了检查再抬高（choose_checked_path）。10-21 新摆放 12 号格 28 mm 时
+# 手指在方块上方合拢：模型里手指只比顶面低 4～7 mm（夹爪倾角从参考帧的 36° 变成 27°），余量不够；
+# 22 mm 时模型手指低于顶面 10～12 mm。靠近底座的格子 22 mm 过不了手指离纸余量，退到 25 / 28 mm。
+# 参考特征随高度只移约 2 px（模型），沿用原参考帧。
+GRASP_HEIGHTS_MM = (22.0, 25.0, 28.0)
 FINGER_GAP_X = (88.0, 288.0)          # 两指尖在画面中的内侧范围（与夹爪手指遮挡区一致）
 MIN_VISIBLE_HEIGHT_PX = 30.0         # 方块下部可以出画面，但画面内至少留这么高
 START_CANDIDATES = [(60, 65), (50, 65), (50, 58), (45, 55), (70, 65), (40, 50)]   # (back0, h0) 依次试
@@ -166,16 +171,33 @@ def check_visibility(steps):
     return problems
 
 
-def choose_path(cube_xy, yaw_deg, seed, *, board=None, model=None):
+def choose_path(cube_xy, yaw_deg, seed, *, board=None, model=None, h1=GRASP_TCP_HEIGHT_MM):
     """依次试 START_CANDIDATES 的起点，返回第一条全程可见的路径 (steps, (back0, h0))；都不行返回 (None, None)。"""
     for back0, h0 in START_CANDIDATES:
         try:
-            steps = plan_path(cube_xy, yaw_deg, seed, board=board, model=model, back0=back0, h0=h0)
+            steps = plan_path(cube_xy, yaw_deg, seed, board=board, model=model, back0=back0, h0=h0, h1=h1)
         except (GraspPreflightError, ValueError):
             continue
         if not check_visibility(steps):
             return steps, (back0, h0)
     return None, None
+
+
+def choose_checked_path(cube_xy, yaw_deg, seed, profile, max_mm, *, board=None, obstacles=None, start=None):
+    """按 GRASP_HEIGHTS_MM 由深到浅，返回第一条全程可见且 check_plan 全部通过的路径。
+
+    返回 (steps, (back0, h0), problems)：steps 为 None 表示哪个高度都找不到可见路径；
+    problems 非空表示有可见路径但都没过检查（给出最浅那一档的问题）。"""
+    found = None
+    for h1 in GRASP_HEIGHTS_MM:
+        steps, start_point = choose_path(cube_xy, yaw_deg, seed, board=board, h1=h1)
+        if steps is None:
+            continue
+        problems = check_plan(steps, profile, cube_xy, yaw_deg, max_mm, board=board, obstacles=obstacles, start=start)
+        if not problems:
+            return steps, start_point, []
+        found = (steps, start_point, problems)
+    return found or (None, None, [])
 
 
 def check_target_clearance(qs, profile, cube_xy, yaw_deg, *, board=None, margin_mm=1.0, step_deg=.1):
@@ -566,12 +588,14 @@ def simulate(cube_xy, yaw_deg, seed, true_offset, *, mount_delta=None, reference
 
 
 def offset_corner_paths(steps, max_mm):
-    """修正量取到限幅四角时整条路径的关节序列（闭环在任意一点修过头时手指的最坏位置）。"""
+    """修正量取到限幅圆上 8 个方向（轴向 + 斜角）时整条路径的关节序列（闭环在任意一点修过头时手指的最坏位置）。
+
+    板端按修正量的模长限幅（圆），纯横向 / 纯接近方向能修到整 max_mm；10-21 之前只查四个斜角
+    （每轴 max_mm/√2），轴向满幅没查到。"""
     out = []
-    for sx in (1, -1):
-        for sy in (1, -1):
-            off = np.array([sx, sy]) * max_mm / np.sqrt(2)
-            out.append([np.asarray(st["q"]) + np.asarray(st["jq"]) @ off for st in steps])
+    for angle in np.radians(np.arange(0, 360, 45)):
+        off = max_mm * np.array([np.cos(angle), np.sin(angle)])
+        out.append([np.asarray(st["q"]) + np.asarray(st["jq"]) @ off for st in steps])
     return out
 
 
@@ -582,7 +606,7 @@ def check_plan(steps, profile, cube_xy, yaw_deg, max_mm, *, board=None, obstacle
     board = load_board_transform() if board is None else board
     problems = ["可见性：第 %d 点 %s" % item for item in check_visibility(steps)]
     qs = [np.asarray(st["q"], float) for st in steps]
-    paths = [("标称路径", qs)] + [("修正四角 %d" % i, path)
+    paths = [("标称路径", qs)] + [("修正满幅 %d°" % (45 * i), path)
                                   for i, path in enumerate(offset_corner_paths(steps, max_mm))]
     for name, path in paths:
         ok, hit = check_target_clearance(path, profile, cube_xy, yaw_deg, board=board)
@@ -607,7 +631,8 @@ class _ApIO:
         self.t_start = time.ticks_ms()
         self.dc, self.c, self.api = _vs_api()
         self.color, self.speed, self.target = color, speed, None
-        self.s = _vs_sensor() if camera else None
+        # LCD 照常显示实时画面（硬件直通；10-21 实测 29.2 → 29.6 FPS，不影响闭环）
+        self.s = _vs_sensor(True) if camera else None
 
     def now(self):
         return self.time.ticks_diff(self.time.ticks_ms(), self.t_start)
@@ -853,7 +878,7 @@ def main(argv=None):
     parser.add_argument("--stop-before-end", type=int, default=3,
                         help="提前几个点停下（默认 3 = 停在斜线末端、不做末段水平推进）")
     parser.add_argument("--gain", type=float, default=.5)
-    parser.add_argument("--max-mm", type=float, default=8.0)
+    parser.add_argument("--max-mm", type=float, default=10.0)     # 与 auto_grasp.SERVO_MAX_MM 一致
     parser.add_argument("--dwell-ms", type=int, default=250)
     parser.add_argument("--speed", type=float, default=5.0, help="闭环逐点运动的关节速度 °/s")
     parser.add_argument("--close-test", action="store_true",
@@ -905,13 +930,12 @@ def main(argv=None):
         xy = np.asarray(fit["board_top_center_mm"][:2], float)
         yaw = (float(fit.get("cube_yaw_deg", 0.0)) + 45.0) % 90.0 - 45.0     # 正方体每 90° 对称
         record.update(cube_board_mm=fit["board_top_center_mm"], cube_yaw_deg=yaw, position_bias=bias)
-        steps, start_point = choose_path(xy, yaw, observation, board=board)
+        obstacles = ag._scene_obstacles(raw, current, allow_adjacent_tabletop=True)
+        steps, start_point, problems = choose_checked_path(xy, yaw, observation, profile, args.max_mm, board=board,
+                                                           obstacles=obstacles, start=current)
         record["start_point_mm"] = start_point
         if steps is None:
             raise GraspPreflightError("找不到全程看得见方块的斜向接近路径，放弃，未动臂")
-        obstacles = ag._scene_obstacles(raw, current, allow_adjacent_tabletop=True)
-        problems = check_plan(steps, profile, xy, yaw, args.max_mm, board=board, obstacles=obstacles,
-                              start=current)
         params = servo_params(steps, reference_feature=reference, gain=args.gain, max_mm=args.max_mm,
                               dwell_ms=args.dwell_ms, stop_before_end=args.stop_before_end)
         params["arm_s"] = int(len(steps) * 8 + params["final_iters"] * 3 + 60)

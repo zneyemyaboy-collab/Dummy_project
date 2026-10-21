@@ -49,7 +49,11 @@ def _vs_api():
     dc = __import__('dummy_controller')
     return dc, dc.get_controller(), dc.get_controller().robot_api()
 
-def _vs_sensor():
+_vs_lcd_on = False
+
+def _vs_sensor(lcd=False):
+    # lcd=True：与常规视觉同口径，chn0 YUV 由硬件直送 LCD 视频层（不经 CPU）
+    global _vs_lcd_on
     import config
     from media.sensor import Sensor, CAM_CHN_ID_2
     from media.media import MediaManager
@@ -58,6 +62,13 @@ def _vs_sensor():
     if config.ROTATE_180:
         s.set_hmirror(True)
         s.set_vflip(True)
+    if lcd:
+        from media.display import Display
+        s.set_framesize(width=config.LCD_W, height=config.LCD_H)
+        s.set_pixformat(Sensor.YUV420SP)
+        Display.bind_layer(**s.bind_info(), layer=Display.LAYER_VIDEO1)
+        _vs_lcd_on = True
+        Display.init(Display.ST7701, width=config.LCD_W, height=config.LCD_H, to_ide=True, osd_num=4)
     s.set_framesize(width=config.PROC_W, height=config.PROC_H, chn=CAM_CHN_ID_2)
     s.set_pixformat(Sensor.RGB565, chn=CAM_CHN_ID_2)
     MediaManager.init()
@@ -68,11 +79,19 @@ def _vs_sensor():
     return s
 
 def _vs_close(s):
+    global _vs_lcd_on
     from media.media import MediaManager
     try:
         s.stop()
     except Exception:
         pass
+    if _vs_lcd_on:
+        try:
+            from media.display import Display
+            Display.deinit()
+        except Exception:
+            pass
+        _vs_lcd_on = False
     try:
         MediaManager.deinit()
     except Exception:

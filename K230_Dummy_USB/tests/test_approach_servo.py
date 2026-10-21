@@ -81,10 +81,49 @@ class SafetyTests(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("finger", hit["component"])
 
-    def test_board_corner_keepout_rejects_near_origin_cube(self):
+    def test_correction_range_checks_full_axis_offsets(self):
+        # 板端按模长限幅：纯接近 / 纯横向能修到整 max_mm，检查必须覆盖（不只是四个斜角）
+        steps, _ = plan()
+        paths = ap.offset_corner_paths(steps, 10.0)
+        self.assertEqual(len(paths), 8)
+        jq = np.asarray(steps[-1]["jq"])
+        offsets = [np.linalg.lstsq(jq, np.asarray(p[-1]) - steps[-1]["q"], rcond=None)[0] for p in paths]
+        for target in ([10, 0], [0, 10], [-10, 0], [0, -10]):
+            self.assertTrue(any(np.allclose(o, target, atol=1e-6) for o in offsets), target)
+        self.assertTrue(all(abs(np.linalg.norm(o) - 10.0) < 1e-6 for o in offsets))
+
+    def test_checked_path_prefers_deepest_grasp_height(self):
+        start = np.asarray(SEED, float)
+        steps, _, problems = ap.choose_checked_path(MID, 0.0, SEED, self.profile, 8.0, start=start)
+        self.assertEqual(problems, [])
+        chosen = steps[-1]["height_mm"]
+        self.assertIn(chosen, ap.GRASP_HEIGHTS_MM)
+        for h1 in ap.GRASP_HEIGHTS_MM[:ap.GRASP_HEIGHTS_MM.index(chosen)]:    # 更深的每一档都确实没过
+            deeper, _ = ap.choose_path(MID, 0.0, SEED, h1=h1)
+            self.assertTrue(deeper is None or ap.check_plan(deeper, self.profile, MID, 0.0, 8.0, start=start))
+
+    def test_checked_path_rises_when_deeper_fails(self):
+        real = ap.check_plan
+
+        def fake(steps, *args, **kwargs):
+            if steps[-1]["height_mm"] < ap.GRASP_HEIGHTS_MM[-1]:
+                return ["board_clearance:left_finger"]
+            return real(steps, *args, **kwargs)
+
+        with mock.patch.object(ap, "check_plan", side_effect=fake):
+            steps, _, problems = ap.choose_checked_path(MID, 0.0, SEED, self.profile, 8.0)
+        self.assertEqual(problems, [])
+        self.assertEqual(steps[-1]["height_mm"], ap.GRASP_HEIGHTS_MM[-1])
+        with mock.patch.object(ap, "check_plan", return_value=["x"]):
+            steps, _, problems = ap.choose_checked_path(MID, 0.0, SEED, self.profile, 8.0)
+        self.assertEqual(problems, ["x"])
+
+    def test_no_placeholder_keepout_at_board_origin_corner(self):
+        # 包络文件里原点角的占位方块已不参与检查（现场原点角是空的）：近原点方块不再被误判扫到
+        self.assertEqual(self.profile["cube_bounds_board_mm"], ag.NO_CUBE_BOUNDS_BOARD_MM)
         steps, _ = plan((53.0, 53.0))
         problems = ap.check_plan(steps, self.profile, (53.0, 53.0), 0.0, 8.0)
-        self.assertTrue(any("cube_sweep" in p for p in problems))
+        self.assertFalse(any("cube_sweep" in p for p in problems), problems)
 
 
 class SimulationTests(unittest.TestCase):
