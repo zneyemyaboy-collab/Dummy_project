@@ -27,6 +27,7 @@ hiddenimports = (collect_submodules("viser") +
                   # 视觉伺服斜向接近（auto_grasp 在函数内按需导入）
                   "tools.servo.approach_servo", "tools.servo.calibration_bias_fit",
                   "tools.servo.feasibility", "tools.servo.capture_reference", "tools.servo.snap_frame",
+                  "tools.servo.servo_hud",           # 伺服 LCD 界面（板端代码随伺服粘贴）
                   "tools.nn.fast_upload"])
 
 a = Analysis(

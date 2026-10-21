@@ -474,7 +474,10 @@ def servo_params(steps, *, reference_feature=None, blend_steps=4, gain=.5, max_m
                 q=[s["q"] for s in steps], jq=[s["jq"] for s in steps], jfeat_inv=[s["jfeat_inv"] for s in steps],
                 feature=features, feature_model=model, box_w=[round(s["box"][2] - s["box"][0], 1) for s in steps],
                 roi=rois, slide_from=slide_start(steps), gain=gain, max_mm=max_mm, dwell_ms=dwell_ms,
-                stop_before_end=stop_before_end, final_iters=final_iters, tol_px=tol_px, settle=settle)
+                stop_before_end=stop_before_end, final_iters=final_iters, tol_px=tol_px, settle=settle,
+                # 只给 LCD 伺服界面画图用（路径剖面、期望框），闭环不读
+                hud_path=[[round(s["back_mm"], 1), round(s["height_mm"], 1)] for s in steps],
+                hud_box=[[round(v, 1) for v in s["box"]] for s in steps])
 
 
 class SimIO:
@@ -631,8 +634,14 @@ class _ApIO:
         self.t_start = time.ticks_ms()
         self.dc, self.c, self.api = _vs_api()
         self.color, self.speed, self.target = color, speed, None
-        # LCD 照常显示实时画面（硬件直通；10-21 实测 29.2 → 29.6 FPS，不影响闭环）
-        self.s = _vs_sensor(True) if camera else None
+        # LCD 照常显示实时画面（硬件直通；10-21 实测 29.2 → 29.6 FPS，不影响闭环），OSD 上叠伺服界面（servo_hud）。
+        # 普通视觉在运行时直接借用它的相机（lent=True，不停视觉、不黑屏），结束时归还而不是关闭。
+        # 不开相机（_ap_back 原路退回）时沿用保持中的界面，相机也是那个会话的。
+        if camera:
+            self.s, self.hud, self.lent = _hud_open()
+        else:
+            self.s, self.lent = None, False
+            self.hud = _HUD['hud'] if _HUD is not None else None
 
     def now(self):
         return self.time.ticks_diff(self.time.ticks_ms(), self.t_start)
@@ -640,22 +649,43 @@ class _ApIO:
     def move(self, q):
         self.target = list(q)
         self.api.move_j(*q)
+        if self.hud is not None:
+            self.hud.set_stage('ACT')
 
     def wait(self, ms):
-        # 先等关节到位（J1～J5 0.3° 内；超时 = 最大角度差/速度 ×3 + 2 s），再停 ms 让相机跟上；返回实测关节
+        # 先等关节到位（J1～J5 0.3° 内；超时 = 最大角度差/速度 ×3 + 2 s），再停 ms 让相机跟上；返回实测关节。
+        # 界面只在这两段空档里重画（限速；读关节、超时判断不变）。
+        hud = self.hud
         t0 = self.time.ticks_ms()
         q = self.api.joint_angles(True, 10)
         limit = 3000 * max(abs(q[i] - self.target[i]) for i in range(6)) / self.speed + 2000
         while max(abs(q[i] - self.target[i]) for i in range(5)) > .3:
             if self.time.ticks_diff(self.time.ticks_ms(), t0) > limit:
                 raise RuntimeError('wait joints timeout')
+            if hud is not None:
+                hud.tick(q)
             q = self.api.joint_angles(True, 10)
-        self.time.sleep_ms(ms)
+        if hud is None:
+            self.time.sleep_ms(ms)
+            return list(q)
+        hud.set_stage('FEEDBACK')
+        end = self.time.ticks_add(self.time.ticks_ms(), ms)
+        while True:
+            left = self.time.ticks_diff(end, self.time.ticks_ms())
+            if left <= 0:
+                break
+            if left > hud.cost + 5:
+                hud.tick(q)
+                left = self.time.ticks_diff(end, self.time.ticks_ms())
+            if left > 0:
+                self.time.sleep_ms(min(left, 20))
         return list(q)
 
     def detect(self, roi):
         from media.sensor import CAM_CHN_ID_2
         self.last_box = None
+        if self.hud is not None:
+            self.hud.set_stage('SENSE')
         img = self.s.snapshot(chn=CAM_CHN_ID_2, timeout=1500)
         hit = _vs_blob(img, self.color, tuple(roi))
         img = None
@@ -668,10 +698,25 @@ class _ApIO:
     def emit(self, ev):
         # 每次迭代一行，电脑端边读边解析（实时显示、记录）；结束符前的最后一行是 AP= 结果
         print('APEV ' + repr(ev))
+        if self.hud is not None:
+            self.hud.event(ev)          # 只记状态，下一次空档再画（不拖慢下一次下发）
 
     def close(self):
-        if self.s is not None:
+        if self.s is None:
+            return
+        if self.lent:
+            _hud_return(self.hud)       # 借来的相机：归还普通视觉，不关
+        else:
             _vs_close(self.s)
+        self.s = None
+
+    def hold(self):
+        # 闭环在夹取位结束（不退回）：相机与伺服界面保持，抓取 / 抬升 / 退回阶段继续显示，电脑端开视觉前释放
+        if self.s is not None and self.hud is not None and self.hud.ok:
+            _hud_hold(self.s, self.hud, self.lent)
+            self.s = None
+        else:
+            self.close()
 
 def _ap_retreat(p, io, off, k):
     for j in range(k, -1, -1):
@@ -681,12 +726,17 @@ def _ap_retreat(p, io, off, k):
 
 def _ap_run(p, color, speed, retreat=True):
     io = _ApIO(color, speed)
+    hud = getattr(io, 'hud', None)           # 伺服界面（servo_hud）；仿真 IO 没有
     io.c.arm_motion('I_UNDERSTAND_MOTION', p['arm_s'])
     res = None
     try:
         io.api.set_joint_speed(speed)
+        if hud is not None:
+            hud.control(p, color)
         res = _ap_servo(p, io)
         res['last_box'] = getattr(io, 'last_box', None)
+        if hud is not None:
+            hud.finish(res)
         if retreat:
             _ap_retreat(p, io, res['offset_mm'], res['last_step'])
         res['retreated'] = retreat
@@ -694,22 +744,36 @@ def _ap_run(p, color, speed, retreat=True):
         res['since_final_ms'] = io.now() - (res['t0_ms'] + res['elapsed_ms'])
         return res
     except Exception as error:
+        if hud is not None:
+            hud.finish({'status': 'error'})
         return {'status': 'error', 'error': repr(error), 'partial': res}
     finally:
         io.c.disarm()
-        io.close()
+        if retreat or not hasattr(io, 'hold'):
+            io.close()
+        else:
+            io.hold()
 
 def _ap_back(p, off, k, speed):
     io = _ApIO(None, speed, camera=False)
+    hud = getattr(io, 'hud', None)
     io.c.arm_motion('I_UNDERSTAND_MOTION', p['arm_s'])
     try:
         io.api.set_joint_speed(speed)
+        if hud is not None:
+            hud.note('Recovery', 'Retracing servo path to approach start', 'amber')
         _ap_retreat(p, io, off, k)
+        if hud is not None:
+            hud.note('Recovery', 'Back at approach start', 'amber')
         return {'retreated': True}
     except Exception as error:
+        if hud is not None:
+            hud.note('Recovery Fault', 'Retreat failed - arm holds position', 'coral')
         return {'retreated': False, 'error': repr(error)}
     finally:
         io.c.disarm()
+        if _HUD is None:
+            _hud_release()          # 发代码前暂停了普通视觉、又没有界面会话持有相机：归还
 '''
 
 
@@ -788,14 +852,61 @@ def _stream_result(repl, timeout_s, on_event):
     return bytes(out).decode("utf-8", "replace")
 
 
+# 短命令：普通视觉在跑就借出相机（识别循环在帧边界暂停）；不支持借用或没在跑则什么都不做
+PAUSE_VISION = ("(lambda vm: vm.lend_camera() if vm is not None and hasattr(vm, 'lend_camera') else None)"
+                "(__import__('sys').modules.get('vision_main'))")
+
+
+def compact_source(source):
+    """去掉注释与空行再粘贴（板端代码一半是中文注释，UTF-8 下很占串口时间）；字符串内容不动。"""
+    import io
+    import tokenize
+
+    lines = source.splitlines()
+    cut = {}
+    for token in tokenize.generate_tokens(io.StringIO(source).readline):
+        if token.type == tokenize.COMMENT:
+            cut[token.start[0] - 1] = token.start[1]
+    out = []
+    for index, line in enumerate(lines):
+        line = line[:cut[index]].rstrip() if index in cut else line.rstrip()
+        if line.strip():
+            body = line.lstrip(" ")
+            # 缩进 4 空格一级 → 1 空格一级（板端代码没有跨行字符串；括号内续行的缩进不影响语法）
+            out.append(" " * ((len(line) - len(body)) // 4) + body)
+    return "\n".join(out) + "\n"
+
+
+def board_source():
+    """_board_call 粘贴的整段板端代码（去注释）与版本标记。"""
+    import hashlib
+
+    from tools.servo.feasibility import COMMON
+    from tools.servo.servo_hud import HUD
+
+    source = compact_source(COMMON + ALIGN + HUD + BOARD_IO)
+    return source, hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]
+
+
 def _board_call(port, call, timeout_s, on_event=None):
     from tools.nn.fast_upload import RawRepl
-    from tools.servo.feasibility import COMMON
 
+    source, tag = board_source()
     repl = RawRepl(port)
     repl.enter()
     try:
-        repl.exec(COMMON + ALIGN + BOARD_IO)
+        # 普通视觉在跑时板子串口接收会丢字节（10-21 实测：大段 raw-paste 被中止、普通 raw 模式收到乱码）。
+        # 先用一条短命令让识别循环暂停（借出相机，相机与屏幕不关），再发大段代码；伺服结束后归还。
+        for attempt in range(3):
+            try:
+                repl.exec(PAUSE_VISION)
+                break
+            except RuntimeError:
+                if attempt == 2:
+                    raise
+        # 板上已有同一版本的代码（同一次上电、没软复位）就不再粘贴（约 40 KB，115200 波特率下 3～4 s）
+        if ("V=%r" % tag) not in repl.exec("print('V=' + repr(globals().get('_AP_SRC_TAG')))"):
+            repl.exec(source + "_AP_SRC_TAG = %r\n" % tag)
         repl._result = lambda timeout: _stream_result(repl, max(timeout, timeout_s), on_event)
         out = repl.exec("print('AP=' + repr(%s))" % call)
     finally:

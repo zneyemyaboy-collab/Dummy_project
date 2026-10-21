@@ -521,6 +521,11 @@ class DummyCli:
             except Exception as error:
                 self._event(ERROR, "临时放行未开始：%s" % error)
                 return
+            from tools.grasp.auto_grasp import place_joint_problems
+            problems = place_joint_problems(place_joints_deg)
+            if problems:
+                self._event(ERROR, "临时放行未开始：放置角超出关节限位：%s" % "；".join(problems))
+                return
         exclusive = False
         run_started = False
         try:

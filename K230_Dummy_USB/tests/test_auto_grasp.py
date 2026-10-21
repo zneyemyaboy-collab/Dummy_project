@@ -523,6 +523,32 @@ class AutoGraspTests(unittest.TestCase):
         self.assertGreater(plan["validation"]["carry_to_release"]["samples"], 10)
         self.assertGreater(plan["validation"]["carry_to_release"]["minimum_clearance_mm"], 0.0)
 
+    def test_place_joint_problems_name_the_joint_and_its_limits(self):
+        # 10-21 安装版：[-16.6, 82, -38, 0, 0, 0] 只报“无效或超出关节限位”，看不出是 J3
+        problems = ag.place_joint_problems([-16.6, 82.0, -38.0, 0, 0, 0])
+        self.assertEqual(problems, ["J3=-38.00° 超出限位 35～180°"])
+        self.assertEqual(ag.place_joint_problems([-17.2, 25.3, 114.2, 2.7, 10, 0]), [])
+        self.assertTrue(ag.place_joint_problems([0, 0, 90]))
+        with self.assertRaisesRegex(ag.GraspPreflightError, "J3=-38.00°"):
+            ag.make_joint_place_plan([-16.6, 82.0, -38.0, 0, 0, 0], {}, {}, {}, {})
+
+    def test_place_joints_from_board_position(self):
+        board = np.asarray(json.loads(ag.BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
+        for xy in ((91.0, 91.0), (150.0, 180.0)):
+            joints = ag.place_joints_for_board_xy(xy)
+            self.assertEqual(ag.place_joint_problems(joints), [])
+            tcp = np.linalg.inv(board) @ np.asarray(forward_kinematics(joints)["T_base_tcp"]) @ [0, 0, 125, 1]
+            np.testing.assert_allclose(tcp[:3], [xy[0], xy[1], -ag.PLACE_TCP_HEIGHT_MM], atol=.5)
+        with self.assertRaises(ag.GraspPreflightError):
+            ag.place_joints_for_board_xy((5000.0, 0.0))
+
+    def test_servo_grasp_pose_is_used_for_carried_cube(self):
+        plan = {"descent": [{"joints_deg": [1, 2, 3, 4, 5, 6]}], "pregrasp": {"joints_deg": [0] * 6}}
+        self.assertIs(ag._carry_grasp_plan(plan, None), plan)
+        carry = ag._carry_grasp_plan(plan, {"steps": [{"q": [0] * 6}, {"q": [9, 8, 7, 6, 5, 4]}]})
+        self.assertEqual(carry["descent"][-1]["joints_deg"], [9, 8, 7, 6, 5, 4])
+        self.assertEqual(plan["descent"][-1]["joints_deg"], [1, 2, 3, 4, 5, 6])
+
     def test_outside_board_movej_destination_is_not_a_vision_rejection(self):
         previous = json.loads((ROOT / "calibration_data/grasp_runs/cli/"
                                "grasp_58e35c9059c3423b8702edefed16e968.json")

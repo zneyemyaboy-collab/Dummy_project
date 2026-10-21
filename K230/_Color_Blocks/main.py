@@ -12,7 +12,7 @@ import time
 import config
 from color_detect import ColorDetector
 from color_detect import get_detections
-from vision_pipeline import ticks_ms
+from vision_pipeline import ticks_diff, ticks_ms
 
 
 _runtime_status = {
@@ -31,6 +31,34 @@ _runtime_status = {
     "fast_mode": False,
 }
 _active_bridge = None
+# 视觉伺服无缝衔接（10-21）：识别循环在帧边界暂停，相机与 LCD 保持运行，伺服直接用同一个 sensor 取帧、
+# 在 OSD 上画伺服界面；归还后识别循环从下一帧继续。全程不关相机、不关屏幕。
+_lend_state = {"session": None, "requested": False, "lent": False}
+
+
+def lend_camera(timeout_ms=2000):
+    """借出正在运行的相机：识别循环暂停后返回 sensor；没有运行中的视觉会话或超时返回 None。"""
+    session = _lend_state["session"]
+    if session is None or session.closed or session.detector is None:
+        return None
+    _lend_state["requested"] = True
+    started = ticks_ms()
+    while not _lend_state["lent"]:
+        if session.closed or ticks_diff(ticks_ms(), started) > timeout_ms:
+            _lend_state["requested"] = False
+            return None
+        time.sleep_ms(5)
+    return session.detector.sensor
+
+
+def return_camera():
+    """归还相机：识别循环从下一帧继续（检测、6D、普通 OSD、视觉桥照常）。"""
+    _lend_state["requested"] = False
+    return True
+
+
+def camera_lent():
+    return bool(_lend_state["lent"])
 
 
 def set_target_color(color):
@@ -259,6 +287,8 @@ class VisionSession:
         if self.closed:
             return
         self.closed = True
+        if _lend_state["session"] is self:
+            _lend_state.update(session=None, requested=False, lent=False)
         if self.bridge is not None:
             self.bridge.stopped()
             if _active_bridge is self.bridge:
@@ -297,12 +327,19 @@ class VisionSession:
                 ready_callback()
             print("[VISION] 视觉就绪：RED红 / BLUE蓝 / SKIN肉色 / YELLOW黄 / GREEN绿")
             fps = time.clock()
+            _lend_state.update(session=self, requested=False, lent=False)
 
             while True:
                 if stop_requested is not None and stop_requested():
                     print("[VISION] 收到后台停止请求")
                     break
                 os.exitpoint()
+                if _lend_state["requested"]:
+                    # 相机借给视觉伺服：本线程不取帧、不画 OSD，只等归还（停止请求照样响应）
+                    _lend_state["lent"] = True
+                    time.sleep_ms(10)
+                    continue
+                _lend_state["lent"] = False
                 fps.tick()
 
                 img = self.detector.snapshot()

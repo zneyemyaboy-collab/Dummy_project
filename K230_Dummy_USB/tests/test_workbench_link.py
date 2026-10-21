@@ -189,6 +189,26 @@ class ExclusiveTaskTests(LinkTests):
             release.set()
         self.assertTrue(wait_for(lambda: not self.link.task_state().running))
 
+    def test_place_position_text(self):
+        from workbench.poses import place_position_xy
+
+        self.assertEqual(place_position_xy("12"), (91.0, 91.0))
+        self.assertEqual(place_position_xy("格 29"), (167.0, 205.0))
+        self.assertEqual(place_position_xy("200, 40"), (200.0, 40.0))
+        for bad in ("", "30", "1 2 3", "abc", "12.5"):
+            with self.assertRaises(ValueError):
+                place_position_xy(bad)
+
+    def test_out_of_limit_place_joints_refused_before_any_motion(self):
+        # 10-21：J3=-38° 的放置角要等走到观察位、定位完才报错；现在开始前就拒绝并点名关节
+        from tools.grasp import auto_grasp
+
+        with mock.patch.object(auto_grasp, "run") as run:
+            ok, message = self.link.start_grasp("override", "BLUE", (-16.6, 82, -38, 0, 0, 0))
+        self.assertFalse(ok)
+        self.assertIn("J3=-38.00°", message)
+        run.assert_not_called()
+
     def test_grasp_hooks_report_stages_and_task_angles(self):
         import numpy as np
         from tools.grasp import auto_grasp

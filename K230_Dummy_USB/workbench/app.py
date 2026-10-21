@@ -23,7 +23,7 @@ from workbench.motion_display import MotionInterpolator
 from workbench.link import FRESH_S, RobotLink, command_risk
 from workbench.ports import (choose_port, detect_k230, list_ports, load_settings,
                              save_settings)
-from workbench.poses import PoseLibrary
+from workbench.poses import PoseLibrary, place_position_xy
 from workbench.scene import TwinScene, gripper_gap_mm
 
 
@@ -196,7 +196,11 @@ class WorkbenchApp:
                                        hint="临时放行模式的放置位 MoveJ 关节角")
         use_target = gui.add_button("放置位 = 当前目标", visible=False)
         use_target.on_click(self._on_place_from_target)
-        self._place_widgets = (self.place_text, use_target)
+        self.place_where = gui.add_text("放置位置", "", visible=False,
+                                        hint="格号（0～29，如 12）或纸面 x y（mm，可在纸外，如 200 40）")
+        from_where = gui.add_button("按位置算放置角", visible=False)
+        from_where.on_click(self._on_place_from_position)
+        self._place_widgets = (self.place_text, use_target, self.place_where, from_where)
         self.grasp_mode.on_update(self._on_grasp_mode)
         buttons = gui.add_button_group("任务", ("开始", "取消任务", "检查条件"))
         buttons.on_click(self._on_grasp_buttons)
@@ -496,6 +500,18 @@ class WorkbenchApp:
     def _on_place_from_target(self, event):
         if self.target is not None:
             self.place_text.value = " ".join("%.3f" % v for v in self.target)
+
+    def _on_place_from_position(self, event):
+        try:
+            xy = place_position_xy(self.place_where.value)
+            from tools.grasp import auto_grasp
+            joints = auto_grasp.place_joints_for_board_xy(xy)
+        except (ValueError, ImportError) as error:     # GraspPreflightError 是 ValueError
+            self._notify(event.client, "放置角", str(error), ok=False)
+            return
+        self.place_text.value = " ".join("%.3f" % v for v in joints)
+        self._notify(event.client, "放置角", "纸面 (%.1f, %.1f) mm 上方 %.0f mm：%s" % (
+            xy[0], xy[1], auto_grasp.PLACE_TCP_HEIGHT_MM, self.place_text.value), True)
 
     def _on_grasp_buttons(self, event):
         action = event.target.value

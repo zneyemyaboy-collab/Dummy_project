@@ -49,11 +49,17 @@ def _vs_api():
     dc = __import__('dummy_controller')
     return dc, dc.get_controller(), dc.get_controller().robot_api()
 
-_vs_lcd_on = False
+try:
+    _vs_lcd_on      # 重新粘贴不能清掉：保持中的相机开着 LCD，关闭时要据此释放显示
+except NameError:
+    _vs_lcd_on = False
 
-def _vs_sensor(lcd=False):
+def _vs_sensor(lcd=False, warmup=20):
     # lcd=True：与常规视觉同口径，chn0 YUV 由硬件直送 LCD 视频层（不经 CPU）
     global _vs_lcd_on
+    release = globals().get('_hud_release')       # 伺服界面保持着相机时先释放（servo_hud）
+    if release is not None:
+        release()
     import config
     from media.sensor import Sensor, CAM_CHN_ID_2
     from media.media import MediaManager
@@ -74,7 +80,7 @@ def _vs_sensor(lcd=False):
     MediaManager.init()
     s.run()
     s.auto_exposure(config.AUTO_EXPOSURE)
-    for _ in range(20):
+    for _ in range(warmup):            # warmup=0：调用方自己预热（伺服界面边预热边显示进度）
         s.snapshot(chn=CAM_CHN_ID_2, timeout=1500)
     return s
 

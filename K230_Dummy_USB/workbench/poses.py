@@ -24,6 +24,21 @@ def builtin_poses():
     return poses
 
 
+def place_position_xy(text):
+    """“放置位置”输入 → 纸面 (x, y) mm：一个整数 = 标签格号（中心 15+38·列, 15+38·行），两个数 = x y。"""
+    parts = text.replace(",", " ").replace("，", " ").replace("格", " ").replace("#", " ").split()
+    try:
+        values = [float(v) for v in parts]
+    except ValueError:
+        raise ValueError("放置位置请填格号（如 12）或纸面 x y（mm）") from None
+    if len(values) == 1 and values[0].is_integer() and 0 <= values[0] <= 29:
+        tag = int(values[0])
+        return 15.0 + 38.0 * (tag % 5), 15.0 + 38.0 * (tag // 5)
+    if len(values) == 2:
+        return values[0], values[1]
+    raise ValueError("放置位置请填格号 0～29（如 12）或纸面 x y（mm）")
+
+
 def validate_joints(joints):
     values = tuple(float(value) for value in joints)
     if len(values) != 6 or not all(math.isfinite(v) for v in values):

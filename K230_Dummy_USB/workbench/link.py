@@ -705,6 +705,11 @@ class RobotLink:
             from workbench import grasp_hooks
         except ImportError as error:
             return False, "抓取依赖未安装：%s" % error
+        if place_joints_deg is not None:
+            # 放置角超限在动臂前就拒绝（以前要先走到观察位、定位完方块才在抓取前检查里报错）
+            problems = auto_grasp.place_joint_problems(place_joints_deg)
+            if problems:
+                return False, "放置角超出关节限位：%s；可用“按位置算放置角”" % "；".join(problems)
         missing = grasp_hooks.missing_hook_points(auto_grasp)
         if missing:
             return False, "auto_grasp 接口已变化，工作台挂钩缺失：%s" % "、".join(missing)

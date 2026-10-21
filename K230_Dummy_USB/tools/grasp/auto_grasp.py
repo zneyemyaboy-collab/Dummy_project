@@ -41,6 +41,7 @@ from tools.grasp.grasp_planner import (
 )
 from tools.grasp import position_bias
 from tools.grasp.tool_tcp import DEFAULT_CONFIG, load_active_gripper_tcp
+from tools.servo import servo_hud
 from tools.upload_canmv_files import enter_friendly_repl
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -978,12 +979,61 @@ def validate_place_plan(place_plan, grasp_plan, targets, profile, obstacles):
     return checks
 
 
+# 按纸面位置算放置角时夹爪中心离纸高度：伺服夹取高度 22/25/28 mm → 方块底面离纸约 11/8/5 mm（板内要求 2～20）
+PLACE_TCP_HEIGHT_MM = 33.0
+
+
+def place_joint_problems(place_joints_deg):
+    """放置角逐轴检查（固件限位），返回中文问题列表；空 = 通过。开始任务前就调用，免得先动臂再被拒。"""
+    try:
+        goal = np.asarray([float(value) for value in place_joints_deg], dtype=float)
+    except (TypeError, ValueError):
+        return ["放置角必须是 6 个数值"]
+    if goal.shape != (6,) or not np.isfinite(goal).all():
+        return ["放置角必须是 6 个有限数值"]
+    return ["J%d=%.2f° 超出限位 %.0f～%.0f°" % (axis + 1, goal[axis], JOINT_MIN[axis], JOINT_MAX[axis])
+            for axis in range(6) if not JOINT_MIN[axis] <= goal[axis] <= JOINT_MAX[axis]]
+
+
+def place_joints_for_board_xy(xy, *, tcp_height_mm=PLACE_TCP_HEIGHT_MM, seed=None):
+    """纸面 (x, y) mm 正上方 tcp_height_mm 处的放置角（位置 IK，腕部取标准姿态）；超限或无解抛 GraspPreflightError。
+
+    纸面外的位置也可以算（按纸面平面外延），只是落点区域不在标定范围内、需现场确认。"""
+    board = np.asarray(json.loads(BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
+    point = (board @ [float(xy[0]), float(xy[1]), -float(tcp_height_mm), 1.0])[:3]
+    seed = BOARD_OBSERVATION_POSES[0] if seed is None else seed
+    try:
+        solved = solve_position_ik(point, list(seed), [0, 0, 125])
+    except (GraspPreflightError, ValueError) as error:
+        raise GraspPreflightError("纸面 (%.1f, %.1f) mm 上方 %.0f mm 无逆解：%s" %
+                                  (xy[0], xy[1], tcp_height_mm, error)) from error
+    joints = [float(value) for value in solved["joints_deg"]]
+    problems = place_joint_problems(joints)
+    if problems or solved["position_error_mm"] > .5:
+        raise GraspPreflightError("纸面 (%.1f, %.1f) mm 够不到：%s" % (
+            xy[0], xy[1], "；".join(problems) or "逆解误差 %.1f mm" % solved["position_error_mm"]))
+    return joints
+
+
+def _carry_grasp_plan(plan, servo_plan):
+    """伺服夹取时方块是在伺服末点被夹住的（高度 22/25/28 mm、斜向姿态），不是开环规划的夹取位（28 mm、竖直下探）。
+
+    带物检查（放置离纸高度、搬运扫掠、复查视角）都按方块相对夹爪的位置推算，必须用实际夹取姿态。
+    22 mm 夹取时方块在夹爪里比开环口径高约 6 mm：10-21 第 2 次实机放置角按开环算底面离纸 5.9 mm，
+    按实际夹取是 12.1 mm（偏安全，但板内 2～20 mm 的判断和带物碰撞检查都会算错）。"""
+    if servo_plan is None:
+        return plan
+    carry = copy.deepcopy(plan)
+    carry["descent"][-1]["joints_deg"] = list(servo_plan["steps"][-1]["q"])
+    return carry
+
+
 def make_joint_place_plan(place_joints_deg, grasp_plan, targets, profile, obstacles):
     """Use the six MoveJ angles as the release pose, then plan return to rest."""
+    problems = place_joint_problems(place_joints_deg)
+    if problems:
+        raise GraspPreflightError("放置角超出关节限位：" + "；".join(problems))
     goal = np.asarray(place_joints_deg, dtype=float)
-    if (goal.shape != (6,) or not np.isfinite(goal).all() or
-            np.any(goal < JOINT_MIN) or np.any(goal > JOINT_MAX)):
-        raise GraspPreflightError("放置 MoveJ 六轴角度无效或超出关节限位")
     source_low = np.asarray(grasp_plan["descent"][-1]["joints_deg"], float)
     source_hover = np.asarray(grasp_plan["pregrasp"]["joints_deg"], float)
     board = np.asarray(json.loads(BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
@@ -1417,8 +1467,27 @@ class GraspRunner:
             except Exception as error:
                 self.log.error("ACTION", "授权锁回失败：%s" % error)
 
+    def hud(self, expression):
+        """LCD 伺服界面（板端 servo_hud）只管显示：调用失败只记调试日志，不影响任务。"""
+        try:
+            return self.value(expression, 8)
+        except Exception as error:
+            self.log.debug("LCD 伺服界面未更新：%s" % error)
+            return None
+
+    def camera_lend_supported(self):
+        """板上 vision_main 是否支持把运行中的相机借给伺服（10-21 起）；查一次缓存。"""
+        if getattr(self, "_lend_supported", None) is None:
+            try:
+                self._lend_supported = self.value(servo_hud.LEND_SUPPORTED_EXPRESSION, 8) is True
+            except Exception:
+                self._lend_supported = False
+        return self._lend_supported
+
     def start_vision(self, color):
         self.mark("vision_start_begin")
+        # 伺服结束后保持着相机与伺服界面（或任务结果卡）：先释放，LCD 交还普通视觉
+        self.hud(servo_hud.RELEASE_EXPRESSION)
         for name in ("grasp_observer.py", "vision_geometry.py"):
             expected = hashlib.sha256((ROOT / "canmv" / name).read_bytes()).hexdigest()
             digest = self.value("(lambda f: (__import__('ubinascii').hexlify("
@@ -1624,7 +1693,11 @@ class GraspRunner:
                   max_joint_delta_deg=110.0, max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
         self.log.stage("DESCEND")
         self.lock()                  # 板端闭环自己申请/锁回运动授权
-        self.stop_vision()           # 板端闭环直接占用相机
+        if self.camera_lend_supported():
+            # 无缝衔接：普通视觉不停，板端伺服在帧边界借用同一个相机与屏幕，结束后归还
+            self.log.vision("相机直接交给视觉伺服（不停视觉、不关屏幕）", level="NOTE")
+        else:
+            self.stop_vision()       # 板上 vision_main 不支持借用：伺服自己开相机
         self.phase = "斜向接近视觉闭环"
         self.mark("servo_start")
         self.servo_events, self._servo_last_tag = [], None
@@ -1691,6 +1764,8 @@ class GraspRunner:
         _validate_swept_path(here, observation, profile, board, "伺服退回后回定位观察位")
         _validate_obstacle_path(here, observation, profile, board, servo_plan.get("obstacles") or {},
                                 "伺服退回后回定位观察位")
+        self.hud(servo_hud.phase_expression(servo_hud.RECOVERY, "Returning to observation pose to relocate target",
+                                            "amber"))
         self.arm()
         try:
             self.move(observation, OBSERVATION_MOTION_SPEED_DEG_S, "伺服退回后回定位观察位",
@@ -1722,12 +1797,17 @@ class GraspRunner:
         lift = np.asarray(solve_position_ik((board @ [tcp_board[0], tcp_board[1], hover_z, 1])[:3],
                                             grasp_joints, [0, 0, 125])["joints_deg"], float)
         _lift_check(grasp_joints, lift, profile, board)
+        lift_mm = hover_z - float(tcp_board[2])
+        self.hud(servo_hud.phase_expression(servo_hud.LIFTING, "Vertical lift %.0f mm with target" % -lift_mm,
+                                            "accent"))
         self.move(lift, GRASP_MOTION_SPEED_DEG_S, "伺服抓取后垂直抬升")
         hover = np.asarray(plan["pregrasp"]["joints_deg"], float)
         _validate_swept_path(lift, hover, profile, board, "抬升后回悬停位")
         _validate_obstacle_path(lift, hover, profile, board, obstacles, "抬升后回悬停位")
+        self.hud(servo_hud.phase_expression(servo_hud.RETURN_HOVER, "Moving to planned hover, then verifying grasp",
+                                            "accent"))
         self.move(hover, GRASP_MOTION_SPEED_DEG_S, "抬升后回悬停位")
-        self.start_vision(color)     # 后续抓取复查要用视觉
+        self.start_vision(color)     # 后续抓取复查要用视觉（开视觉前释放伺服界面，LCD 回到普通视觉）
         self.vision_stopped = False
 
     def workflow(self, color, execute, profile, place_joints_deg=None):
@@ -1810,24 +1890,25 @@ class GraspRunner:
             servo_plan.update(return_joints=current.tolist(), board=board, profile=profile, obstacles=obstacles)
             result["servo_plan"] = servo_plan["summary"]
         self.log.debug("路径检查=%s" % path)
+        carry_plan = _carry_grasp_plan(plan, servo_plan)
         place_plan = None
         if place_joints_deg is not None:
             self.phase = "MoveJ 放置位与回位路径预检"
             place_plan = make_joint_place_plan(
-                place_joints_deg, plan, targets, profile, obstacles)
+                place_joints_deg, carry_plan, targets, profile, obstacles)
             result["place_plan"] = place_plan
             if not place_plan["destination_inside_board"]:
                 self.log.warning("SAFETY", "放置位位于已标定区域之外",
                                  details=("已校验：机械臂与已知板面的净空",
                                           "未校验：外部接收区域；需现场确认"))
         verification_plan = _outcome_view_plan(
-            target, plan, targets, place_plan, profile, obstacles)
+            target, carry_plan, targets, place_plan, profile, obstacles)
         result["outcome_view_plan"] = verification_plan
         if place_plan is not None and verification_plan["source_view"] is not None:
             try:
                 check = _validate_direct_carry_from_source_view(
                     verification_plan["source_view"], place_plan,
-                    plan, targets, profile, obstacles)
+                    carry_plan, targets, profile, obstacles)
                 place_plan["direct_carry_from_source_view"] = {
                     "enabled": True, "validation": check}
             except GraspPreflightError as error:
@@ -1902,7 +1983,12 @@ class GraspRunner:
         self.mark("gripper_close_commanded")
         self.log.success("GRIPPER", "%d μs 闭合指令已确认，未验证物体是否夹持" % GRASP_PULSE_US,
                          essential=True)
-        time.sleep(GRIP_CLOSE_SETTLE_S)
+        settle_start = time.monotonic()
+        if servo_plan is not None:
+            # 闭合指令已发出后才更新 LCD（不推迟闭合）；耗时算进稳定等待里，总等待不变
+            self.hud(servo_hud.phase_expression(servo_hud.GRASPING, "Gripper closing at %d us, settling %.1f s" % (
+                GRASP_PULSE_US, GRIP_CLOSE_SETTLE_S), "mint"))
+        time.sleep(max(0.0, GRIP_CLOSE_SETTLE_S - (time.monotonic() - settle_start)))
         self.mark("gripper_close_settled")
         self.log.stage("LIFT")
         if servo_plan is not None:
@@ -2141,6 +2227,7 @@ def run(port_name, color, *, execute=False, operator_override=False,
                     details=("执行期间 Ctrl+C 可中止后续动作",))
     if approach == "servo":
         log.vision("接近方式：视觉伺服斜向接近（一路看着方块闭环到夹取位，收敛才闭合）", level="NOTE")
+    run_started = time.monotonic()
     record = {"schema_version": 1, "time_utc": datetime.now(timezone.utc).isoformat(),
               "color": color,
               "mode": "operator_override_unverified" if operator_override else
@@ -2218,6 +2305,11 @@ def run(port_name, color, *, execute=False, operator_override=False,
                 type(stop_error).__name__, stop_error)
             log.error("SYSTEM", "vision stop 未完成：%s" % stop_error)
         record["vision_stop_confirmed"] = runner.vision_stopped
+        if execute and runner.servo_attempts:
+            # 伺服任务结束：LCD 显示结果卡（只开显示；下次开视觉/相机前自动释放）
+            record["lcd_result_card"] = runner.hud(servo_hud.final_expression(
+                *servo_hud.result_card(record, outcome, failed_stage, color, runner.servo_attempts,
+                                       time.monotonic() - run_started)))
         record["motion_commands_sent"] = runner.motion_count
         record["timeline_s"] = runner.timeline_s
         for key, value in runner.outcome.items():
