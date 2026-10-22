@@ -1757,7 +1757,8 @@ class GraspRunner:
         status = res.get("status")
         summary = {k: res.get(k) for k in ("status", "why", "why_value", "offset_mm", "target_offset_mm",
                                            "final_err_px", "saturated", "last_step", "last_box", "state",
-                                           "elapsed_ms", "last_seen_ms", "since_final_ms", "error")}
+                                           "elapsed_ms", "last_seen_ms", "since_final_ms", "error",
+                                           "rolled_j6", "roll_err_px")}
         summary["reason"] = ap.describe_event({"s": res.get("state"), "why": res.get("why"),
                                                "v": res.get("why_value")}) if res.get("why") else None
         # 失败时也完整保留逐点日志与逐帧事件：10-18 失败记录只剩摘要，无法复盘方块何时被挪动

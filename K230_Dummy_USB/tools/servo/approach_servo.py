@@ -832,6 +832,15 @@ def _ap_roll(p, io, res, roll):
     if hud is not None:
         hud.note('Aligning Gripper', 'Rolling fingers to %+.1f deg to match the cube faces' % roll, 'accent')
     io.move(q)
+    qm = io.wait(0)
+    api = getattr(io, 'api', None)
+    if api is not None:
+        # _ApIO.wait 只等 J1～J5 到位；这里只动 J6，要单独等它（10-22 实机：只等了 dwell，闭合时 J6 还在转）
+        t_end = io.time.ticks_add(io.time.ticks_ms(), int(3000 * abs(roll - qm[5]) / io.speed) + 2000)
+        while abs(qm[5] - roll) > .5:
+            if io.time.ticks_diff(t_end, io.time.ticks_ms()) < 0:
+                raise RuntimeError('wait J6 roll timeout')
+            qm = list(api.joint_angles(True, 10))
     qm = io.wait(p['dwell_ms'])
     hit = io.detect(_ap_roi(p['roi'][k], getattr(io, 'last_box', None)))
     now = io.now() - res['t0_ms']
