@@ -524,5 +524,42 @@ class OutcomeVerificationTests(unittest.TestCase):
         self.assertIsNone(result["physical_place_verified"])
 
 
+class HeldCubeAtImageBottomTests(unittest.TestCase):
+    """10-22 实机 20 号格：夹住的方块下沿贴画面底边，跟踪 RECOVER / LOST 交替。"""
+
+    def setUp(self):
+        path = pathlib.Path(__file__).with_name("fixtures") / "held_cube_bottom_edge_20261022.json"
+        self.data = json.loads(path.read_text(encoding="utf-8"))
+
+    def classify(self, samples):
+        d = self.data
+        return classify_region_samples(samples, d["color"], np.asarray(d["expected_xy"]), d["joints"],
+                                       projected_bbox_xyxy=d["projected_bbox_xyxy"],
+                                       held_bbox_xyxy=d["held_bbox_xyxy"])
+
+    def test_real_frames_now_confirm_the_source_is_empty(self):
+        result = self.classify(self.data["samples"])
+        self.assertEqual(result["state"], "absent", result["reason"])
+        self.assertEqual(result["held_cube_frames"], 3)
+        self.assertEqual(result["same_color_elsewhere_frames"], 0)
+
+    def test_stale_held_boxes_alone_do_not_prove_anything(self):
+        # 只剩沿用旧框（不新鲜）的帧：不能算夹住，也不能当作原位已空的证据之外的东西
+        stale = [dict(f, detections=[dict(d, fresh=False, stable_state="LOST") for d in f["detections"]])
+                 for f in self.data["samples"]]
+        result = self.classify(stale)
+        self.assertEqual(result["held_cube_frames"], 0)
+        self.assertEqual(result["same_color_elsewhere_frames"], 0)
+
+    def test_a_cube_still_at_the_source_is_not_masked_by_the_held_rule(self):
+        # 夹持区规则不能掩盖原位置还有方块：给每帧补一个落在原位置预测框内的完整检测 → 不能判空
+        x0, y0, x1, y1 = self.data["projected_bbox_xyxy"]
+        source = {"color": "BLUE", "bounding_box": [int(x0) + 2, int(y0) + 2, int(x1 - x0) - 4, int(y1 - y0) - 4],
+                  "fresh": True, "quality_verified": True, "stable_state": "TRACK", "is_partial": False}
+        samples = [dict(f, detections=f["detections"] + [dict(source, frame_seq=f["frame_seq"])])
+                   for f in self.data["samples"]]
+        self.assertNotEqual(self.classify(samples)["state"], "absent")
+
+
 if __name__ == "__main__":
     unittest.main()

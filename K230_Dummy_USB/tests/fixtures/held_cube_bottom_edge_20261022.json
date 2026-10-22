@@ -1,0 +1,186 @@
+{
+ "note": "10-22 23:11 实机 20 号格（1.1.7）：抬升后复查 6 帧，夹住的方块下沿贴画面底边，RECOVER/LOST 交替；原判 unknown（同色在别处）",
+ "color": "BLUE",
+ "expected_xy": [
+  12.697225304327477,
+  167.24058861048587
+ ],
+ "joints": [
+  10.0,
+  -15.0,
+  135.0,
+  2.742609,
+  30.0,
+  0.0
+ ],
+ "projected_bbox_xyxy": [
+  93.07418751736539,
+  42.438683034061924,
+  165.84183872763526,
+  119.8778841574765
+ ],
+ "held_bbox_xyxy": [
+  135.60227674038003,
+  124.75476979384565,
+  236.76658122864166,
+  236.57566051292434
+ ],
+ "samples": [
+  {
+   "state": "RUNNING",
+   "frame_seq": 208,
+   "detections": [
+    {
+     "fresh": false,
+     "quality_verified": true,
+     "frame_seq": 209,
+     "confidence_smoothed": 0.8922709,
+     "is_partial": true,
+     "missed_frames": 1,
+     "last_observed_timestamp_ms": 10057713,
+     "full_observation_age_ms": null,
+     "track_id": 2,
+     "confidence": 0.7693453,
+     "color": "BLUE",
+     "bounding_box": [
+      139,
+      135,
+      95,
+      102
+     ],
+     "stable_state": "LOST"
+    }
+   ]
+  },
+  {
+   "state": "RUNNING",
+   "frame_seq": 209,
+   "detections": [
+    {
+     "fresh": false,
+     "quality_verified": true,
+     "frame_seq": 209,
+     "confidence_smoothed": 0.8922709,
+     "is_partial": true,
+     "missed_frames": 1,
+     "last_observed_timestamp_ms": 10057713,
+     "full_observation_age_ms": null,
+     "track_id": 2,
+     "confidence": 0.7693453,
+     "color": "BLUE",
+     "bounding_box": [
+      139,
+      135,
+      95,
+      102
+     ],
+     "stable_state": "LOST"
+    }
+   ]
+  },
+  {
+   "state": "RUNNING",
+   "frame_seq": 210,
+   "detections": [
+    {
+     "fresh": true,
+     "quality_verified": true,
+     "frame_seq": 210,
+     "confidence_smoothed": 0.8837981,
+     "is_partial": true,
+     "missed_frames": 0,
+     "last_observed_timestamp_ms": 10057979,
+     "full_observation_age_ms": null,
+     "track_id": 2,
+     "confidence": 0.871089,
+     "color": "BLUE",
+     "bounding_box": [
+      139,
+      135,
+      96,
+      103
+     ],
+     "stable_state": "RECOVER"
+    }
+   ]
+  },
+  {
+   "state": "RUNNING",
+   "frame_seq": 211,
+   "detections": [
+    {
+     "fresh": true,
+     "quality_verified": true,
+     "frame_seq": 211,
+     "confidence_smoothed": 0.8931643,
+     "is_partial": true,
+     "missed_frames": 0,
+     "last_observed_timestamp_ms": 10058109,
+     "full_observation_age_ms": null,
+     "track_id": 2,
+     "confidence": 0.9072135,
+     "color": "BLUE",
+     "bounding_box": [
+      139,
+      135,
+      95,
+      102
+     ],
+     "stable_state": "RECOVER"
+    }
+   ]
+  },
+  {
+   "state": "RUNNING",
+   "frame_seq": 212,
+   "detections": [
+    {
+     "fresh": false,
+     "quality_verified": true,
+     "frame_seq": 212,
+     "confidence_smoothed": 0.8931643,
+     "is_partial": true,
+     "missed_frames": 1,
+     "last_observed_timestamp_ms": 10058109,
+     "full_observation_age_ms": null,
+     "track_id": 2,
+     "confidence": 0.7711315,
+     "color": "BLUE",
+     "bounding_box": [
+      139,
+      135,
+      95,
+      102
+     ],
+     "stable_state": "LOST"
+    }
+   ]
+  },
+  {
+   "state": "RUNNING",
+   "frame_seq": 213,
+   "detections": [
+    {
+     "fresh": true,
+     "quality_verified": true,
+     "frame_seq": 213,
+     "confidence_smoothed": 0.88424,
+     "is_partial": true,
+     "missed_frames": 0,
+     "last_observed_timestamp_ms": 10058374,
+     "full_observation_age_ms": null,
+     "track_id": 2,
+     "confidence": 0.8708534,
+     "color": "BLUE",
+     "bounding_box": [
+      139,
+      135,
+      95,
+      104
+     ],
+     "stable_state": "RECOVER"
+    }
+   ]
+  }
+ ]
+}

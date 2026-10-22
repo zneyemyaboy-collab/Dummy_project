@@ -179,6 +179,7 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
     ambiguous = 0
     ignored_elsewhere = 0
     held_frames = 0
+    stale_only = 0          # 只有夹持区沿用旧框的帧：夹稳（下面 held_stable）才忽略，否则算不确定
     held_streak = 0
     max_held_streak = 0
     held_centers = []
@@ -193,6 +194,7 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
         uncertain = False
         elsewhere = False
         held = False
+        stale_held = False
         for item in frame.get("detections", ()):
             if item.get("color") != color:
                 continue
@@ -216,16 +218,22 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
                 held_size_ok = (.45 <= held_area_ratio <= 1.8 or
                                 (source_fraction == 0 and held_fraction >= .9
                                  and .25 <= held_area_ratio <= 1.8))
-                if (held_bbox_xyxy is not None and source_fraction <= .08 and
-                        held_fraction >= .60 and held_size_ok and
-                        item.get("fresh") is True and
+                in_held_region = (held_bbox_xyxy is not None and source_fraction <= .08 and
+                                  held_fraction >= .60 and held_size_ok)
+                # 夹住的方块下沿常贴着画面底边：检测器标为不完整，跟踪在 RECOVER（看到）与 LOST（沿用旧框）
+                # 之间来回跳、进不了 TRACK（10-22 实机 20 号格：6 帧都在夹持区、位置差 ±1 px，却判“同色物体
+                # 在别处”而停止搬运）。夹持区里新鲜的 RECOVER 也算夹住；沿用旧框的帧既不算夹住也不算别处。
+                if (in_held_region and item.get("fresh") is True and
                         item.get("quality_verified") is True and
-                        item.get("stable_state") in ("TRACK", "OCCLUDED")):
+                        item.get("stable_state") in ("TRACK", "OCCLUDED", "RECOVER")):
                     x, y, width, height = (float(value) for value in box)
                     held_centers.append((x + width / 2, y + height / 2))
                     if item.get("track_id") is not None:
                         held_track_ids.add(item["track_id"])
                     held = True
+                    continue
+                if in_held_region and item.get("fresh") is not True:
+                    stale_held = True
                     continue
                 overlaps = _overlaps_expected_region(box, projected_bbox_xyxy)
                 if overlaps is False:
@@ -262,14 +270,21 @@ def classify_region_samples(samples, color, expected_xy, joints, *,
         ambiguous += int(uncertain and not found)
         ignored_elsewhere += int(elsewhere and not found and not uncertain)
         held_frames += int(held)
+        stale_only += int(stale_held and not (held or found or uncertain or elsewhere))
         held_streak = held_streak + 1 if held else 0
         max_held_streak = max(max_held_streak, held_streak)
-    held_stable = (max_held_streak >= 4 and len(held_track_ids) <= 1 and
+    # 夹持稳定：连续 4 帧新鲜检测；或每帧都在夹持区（新鲜或沿用旧框）且至少 3 帧新鲜。
+    # 中间有一帧完全没看到方块就不算。另需同一条轨迹、中心变化 ≤ 8 px。
+    held_stable = ((max_held_streak >= 4 or
+                    (held_frames >= 3 and held_frames + stale_only == len(samples))) and
+                   len(held_track_ids) <= 1 and
                    held_centers and
                    max(point[0] for point in held_centers) -
                    min(point[0] for point in held_centers) <= 8 and
                    max(point[1] for point in held_centers) -
                    min(point[1] for point in held_centers) <= 8)
+    if not held_stable:
+        ambiguous += stale_only
     if present >= 3:
         state, reason = "present", "至少三帧完整方块位于目标区域"
     elif present == 0 and ambiguous == 0 and ignored_elsewhere == 0 and (
