@@ -64,10 +64,34 @@ class PlanTests(unittest.TestCase):
 
     def test_yaw_is_taken_modulo_ninety(self):
         profile = ag.require_operator_override_evidence()
-        with mock.patch.object(ap, "choose_path", return_value=(None, None)) as choose:
+        with mock.patch.object(ap, "choose_path", return_value=(None, None)) as choose, \
+                mock.patch.object(ap, "visible_paths", return_value=iter(())):      # 第二轮补查起点也没有
             with self.assertRaises(GraspPreflightError):
                 runner()._plan_servo_approach(fit(yaw=88.0), OBS, profile, BOARD, {})
         self.assertAlmostEqual(choose.call_args[0][1], -2.0)
+
+    def test_fallback_start_is_tried_only_after_first_pass_fails(self):
+        # 10-23：靠底座一排第一轮（每档高度第一条可见路径）修正满幅超限，第二轮补查更短更低的起点；
+        # 第一轮能过的格子不进第二轮，路径与 10-22 之前相同。check_plan 用桩，只验证选择顺序（与摆放无关）
+        profile = ag.require_operator_override_evidence()
+        fallback = [tuple(map(float, s)) for s in ap.FALLBACK_START_CANDIDATES]
+
+        def only_fallback(steps, *a, **k):
+            return [] if (steps[0]["back_mm"], steps[0]["height_mm"]) in fallback else ["修正满幅超限"]
+
+        with mock.patch.object(ap, "check_plan", side_effect=only_fallback), \
+                mock.patch.object(ap, "choose_final_roll"):
+            steps, start, problems = ap.choose_checked_path(fit()["board_top_center_mm"][:2], 0.0, OBS, profile,
+                                                            ag.SERVO_MAX_MM, board=BOARD, obstacles={}, start=OBS)
+        self.assertEqual(problems, [])
+        self.assertIn(start, ap.FALLBACK_START_CANDIDATES)
+        with mock.patch.object(ap, "check_plan", return_value=[]), mock.patch.object(ap, "choose_final_roll"), \
+                mock.patch.object(ap, "visible_paths", wraps=ap.visible_paths) as second:
+            steps, start, problems = ap.choose_checked_path(fit()["board_top_center_mm"][:2], 0.0, OBS, profile,
+                                                            ag.SERVO_MAX_MM, board=BOARD, obstacles={}, start=OBS)
+        self.assertNotIn(start, ap.FALLBACK_START_CANDIDATES)
+        self.assertFalse(any(call.kwargs.get("candidates") == ap.FALLBACK_START_CANDIDATES
+                             for call in second.call_args_list))
 
 
 class ApproachTests(unittest.TestCase):

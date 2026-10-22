@@ -45,6 +45,7 @@ for _path in (ROOT, ROOT / "tools"):
 
 from tools.calibration.dummy_fk import forward_kinematics  # noqa: E402
 from tools.grasp.grasp_planner import GraspPreflightError, load_board_transform, solve_position_ik  # noqa: E402
+from tools.grasp.grasp_planner import JOINT_MAX as IK_JOINT_MAX, JOINT_MIN as IK_JOINT_MIN  # noqa: E402
 
 TOOL = [0, 0, 125]
 STEP_MM = 5.0
@@ -57,6 +58,7 @@ GRASP_HEIGHTS_MM = (22.0, 25.0, 28.0)
 FINGER_GAP_X = (88.0, 288.0)          # 两指尖在画面中的内侧范围（与夹爪手指遮挡区一致）
 MIN_VISIBLE_HEIGHT_PX = 30.0         # 方块下部可以出画面，但画面内至少留这么高
 START_CANDIDATES = [(60, 65), (50, 65), (50, 58), (45, 55), (70, 65), (40, 50)]   # (back0, h0) 依次试
+FALLBACK_START_CANDIDATES = [(35, 50), (30, 45)]   # 只在第二轮用（choose_checked_path）：靠底座一排
 # 末段水平推进之前，方块框上沿离画面顶至少留这么多（原 2 px）。10-22 那次整段上沿截断、判丢失，根因是 J5 零点跳了约 7°
 # （方块在 12 号格却定位到 46 mm 外），不是模型误差，不靠加大余量去扛：新摆放下余量 12 px 只剩 23 格、24 px 只剩 10 格。
 # 运行时上沿被截断改为沿接近方向往前补（ALIGN edge_nudge）。
@@ -153,10 +155,20 @@ def plan_path(cube_xy, yaw_deg, seed, *, board=None, model=None, align_fingers=T
         q = ik(np.zeros(2))
         box = _box(cube_xy, yaw_deg, q, model)
         jq, jfeat = np.zeros((6, 2)), np.zeros((2, 2))
+        # 修正 1 mm 对应的 J1～J3 变化：原来每个方向各解两次 IK 做中心差分（每点 4 次 IK，规划耗时的大头），
+        # 改为位置雅可比直接求解，两者只差 1 mm 步长的二阶项（板中部 < 1e-3 °/mm；10-23 对照 30 格 × 2 偏航，
+        # 工作空间边缘最大 0.036 °/mm，选出的起点、高度、转正角与是否通过全部一致）
+        jacobian = _position_jacobian(q)
+        rotation = np.asarray(board, float)[:3, :3]
         for axis in (0, 1):
             e = np.zeros(2)
             e[axis] = 1.0
-            jq[:, axis] = (ik(e) - ik(-e)) / 2.0
+            jq[:3, axis] = np.linalg.solve(jacobian, rotation @ np.r_[frame @ e, 0.0])
+            # 原差分做法里 ±1 mm 的 IK 解不出（工作空间边缘、关节限位）就整条路径不可用，这里保留同一条件
+            for sign in (1.0, -1.0):
+                moved = q[:3] + sign * jq[:3, axis]
+                if np.any(moved < IK_JOINT_MIN[:3]) or np.any(moved > IK_JOINT_MAX[:3]):
+                    raise GraspPreflightError("[IK] 修正 ±1 mm 超出关节范围")
             # 方块相对 TCP 平移 1 mm 的特征变化（TCP 不动、方块动）
             jfeat[:, axis] = (feature(_box(cube_xy + frame @ e, yaw_deg, q, model)) -
                               feature(_box(cube_xy - frame @ e, yaw_deg, q, model))) / 2.0
@@ -171,6 +183,22 @@ def plan_path(cube_xy, yaw_deg, seed, *, board=None, model=None, align_fingers=T
         j6, residual, tilt = finger_alignment_j6(steps[-1]["q"], yaw_deg, board)
         steps[-1].update(finger_j6_deg=j6, finger_residual_yaw_deg=residual, finger_axis_tilt_deg=tilt)
     return steps
+
+
+def _tcp_point(q):
+    pose = forward_kinematics(q)
+    return np.asarray(pose["position_mm"]) + np.asarray(pose["rotation_matrix"]) @ np.asarray(TOOL, float)
+
+
+def _position_jacobian(q, h=1e-4):
+    """夹爪中心（TCP + TOOL）对 J1～J3 的雅可比（mm/°，腕部固定），中心差分。"""
+    q = np.asarray(q, float)
+    columns = []
+    for i in range(3):
+        d = np.zeros(6)
+        d[i] = h
+        columns.append((_tcp_point(q + d) - _tcp_point(q - d)) / (2 * h))
+    return np.column_stack(columns)
 
 
 def finger_alignment_j6(q, cube_yaw_deg, board=None):
@@ -211,23 +239,31 @@ def check_visibility(steps):
     return problems
 
 
-def choose_path(cube_xy, yaw_deg, seed, *, board=None, model=None, h1=GRASP_TCP_HEIGHT_MM):
-    """依次试 START_CANDIDATES 的起点，返回第一条全程可见的路径 (steps, (back0, h0))；都不行返回 (None, None)。"""
-    for back0, h0 in START_CANDIDATES:
+def visible_paths(cube_xy, yaw_deg, seed, *, board=None, model=None, h1=GRASP_TCP_HEIGHT_MM, candidates=None):
+    """依次试起点候选，逐条产出全程可见的路径 (steps, (back0, h0))。"""
+    for back0, h0 in START_CANDIDATES if candidates is None else candidates:
         try:
             steps = plan_path(cube_xy, yaw_deg, seed, board=board, model=model, back0=back0, h0=h0, h1=h1)
         except (GraspPreflightError, ValueError):
             continue
         if not check_visibility(steps):
-            return steps, (back0, h0)
-    return None, None
+            yield steps, (back0, h0)
+
+
+def choose_path(cube_xy, yaw_deg, seed, *, board=None, model=None, h1=GRASP_TCP_HEIGHT_MM):
+    """依次试 START_CANDIDATES 的起点，返回第一条全程可见的路径 (steps, (back0, h0))；都不行返回 (None, None)。"""
+    return next(visible_paths(cube_xy, yaw_deg, seed, board=board, model=model, h1=h1), (None, None))
 
 
 def choose_checked_path(cube_xy, yaw_deg, seed, profile, max_mm, *, board=None, obstacles=None, start=None):
     """按 GRASP_HEIGHTS_MM 由深到浅，返回第一条全程可见且 check_plan 全部通过的路径。
 
     返回 (steps, (back0, h0), problems)：steps 为 None 表示哪个高度都找不到可见路径；
-    problems 非空表示有可见路径但都没过检查（给出最浅那一档的问题）。"""
+    problems 非空表示有可见路径但都没过检查（给出最浅那一档的问题）。
+
+    第一轮每档高度只查第一条可见路径（10-22 之前的口径，已能抓的格子结果不变）；都不过时第二轮在每档高度
+    只补查 FALLBACK_START_CANDIDATES（最多 6 条，抓不了的格子拒绝时只多花几秒）。靠底座的 25～29 号格
+    第一条可见路径的起点贴着 J3 上限，修正满幅超限，更短更低的起点才通过（10-23 离线检查）。"""
     found = None
     for h1 in GRASP_HEIGHTS_MM:
         steps, start_point = choose_path(cube_xy, yaw_deg, seed, board=board, h1=h1)
@@ -238,6 +274,15 @@ def choose_checked_path(cube_xy, yaw_deg, seed, profile, max_mm, *, board=None, 
             choose_final_roll(steps, profile, cube_xy, yaw_deg, max_mm, board=board, obstacles=obstacles)
             return steps, start_point, []
         found = (steps, start_point, problems)
+    for h1 in GRASP_HEIGHTS_MM:
+        for steps, start_point in visible_paths(cube_xy, yaw_deg, seed, board=board, h1=h1,
+                                                candidates=FALLBACK_START_CANDIDATES):
+            problems = check_plan(steps, profile, cube_xy, yaw_deg, max_mm, board=board, obstacles=obstacles,
+                                  start=start)
+            if not problems:
+                choose_final_roll(steps, profile, cube_xy, yaw_deg, max_mm, board=board, obstacles=obstacles)
+                return steps, start_point, []
+            found = found or (steps, start_point, problems)
     return found or (None, None, [])
 
 
@@ -284,24 +329,28 @@ def choose_final_roll(steps, profile, cube_xy, yaw_deg, max_mm, *, board=None, o
 def check_target_clearance(qs, profile, cube_xy, yaw_deg, *, board=None, margin_mm=1.0, step_deg=.1):
     """沿关节路径逐点检查夹爪各部件与目标方块不相交；返回 (是否安全, 第一处冲突)。"""
     from tools.grasp import auto_grasp as ag
+    from tools.grasp import fast_safety
 
     board = load_board_transform() if board is None else board
-    frame = ag.board_transform(board.tolist())
+    ag.board_transform(board.tolist())
     a = np.radians(yaw_deg)
     half_xy = 12.5 * (abs(np.cos(a)) + abs(np.sin(a))) + margin_mm
     cube_center = [cube_xy[0], cube_xy[1], -12.5]
     cube_half = [half_xy, half_xy, 12.5 + margin_mm]
+    # 整条路径的插值点一次批量检查（fast_safety，与逐点 _box_in_board/_boxes_intersect 同口径）；
+    # 第 index 段的样本从上一段终点起（与原逐段 linspace 相同，段首点重复检查一次）
+    samples, owners = [], []
     previous = np.asarray(qs[0], float)
     for index, goal in enumerate(qs):
         goal = np.asarray(goal, float)
         count = max(1, int(np.ceil(np.max(np.abs(goal - previous)) / step_deg)))
-        for q in np.linspace(previous, goal, count + 1):
-            pose = forward_kinematics(q)
-            for component in profile["components"]:
-                center, rotation, half = ag._box_in_board(component, pose, frame)
-                if ag._boxes_intersect(center, rotation, half, cube_center, cube_half):
-                    return False, {"step": index, "component": component["name"], "joints": q.tolist()}
+        samples.append(np.linspace(previous, goal, count + 1))
+        owners.append(np.full(count + 1, index))
         previous = goal
+    samples, owners = np.concatenate(samples), np.concatenate(owners)
+    hit = fast_safety.first_obstacle_hit(samples, profile, board, {"target": cube_center}, cube_half)
+    if hit is not None:
+        return False, {"step": int(owners[hit[0]]), "component": hit[1], "joints": samples[hit[0]].tolist()}
     return True, None
 
 

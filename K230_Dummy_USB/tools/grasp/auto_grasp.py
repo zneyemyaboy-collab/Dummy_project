@@ -39,7 +39,7 @@ from tools.grasp.grasp_planner import (
     GraspPreflightError, build_grasp_targets, solve_position_ik,
     require_measured_collision_profile, validate_collision_path,
 )
-from tools.grasp import position_bias
+from tools.grasp import fast_safety, position_bias
 from tools.grasp.tool_tcp import DEFAULT_CONFIG, load_active_gripper_tcp
 from tools.servo import servo_hud
 from tools.upload_canmv_files import enter_friendly_repl
@@ -926,13 +926,10 @@ def _validate_swept_path(start, end, profile, board, label):
     start, end = np.asarray(start, float), np.asarray(end, float)
     count = max(1, int(np.ceil(np.max(np.abs(end - start)) / .1)))
     sampling = segment_sampling_margin(start.tolist(), end.tolist(), profile, count)
-    minimum = float("inf")
-    for q in np.linspace(start, end, count + 1):
-        result = check_pose(q.tolist(), board.tolist(), profile, sampling)
-        if not result["safe"]:
-            raise GraspPreflightError("[Safety] %s路径碰撞：%s" %
-                                      (label, ",".join(result["reasons"])))
-        minimum = min(minimum, result["minimum_tool_board_clearance_mm"])
+    # 逐点口径同 check_pose，整段一次批量算（fast_safety）
+    index, reasons, minimum = fast_safety.check_poses(np.linspace(start, end, count + 1), board, profile, sampling)
+    if index is not None:
+        raise GraspPreflightError("[Safety] %s路径碰撞：%s" % (label, ",".join(reasons)))
     return {"samples": count + 1, "minimum_clearance_mm": minimum}
 
 
@@ -940,46 +937,40 @@ def _validate_obstacle_path(start, end, profile, board, obstacles, label):
     if not obstacles:
         return
     start, end = np.asarray(start, float), np.asarray(end, float)
-    transform = board_transform(board.tolist())
+    board_transform(board.tolist())
     count = max(1, int(np.ceil(np.max(np.abs(end - start)) / .1)))
     margin = (profile["clearance_margin_mm"] + profile["geometry_uncertainty_mm"] +
               segment_sampling_margin(start.tolist(), end.tolist(), profile, count))
     obstacle_half = [12.5 * np.sqrt(2) + margin] * 2 + [12.5 + margin]
-    for q in np.linspace(start, end, count + 1):
-        pose = forward_kinematics(q)
-        for component in profile["components"]:
-            center, rotation, half = _box_in_board(component, pose, transform)
-            for key, obstacle in obstacles.items():
-                if _boxes_intersect(center, rotation, half, obstacle, obstacle_half):
-                    raise GraspPreflightError(
-                        "%s时 %s 可能碰到其他 %s 物块" %
-                        (label, component["name"], key[0]))
+    hit = fast_safety.first_obstacle_hit(np.linspace(start, end, count + 1), profile, board,
+                                         obstacles, obstacle_half)
+    if hit is not None:
+        raise GraspPreflightError("%s时 %s 可能碰到其他 %s 物块" % (label, hit[1], hit[2][0]))
 
 
 def _validate_placed_cube_departure(route_start, route, profile, board,
                                     cube_center_board, cube_half_board):
     """Allow the opening gripper's initial overlap, then forbid re-entry."""
-    transform = board_transform(board.tolist())
+    board_transform(board.tolist())
     center = [float(cube_center_board[0]), float(cube_center_board[1]), -12.5]
     half = [float(cube_half_board[0]) + 2.0,
             float(cube_half_board[1]) + 2.0, 14.5]
-    clear = False
+    samples = []
     previous = np.asarray(route_start, float)
     for endpoint in route:
         endpoint = np.asarray(endpoint, float)
         count = max(1, int(np.ceil(np.max(np.abs(endpoint - previous)) / .1)))
-        for q in np.linspace(previous, endpoint, count + 1):
-            pose = forward_kinematics(q)
-            intersecting = any(
-                _boxes_intersect(*_box_in_board(component, pose, transform), center, half)
-                for component in profile["components"])
-            if clear and intersecting:
-                raise GraspPreflightError("[Safety] 回位路径再次扫入刚放下的方块")
-            if not intersecting:
-                clear = True
+        samples.append(np.linspace(previous, endpoint, count + 1))
         previous = endpoint
-    if not clear:
+    # 逐点是否与方块相交（fast_safety 批量，口径同 _box_in_board/_boxes_intersect）
+    samples = np.concatenate(samples)
+    intersecting = np.zeros(len(samples), bool)
+    for _, box_center, rotation, box_half in fast_safety.components_in_board(samples, profile, board):
+        intersecting |= fast_safety.boxes_intersect(box_center, rotation, box_half, center, half)
+    if intersecting.all():
         raise GraspPreflightError("[Safety] 回位终点仍与刚放下的方块重叠")
+    if intersecting[int(np.argmin(intersecting)):].any():
+        raise GraspPreflightError("[Safety] 回位路径再次扫入刚放下的方块")
 
 
 def validate_place_plan(place_plan, grasp_plan, targets, profile, obstacles):
@@ -1520,13 +1511,16 @@ class GraspRunner:
         self.mark("vision_start_begin")
         # 伺服结束后保持着相机与伺服界面（或任务结果卡）：先释放，LCD 交还普通视觉
         self.hud(servo_hud.RELEASE_EXPRESSION)
-        for name in ("grasp_observer.py", "vision_geometry.py"):
-            expected = hashlib.sha256((ROOT / "canmv" / name).read_bytes()).hexdigest()
-            digest = self.value("(lambda f: (__import__('ubinascii').hexlify("
-                                "__import__('hashlib').sha256(f.read()).digest()).decode(),"
-                                "f.close())[0])(open('/sdcard/%s','rb'))" % name)
-            if digest != expected:
-                raise GraspPreflightError("K230 的 %s 与主机不同，请部署后重试" % name)
+        # 板端文件一致性每次任务核对一次（workflow 开头清标记）；伺服后重开视觉不再经串口重读 SD 卡算哈希
+        if not getattr(self, "_board_files_checked", False):
+            for name in ("grasp_observer.py", "vision_geometry.py"):
+                expected = hashlib.sha256((ROOT / "canmv" / name).read_bytes()).hexdigest()
+                digest = self.value("(lambda f: (__import__('ubinascii').hexlify("
+                                    "__import__('hashlib').sha256(f.read()).digest()).decode(),"
+                                    "f.close())[0])(open('/sdcard/%s','rb'))" % name)
+                if digest != expected:
+                    raise GraspPreflightError("K230 的 %s 与主机不同，请部署后重试" % name)
+            self._board_files_checked = True
         state = self.value("__import__('vision_service').get_service().status(log=False)")["state"]
         if state not in ("RUNNING", "STARTING"):
             if state not in ("STOPPED", "FAULT"):
@@ -1858,6 +1852,7 @@ class GraspRunner:
         self.vision_stopped = False
 
     def workflow(self, color, execute, profile, place_joints_deg=None):
+        self._board_files_checked = False
         self.log.stage("DETECT")
         if self.value("__import__('dummy_controller').get_controller().state") != "READY":
             raise GraspPreflightError("Dummy 未就绪")
