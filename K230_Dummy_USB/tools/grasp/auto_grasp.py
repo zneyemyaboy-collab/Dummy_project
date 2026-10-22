@@ -123,11 +123,14 @@ OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 YELLOW_OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 SKIN_OBSERVATION_POSES = BOARD_OBSERVATION_POSES
 LARGE_MOVE_LIMITS_DEG = np.array([110., 140., 140., 110., 110., 110.])
+MOVE_FEEDBACK_TOLERANCE_DEG = 0.5    # GraspRunner.move 单段限幅对实测起点的读数容差
 # Firmware resting is J4 motor reading 0, i.e. actual J4 = the J4 zero offset in
 # canmv/dummy_robot.py (JOINT_ZERO_OFFSETS_DEG).  Return to the same pose as the
 # firmware so there is only one resting; keep both values equal (tested).
 FIRMWARE_RESTING_J4_DEG = 0.0
-RESTING_JOINTS_DEG = np.array([0., -75., 180., FIRMWARE_RESTING_J4_DEG, 0., 0.])
+# 同理 J5：10-22 起板端 J5 零点补偿 −7.2°（canmv/dummy_robot.py），固件 resting 的实际 J5 = −7.2°
+FIRMWARE_RESTING_J5_DEG = -7.2
+RESTING_JOINTS_DEG = np.array([0., -75., 180., FIRMWARE_RESTING_J4_DEG, FIRMWARE_RESTING_J5_DEG, 0.])
 RESTING_FEEDBACK_TOLERANCE_DEG = .6
 # Covers firmware resting (true J4 is the J4 zero offset) and the unpowered sag.
 RESTING_VIEW_RADIUS_DEG = 10.0
@@ -157,7 +160,10 @@ SERVO_SPEED_DEG_S = 5.0
 # 8 mm 时留给方块挪动的只剩约 4 mm。再大受手指间距限制：横向修过头 12 mm 时手指会压到未移动的方块
 # （8 方向满幅检查，新摆放 0～25 号格在 10 mm 下全部通过，12 mm 只剩 20 格）。
 SERVO_MAX_MM = 10.0
-SERVO_MAX_YAW_DEG = 10.0     # 参考帧按摆正方块拍；实机只验证过 |偏航| ≤ 3°
+# 方块相对纸面的偏航上限。10-22 起 J6 把夹紧方向对齐方块的面（approach_servo.finger_alignment_j6），
+# 上限只防“接近 45° 时分不清哪一面朝前”；原来 ±10°（参考帧按摆正方块拍，假设夹爪正对方块）。
+SERVO_MAX_YAW_DEG = 35.0
+SERVO_FINGER_RESIDUAL_DEG = 3.0      # J6 对齐后夹紧方向与方块面法向的残余夹角上限
 # 10-19：方块在闭环中被挪出跟随范围 / 丢失 / 持续移动时，板端原路退回 → 回定位观察位 → 从目标检测整轮重来
 SERVO_REACQUIRE_MAX = 2
 # 板端最后一帧收敛到电脑端发闭合指令之间允许的最长间隔；超过就不闭合（期间方块可能已被挪动）
@@ -377,9 +383,36 @@ def _joints(port, goal=None):
             return np.clip(values, JOINT_MIN, JOINT_MAX)
     if violations:
         snapshot = ", ".join("%.3f" % value for value in values)
-        raise GraspPreflightError(
+        error = (JointSagError if is_unpowered_sag(values) else GraspPreflightError)(
             "关节反馈超限：%s；六轴角度=[%s]°" % ("；".join(violations), snapshot))
+        error.joints_deg = values.tolist()
+        raise error
     return values
+
+
+class JointSagError(GraspPreflightError):
+    """关节反馈呈“电机失能下垂”（J2 越下限、J3 越上限）：断电/失能后关节零点可能跳变。"""
+
+
+def is_unpowered_sag(values):
+    values = np.asarray(values, float)
+    return bool(values[1] < JOINT_MIN[1] - .25 and values[2] > JOINT_MAX[2] + .25)
+
+
+def hold_for_zero_check(values, when=None):
+    """失能下垂之后暂停抓取，直到零点核对通过（tools/calibration/zero_check.py --clear）。
+
+    10-22 20:25 失能下垂、重新使能后一分钟就开抓：J5 零点跳了约 7°，方块在 12 号格却定位到 46 mm 外，
+    伺服起点看不到方块。以前 J4 也在断电前后跳过两次（约 7°，见 canmv/dummy_robot.py）。"""
+    hold = {"active": True, "kind": "joint_zero_check",
+            "time": when or datetime.now().isoformat(timespec="seconds"),
+            "joints_deg": [round(float(v), 3) for v in values],
+            "reason": ("检测到机械臂失能下垂（J2=%.1f°、J3=%.1f°）：断电/失能后关节零点可能跳变，"
+                       "先做零点核对（tools/calibration/zero_check.py），通过后用 --clear 解除" %
+                       (values[1], values[2]))}
+    BOARD_ALIGNMENT_HOLD_PATH.parent.mkdir(parents=True, exist_ok=True)
+    BOARD_ALIGNMENT_HOLD_PATH.write_text(json.dumps(hold, ensure_ascii=False, indent=1), encoding="utf-8")
+    return hold
 
 
 def _joint_errors_within(actual, goal, tolerance=ARRIVAL_TOLERANCE_DEG,
@@ -1024,7 +1057,11 @@ def _carry_grasp_plan(plan, servo_plan):
     if servo_plan is None:
         return plan
     carry = copy.deepcopy(plan)
-    carry["descent"][-1]["joints_deg"] = list(servo_plan["steps"][-1]["q"])
+    final = servo_plan["steps"][-1]
+    q = list(final["q"])
+    if final.get("final_roll_j6") is not None:
+        q[5] = final["final_roll_j6"]          # 收敛后原地转正手指：方块是以这个腕部姿态被夹住的
+    carry["descent"][-1]["joints_deg"] = q
     return carry
 
 
@@ -1393,7 +1430,9 @@ class GraspRunner:
             limits[1] = float(max_j2_delta_deg)
         if max_j3_delta_deg is not None:
             limits[2] = float(max_j3_delta_deg)
-        exceeded = np.flatnonzero(delta > limits)
+        # 起点是实测关节（反馈有 0.0x～0.3° 抖动），规划时按规划值判过的路径不应因读数差零点几度被拒：
+        # 10-21 23:56 放置复查位（由 resting 走 J2 正好 50°）回 resting 时实测 −24.9998° → 50.0002° 被拦，臂停在复查位
+        exceeded = np.flatnonzero(delta > limits + MOVE_FEEDBACK_TOLERANCE_DEG)
         if exceeded.size:
             axis = int(exceeded[np.argmax(delta[exceeded] - limits[exceeded])])
             raise GraspPreflightError(
@@ -1641,29 +1680,41 @@ class GraspRunner:
         """斜向接近伺服的规划与全部检查；任何一项不过就拒绝（不退回开环，避免操作者以为用了伺服）。"""
         from tools.servo import approach_servo as ap
 
-        reference = ap.load_reference(self.servo_reference_path or ap.REFERENCE_PATH)
+        reference_path = self.servo_reference_path or ap.REFERENCE_PATH
+        reference = ap.load_reference(reference_path)
+        bias = ap.load_reference_bias(reference_path)
         if not fit["footprint_inside_board"]:
             raise GraspPreflightError("视觉伺服只处理标定纸面内的方块")
         xy = np.asarray(fit["board_top_center_mm"][:2], float)
         yaw = (float(fit.get("cube_yaw_deg", 0.0)) + 45.0) % 90.0 - 45.0
         if abs(yaw) > SERVO_MAX_YAW_DEG:
-            raise GraspPreflightError("方块偏航 %.1f°，超出视觉伺服范围 ±%.0f°；请摆正" % (yaw, SERVO_MAX_YAW_DEG))
+            raise GraspPreflightError("方块偏航 %.1f°，接近 45° 时分不清哪一面朝前；请摆正到 ±%.0f° 内" %
+                                      (yaw, SERVO_MAX_YAW_DEG))
         steps, start, problems = ap.choose_checked_path(xy, yaw, current, profile, SERVO_MAX_MM, board=board,
                                                         obstacles=obstacles, start=current)
         if steps is None:
             raise GraspPreflightError("找不到全程看得见方块的斜向接近路径（纸面边角或靠底座一侧）")
         if problems:
             raise GraspPreflightError("斜向接近检查未通过：" + "；".join(problems[:3]))
-        params = ap.servo_params(steps, reference_feature=reference, max_mm=SERVO_MAX_MM)
+        final = steps[-1]
+        if abs(final.get("finger_residual_yaw_deg", 0.0)) > SERVO_FINGER_RESIDUAL_DEG:
+            raise GraspPreflightError("J6 在 ±%.0f° 内对不齐方块的面（残余偏航 %.1f°）" % (
+                ap.MAX_FINGER_ROLL_DEG, final["finger_residual_yaw_deg"]))
+        params = ap.servo_params(steps, reference_feature=reference, reference_bias=bias, max_mm=SERVO_MAX_MM)
         params["arm_s"] = int(len(steps) * 8 + params["final_iters"] * 3 + 60)
-        grasp_height = steps[-1]["height_mm"]
-        self.log.success("CHECK", "斜向接近：%d 点，起点后撤 %d mm、离纸 %d mm，夹取高度 %.0f mm；"
+        grasp_height = final["height_mm"]
+        self.log.success("CHECK", "斜向接近：%d 点，起点后撤 %d mm、离纸 %d mm，夹取高度 %.0f mm，J6 对齐 %.1f°；"
                          "可见性与目标方块（含 ±%.0f mm 修正）检查通过" %
-                         (len(steps), start[0], start[1], grasp_height, SERVO_MAX_MM))
+                         (len(steps), start[0], start[1], grasp_height, final.get("finger_j6_deg", 0.0),
+                          SERVO_MAX_MM))
         return {"steps": steps, "params": params,
                 "summary": {"points": len(steps), "start_back_height_mm": list(start), "yaw_deg": yaw,
-                            "grasp_height_mm": grasp_height,
-                            "reference_feature": reference.tolist(), "max_mm": SERVO_MAX_MM}}
+                            "grasp_height_mm": grasp_height, "finger_j6_deg": final.get("finger_j6_deg"),
+                            "finger_residual_yaw_deg": final.get("finger_residual_yaw_deg"),
+                            "finger_axis_tilt_deg": final.get("finger_axis_tilt_deg"),
+                            "reference_feature": reference.tolist(),
+                            "reference_bias_px": None if bias is None else bias.tolist(),
+                            "target_feature": params["feature"][-1], "max_mm": SERVO_MAX_MM}}
 
     def on_servo_event(self, event, text):
         """板端闭环每帧一次（工作台在这里接实时显示）；默认什么都不做。"""
@@ -1794,8 +1845,10 @@ class GraspRunner:
         tcp = np.asarray(forward_kinematics(grasp_joints)["T_base_tcp"], float) @ [0, 0, 125, 1]
         tcp_board = np.linalg.inv(board) @ tcp
         hover_z = float(targets["command_board_mm"]["pregrasp"][2])
+        # 保持夹取时的腕部（J6 对齐角）：方块离纸之前不转手指；到悬停位再随规划转回
         lift = np.asarray(solve_position_ik((board @ [tcp_board[0], tcp_board[1], hover_z, 1])[:3],
-                                            grasp_joints, [0, 0, 125])["joints_deg"], float)
+                                            grasp_joints, [0, 0, 125], wrist_deg=grasp_joints[3:])["joints_deg"],
+                          float)
         _lift_check(grasp_joints, lift, profile, board)
         lift_mm = hover_z - float(tcp_board[2])
         self.hud(servo_hud.phase_expression(servo_hud.LIFTING, "Vertical lift %.0f mm with target" % -lift_mm,
@@ -2282,6 +2335,10 @@ def run(port_name, color, *, execute=False, operator_override=False,
         log.debug_exception(error)
         if "关节反馈超限：" in str(error):
             log.joint_limit_error(str(error))
+            if isinstance(error, JointSagError) and execute:
+                hold = hold_for_zero_check(error.joints_deg)
+                record["joint_zero_check_hold"] = hold
+                log.warning("SAFETY", "已暂停抓取：" + hold["reason"])
         else:
             log.error("ACTION", "抓取任务停止：%s" % error)
         log.action("剩余动作已中止", level="WARNING")

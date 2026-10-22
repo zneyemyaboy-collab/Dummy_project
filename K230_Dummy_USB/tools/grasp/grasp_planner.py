@@ -168,11 +168,14 @@ def build_grasp_targets(target: dict, *, cube_height_mm: float = 25.0,
 
 
 def solve_position_ik(target_base_mm: Iterable[float], seed_joints_deg: Iterable[float],
-                      offset_tool_mm: Iterable[float]) -> dict:
+                      offset_tool_mm: Iterable[float], wrist_deg: Iterable[float] | None = None) -> dict:
+    """只解 J1～J3；腕部 J4～J6 默认取标准姿态，wrist_deg 给定时保持该腕部（如伺服夹取后抬升保持 J6 对齐角）。"""
     target = _vector(target_base_mm, 3, "夹爪中心 Base 目标")
     seed = _vector(seed_joints_deg, 6, "IK 初值")
     offset = _vector(offset_tool_mm, 3, "夹爪 TCP")
     fixed = REFERENCE_GRASP_JOINTS_DEG.copy()
+    if wrist_deg is not None:
+        fixed[3:] = _vector(wrist_deg, 3, "腕部关节角")
 
     def full(q123: np.ndarray) -> np.ndarray:
         result = fixed.copy()

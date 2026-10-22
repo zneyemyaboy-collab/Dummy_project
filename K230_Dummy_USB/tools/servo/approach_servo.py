@@ -57,6 +57,14 @@ GRASP_HEIGHTS_MM = (22.0, 25.0, 28.0)
 FINGER_GAP_X = (88.0, 288.0)          # 两指尖在画面中的内侧范围（与夹爪手指遮挡区一致）
 MIN_VISIBLE_HEIGHT_PX = 30.0         # 方块下部可以出画面，但画面内至少留这么高
 START_CANDIDATES = [(60, 65), (50, 65), (50, 58), (45, 55), (70, 65), (40, 50)]   # (back0, h0) 依次试
+# 末段水平推进之前，方块框上沿离画面顶至少留这么多（原 2 px）。10-22 那次整段上沿截断、判丢失，根因是 J5 零点跳了约 7°
+# （方块在 12 号格却定位到 46 mm 外），不是模型误差，不靠加大余量去扛：新摆放下余量 12 px 只剩 23 格、24 px 只剩 10 格。
+# 运行时上沿被截断改为沿接近方向往前补（ALIGN edge_nudge）。
+MIN_TOP_MARGIN_PX = 6.0
+# 两指沿工具 y 轴排布（碰撞包络 left/right_finger 中心 y = ±35.6 mm）：夹紧方向 = 工具 y。
+# 相机装在 J6 之前（camera_transform 用 T_base_wrist_before_j6）、夹爪中心在 J6 轴上 → 转 J6 不改变画面与夹爪中心。
+FINGER_AXIS_TOOL = np.array([0.0, 1.0, 0.0])
+MAX_FINGER_ROLL_DEG = 35.0
 OUT = ROOT / "build" / "servo_approach"
 REFERENCE_PATH = ROOT / "calibration_data" / "results" / "approach_servo_reference.json"
 START_TOLERANCE_DEG = 0.5
@@ -130,7 +138,7 @@ def path_points(back0=60.0, h0=65.0, slide=15.0, h1=GRASP_TCP_HEIGHT_MM, step=ST
     return points
 
 
-def plan_path(cube_xy, yaw_deg, seed, *, board=None, model=None, **path_kw):
+def plan_path(cube_xy, yaw_deg, seed, *, board=None, model=None, align_fingers=True, **path_kw):
     board = load_board_transform() if board is None else board
     cube_xy = np.asarray(cube_xy, float)
     a, l = approach_axes(cube_xy, board)
@@ -157,15 +165,47 @@ def plan_path(cube_xy, yaw_deg, seed, *, board=None, model=None, **path_kw):
                       "box": box.tolist(), "feature": feature(box).tolist(), "jq": jq.tolist(),
                       "jfeat": jfeat.tolist(), "jfeat_inv": np.linalg.inv(jfeat).tolist()})
         q_prev = q
+    if align_fingers and steps:
+        # 接近全程 J6 不变（全程转着走时手指会斜着扫到方块、夹紧轴倾斜使一指过低，10-22 离线检查不过）；
+        # 这里只算出“收敛后在原地把手指转正”需要的 J6，是否转、转多少由 choose_checked_path 按碰撞检查决定
+        j6, residual, tilt = finger_alignment_j6(steps[-1]["q"], yaw_deg, board)
+        steps[-1].update(finger_j6_deg=j6, finger_residual_yaw_deg=residual, finger_axis_tilt_deg=tilt)
     return steps
+
+
+def finger_alignment_j6(q, cube_yaw_deg, board=None):
+    """J6 取多少能让夹紧方向（工具 y 在纸面上的水平投影）与方块某一面的法向平行。
+
+    径向接近时夹紧方向随格子变（新摆放下中间一列约 1°，两侧到 ±20°），而方块的面与纸面方格对齐；
+    10-21 实机 6、10 号格收敛却没夹起（方块相对夹爪偏航约 7°、14°），12 号格（约 1°）夹起。
+    夹爪倾斜时 J6 转角与水平投影的转角不相等，这里直接按 FK 搜索。返回 (J6, 残余偏航, 夹紧轴离水平的倾角)。"""
+    board = load_board_transform() if board is None else board
+    inv = np.linalg.inv(board)[:3, :3]
+    base = np.asarray(q, float).copy()
+
+    def angles(j6):
+        base[5] = j6
+        y = inv @ (np.asarray(forward_kinematics(base)["T_base_tcp"], float)[:3, :3] @ FINGER_AXIS_TOOL)
+        yaw = (np.degrees(np.arctan2(y[1], y[0])) - cube_yaw_deg + 45.0) % 90.0 - 45.0
+        return yaw, float(np.degrees(np.arcsin(min(1.0, abs(y[2])))))
+
+    grid = np.arange(-MAX_FINGER_ROLL_DEG, MAX_FINGER_ROLL_DEG + 1e-9, 1.0)
+    j6 = min(grid, key=lambda v: abs(angles(v)[0]))
+    for step in (.25, .05):
+        fine = np.arange(j6 - 4 * step, j6 + 4 * step + 1e-9, step)
+        j6 = min(fine, key=lambda v: abs(angles(v)[0]))
+    residual, tilt = angles(j6)
+    return round(float(j6), 2), round(float(residual), 2), round(tilt, 1)
 
 
 def check_visibility(steps):
     problems = []
+    slide = slide_start(steps) if steps else 0
     for i, s in enumerate(steps):
         x0, y0, x1, y1 = s["box"]
-        if not np.isfinite(s["box"]).all() or y0 < 2 or x0 < 2 or x1 > 398 or y1 - y0 < MIN_VISIBLE_HEIGHT_PX:
-            problems.append((i, "方块框出画面 %s" % np.round(s["box"]).tolist()))
+        top = MIN_TOP_MARGIN_PX if i < slide else 2
+        if not np.isfinite(s["box"]).all() or y0 < top or x0 < 2 or x1 > 398 or y1 - y0 < MIN_VISIBLE_HEIGHT_PX:
+            problems.append((i, "方块框出画面或上沿余量不足 %s" % np.round(s["box"]).tolist()))
         elif x0 < FINGER_GAP_X[0] or x1 > FINGER_GAP_X[1]:
             problems.append((i, "方块框伸到手指区域 %s" % np.round(s["box"]).tolist()))
     return problems
@@ -195,9 +235,50 @@ def choose_checked_path(cube_xy, yaw_deg, seed, profile, max_mm, *, board=None, 
             continue
         problems = check_plan(steps, profile, cube_xy, yaw_deg, max_mm, board=board, obstacles=obstacles, start=start)
         if not problems:
+            choose_final_roll(steps, profile, cube_xy, yaw_deg, max_mm, board=board, obstacles=obstacles)
             return steps, start_point, []
         found = (steps, start_point, problems)
     return found or (None, None, [])
+
+
+FINAL_ROLL_FRACTIONS = (1.0, .75, .5)
+MIN_FINAL_ROLL_DEG = 2.0
+
+
+def choose_final_roll(steps, profile, cube_xy, yaw_deg, max_mm, *, board=None, obstacles=None):
+    """收敛后原地转 J6 把手指对正方块的面：从完全对齐起依次试 100% / 75% / 50%，取修正范围内（标称 + 8 方向满幅）
+    纸面扫掠、其他物块、目标方块检查都通过的最大一档；都不过就不转（与 10-21 之前相同）。写入 steps[-1]["final_roll_j6"]。"""
+    from tools.grasp import auto_grasp as ag
+
+    board = load_board_transform() if board is None else board
+    last = steps[-1]
+    full = float(last.get("finger_j6_deg") or 0.0)
+    last["final_roll_j6"], last["final_roll_problems"] = None, []
+    if abs(full) < MIN_FINAL_ROLL_DEG:
+        return None
+    ends = [np.asarray(last["q"], float)] + [np.asarray(path[-1], float)
+                                             for path in offset_corner_paths(steps, max_mm)]
+    for fraction in FINAL_ROLL_FRACTIONS:
+        j6 = round(full * fraction, 2)
+        problems = []
+        for a in ends:
+            b = a.copy()
+            b[5] = j6
+            ok, hit = check_target_clearance([a, b], profile, cube_xy, yaw_deg, board=board)
+            if not ok:
+                problems.append("%s 会碰到目标方块" % hit["component"])
+                break
+            try:
+                ag._validate_swept_path(a, b, profile, board, "原地转正手指")
+                ag._validate_obstacle_path(a, b, profile, board, obstacles or {}, "原地转正手指")
+            except (GraspPreflightError, ValueError) as error:
+                problems.append(str(error))
+                break
+        if not problems:
+            last["final_roll_j6"] = j6
+            return j6
+        last["final_roll_problems"].append("%.0f%%：%s" % (fraction * 100, problems[0]))
+    return None
 
 
 def check_target_clearance(qs, profile, cube_xy, yaw_deg, *, board=None, margin_mm=1.0, step_deg=.1):
@@ -304,12 +385,20 @@ def _ap_servo(p, io):
             ratio = seen[2] / max(1.0, sizes[k])
             if ratio < g('min_w_ratio', .5) or ratio > g('max_w_ratio', 2.0):
                 hit, why, val = None, 'size', round(ratio, 2)
+        nudge = g('edge_nudge_mm', 2.0)
         if hit is None and clipped_top and state == 'APPROACH' and k < slide_from and \
-                edge_run < g('edge_advance', 3):
-            edge_run += 1
+                (edge_run < g('edge_advance', 3) or off[0] + nudge <= p['max_mm']):
+            # 上沿出画面 = 方块比预测更远（10-22 实机：整段截断、只前进不修正，2.6 s 后判丢失）：
+            # 沿接近方向往前补 nudge（受 max_mm 限幅，修正范围已做碰撞检查），前 edge_advance 次同时前进一个点
             lost_since = None
-            k += 1
-            why, val = 'edge_adv', k
+            if off[0] + nudge <= p['max_mm']:
+                off[0] += nudge
+            if edge_run < g('edge_advance', 3):
+                edge_run += 1
+                k += 1
+                why, val = 'edge_adv', k
+            else:
+                why, val = 'edge_nudge', round(off[0], 1)
         elif hit is None:
             good, outside = 0, 0
             if lost_since is None:
@@ -436,7 +525,8 @@ SERVO_DEFAULTS = {
     "stable_mm": 1.2, "stable_frames": 4, "stable_ms": 1200,
     "track_step_mm": 2.0, "track_speed_mm_s": 20.0, "gap_tol_mm": 2.0, "backoff_steps": 3,
     "approach_gate_mm": 2.5, "wait_timeout_ms": 15000, "lost_timeout_ms": 2500,
-    "min_w_ratio": .5, "max_w_ratio": 2.0, "edge_advance": 3, "max_tracks": 4, "budget_ms": 600000, "max_iters": 600,
+    "min_w_ratio": .5, "max_w_ratio": 2.0, "edge_advance": 3, "edge_nudge_mm": 2.0, "max_tracks": 4,
+    "budget_ms": 600000, "max_iters": 600,
 }
 
 
@@ -446,19 +536,27 @@ def slide_start(steps):
     return next(i for i, s in enumerate(steps) if abs(s["height_mm"] - h1) < .5)
 
 
-def servo_params(steps, *, reference_feature=None, blend_steps=4, gain=.5, max_mm=8.0, dwell_ms=250,
-                 roi_margin=1.0, stop_before_end=0, final_iters=20, tol_px=1.5, settle=3, **state):
-    """把规划打包成板端参数。reference_feature：夹住摆正方块时实拍的特征（末段目标，不依赖标定）。
+def servo_params(steps, *, reference_feature=None, reference_bias=None, blend_steps=4, gain=.5, max_mm=8.0,
+                 dwell_ms=250, roi_margin=1.0, stop_before_end=0, final_iters=20, tol_px=1.5, settle=3, **state):
+    """把规划打包成板端参数。
+
+    reference_bias（优先）：参考帧实拍特征减去模型在参考位姿的预测（相机模型误差 + 夹爪实际中线偏移），
+    末段目标 = 本次模型预测 + 偏差。reference_feature：旧口径，末段一律对到参考帧像素。
+    10-22：径向接近时各格子夹爪倾角 17°～38°、方块相对夹爪偏航到 ±20°，正确夹住时方块在画面里的位置本来就不同；
+    一律对到参考帧像素在接近方向上系统性偏 1～7 mm（中间一列最小，边角最大）。
     state：覆盖 SERVO_DEFAULTS 里的状态机阈值。"""
     unknown = set(state) - set(SERVO_DEFAULTS)
     if unknown:
         raise TypeError("未知的闭环参数 %s" % sorted(unknown))
     model = [list(s["feature"]) for s in steps]
     features = [list(f) for f in model]
-    if reference_feature is not None:
-        # 参考帧在夹取位拍；它与模型预测之差（相机模型误差 + 夹爪实际中线偏移）沿末段近似不变，
-        # 在实际停点之前 blend_steps 个点内逐渐加满，停点（提前停时也一样）用完整平移
+    shift = None
+    if reference_bias is not None:
+        shift = np.asarray(reference_bias, float)
+    elif reference_feature is not None:
         shift = np.asarray(reference_feature, float) - np.asarray(steps[-1]["feature"], float)
+    if shift is not None:
+        # 在实际停点之前 blend_steps 个点内逐渐加满，停点（提前停时也一样）用完整平移
         last = len(steps) - 1 - stop_before_end
         for k in range(len(steps)):
             w = min(1.0, max(0.0, (k - (last - blend_steps)) / float(blend_steps)))
@@ -475,6 +573,7 @@ def servo_params(steps, *, reference_feature=None, blend_steps=4, gain=.5, max_m
                 feature=features, feature_model=model, box_w=[round(s["box"][2] - s["box"][0], 1) for s in steps],
                 roi=rois, slide_from=slide_start(steps), gain=gain, max_mm=max_mm, dwell_ms=dwell_ms,
                 stop_before_end=stop_before_end, final_iters=final_iters, tol_px=tol_px, settle=settle,
+                final_roll_j6=steps[-1].get("final_roll_j6"),
                 # 只给 LCD 伺服界面画图用（路径剖面、期望框），闭环不读
                 hud_path=[[round(s["back_mm"], 1), round(s["height_mm"], 1)] for s in steps],
                 hud_box=[[round(v, 1) for v in s["box"]] for s in steps])
@@ -724,6 +823,30 @@ def _ap_retreat(p, io, off, k):
         q = io.wait(0)
         io.emit({'t': io.now(), 'k': j, 's': 'RETREAT', 'q': [round(v, 2) for v in q], 'why': 'retreat', 'v': j})
 
+def _ap_roll(p, io, res, roll):
+    # 收敛后原地转正手指：只动 J6（相机在 J6 之前、夹爪中心在 J6 轴上，画面与位置不变），到位后再看一帧确认
+    hud = getattr(io, 'hud', None)
+    k, off = res['last_step'], res['offset_mm']
+    q = [p['q'][k][i] + p['jq'][k][i][0] * off[0] + p['jq'][k][i][1] * off[1] for i in range(6)]
+    q[5] = roll
+    if hud is not None:
+        hud.note('Aligning Gripper', 'Rolling fingers to %+.1f deg to match the cube faces' % roll, 'accent')
+    io.move(q)
+    qm = io.wait(p['dwell_ms'])
+    hit = io.detect(_ap_roi(p['roi'][k], getattr(io, 'last_box', None)))
+    now = io.now() - res['t0_ms']
+    e = None if hit is None else [hit[0] - p['feature'][k][0], hit[1] - p['feature'][k][1]]
+    err = None if e is None else (e[0] ** 2 + e[1] ** 2) ** .5
+    ok = err is not None and err <= 2 * p['tol_px']
+    res.update(rolled_j6=roll, roll_err_px=None if err is None else round(err, 2), elapsed_ms=now)
+    if not ok:
+        res.update(status='lost' if err is None else 'not_converged', why='roll_lost' if err is None else 'roll_moved',
+                   why_value=None if err is None else round(err, 2))
+    io.emit({'t': now, 'k': k, 's': 'APPROACH', 'q': [round(v, 2) for v in qm],
+             'box': getattr(io, 'last_box', None) if hit is not None else None, 'e': None if e is None else
+             [round(e[0], 2), round(e[1], 2)], 'off': [round(off[0], 2), round(off[1], 2)],
+             'why': 'roll' if ok else res['why'], 'v': roll if ok else res.get('why_value')})
+
 def _ap_run(p, color, speed, retreat=True):
     io = _ApIO(color, speed)
     hud = getattr(io, 'hud', None)           # 伺服界面（servo_hud）；仿真 IO 没有
@@ -735,6 +858,9 @@ def _ap_run(p, color, speed, retreat=True):
             hud.control(p, color)
         res = _ap_servo(p, io)
         res['last_box'] = getattr(io, 'last_box', None)
+        if not retreat and res.get('status') == 'converged' and p.get('final_roll_j6') is not None:
+            _ap_roll(p, io, res, p['final_roll_j6'])
+            res['last_box'] = getattr(io, 'last_box', None)
         if hud is not None:
             hud.finish(res)
         if retreat:
@@ -783,7 +909,10 @@ STATE_LABELS = {"APPROACH": "接近", "TRACK": "跟随等待", "RETREAT": "原�
 # 板端原因代码 → 中文（v 为附带数值）
 REASONS = {
     "start": "开始", "miss": "未检测到方块，原地重拍", "edge": "方块框被画面边界截断，本帧不用",
-    "edge_adv": "方块上沿出画面（比预测更远），不修正前进到第 {v} 点",
+    "edge_adv": "方块上沿出画面（比预测更远），往前补并前进到第 {v} 点",
+    "edge_nudge": "方块上沿仍出画面，沿接近方向往前补（修正 {v} mm）",
+    "roll": "原地转正手指（J6 {v}°），方块仍对准", "roll_lost": "转正手指后看不到方块",
+    "roll_moved": "转正手指后方块偏离目标（{v} px）",
     "size": "检测框宽度与预测不符（{v} 倍），本帧不用", "lost": "连续 {v} ms 未检测到方块",
     "adv": "对准，前进一点", "align": "修正中，暂不前进", "final": "夹取位对准中（误差 {v} px）",
     "converged": "夹取位收敛（误差 {v} px）", "not_converged": "夹取位未收敛（误差 {v} px）",
@@ -977,6 +1106,25 @@ def load_reference(path):
     return ref
 
 
+def load_reference_bias(path):
+    """参考帧里的模型偏差 model_bias_px（实拍特征 − 模型在参考位姿的预测）；没有返回 None（退回旧口径）。"""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    bias = data.get("model_bias_px")
+    if bias is None:
+        return None
+    bias = np.asarray(bias, float)
+    if bias.shape != (2,) or not np.isfinite(bias).all() or np.abs(bias).max() > 40:
+        raise ValueError("参考帧 model_bias_px 无效：%s" % bias.tolist())
+    return bias
+
+
+def reference_model_bias(reference, board_at_capture, model=None):
+    """参考帧实拍特征 − 模型在拍摄位姿、拍摄时纸面下的预测特征（只用于生成参考帧文件里的 model_bias_px）。"""
+    model = dict(model or _model(), T_base_board=np.asarray(board_at_capture, float).tolist())
+    box = _box(reference["cube_board_mm"][:2], reference.get("cube_yaw_deg", 0.0), reference["grasp_joints"], model)
+    return np.asarray(reference["feature"], float) - feature(box)
+
+
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf8")
@@ -1003,6 +1151,7 @@ def main(argv=None):
     if args.close_test and (args.stop_before_end != 0 or not args.reference):
         parser.error("--close-test 须 --stop-before-end 0 并给 --reference")
     reference = load_reference(args.reference) if args.reference else None
+    bias = load_reference_bias(args.reference) if args.reference else None
 
     from tools.grasp import auto_grasp as ag
 
@@ -1047,8 +1196,8 @@ def main(argv=None):
         record["start_point_mm"] = start_point
         if steps is None:
             raise GraspPreflightError("找不到全程看得见方块的斜向接近路径，放弃，未动臂")
-        params = servo_params(steps, reference_feature=reference, gain=args.gain, max_mm=args.max_mm,
-                              dwell_ms=args.dwell_ms, stop_before_end=args.stop_before_end)
+        params = servo_params(steps, reference_feature=reference, reference_bias=bias, gain=args.gain,
+                              max_mm=args.max_mm, dwell_ms=args.dwell_ms, stop_before_end=args.stop_before_end)
         params["arm_s"] = int(len(steps) * 8 + params["final_iters"] * 3 + 60)
         stop = steps[-1 - args.stop_before_end]
         record.update(steps=steps, params=params, problems=problems)

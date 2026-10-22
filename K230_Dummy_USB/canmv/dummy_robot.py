@@ -46,7 +46,12 @@ KINEMATIC_REST_OFFSETS_DEG = (0.0, -75.0, 180.0, 0.0, 0.0, 0.0)
 # joint_angles() 与 move_j() 在这里统一换算，上层的 FK、IK、标定和抓取一律
 # 使用实际角。固件自己执行的 resting/homing/MoveL 以及 motor_angles() 仍按
 # 固件读数。
-JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+# J5：2026-10-22 20:25 电机失能下垂后跳了 −7.20°（= 360°/50，像是数丢了一圈电机）：
+# 观察位 4 方块在 12 号格却定位到 46 mm 外。21:37 十个高位姿态拍纸（纸面固定）只放开 J5 零点
+# 拟合 −7.20°，误差 74～80 px → 2.52 px、按姿态留一最差 3.89 px；再放开 J2/J3 只变 0.3°。
+# 记录 calibration_data/board_relocalize/20261022_213738。改动后 host 的 RESTING_JOINTS_DEG
+# J5 须同步（tools/grasp/auto_grasp.py FIRMWARE_RESTING_J5_DEG，有测试）。
+JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 0.0, -7.2, 0.0)
 
 
 def _sleep_ms(delay_ms):

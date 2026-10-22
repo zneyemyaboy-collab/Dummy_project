@@ -80,8 +80,8 @@ def test_read_only_inventory():
 
     protocol.calls.clear()
     angles = robot.joint_angles(refresh=True, wait_ms=0)
-    # J4 的固件读数 40° 加上零位偏移后才是实际角。
-    expected = (10.0, -55.0, 210.0, 40.0 + JOINT_ZERO_OFFSETS_DEG[3], 50.0, 60.0)
+    # J4、J5 的固件读数加上零位偏移后才是实际角（10-22 起 J5 补偿 −7.2°）。
+    expected = (10.0, -55.0, 210.0, 40.0 + JOINT_ZERO_OFFSETS_DEG[3], 50.0 + JOINT_ZERO_OFFSETS_DEG[4], 60.0)
     assert all(abs(a - b) < 1e-9 for a, b in zip(angles, expected))
     assert endpoints(protocol) == [295, 9, 50, 91, 132, 173, 214]
 
@@ -133,10 +133,11 @@ def test_motion_guard_and_high_level_packets():
     assert robot.move_j(0, 0, 90, 0, 0, 0) is True
     assert endpoints(protocol) == [310, 311, 312, 313, 314, 315, 309, 316]
     assert unpack_value("float", protocol.calls[2]["payload"]) == 90.0
-    # 实际角 J4=0 对应的固件指令要减去零位偏移；其余关节原样下发。
+    # 实际角对应的固件指令要减去零位偏移（J4、J5）；其余关节原样下发。
     sent = [unpack_value("float", call["payload"]) for call in protocol.calls[:6]]
-    assert sent[:3] == [0.0, 0.0, 90.0] and sent[4:] == [0.0, 0.0]
+    assert sent[:3] == [0.0, 0.0, 90.0] and sent[5] == 0.0
     assert abs(sent[3] + JOINT_ZERO_OFFSETS_DEG[3]) < 1e-5
+    assert abs(sent[4] + JOINT_ZERO_OFFSETS_DEG[4]) < 1e-5
 
     before = len(protocol.calls)
     try:

@@ -84,16 +84,17 @@ class AutoGraspTests(unittest.TestCase):
             ag._joints(object())
 
     def test_resting_feedback_small_overshoot_is_clamped_only_at_rest(self):
-        near_rest = [0.001, -75.13, 180.028, 0.002, 0.0, 0.07]
+        j5 = float(ag.RESTING_JOINTS_DEG[4])        # 固件 resting 的实际 J5（10-22 起 −7.2°）
+        near_rest = [0.001, -75.13, 180.028, 0.002, j5, 0.07]
         with patch.object(ag, "_value", return_value=near_rest):
             accepted = ag._joints(object())
         self.assertEqual(accepted[1], -75.0)
         self.assertEqual(accepted[2], 180.0)
         # The J4 zero offset can be about 7 deg; the clamp ignores J4.
-        with patch.object(ag, "_value", return_value=[0.001, -75.13, 180.028, 6.82, 0.0, 0.07]):
+        with patch.object(ag, "_value", return_value=[0.001, -75.13, 180.028, 6.82, j5, 0.07]):
             self.assertEqual(ag._joints(object())[1], -75.0)
         with patch.object(ag, "_value", return_value=[0.145, -74.902, 180.002,
-                                                   0, 0, 0.492]):
+                                                   0, j5, 0.492]):
             accepted = ag._joints(object())
         self.assertEqual(accepted[2], 180.0)
         self.assertAlmostEqual(accepted[5], .492)

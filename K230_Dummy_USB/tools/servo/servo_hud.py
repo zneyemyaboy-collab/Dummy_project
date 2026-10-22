@@ -54,6 +54,9 @@ _HPHASE = {
     'start': ('Control Active', 'accent'), 'miss': ('Searching Target', 'amber'),
     'edge': ('Target at Frame Edge', 'amber'), 'size': ('Detection Rejected', 'amber'),
     'edge_adv': ('Approaching Target', 'accent'), 'adv': ('Approaching Target', 'accent'),
+    'edge_nudge': ('Reacquiring Target', 'amber'),
+    'roll': ('Gripper Aligned', 'mint'), 'roll_lost': ('Target Lost', 'coral'),
+    'roll_moved': ('Alignment Failed', 'coral'),
     'align': ('Servo Correction', 'accent'), 'final': ('Final Alignment', 'accent'),
     'converged': ('Target Aligned', 'mint'), 'not_converged': ('Alignment Failed', 'coral'),
     'suspect': ('Motion Suspected', 'amber'), 'moving': ('Target Moving', 'amber'),
@@ -66,6 +69,7 @@ _HPHASE = {
 }
 # 每个原因码在“决策”一栏里的动作
 _HACT = {'miss': 'rescan', 'edge': 'rescan', 'size': 'rescan', 'edge_adv': 'advance', 'adv': 'advance',
+         'edge_nudge': 'nudge', 'roll': 'roll', 'roll_lost': 'stop', 'roll_moved': 'stop',
          'align': 'correct', 'final': 'correct', 'converged': 'done', 'not_converged': 'stop',
          'suspect': 'hold', 'moving': 'track', 'track': 'track', 'fast': 'hold', 'backoff': 'back off',
          'stable': 'resume', 'jump': 'hold', 'replan': 'stop', 'lost': 'stop', 'unstable': 'stop',
@@ -87,6 +91,14 @@ def _hdetail(why, v, ev, p):
         return 'Box clipped by frame edge - frame skipped'
     if why == 'size':
         return 'Box width %s x plan - frame skipped' % v
+    if why == 'roll':
+        return 'Fingers rolled to %s deg to match the cube faces - still aligned' % v
+    if why == 'roll_lost':
+        return 'Target not visible after rolling the fingers'
+    if why == 'roll_moved':
+        return 'Target off by %s px after rolling the fingers' % v
+    if why == 'edge_nudge':
+        return 'Target top beyond frame - nudging forward, correction %s mm' % v
     if why in ('adv', 'edge_adv'):
         return 'Error within gate - advancing to step %d' % (ev.get('k', 0))
     if why == 'align':

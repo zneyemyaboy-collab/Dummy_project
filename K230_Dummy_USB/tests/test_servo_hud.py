@@ -231,7 +231,7 @@ class BoardIoTests(unittest.TestCase):
         self.assertEqual(ap.compact_source("def f():\n    # 注释\n    x = '#a'  # 尾注释\n\n    return x\n"),
                          "def f():\n x = '#a'\n return x\n")
         source, tag = ap.board_source()
-        self.assertLess(len(source.encode("utf-8")), 45000)
+        self.assertLess(len(source.encode("utf-8")), 50000)     # 只在板上没有同版本时粘贴（按哈希缓存）
         ns = {}
         exec(compile(source, "board", "exec"), ns)
         preview, clock, display = servo_hud.preview_namespace(fonts=False)

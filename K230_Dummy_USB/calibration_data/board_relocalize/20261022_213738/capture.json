@@ -1,0 +1,208 @@
+{
+  "time": "2026-10-22T21:37:38",
+  "board_source": "active",
+  "plan": [
+    {
+      "label": "候选1",
+      "joints_deg": [
+        0.0,
+        -45.0,
+        150.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 10
+    },
+    {
+      "label": "候选2",
+      "joints_deg": [
+        -3.0,
+        -35.0,
+        150.0,
+        1.0,
+        12.0,
+        0.0
+      ],
+      "visible_tags": 14
+    },
+    {
+      "label": "候选3",
+      "joints_deg": [
+        4.0,
+        -35.0,
+        150.0,
+        10.0,
+        5.0,
+        0.0
+      ],
+      "visible_tags": 13
+    },
+    {
+      "label": "候选4",
+      "joints_deg": [
+        -4.0,
+        -30.0,
+        145.0,
+        -6.0,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 12
+    },
+    {
+      "label": "候选5",
+      "joints_deg": [
+        0.0,
+        -25.0,
+        140.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "候选6",
+      "joints_deg": [
+        2.0,
+        -20.0,
+        135.0,
+        7.0,
+        15.0,
+        0.0
+      ],
+      "visible_tags": 14
+    },
+    {
+      "label": "候选7",
+      "joints_deg": [
+        0.0,
+        -10.0,
+        125.0,
+        3.0,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 13
+    },
+    {
+      "label": "候选8",
+      "joints_deg": [
+        -10.0,
+        -55.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "候选9",
+      "joints_deg": [
+        0.0,
+        -65.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "候选10",
+      "joints_deg": [
+        15.0,
+        -55.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 11
+    }
+  ],
+  "captures": [
+    {
+      "label": "候选1",
+      "image": "reloc_01_0004.jpg",
+      "clearance_mm": 89.58651280213684,
+      "joint_drift_deg": 0.00042000000000008697,
+      "tags": 4,
+      "pnp_rms_px": 0.39847112062579354
+    },
+    {
+      "label": "候选2",
+      "image": "reloc_02_0004.jpg",
+      "clearance_mm": 118.9257902539168,
+      "joint_drift_deg": 0.02109375,
+      "tags": 7,
+      "pnp_rms_px": 0.4242925669200018
+    },
+    {
+      "label": "候选3",
+      "image": "reloc_03_0004.jpg",
+      "clearance_mm": 118.92684138077615,
+      "joint_drift_deg": 0.0004220000000003665,
+      "tags": 5,
+      "pnp_rms_px": 0.38430767321380793
+    },
+    {
+      "label": "候选4",
+      "image": "reloc_04_0004.jpg",
+      "clearance_mm": 103.90256197699914,
+      "joint_drift_deg": 0.02812500000000001,
+      "tags": 9,
+      "pnp_rms_px": 0.3677868306190764
+    },
+    {
+      "label": "候选5",
+      "image": "reloc_05_0002.jpg",
+      "clearance_mm": 103.90163092634515,
+      "joint_drift_deg": 0.028124999999999997,
+      "tags": 5,
+      "pnp_rms_px": 0.27321624868097655
+    },
+    {
+      "label": "候选6",
+      "image": "reloc_06_0002.jpg",
+      "clearance_mm": 123.04116987953252,
+      "joint_drift_deg": 0.000560000000000116,
+      "tags": 6,
+      "pnp_rms_px": 0.4886581746513299
+    },
+    {
+      "label": "候选7",
+      "image": "reloc_07_0002.jpg",
+      "clearance_mm": 118.81648385288246,
+      "joint_drift_deg": 0.0005000000000023874,
+      "tags": 6,
+      "pnp_rms_px": 0.37793362230372257
+    },
+    {
+      "label": "候选8",
+      "image": "reloc_08_0002.jpg",
+      "clearance_mm": 111.05393082113471,
+      "joint_drift_deg": 0.00043000000000148475,
+      "tags": 7,
+      "pnp_rms_px": 0.29808736847904
+    },
+    {
+      "label": "候选9",
+      "image": "reloc_09_0002.jpg",
+      "clearance_mm": 111.05447687063219,
+      "joint_drift_deg": 0.0004000000000132786,
+      "tags": 4,
+      "pnp_rms_px": 0.4381268720670347
+    },
+    {
+      "label": "候选10",
+      "image": "reloc_10_0002.jpg",
+      "clearance_mm": 108.76948869738533,
+      "joint_drift_deg": 0.0005660000000009546,
+      "tags": 5,
+      "pnp_rms_px": 0.3232497297324259
+    }
+  ]
+}

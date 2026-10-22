@@ -40,5 +40,11 @@
   197.3,
   138.97
  ],
- "note": "夹取位闭合夹正方块时的顶面特征（左右沿中点 x、上沿 y，400x240），J6=0；闭合把方块沿夹紧方向挪了约 18.5 px（约 5 mm）"
+ "note": "夹取位闭合夹正方块时的顶面特征（左右沿中点 x、上沿 y，400x240），J6=0；闭合把方块沿夹紧方向挪了约 18.5 px（约 5 mm）",
+ "model_bias_px": [
+  -10.8,
+  -10.97
+ ],
+ "model_bias_note": "10-22：实拍特征 − 模型在参考位姿（grasp_joints、cube_board_mm）的预测；拍摄时纸面为 10-05 摆放（tests/fixtures/calibration_layout_20261005），相机模型为当前 vision_calibration_active。伺服末段目标 = 本次模型预测 + 此偏差（servo_params reference_bias）。",
+ "board_at_capture": "calibration_layout_20261005"
 }

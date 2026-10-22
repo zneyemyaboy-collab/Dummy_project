@@ -94,12 +94,15 @@ class ReturnToRestingTests(unittest.TestCase):
         runner.q = np.asarray([75.3, -29.4, 136.6, .6, -1.6, 8.08])
         settled = [[0.0, -75.0, 180.002, 0.0, 0.0, 0.1]] * 3
         replies = iter([[75.3, -29.4, 136.6, .6, -1.6, 8.08]] + self.FEEDBACK + settled)
+        # 回放的是 10-15 实测反馈，当时 J5 零点补偿为 0（resting 实际 J5 = 0）
+        resting = np.array([0., -75., 180., 0., 0., 0.])
         with patch.object(ag, "_value", side_effect=lambda *a, **k: next(replies)), \
+                patch.object(ag, "RESTING_JOINTS_DEG", resting), \
                 patch.object(ag.time, "sleep"):
-            arrived = runner.move(ag.RESTING_JOINTS_DEG, ag.TRANSIT_MOTION_SPEED_DEG_S,
+            arrived = runner.move(resting, ag.TRANSIT_MOTION_SPEED_DEG_S,
                                   "松爪后返回 resting", max_joint_delta_deg=110.0,
                                   max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
-        self.assertTrue(np.allclose(arrived, ag.RESTING_JOINTS_DEG, atol=.11))
+        self.assertTrue(np.allclose(arrived, resting, atol=.11))
         self.assertLessEqual(arrived[2], ag.JOINT_MAX[2])   # 规划只看到限位内的值
 
     def test_without_a_boundary_goal_the_same_reading_still_fails(self):

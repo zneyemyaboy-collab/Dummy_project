@@ -24,6 +24,13 @@ def _no_real_event_log(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _no_real_grasp_hold(monkeypatch, tmp_path):
+    """测试里模拟的“失能下垂”会写暂停文件：一律写到临时目录，不能挡住真机抓取。"""
+    from tools.grasp import auto_grasp
+    monkeypatch.setattr(auto_grasp, "BOARD_ALIGNMENT_HOLD_PATH", tmp_path / "board_alignment_hold.json")
+
+
+@pytest.fixture(autouse=True)
 def _old_layout_board_geometry(monkeypatch):
     """与上面同口径：pose6d 复放核对“主机相机模型”与“板端内嵌常量”一致，两者都用 10-05 摆放。"""
     module = sys.modules.get("tools.grasp.pose6d_board_preview")

@@ -41,8 +41,11 @@ def servo_plan():
 class PlanTests(unittest.TestCase):
     def test_mid_board_plan_uses_reference_and_passes(self):
         plan = servo_plan()
-        ref = ap.load_reference(ap.REFERENCE_PATH)
-        np.testing.assert_allclose(plan["params"]["feature"][-1], ref)
+        # 10-22 起末段目标 = 本次模型预测 + 参考帧处的模型偏差（不再一律对到参考帧像素）
+        bias = ap.load_reference_bias(ap.REFERENCE_PATH)
+        np.testing.assert_allclose(plan["params"]["feature"][-1],
+                                   np.asarray(plan["params"]["feature_model"][-1]) + bias)
+        self.assertEqual(plan["summary"]["reference_bias_px"], bias.tolist())
         self.assertEqual(plan["summary"]["points"], len(plan["params"]["q"]))
         self.assertGreater(plan["params"]["arm_s"], 60)
 
@@ -50,6 +53,9 @@ class PlanTests(unittest.TestCase):
         profile = ag.require_operator_override_evidence()
         r = runner()
         with self.assertRaisesRegex(GraspPreflightError, "偏航"):
+            r._plan_servo_approach(fit(yaw=40.0), OBS, profile, BOARD, {})
+        # 偏航 30° 不再被偏航上限拦，但方块外接宽度变大，±10 mm 修正范围内手指会碰到它：碰撞检查拦
+        with self.assertRaisesRegex(GraspPreflightError, "碰到目标方块"):
             r._plan_servo_approach(fit(yaw=30.0), OBS, profile, BOARD, {})
         with self.assertRaisesRegex(GraspPreflightError, "纸面内"):
             r._plan_servo_approach(fit(inside=False), OBS, profile, BOARD, {})
