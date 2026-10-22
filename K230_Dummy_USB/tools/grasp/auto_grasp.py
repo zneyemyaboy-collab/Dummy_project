@@ -399,20 +399,13 @@ def is_unpowered_sag(values):
     return bool(values[1] < JOINT_MIN[1] - .25 and values[2] > JOINT_MAX[2] + .25)
 
 
-def hold_for_zero_check(values, when=None):
-    """失能下垂之后暂停抓取，直到零点核对通过（tools/calibration/zero_check.py --clear）。
+def zero_check_advice(values):
+    """失能下垂之后的提示（只提示、不拦截抓取，用户 10-22 决定）。
 
     10-22 20:25 失能下垂、重新使能后一分钟就开抓：J5 零点跳了约 7°，方块在 12 号格却定位到 46 mm 外，
     伺服起点看不到方块。以前 J4 也在断电前后跳过两次（约 7°，见 canmv/dummy_robot.py）。"""
-    hold = {"active": True, "kind": "joint_zero_check",
-            "time": when or datetime.now().isoformat(timespec="seconds"),
-            "joints_deg": [round(float(v), 3) for v in values],
-            "reason": ("检测到机械臂失能下垂（J2=%.1f°、J3=%.1f°）：断电/失能后关节零点可能跳变，"
-                       "先做零点核对（tools/calibration/zero_check.py），通过后用 --clear 解除" %
-                       (values[1], values[2]))}
-    BOARD_ALIGNMENT_HOLD_PATH.parent.mkdir(parents=True, exist_ok=True)
-    BOARD_ALIGNMENT_HOLD_PATH.write_text(json.dumps(hold, ensure_ascii=False, indent=1), encoding="utf-8")
-    return hold
+    return ("检测到机械臂失能下垂（J2=%.1f°、J3=%.1f°）：断电/失能后关节零点可能跳变，定位会整体偏几十毫米；"
+            "建议先在能看到标定纸的姿态运行零点核对 tools/calibration/zero_check.py" % (values[1], values[2]))
 
 
 def _joint_errors_within(actual, goal, tolerance=ARRIVAL_TOLERANCE_DEG,
@@ -2335,10 +2328,9 @@ def run(port_name, color, *, execute=False, operator_override=False,
         log.debug_exception(error)
         if "关节反馈超限：" in str(error):
             log.joint_limit_error(str(error))
-            if isinstance(error, JointSagError) and execute:
-                hold = hold_for_zero_check(error.joints_deg)
-                record["joint_zero_check_hold"] = hold
-                log.warning("SAFETY", "已暂停抓取：" + hold["reason"])
+            if isinstance(error, JointSagError):
+                record["joint_zero_check_advice"] = zero_check_advice(error.joints_deg)
+                log.warning("SAFETY", record["joint_zero_check_advice"])
         else:
             log.error("ACTION", "抓取任务停止：%s" % error)
         log.action("剩余动作已中止", level="WARNING")
