@@ -32,7 +32,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "i2c_recover/i2c_bus_recover_stm32.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -112,7 +112,9 @@ int main(void)
   SystemClock_Config();
 
   /* USER CODE BEGIN SysInit */
-
+    // 刷写 / 复位可能打断 I2C 读写，从机一直拉低 SDA，之后 I2C 永远 BUSY，Main() 卡在等陀螺仪的循环里。
+    // 在任何 I2C 初始化之前先把 IMU 与 OLED 两条总线放开（Bsp/utils/i2c_recover）。
+    I2cBusRecoverBoot();
   /* USER CODE END SysInit */
 
   /* Initialize all configured peripherals */

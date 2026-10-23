@@ -12,6 +12,29 @@
 > 流式版构建目录是 `build/STM`；电脑端单元测试见 `host_tests/test_stream_controller.cpp` 文件头。
 > **刷流式版之前必须先给 K230 部署能识别两套协议描述的代码**（流式版描述 CRC 不同，旧 K230 代码连不上）。
 
+## 开机 I2C 总线恢复（10-24，未刷）
+
+10-24 刷流式版时，OpenOCD 暂停 CPU 正好打断了一次 I2C1 读：MPU6050 一直拉低 SDA，新固件 `Main()` 卡在
+`do { mpu6050.Init(); } while (!testConnection())`，控制循环、OLED、灯环、200 Hz 定时器都没启动，而 USB 照常工作
+（K230 能连、`move_j` 被接受却不执行）。当时用 `DummyShare/i2c_recover.sh` 经 ST-Link 恢复。
+
+现在固件开机自己做：`Core/Src/main.c` 的 `USER CODE SysInit`（`SystemClock_Config()` 之后、所有外设初始化之前）调用
+`I2cBusRecoverBoot()`，对 IMU（I2C1，PB6/PB7）和 OLED（PB10/PB11）两条总线做 Bus clear：引脚临时改开漏输出，
+SCL 打满 9 个时钟（SDA 仍低最多打到 18 个），发 STOP；没放开再来一轮。半周期 5 µs，用 DWT 计时，两条总线合计不到 1 ms。
+
+| 文件 | 内容 |
+|---|---|
+| `Bsp/utils/i2c_recover/i2c_bus_recover.c/.h` | 纯逻辑，引脚操作经回调注入 |
+| `Bsp/utils/i2c_recover/i2c_bus_recover_stm32.c/.h` | STM32 引脚适配、开机入口、结果记录 `i2cBootRecover[2]` |
+| `host_tests/test_i2c_bus_recover.cpp` | 模拟开漏总线与被打断在各个位置的从机（发送 / 接收、各位、SCL 初始高低、两从机共线、SDA/SCL 硬件卡死）：965 项检查全过；故意改坏（只打一轮 / 不打满 9 个）分别失败 7 / 34 项 |
+
+编译核对（GCC 12.3.1 RelWithDebInfo，`build/STM`）：336032 字节、MD5 `5a6b44a9…1921`，比流式版大 744 字节；与已刷的流式版逐函数比对，
+214 个一致，不同的只有 `main` 与新增函数（`USBD_StdDevReq` 指令相同，只是内嵌跳转表里的绝对地址随代码后移，比对工具误报）。
+
+刷入后核对：`mdw 0x200013ec 2` 读 `i2cBootRecover`（每条总线 4 字节：开始时 SDA 低、开始时 SCL 低、打的时钟数、结束已放开；
+小端，第一个字是 IMU）。正常开机应为 `0x01090000` 左右（未卡住、9 个时钟、已放开）。
+**注意：这版固件全局变量整体后移，线程句柄在 `0x200035b0～0x200035bc`**（流式版是 `0x200035a0～0x200035ac`），诊断脚本要换地址；以 map 文件为准。
+
 ## 与源码的差异（“基线版”）
 
 机械臂实际刷的是 `DummyShare/Core-STM32F4-fw_inverse3_v3.bin`。经反汇编核对，它和源码的控制逻辑相同、
