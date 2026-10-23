@@ -34,9 +34,9 @@ def offset5():
     return _CACHE["off5"]
 
 
-def ahead(mm, dy=0.0, dz=0.0):
-    """起点夹爪前方 mm（沿接近方向、按参考关系）再在底座系平移 (dy, dz) 的方块中心。"""
-    return ts.grip_center(Q0) + _r5(Q0) @ (offset5() + [0, 0, mm]) + np.array([0.0, dy, dz])
+def ahead(mm, dy=0.0, dz=0.0, dx=0.0):
+    """起点夹爪前方 mm（沿接近方向、按参考关系）再在底座系平移 (dx, dy, dz) 的方块中心。"""
+    return ts.grip_center(Q0) + _r5(Q0) @ (offset5() + [0, 0, mm]) + np.array([dx, dy, dz])
 
 
 def run(key, cube, *, mount=None, area=True, **params):
@@ -77,6 +77,51 @@ class GeometryTests(unittest.TestCase):
             T = camera_transform(np.asarray(q), model)
             np.testing.assert_allclose(rc, T[:3, :3], atol=1e-9)
             np.testing.assert_allclose(oc, T[:3, 3], atol=1e-6)
+
+    def test_board_camera_follows_the_calibration_model_as_the_wrist_moves(self):
+        # 放开 J5 后板端按 J5 查相机安装表（5° 一项、线性插值）
+        rng = np.random.default_rng(4)
+        model = ts.ap._model()
+        for _ in range(20):
+            q = list(np.asarray(Q0) + rng.uniform(-40, 40, 6) * [1, 1, 1, 1, 1.4, 0])
+            rc, oc = self.ns["_tk_cam"](self.p, q)[:2]
+            T = camera_transform(np.asarray(q), model)
+            np.testing.assert_allclose(rc, T[:3, :3], atol=2e-5)
+            np.testing.assert_allclose(oc, T[:3, 3], atol=2e-3)
+
+    def test_wrist_jacobian_matches_finite_difference(self):
+        # 误差 e = P(q) − P*(d, J5) 对 J1～J5：含相机安装斜率与目标随 J5 的变化；J4 / J5 轴都过腕心
+        ns, p = self.ns, self.p
+        X = list(ahead(60, 15, 10))
+
+        def err(q):
+            rc, oc = ns["_tk_cam"](p, q)[:2]
+            return np.asarray(ns["_tk_tv"](rc, ns["_tk_add"](X, oc, -1.0))) - ns["_tk_target"](p, 30.0, q[4])
+        for q in (list(Q0), list(np.asarray(Q0) + [8, -10, 12, 20, -15, 0])):
+            J = np.asarray(ns["_tk_jac_q"](p, q, X, [0, 1, 2, 3, 4], 30.0)[0])
+            for k in range(5):
+                h = np.zeros(6)
+                h[k] = 1e-3
+                num = (err(list(np.asarray(q) + h)) - err(list(np.asarray(q) - h))) / 2e-3
+                np.testing.assert_allclose(J[:, k], num, atol=2e-3)
+
+    def test_unit_weights_reproduce_the_10_23_solver(self):
+        rng = np.random.default_rng(5)
+        p = dict(ts.TRACK_DEFAULTS)
+        for _ in range(10):
+            J, e = rng.normal(0, 4, (3, 3)), rng.normal(0, 10, 3)
+            old = -p["gain"] * np.linalg.solve(J.T @ J + p["damping"] ** 2 * np.eye(3), J.T @ e)
+            np.testing.assert_allclose(self.ns["_tk_dq"](p, J.tolist(), e.tolist()), old, atol=1e-9)
+
+    def test_target_keeps_the_wrist_frame_relation_across_j5(self):
+        # 参考帧在 J5 = 30° 时拍：目标换到任意 J5 下，在腕部坐标系里都是同一点（相机安装随 J5 微变）
+        p = ts.track_params(Q0, ts.sim_reference_box(Q0, offset5()), profile=ts.sim_profile(), reference_j5=30.0)
+        pts = []
+        for j5 in (-20.0, 0.0, 12.5, 30.0, 55.0):
+            r, t = self.ns["_tk_mount"](p, j5)
+            pts.append(np.asarray(r) @ self.ns["_tk_target"](p, 0.0, j5) + t)
+        np.testing.assert_allclose(pts, [pts[0]] * len(pts), atol=1e-2)
+        self.assertGreater(np.linalg.norm(np.asarray(p["pg"]) - self.p["pg"]), .3)    # 与按起点 J5 算的不同
 
     def test_jacobian_matches_finite_difference(self):
         ns, p = self.ns, self.p
@@ -134,8 +179,8 @@ class ConvergenceTests(unittest.TestCase):
         self.assertEqual(res["status"], "centered", res)
         area_error = final_error(io, c)
         self.assertLess(area_error, 15.0)
+        # 10-24 起放开 J5 后臂够得到框宽深度给出的错误位置（锁腕时顶关节限位），会“收敛”到偏约 4 cm 处
         res_w, io_w, _ = run("yaw30w", lambda t: (c, 30.0), area=False, duration_s=10, stop_on_center=True)
-        self.assertNotEqual(res_w["status"], "centered")
         self.assertGreater(final_error(io_w, c), 2 * area_error)
 
     def test_moving_cube_is_followed_at_the_far_standoff(self):
@@ -206,11 +251,13 @@ class SafetyTests(unittest.TestCase):
     def _commands_ok(self, io, p):
         ns = ts.board_namespace()
         prev = list(p["q0"])
+        ctl = p["joints"]
         for t, cmd, measured in io.sent:
-            self.assertEqual(cmd[3:], p["q0"][3:])                                    # 腕部不动
-            self.assertLessEqual(max(abs(cmd[i] - prev[i]) for i in range(3)), p["max_step_deg"] + 1e-6)
+            self.assertEqual([cmd[i] for i in range(6) if i not in ctl],
+                             [p["q0"][i] for i in range(6) if i not in ctl])          # 不参与控制的关节不动
+            self.assertLessEqual(max(abs(cmd[i] - prev[i]) for i in ctl), p["max_step_deg"] + 1e-6)
             # 领先实测（限幅用的是本轮读到的关节，下发时臂又走了一点：留 0.6°）
-            self.assertLessEqual(max(abs(cmd[i] - measured[i]) for i in range(3)), p["max_lead_deg"] + .6)
+            self.assertLessEqual(max(abs(cmd[i] - measured[i]) for i in ctl), p["max_lead_deg"] + .6)
             self.assertIsNone(ns["_tk_check"](p, cmd, prev), (t, cmd))
             prev = cmd
 
@@ -228,18 +275,22 @@ class SafetyTests(unittest.TestCase):
         ns = ts.board_namespace()
         p = ts.track_params(Q0, ts.sim_reference_box(Q0, offset5()), profile=ts.sim_profile(), **BOX)
         self.assertIsNone(ns["_tk_check"](p, list(Q0), list(Q0)))
-        self.assertEqual(ns["_tk_check"](p, list(np.asarray(Q0) + [50, 0, 0, 0, 0, 0]), list(Q0)), "window")
-        self.assertEqual(ns["_tk_check"](dict(p, paper_box_mm=list(ts.PAPER_BOX_MM)), list(Q0), list(Q0)), "area")
+        self.assertEqual(ns["_tk_check"](p, list(np.asarray(Q0) + [100, 0, 0, 0, 0, 0]), list(Q0)), "window")
+        self.assertEqual(ns["_tk_check"](p, list(np.asarray(Q0) + [0, 0, 0, 0, 65, 0]), list(Q0)), "window")
+        paper = ts.track_params(Q0, ts.sim_reference_box(Q0, offset5()), profile=ts.sim_profile(), workspace="paper")
+        self.assertEqual(ns["_tk_check"](paper, list(np.asarray(Q0) + [50, 0, 0, 0, 0, 0]), list(Q0)), "window")
+        self.assertEqual(ns["_tk_check"](paper, list(Q0), list(Q0)), "area")      # 10-05 摆放下起点夹爪在纸面盒外
         self.assertEqual(ns["_tk_check"](dict(p, min_height_mm=200.0), list(Q0), list(Q0)), "height")
         near_limit = list(Q0)
         near_limit[2] = 179.5                                                        # J3 上限 180，留 1° 余量
-        self.assertEqual(ns["_tk_check"](dict(p, window_deg=[90.0] * 3), near_limit, list(Q0)), "joint")
+        self.assertEqual(ns["_tk_check"](p, near_limit, list(Q0)), "joint")
+        self.assertEqual(ns["_tk_check"](dict(p, link_clear_mm=300.0), list(Q0), list(Q0)), "link")
 
     def test_cube_lowered_below_the_height_limit_is_not_chased(self):
         def low(t):
             return ahead(60, 0, -150 * min(1.0, t / 4000.0)), 0.0
         # 关节窗口放宽，让离纸高度 / 包络余量先起作用
-        res, io, p = run("low", low, duration_s=9, window_deg=[90.0, 90.0, 90.0])
+        res, io, p = run("low", low, duration_s=9)
         self._commands_ok(io, p)
         reasons = {ev["v"] for ev in io.shown if ev["why"] == "limit"}
         self.assertTrue(reasons & {"height", "clearance"}, reasons)
@@ -262,6 +313,94 @@ class SafetyTests(unittest.TestCase):
         last_cmd = io.sent[-1][0]
         self.assertLess(last_cmd, 7000 + p["lost_end_ms"])                           # 丢失后不再乱动
         self._commands_ok(io, p)
+
+
+class WristTests(unittest.TestCase):
+    """10-24 放开 J5：方块抬高 / 靠近底座时 J2、J3 顶限位，任务转给 J5（相机俯仰）。"""
+
+    @staticmethod
+    def _ramp(c1):
+        c0 = ahead(60)
+
+        def cube(t):
+            s = min(1.0, max(0.0, (t - 1500.0) / 4500.0))
+            return c0 + (c1 - c0) * s, 0.0
+        return cube
+
+    def test_raised_cube_near_the_base_needs_j5(self):
+        # 10-24 实机：方块被拿到靠底座且高于夹爪处，J2 顶 −74°、J3 顶 178°，框顶贴画面上沿
+        c1 = ahead(60, 0, 100, dx=-80)
+        res_l, io_l, _ = run("up_back_lock", self._ramp(c1), duration_s=14, joints=[0, 1, 2])
+        self.assertIsNone(res_l["centered_ms"])
+        self.assertIn("joint", {ev["v"] for ev in io_l.shown if ev["why"] == "limit"})
+        self.assertGreater(final_error(io_l, c1), 20.0)
+        res, io, p = run("up_back", self._ramp(c1), duration_s=14)
+        self.assertIsNotNone(res["centered_ms"], res)
+        self.assertLess(final_error(io, c1), 8.0)
+        self.assertGreater(io.q[4], p["q0"][4] + 1.0)                    # J5 抬起来了（J2 离 −74° 限位留出余量）
+        SafetyTests._commands_ok(self, io, p)
+
+    def test_wrist_drifts_back_to_its_start_angle_when_not_needed(self):
+        c = ahead(60, 20)
+        res, io, p = run("static_long", lambda t: (c, 0.0), duration_s=14)
+        self.assertIsNotNone(res["centered_ms"])
+        self.assertLess(abs(io.q[4] - p["q0"][4]), 2.0)
+        self.assertLess(final_error(io, c), 6.0)
+
+    def test_locked_wrist_option_keeps_j4_to_j6(self):
+        c = ahead(60, 20)
+        res, io, p = run("static_lock", lambda t: (c, 0.0), duration_s=8, joints=[0, 1, 2])
+        self.assertGreater(len(io.sent), 20)
+        self.assertTrue(all(cmd[3:] == p["q0"][3:] for _, cmd, _ in io.sent))
+
+    def test_limit_zone_hands_work_to_the_wrist(self):
+        ns = ts.board_namespace()
+        p = ts.track_params(Q0, ts.sim_reference_box(Q0, offset5()), profile=ts.sim_profile())
+        q = list(Q0)
+        w0, z0 = ns["_tk_wz"](p, q, p["joints"])
+        self.assertEqual(w0, [p["joint_weight"][i] for i in p["joints"]])    # 起点离限位都远：只有腕部回中
+        q[2] = 176.0                                                         # J3 离上限（179）3°
+        q[4] = Q0[4] + 10.0
+        w, z = ns["_tk_wz"](p, q, p["joints"])
+        self.assertGreater(w[2], 10 * w0[2])
+        self.assertLess(z[2], 0.0)                                           # 推离上限
+        self.assertAlmostEqual(z[3], -p["rest_gain"] * 10.0)                 # J5 回起点角
+
+
+class WorkspaceTests(unittest.TestCase):
+    """10-24 自由工作区：不限纸面盒，J1 ±90°；另加底座立柱、肘部 / 腕心离桌、纸面外保守桌面。"""
+
+    def test_free_workspace_follows_beyond_the_paper(self):
+        c1 = ahead(60, 250, 0, dx=-60)
+        res_p, io_p, _ = run("side_paper", WristTests._ramp(c1), duration_s=14, workspace="paper", **BOX)
+        self.assertIsNone(res_p["centered_ms"])
+        self.assertTrue({ev["v"] for ev in io_p.shown if ev["why"] == "limit"} & {"window", "area"})
+        res, io, p = run("side_free", WristTests._ramp(c1), duration_s=14, paper_box_mm=None)   # run() 默认带测试纸面盒
+        self.assertIsNotNone(res["centered_ms"], res)
+        self.assertLess(final_error(io, c1), 20.0)                       # 相对转了约 47°：单目框的已知偏差约 1 cm
+        self.assertGreater(io.q[0], 40.0)
+        SafetyTests._commands_ok(self, io, p)
+
+    def test_base_column_link_and_table_guards(self):
+        ns = ts.board_namespace()
+        p = ts.track_params(Q0, ts.sim_reference_box(Q0, offset5()), profile=ts.sim_profile(),
+                            window_deg=[180.0] * 6)
+        near_base = [0.0, -74.0, 148.0, Q0[3], 70.0, 0.0]                    # 夹爪中心离 J1 轴 107 mm、高 72 mm
+        self.assertEqual(ns["_tk_check"](p, near_base, near_base), "base")
+        self.assertIsNone(ns["_tk_check"](dict(p, base_radius_mm=0.0), near_base, near_base))
+        # 10-05 摆放下起点夹爪中心在纸面盒外：离桌高度另按水平面算，水平面抬高就拒；纸面盒放大到包住它就只看纸面平面
+        high = dict(p, table_z_mm=p["table_z_mm"] + 500.0)
+        self.assertEqual(ns["_tk_check"](high, list(Q0), list(Q0)), "height")
+        self.assertIsNone(ns["_tk_check"](dict(high, table_box_mm=[-1e4, -1e4, 1e4, 1e4]), list(Q0), list(Q0)))
+
+    def test_return_route_back_to_start(self):
+        ns = ts.board_namespace()
+        res, io, p = run("side_free", WristTests._ramp(ahead(60, 250, 0, dx=-60)), duration_s=14, paper_box_mm=None)
+        after = [float(v) for v in io.q]
+        route = ts.return_route(p, after, list(Q0), ns)
+        self.assertIsNotNone(route)
+        self.assertEqual(route[-1], [float(v) for v in Q0])
+        self.assertIsNone(ts.return_route(dict(p, table_z_mm=p["table_z_mm"] + 500.0), after, list(Q0), ns))
 
 
 class _ScriptIO:
@@ -354,6 +493,107 @@ class DetectionTests(unittest.TestCase):
             self.assertAlmostEqual(ref["pixels"], 6295.0)
             with self.assertRaises(ts.GraspPreflightError):
                 ts.import_capture_reference(src, "RED")                     # 颜色不符
+
+    def test_reference_j5_comes_from_the_reference_file(self):
+        import json
+        import tempfile
+        from unittest import mock
+        track = {"box": [141, 128, 88.5, 100], "pixels": 6295, "color": "BLUE",
+                 "joints": [-1.2, 41.3, 93.0, 2.74, 9.99, 0.0]}
+        approach = {"closed_box": [141, 128, 229.5, 228], "grasp_joints": [0.03, 49.9, 80.0, 2.74, 12.5, 0.0]}
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            track_path, approach_path = tmp / "track.json", tmp / "approach.json"
+            track_path.write_text(json.dumps(track), encoding="utf-8")
+            approach_path.write_text(json.dumps(approach), encoding="utf-8")
+            with mock.patch.object(ts, "reference_path", return_value=track_path):
+                box, _source, j5 = ts.load_reference_box("BLUE", path=approach_path)
+                self.assertEqual(box[4], 6295.0)
+                self.assertAlmostEqual(j5, 9.99)                            # 跟踪专用参考：joints
+            with mock.patch.object(ts, "reference_path", return_value=tmp / "missing.json"):
+                box, _source, j5 = ts.load_reference_box("BLUE", path=approach_path)
+                self.assertIsNone(box[4])
+                self.assertAlmostEqual(j5, 12.5)                            # 退回斜向接近参考：grasp_joints
+            del track["joints"]
+            track_path.write_text(json.dumps(track), encoding="utf-8")
+            with mock.patch.object(ts, "reference_path", return_value=track_path):
+                self.assertIsNone(ts.load_reference_box("BLUE", path=approach_path)[2])   # 没记录 → 按起点 J5
+            track["joints"] = [0, 0, 0, 0, 500.0, 0]
+            track_path.write_text(json.dumps(track), encoding="utf-8")
+            with mock.patch.object(ts, "reference_path", return_value=track_path):
+                with self.assertRaises(ValueError):
+                    ts.load_reference_box("BLUE", path=approach_path)        # J5 越过固件限位
+
+    def test_main_passes_reference_j5_to_track_params(self):
+        """实机入口：参考帧拍摄时的 J5 必须交给 track_params（放开 J5 后不能按起点 J5 换算参考关系）。"""
+        import json
+        import tempfile
+        from unittest import mock
+
+        import upload_canmv_files
+
+        start = list(ag.BOARD_OBSERVATION_POSES[0])
+
+        class FakeRunner:
+            motion_count = 0
+
+            def __init__(self, port, emit=None):
+                pass
+
+            def value(self, expr):
+                if expr.endswith(".state"):
+                    return "READY"
+                if "local_gripper" in expr:
+                    return {"last_cli_pulse_us": 2000, "pwm_active": True}
+                if "protocol.profile" in expr:
+                    return "stream"
+                return None
+
+            def lock(self):
+                pass
+
+        class FakeSerial:
+            def __init__(self, **kwargs):
+                pass
+
+            def open(self):
+                pass
+
+            def close(self):
+                pass
+
+        class Stop(Exception):
+            pass
+
+        seen = {}
+
+        def capture(*args, **kwargs):
+            seen.update(kwargs)
+            raise Stop()
+
+        ref_j5 = start[4] + 7.5
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = pathlib.Path(tmp)
+            ref_path = tmp / "track_servo_reference_BLUE.json"
+            ref_path.write_text(json.dumps({"box": [141, 128, 88.5, 100], "pixels": 6295, "color": "BLUE",
+                                            "joints": start[:4] + [ref_j5, 0.0]}), encoding="utf-8")
+            with mock.patch.object(ag, "require_no_board_alignment_hold"), \
+                    mock.patch.object(ag, "require_operator_override_evidence", return_value={}), \
+                    mock.patch.object(ag, "GraspRunner", FakeRunner), \
+                    mock.patch.object(ag, "_stable_joints", return_value=start), \
+                    mock.patch("serial.Serial", FakeSerial), \
+                    mock.patch.object(upload_canmv_files, "enter_friendly_repl"), \
+                    mock.patch.object(upload_canmv_files, "prepare_hot_deploy"), \
+                    mock.patch.object(ts, "reference_path", return_value=ref_path), \
+                    mock.patch.object(ts, "track_params", side_effect=capture), \
+                    mock.patch.object(ts, "OUT", tmp / "out"), \
+                    mock.patch("builtins.print"):
+                with self.assertRaises(Stop):
+                    ts.main(["--plan-only"])
+            record = json.loads(next((tmp / "out").glob("track_*.json")).read_text(encoding="utf-8"))
+        self.assertAlmostEqual(seen["reference_j5"], ref_j5)
+        self.assertAlmostEqual(record["reference"]["j5_deg"], ref_j5)
+        self.assertEqual(record["status"], "aborted")
 
     def test_capture_closes_records_then_opens_the_gripper(self):
         import types
@@ -480,6 +720,20 @@ class BoardSourceTests(unittest.TestCase):
             ts.main(["--accel", "400", "--plan-only"])
         with self.assertRaises(SystemExit):
             ts.main(["--io", "fibre", "--plan-only"])
+        with self.assertRaises(SystemExit):
+            ts.main(["--joints", "1236", "--plan-only"])     # J6 只转夹爪，不参与
+        with self.assertRaises(SystemExit):
+            ts.main(["--workspace", "room", "--plan-only"])
+        with self.assertRaises(SystemExit):
+            ts.main(["--j1-window", "200", "--plan-only"])
+
+    def test_params_reject_bad_joint_sets(self):
+        rb = ts.sim_reference_box(Q0, offset5())
+        for joints in ([0, 1, 4], [0, 1, 2, 5]):
+            with self.assertRaises(ValueError):
+                ts.track_params(Q0, rb, profile=ts.sim_profile(), joints=joints)
+        with self.assertRaises(ValueError):
+            ts.track_params(Q0, rb, profile=ts.sim_profile(), workspace="room")
 
 
 # ---------------------------------------------------------------- 流式下发（10-24，主控流式固件）
