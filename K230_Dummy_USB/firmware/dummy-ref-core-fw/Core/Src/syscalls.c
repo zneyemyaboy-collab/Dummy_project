@@ -63,7 +63,6 @@ extern int errno;
 extern int __io_putchar(int ch) __attribute__((weak));
 extern int __io_getchar(void) __attribute__((weak));
 
-register char * stack_ptr asm("sp");
 
 char *__env[1] = { 0 };
 char **environ = __env;
@@ -117,14 +116,21 @@ __attribute__((weak)) int _write(int file, char *ptr, int len)
 caddr_t _sbrk(int incr)
 {
 	extern char end asm("end");
+	extern char _estack;          /* 链接脚本：RAM 顶，即 MSP 初值 */
+	extern char _Min_Stack_Size;  /* 链接脚本：给 MSP（启动与中断）预留的栈，地址即其大小 */
 	static char *heap_end;
 	char *prev_heap_end;
+	/* 原来与当前 SP 比较：FreeRTOS 线程栈在 CCMRAM（0x1000xxxx）而堆在 RAM（0x2000xxxx），
+	 * 线程里调用永远判失败，C 库的堆只剩调度器启动前要到的第一块。10-24 流式版多占几十字节后，
+	 * OLED 线程 printf 浮点数时 Balloc 申请失败 -> __assert_func -> abort，OLED 一直黑屏。
+	 * 改为以链接脚本的边界为上限：RAM 顶减去 MSP 预留栈。 */
+	char *max_heap = &_estack - (unsigned int) &_Min_Stack_Size;
 
 	if (heap_end == 0)
 		heap_end = &end;
 
 	prev_heap_end = heap_end;
-	if (heap_end + incr > stack_ptr)
+	if (heap_end + incr > max_heap)
 	{
 //		write(1, "Heap and stack collision\n", 25);
 //		abort();
