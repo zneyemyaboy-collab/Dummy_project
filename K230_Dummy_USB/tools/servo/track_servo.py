@@ -81,9 +81,10 @@ TRACK_DEFAULTS = {
     # 10-24 仿真（4 个随机种子）：J5 权重 2 时过渡中 J5 用得多、之后慢慢回中，相机一直在动，稳态误差 6.3 mm（锁腕 3.8）；
     # 权重 8、回中 0.06：正常位置 3.8 mm 与锁腕相同，方块抬高 100 mm 且靠近底座 80 mm 时 4/4 收敛 2.8 mm（锁腕 0/4）
     "joint_weight": [1.0, 1.0, 1.0, 8.0, 8.0, 1.0], "rest_gain": .06, "limit_zone_deg": 12.0, "limit_push": .05,
-    # 工作区：free（默认）= 不限纸面，关节窗口只限 J1 与腕部、J2/J3 只受固件限位；paper = 10-23 版纸面盒 + ±45° 窗口
+    # 工作区：free（默认）= 不限纸面、不设关节转角窗口（10-24 用户要求解除），各关节只受固件限位（再留 limit_margin_deg），
+    # 离桌、离底座的防撞检查照常；paper = 10-23 版纸面盒 + ±45° 窗口。360° 不小于任何关节的全行程，即“不限”；J6 不参与
     "workspace": "free",
-    "window_deg": [90.0, 180.0, 180.0, 45.0, 60.0, 0.0], "limit_margin_deg": 1.0,
+    "window_deg": [360.0, 360.0, 360.0, 360.0, 360.0, 0.0], "limit_margin_deg": 1.0,
     "min_height_mm": 60.0, "max_height_mm": 400.0, "paper_box_mm": None,
     # free 工作区另加：肘部、腕心离桌 ≥ link_clear_mm；肩部以下（底座系 z < base_top_mm）夹爪中心、腕心离 J1 轴
     # ≥ base_radius_mm（底座立柱；起点夹爪中心离轴约 200～260 mm、腕心在肩部上方）
@@ -1646,7 +1647,7 @@ def main(argv=None):
     parser.add_argument("--workspace", choices=sorted(WORKSPACES), default=TRACK_DEFAULTS["workspace"],
                         help="free = 不限纸面（默认）；paper = 夹爪中心限在纸面盒、J1～J3 离起点 ±45°（10-23 版）")
     parser.add_argument("--j1-window", type=float, default=None,
-                        help="J1 离起点最多转多少度（free 默认 90，≤ 160）")
+                        help="需要时收紧 J1：离起点最多转多少度（free 默认不限，只受固件 ±170° 限位；0～340）")
     parser.add_argument("--stop-on-center", action="store_true", help="第一次收敛就结束（默认继续跟踪到时长结束）")
     args = parser.parse_args(argv)
     if args.simulate:
@@ -1662,8 +1663,8 @@ def main(argv=None):
         parser.error("速度 ≤ 30°/s、时长 ≤ 300 s、0 ≤ 最终留距 ≤ 远留距、离纸高度 40～200 mm")
     if not 0 < args.accel <= 300 or (args.img_lag is not None and not 0 <= args.img_lag <= 200):
         parser.error("加速度 ≤ 300°/s²、图像滞后 0～200 ms")
-    if not re.fullmatch(r"[1-5]+", args.joints) or args.j1_window is not None and not 0 < args.j1_window <= 160:
-        parser.error("--joints 只能是 1～5 的数字（如 1235）、--j1-window 0～160°")
+    if not re.fullmatch(r"[1-5]+", args.joints) or args.j1_window is not None and not 0 < args.j1_window <= 340:
+        parser.error("--joints 只能是 1～5 的数字（如 1235）、--j1-window 0～340°")
     joint_set = sorted(set(int(c) - 1 for c in args.joints))
 
     from tools.grasp import auto_grasp as ag
@@ -1755,8 +1756,10 @@ def main(argv=None):
               "速度 ≤ %.0f°/s" % ("、".join("J%d" % (j + 1) for j in p["joints"]), p["workspace"], p["standoff_far_mm"],
                                 p["standoff_final_mm"], p["window_deg"], p["min_height_mm"], args.speed))
         if p["workspace"] == "free":
-            print("自由工作区：不限纸面，J1 可离起点 ±%.0f°。请确认臂周围桌面（不只是纸面）没有杂物、线缆不会被扯到" %
-                  p["window_deg"][0])
+            reach = ("只受固件限位 ±170°" if p["window_deg"][0] >= 340.0 else
+                     "可离起点 ±%.0f°" % p["window_deg"][0])
+            print("自由工作区：不限纸面、不设关节转角窗口（J1 %s，其余关节也只受固件限位）。"
+                  "请确认臂周围整圈桌面没有杂物、线缆够长不会被扯到或缠绕" % reach)
         if args.plan_only:
             record["status"] = "planned"
             return 0

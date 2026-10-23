@@ -275,8 +275,11 @@ class SafetyTests(unittest.TestCase):
         ns = ts.board_namespace()
         p = ts.track_params(Q0, ts.sim_reference_box(Q0, offset5()), profile=ts.sim_profile(), **BOX)
         self.assertIsNone(ns["_tk_check"](p, list(Q0), list(Q0)))
-        self.assertEqual(ns["_tk_check"](p, list(np.asarray(Q0) + [100, 0, 0, 0, 0, 0]), list(Q0)), "window")
-        self.assertEqual(ns["_tk_check"](p, list(np.asarray(Q0) + [0, 0, 0, 0, 65, 0]), list(Q0)), "window")
+        # free 默认不设关节窗口；显式给窗口（如 --j1-window 收紧）时照样拦
+        windowed = dict(p, window_deg=[90.0, 180.0, 180.0, 45.0, 60.0, 0.0])
+        self.assertEqual(ns["_tk_check"](windowed, list(np.asarray(Q0) + [100, 0, 0, 0, 0, 0]), list(Q0)), "window")
+        self.assertEqual(ns["_tk_check"](windowed, list(np.asarray(Q0) + [0, 0, 0, 0, 65, 0]), list(Q0)), "window")
+        self.assertNotEqual(ns["_tk_check"](p, list(np.asarray(Q0) + [0, 0, 0, 0, 65, 0]), list(Q0)), "window")
         paper = ts.track_params(Q0, ts.sim_reference_box(Q0, offset5()), profile=ts.sim_profile(), workspace="paper")
         self.assertEqual(ns["_tk_check"](paper, list(np.asarray(Q0) + [50, 0, 0, 0, 0, 0]), list(Q0)), "window")
         self.assertEqual(ns["_tk_check"](paper, list(Q0), list(Q0)), "area")      # 10-05 摆放下起点夹爪在纸面盒外
@@ -380,6 +383,23 @@ class WorkspaceTests(unittest.TestCase):
         self.assertLess(final_error(io, c1), 20.0)                       # 相对转了约 47°：单目框的已知偏差约 1 cm
         self.assertGreater(io.q[0], 40.0)
         SafetyTests._commands_ok(self, io, p)
+
+    def test_free_workspace_has_no_joint_windows(self):
+        # 10-24 用户要求解除 free 工作区的关节转角窗口：只剩固件限位（留 1°），paper 仍是 ±45°
+        from canmv.retreat_safety import JOINT_MAX, JOINT_MIN
+        ns = ts.board_namespace()
+        ref = ts.sim_reference_box(Q0, offset5())
+        p = ts.track_params(Q0, ref, profile=ts.sim_profile())
+        far = list(Q0)
+        far[0] = Q0[0] + 120.0                                               # 原 free 窗口 ±90° 会拦
+        self.assertNotEqual(ns["_tk_check"](p, far, far), "window")
+        edge = list(Q0)
+        edge[0] = JOINT_MAX[0] - p["limit_margin_deg"] + 0.5                 # 固件限位仍然生效
+        self.assertEqual(ns["_tk_check"](p, edge, edge), "joint")
+        for i in p["joints"]:
+            self.assertGreaterEqual(p["window_deg"][i], JOINT_MAX[i] - JOINT_MIN[i])
+        paper = ts.track_params(Q0, ref, profile=ts.sim_profile(), **ts.WORKSPACES["paper"])
+        self.assertEqual(ns["_tk_check"](paper, far, far), "window")
 
     def test_base_column_link_and_table_guards(self):
         ns = ts.board_namespace()
@@ -725,7 +745,7 @@ class BoardSourceTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             ts.main(["--workspace", "room", "--plan-only"])
         with self.assertRaises(SystemExit):
-            ts.main(["--j1-window", "200", "--plan-only"])
+            ts.main(["--j1-window", "400", "--plan-only"])
 
     def test_params_reject_bad_joint_sets(self):
         rb = ts.sim_reference_box(Q0, offset5())
