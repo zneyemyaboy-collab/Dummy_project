@@ -157,15 +157,26 @@ def unpack_command(data):
     return seq, q, v
 
 
+def zero_offsets():
+    """K230 现场零点补偿（dummy_robot.JOINT_ZERO_OFFSETS_DEG）：实际角 = 固件读数 + 补偿。
+
+    流式端点收发的是主控固件坐标（电机读数 + initPose）；move_j / joint_angles 用的是实际角。
+    10-24 实机：J5 补偿 −7.2° 时流式读到 12.2°、实际 5°，不换算会让上层差一整圈。"""
+    from dummy_robot import JOINT_ZERO_OFFSETS_DEG
+    return tuple(float(value) for value in JOINT_ZERO_OFFSETS_DEG)
+
+
 class StreamState:
-    """主控一次状态快照（30 字节）。joints 是运动学关节角（°），与 move_j 同一坐标。"""
+    """主控一次状态快照（30 字节）。joints 是实际运动学关节角（°，已加零点补偿），与 move_j /
+    joint_angles 同一坐标；firmware_joints 是主控固件原始坐标。"""
 
     def __init__(self, timestamp_us, seq, flags, joints, reply_age_ms,
-                 tracking_error_deg, state, fault):
+                 tracking_error_deg, state, fault, firmware_joints=None):
         self.timestamp_us = timestamp_us
         self.seq = seq
         self.flags = flags
         self.joints = joints
+        self.firmware_joints = joints if firmware_joints is None else firmware_joints
         self.reply_age_ms = reply_age_ms
         self.tracking_error_deg = tracking_error_deg
         self.state = state
@@ -208,16 +219,20 @@ class StreamState:
                     "/".join("%.3f" % value for value in self.joints)))
 
 
-def unpack_state(data):
-    """解析 30 字节状态：t(uint32 µs) seq flags q int24×6 age(ms) err(0.1°) state fault。"""
+def unpack_state(data, offsets=None):
+    """解析 30 字节状态：t(uint32 µs) seq flags q int24×6 age(ms) err(0.1°) state fault。
+
+    offsets：零点补偿（见 zero_offsets）；给出时 joints 为实际角，不给时等于固件坐标。"""
     if len(data) != STREAM_STATE_BYTES:
         raise StreamError("状态长度错误: %d != %d" %
                           (len(data), STREAM_STATE_BYTES))
     timestamp_us, seq, flags = struct.unpack_from("<IHH", data, 0)
-    joints = tuple(_get_i24(data, 8 + 3 * index) / ANGLE_SCALE
-                   for index in range(JOINTS))
+    firmware = tuple(_get_i24(data, 8 + 3 * index) / ANGLE_SCALE
+                     for index in range(JOINTS))
+    joints = firmware if offsets is None else tuple(
+        firmware[index] + offsets[index] for index in range(JOINTS))
     return StreamState(timestamp_us, seq, flags, joints, data[26],
-                       data[27] / 10.0, data[28], data[29])
+                       data[27] / 10.0, data[28], data[29], firmware)
 
 
 class _Unwrap32:
@@ -354,16 +369,17 @@ def _require_stream_profile(robot):
             "主控固件没有流式接口（当前协议档案=%s），需要刷流式伺服版固件" % profile)
 
 
-def _read_raw_state(protocol):
+def _read_raw_state(protocol, offsets):
     return unpack_state(protocol.call(
-        EP_STREAM_STATE, expected_length=STREAM_STATE_BYTES))
+        EP_STREAM_STATE, expected_length=STREAM_STATE_BYTES), offsets)
 
 
 def read_state(robot):
-    """只读：一次往返读回关节角 + 主控时间戳 + 状态位（任何模式可用）。"""
+    """只读：一次往返读回实际关节角 + 主控时间戳 + 状态位（任何模式可用）。"""
     _require_stream_profile(robot)
+    offsets = zero_offsets()
     return robot._run(RISK_READ, "STREAM_STATE",
-                      lambda: _read_raw_state(robot.protocol))
+                      lambda: _read_raw_state(robot.protocol, offsets))
 
 
 def read_stats(robot):
@@ -423,6 +439,7 @@ class StreamSession:
         self.max_vel = require_finite("max_vel", max_vel, 0.1, MAX_VEL_LIMIT_DEG_S)
         self.max_acc = require_finite("max_acc", max_acc, 0.1, MAX_ACC_LIMIT_DEG_S2)
         self._clock = clock_us or _ticks_us
+        self.offsets = zero_offsets()       # 会话期间固定：收发都按同一份补偿换算
         self.clock = ClockSync()
         self.history = JointHistory(history)
         self.seq = 0
@@ -459,7 +476,7 @@ class StreamSession:
             t1 = self._clock()
             return t0, t1, data
         t0, t1, data = self.robot._run(risk, stage, operation)
-        state = unpack_state(data)
+        state = unpack_state(data, self.offsets)
         local0 = self.clock.local(t0)
         local1 = self.clock.local(t1)
         device = self.clock.device(state.timestamp_us)
@@ -472,7 +489,7 @@ class StreamSession:
         return state
 
     def exchange(self, q, v=None):
-        """下发目标关节角 q（°）与速度前馈 v（°/s），返回主控最新状态。
+        """下发目标实际关节角 q（°，与 move_j 同一坐标）与速度前馈 v（°/s），返回主控最新状态。
 
         目标离主控当前参考超过 5° 会被主控拒绝（state.rejected）；v 超过 max_vel 会被钳制。
         """
@@ -483,8 +500,11 @@ class StreamSession:
         checked = []
         for index in range(JOINTS):
             minimum, maximum = JOINT_LIMITS_DEG[index]
-            checked.append(require_finite("q%d(度)" % (index + 1), q[index],
-                                          minimum, maximum))
+            name = "q%d(度)" % (index + 1)
+            # 与 move_j 相同：限位属于固件坐标，先把实际角换算成固件指令再检查
+            checked.append(require_finite(
+                name, require_finite(name, q[index]) - self.offsets[index],
+                minimum, maximum))
         self.seq = (self.seq + 1) & 0xFFFF
         payload = pack_command(self.seq, checked, v)
         state = self._exchange_raw(
@@ -571,7 +591,7 @@ def bench_sine(robot, joint=0, amplitude_deg=2.0, frequency_hz=0.5,
         start_state = session.last_state
         q0 = list(start_state.joints)
         minimum, maximum = JOINT_LIMITS_DEG[joint]
-        if q0[joint] + 2 * amplitude > maximum - 2.0:
+        if q0[joint] - session.offsets[joint] + 2 * amplitude > maximum - 2.0:
             raise ValueError("J%d 起点离上限太近" % (joint + 1))
         started = clock()
         next_tick = 0

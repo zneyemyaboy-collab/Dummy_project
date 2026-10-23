@@ -1,0 +1,30 @@
+{
+ "box": [
+  141.0,
+  128.0,
+  88.0,
+  100.0
+ ],
+ "pixels": 6101.5,
+ "frames": 10,
+ "box_spread_px": 2.0,
+ "pixel_spread": 0.1205,
+ "color": "BLUE",
+ "joints": [
+  -1.197422,
+  41.30518,
+  92.97394,
+  2.74261,
+  9.999844,
+  0.0
+ ],
+ "time": "2026-10-23 22:20:31",
+ "source": "build\\servo_approach\\reference_20261023_222031.json",
+ "close_pulse_us": null,
+ "cube_board_mm": [
+  91.58162046211501,
+  55.56007038926647,
+  -25.0
+ ],
+ "note": "track_servo 参考：capture_reference 夹住纸上方块时的闭合帧框与像素数（深度用面积）"
+}

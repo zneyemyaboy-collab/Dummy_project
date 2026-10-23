@@ -115,7 +115,12 @@ def main(argv=None):
     parser.add_argument("--frames", type=int, default=10)
     parser.add_argument("--execute", default="", help="会动臂、开合夹爪：须填 I_UNDERSTAND_MOTION")
     parser.add_argument("--plan-only", action="store_true", help="只定位、规划与检查，不动臂不动夹爪")
+    # 斜向接近参考用张开帧特征，方块要摆正（默认 3°）；跟踪参考（track_servo）只用闭合帧，平行夹爪闭合会把
+    # 方块推正，可放宽到 6°（10-23）
+    parser.add_argument("--max-yaw", type=float, default=MAX_YAW_DEG, help="方块偏航上限 °（≤ 6）")
     args = parser.parse_args(argv)
+    if not 0 < args.max_yaw <= 6:
+        parser.error("--max-yaw 须在 0～6°")
     if not args.plan_only and args.execute != "I_UNDERSTAND_MOTION":
         parser.error("会动臂和开合夹爪：须 --execute I_UNDERSTAND_MOTION（或用 --plan-only）")
     if not 3 <= args.frames <= 30:
@@ -154,8 +159,8 @@ def main(argv=None):
         record.update(cube_board_mm=fit["board_top_center_mm"], cube_yaw_deg=yaw, position_bias=bias)
         if not fit["footprint_inside_board"]:
             raise GraspPreflightError("只处理标定纸面内的方块")
-        if abs(yaw) > MAX_YAW_DEG:
-            raise GraspPreflightError("方块偏航 %.1f°，请摆正（≤ %.0f°）" % (yaw, MAX_YAW_DEG))
+        if abs(yaw) > args.max_yaw:
+            raise GraspPreflightError("方块偏航 %.1f°，请摆正（≤ %.0f°）" % (yaw, args.max_yaw))
         targets, plan = ag.make_plan(target, current)
         hover = np.asarray(plan["pregrasp"]["joints_deg"], float)
         grasp = np.asarray(plan["descent"][-1]["joints_deg"], float)

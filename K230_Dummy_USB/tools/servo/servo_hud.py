@@ -66,6 +66,13 @@ _HPHASE = {
     'lost': ('Target Lost', 'coral'), 'unstable': ('Target Unstable', 'coral'),
     'restless': ('Target Unstable', 'coral'), 'timeout': ('Servo Timeout', 'coral'),
     'retreat': ('Recovery', 'amber'),
+    # 视觉伺服跟踪（track_servo）
+    'search': ('Searching Target', 'amber'), 'edge_follow': ('Target at Frame Edge', 'amber'),
+    'follow': ('Visual Tracking', 'accent'), 'retract': ('Backing Off', 'amber'),
+    'closing': ('Closing In', 'accent'), 'centered': ('Target Centered', 'mint'), 'hold': ('Target Centered', 'mint'),
+    'limit': ('Workspace Limit', 'amber'), 'done': ('Tracking Done', 'mint'), 'stopped': ('Tracking Stopped', 'amber'),
+    'halted': ('Controller Halted', 'coral'),
+    'capture': ('Place the Cube', 'accent'), 'grip': ('Reference Capture', 'mint'), 'release': ('Releasing Cube', 'amber'),
 }
 # 每个原因码在“决策”一栏里的动作
 _HACT = {'miss': 'rescan', 'edge': 'rescan', 'size': 'rescan', 'edge_adv': 'advance', 'adv': 'advance',
@@ -73,7 +80,10 @@ _HACT = {'miss': 'rescan', 'edge': 'rescan', 'size': 'rescan', 'edge_adv': 'adva
          'align': 'correct', 'final': 'correct', 'converged': 'done', 'not_converged': 'stop',
          'suspect': 'hold', 'moving': 'track', 'track': 'track', 'fast': 'hold', 'backoff': 'back off',
          'stable': 'resume', 'jump': 'hold', 'replan': 'stop', 'lost': 'stop', 'unstable': 'stop',
-         'restless': 'stop', 'timeout': 'stop', 'retreat': 'retreat', 'start': 'start'}
+         'restless': 'stop', 'timeout': 'stop', 'retreat': 'retreat', 'start': 'start',
+         'search': 'rescan', 'edge_follow': 'track', 'follow': 'track', 'retract': 'back off', 'closing': 'advance',
+         'centered': 'done', 'hold': 'hold', 'limit': 'hold', 'done': 'done', 'stopped': 'stop', 'halted': 'stop',
+         'capture': 'place', 'grip': 'record', 'release': 'release'}
 _HSTAGES = ('SENSE', 'ANALYZE', 'DECIDE', 'ACT', 'FEEDBACK')
 
 
@@ -133,6 +143,34 @@ def _hdetail(why, v, ev, p):
         return 'Servo time budget exceeded (%s ms)' % v
     if why == 'retreat':
         return 'Retracing servo path - step %s' % v
+    if why == 'search':
+        return 'Waiting for the target to enter the view'
+    if why == 'edge_follow':
+        return 'Target at frame edge - following the visible part'
+    if why == 'follow':
+        return 'Tracking target - speed %s mm/s' % v
+    if why == 'retract':
+        return 'Target moving or lost - backing off to %s mm' % v
+    if why == 'closing':
+        return 'Target still - closing in, standoff %s mm' % v
+    if why == 'centered':
+        return 'Gripper centered on target - error %s px' % v
+    if why == 'hold':
+        return 'Holding on target'
+    if why == 'limit':
+        return 'Next step outside safety limits (%s) - holding' % v
+    if why == 'done':
+        return 'Tracking finished after %s s' % v
+    if why == 'stopped':
+        return 'Stopped from host - arm holds position'
+    if why == 'halted':
+        return 'Controller stopped the stream (%s) - arm holds position' % v
+    if why == 'capture':
+        return 'Place the cube between the fingers on the crosshair - gripping in %s s' % v
+    if why == 'grip':
+        return 'Gripper holding the cube - recording reference'
+    if why == 'release':
+        return 'Opening in %s s - catch the cube below' % v
     return ''
 
 
@@ -280,7 +318,9 @@ class _Hud:
         # 只在 dwell（FEEDBACK，本来就是固定等待）空档里重画；臂在动（ACT，要读关节判断到位）时只画动画层，
         # 超过 1.5 s 没更新才补一次（如原路退回时没有 dwell）
         news = self.dirty or self.qdirty or self.lost_t is not None or since >= 1000
-        info = force or (news and since >= 200 and (self.stage != 'ACT' or since >= 1500))
+        # 跟踪（track_servo）一直在下发、没有 dwell 空档：按参数 hud_info_ms 的间隔补画
+        every = self.p.get('hud_info_ms', 1500) if self.p is not None else 1500
+        info = force or (news and since >= 200 and (self.stage != 'ACT' or since >= every))
         if info:
             self._safe(self._draw_info)
         if force or t - self.fx_last >= max(80, 2 * self.fx_cost):
@@ -646,7 +686,7 @@ class _Hud:
             self._t(im, x0, 196, 'trend N/A', muted, 14)
         # 修正量：圆 = 限幅；实心 = 当前修正，空心 = 对准还需要的修正（接近向上、横向向右）
         mm = float(p.get('max_mm', 10.0))
-        self._t(im, x0, 222, 'CORRECTION', muted, 14)
+        self._t(im, x0, 222, p.get('hud_corr_title', 'CORRECTION'), muted, 14)
         cx, cy, R = x0 + 30, 268, 28
         im.draw_circle(cx, cy, R, color=self._a(line, 200), thickness=1)
         im.draw_circle(cx, cy, R // 2, color=self._a(line, 110), thickness=1)
@@ -665,7 +705,7 @@ class _Hud:
             im.draw_circle(ox, oy, 3, color=oc, thickness=2)
             self._t(im, tx, 244, 'approach %.1f' % off[0], text, 14)
             self._t(im, tx, 262, 'lateral   %.1f' % off[1], text, 14)
-            self._t(im, tx, 280, 'used %.1f / %.0f mm' % (use, mm), oc, 14)
+            self._t(im, tx, 280, p.get('hud_corr_fmt', 'used %.1f / %.0f mm') % (use, mm), oc, 14)
         else:
             self._t(im, tx, 262, 'N/A', muted, 14)
         # 关节（实测；闭环之后是闭环最后一次实测）
@@ -703,7 +743,7 @@ class _Hud:
             tone[2] = _HC['amber'] if subs[2] in ('hold', 'stop', 'rescan') else _HC['accent']
             subs[3] = ('moving to step %d' if self.moving else 'at step %d') % ev.get('k', 0)
             tone[3] = _HC['amber'] if self.moving else _HC['accent']
-            subs[4] = 'settle %d ms' % p.get('dwell_ms', 0)
+            subs[4] = ev.get('fb') or 'settle %d ms' % p.get('dwell_ms', 0)     # 跟踪：实际循环频率
             tone[4] = _HC['accent']
         if self.held is not None:
             subs, tone = ['', '', '', '', ''], [muted] * 5
@@ -726,8 +766,9 @@ class _Hud:
         im.draw_line(bx0, by, px, by, color=col, thickness=3)
         im.draw_circle(px, by, 4, color=col, thickness=2)
         if path:
-            self._t(im, bx0, 432, 'back %.0f mm' % path[k][0], text, 14)
-            self._t(im, bx1, 432, 'height %.0f mm' % path[k][1], text, 14, False, 'r')
+            fmt = p.get('hud_path_fmt') or ('back %.0f mm', 'height %.0f mm')
+            self._t(im, bx0, 432, fmt[0] % path[k][0], text, 14)
+            self._t(im, bx1, 432, fmt[1] % path[k][1], text, 14, False, 'r')
 
     def _card(self, im):
         title, lines, color = self.card_lines
@@ -1198,8 +1239,10 @@ def render_preview(params, events, out_dir, *, color="BLUE", background=None, ev
         if ev.get("box") is not None:
             last_box = ev["box"]
         hud.set_stage("ACT")
+        # 两次事件之间补 5 次动画帧，间隔不超过事件间隔（跟踪约 70 ms 一个事件，界面时钟不能跑到事件前面）
+        gap = events[i + 1].get("t", clock.ms + 660) - clock.ms if i + 1 < len(events) else 660
         for _ in range(5):
-            clock.ms += 110
+            clock.ms += max(1, min(110, gap // 6))
             hud.tick(ev.get("q"))
         hud.tick(ev.get("q"), force=True)
         if i % every == 0 or i == len(events) - 1:

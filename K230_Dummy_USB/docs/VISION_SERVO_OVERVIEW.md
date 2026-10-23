@@ -1,6 +1,7 @@
 # 视觉定位与视觉伺服：现状总览（2026-10-18）
 
 详细数据见 [VISUAL_SERVO_FEASIBILITY.md](VISUAL_SERVO_FEASIBILITY.md)。
+10-23 新增：手持方块实时跟踪（流式闭环，与夹取位修正分开），见 [VISION_SERVO_TRACKING.md](VISION_SERVO_TRACKING.md)（离线完成，未上实机）。
 
 ## 一句话现状
 
