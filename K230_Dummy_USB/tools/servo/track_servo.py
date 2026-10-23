@@ -7,10 +7,13 @@
 
 与 approach_servo（夹取位修正）的区别：approach_servo 沿规划路径“下发 → 等到位 → 停 dwell → 取帧”，约 0.7 s 一帧，
 只修 ±10 mm；这里不规划路径、不等到位，板端每帧“取帧 → 检测 → 读关节 → 算 → 下发 move_j”（固件新目标立即覆盖旧目标），
-约 15 Hz，跟随范围由关节窗口与工作空间盒决定。
+约 15 Hz（10-24 起走主控流式接口，约 33 Hz），跟随范围由关节窗口、关节限位与离桌 / 底座安全检查决定。
 
 控制量与测量（全部在板端，眼在手）：
-* 只动 J1～J3，J4～J6 保持起点值（腕部固定，避开腕部奇异与离纸余量问题；J1 转动时相机随之转向方块）。
+* 控制关节可选（--joints）：默认 J1～J3 + J5，J4、J6 保持起点值。3 个误差方程、4 个关节：加权阻尼最小二乘带首选步，
+  J5 平时被拉回起点角，J2/J3 靠近限位时任务自然转给 J5（相机俯仰，方块抬高、靠近底座时还看得到、够得着）。
+  10-23 版只动 J1～J3（--joints 123）：相机固定朝前下约 55°，方块一抬高 J2/J3 就顶限位。
+  J4 在起点处每度只让方块在相机里移约 0.6 mm（J5 约 4.5 mm），仿真加不加结果一样，默认不放；J6 只转夹爪、不动相机。
 * 方块框 → 相机系三维点 P：深度 Z = fx·边长/框宽，(u, v) 取左右沿中点与上沿（与 approach_servo 同口径，
   近距离方块下部会出画面）。P 只是特征 (u, v, 框宽) 的三维参数化：目标 P* 用同一公式由参考帧算出，
   P = P* 与特征重合等价，标定误差只影响动态，不影响收敛点。
@@ -22,11 +25,13 @@
   方块在动：d 退回 standoff_far_mm（远一点视野大、手指离手远）；方块静止且误差小：d 以 close_speed 收到 standoff_final_mm。
 
 安全（板端每次下发前）：单次步长 ≤ max_step_deg、领先实测 ≤ max_lead_deg（循环停了臂最多再走这么多）、
-相对起点的关节窗口、固件限位留余量、retreat_safety.check_pose 全包络离纸余量（与抓取同一包络与余量）、
-夹爪中心离纸 ≥ min_height_mm、纸面坐标盒；不过就把这一步减半重试，都不过就原地保持（limit）。
+相对起点的关节窗口、固件限位留余量、retreat_safety.check_pose 全包络离桌余量（与抓取同一包络与余量）、
+夹爪中心离桌 ≥ min_height_mm、肘部 / 腕心离桌余量、肩部以下离底座立柱的距离；工作区 paper 另限纸面坐标盒。
+不过就把这一步减半重试，都不过就原地保持（limit）。工作区 free（默认）不限纸面：桌面按纸面平面外推，
+纸面以外离桌高度再与“过纸面最高角的水平面”取保守值。
 夹爪全程不发指令（须事先张开）。丢失：短时沿用最后位置，超过 lost_hold_ms 原地保持并退回远留距，
 超过 lost_end_ms 结束。电脑端 Ctrl-C：给板子发 \\x03，板端循环收到 KeyboardInterrupt 后停在原地返回 stopped。
-结束后电脑端检查扫掠路径、以 10°/s 回起点。
+结束后电脑端规划回起点路线（直线，或分两段）、逐段检查扫掠路径、以 10°/s 回起点。
 
 LCD：与 approach_servo 同一套伺服界面（servo_hud）——借用普通视觉的相机、OSD 叠画。界面只在每帧下发之后画
 （动画层约 4 ms、每 80 ms 一次；文字层约 100 ms、每 hud_info_ms 一次），不等界面取帧。
@@ -69,10 +74,23 @@ PAPER_BOX_MM = (-30.0, -30.0, 215.0, 250.0)   # 夹爪中心允许的纸面 xy �
 # 领先实测 max_lead_deg 是“循环停了臂最多再走多少”，5° 在 J1 半径约 250 mm 处约 22 mm。
 TRACK_DEFAULTS = {
     "gain": .8, "damping": .3, "max_step_deg": 3.0, "max_lead_deg": 5.0,
-    "window_deg": [45.0, 45.0, 45.0], "limit_margin_deg": 1.0,
-    "min_height_mm": 60.0, "max_height_mm": 260.0, "paper_box_mm": list(PAPER_BOX_MM),
+    # 参与控制的关节（0 起）。10-24 起默认放开 J5（相机俯仰）：腕部锁死时相机固定朝前下约 55°，方块一抬高
+    # J2/J3 就顶限位、框顶出画面。J4 可选（滚转，起点 J5≈5° 时与 J6 近共轴、主要转画面）；J6 只转夹爪、不动相机，不参与
+    "joints": [0, 1, 2, 4],
+    # 冗余分配（_tk_wz）：权重越大越少用；腕部每帧以 rest_gain 回起点角；离限位 / 窗口 limit_zone_deg 内加权并推离。
+    # 10-24 仿真（4 个随机种子）：J5 权重 2 时过渡中 J5 用得多、之后慢慢回中，相机一直在动，稳态误差 6.3 mm（锁腕 3.8）；
+    # 权重 8、回中 0.06：正常位置 3.8 mm 与锁腕相同，方块抬高 100 mm 且靠近底座 80 mm 时 4/4 收敛 2.8 mm（锁腕 0/4）
+    "joint_weight": [1.0, 1.0, 1.0, 8.0, 8.0, 1.0], "rest_gain": .06, "limit_zone_deg": 12.0, "limit_push": .05,
+    # 工作区：free（默认）= 不限纸面，关节窗口只限 J1 与腕部、J2/J3 只受固件限位；paper = 10-23 版纸面盒 + ±45° 窗口
+    "workspace": "free",
+    "window_deg": [90.0, 180.0, 180.0, 45.0, 60.0, 0.0], "limit_margin_deg": 1.0,
+    "min_height_mm": 60.0, "max_height_mm": 400.0, "paper_box_mm": None,
+    # free 工作区另加：肘部、腕心离桌 ≥ link_clear_mm；肩部以下（底座系 z < base_top_mm）夹爪中心、腕心离 J1 轴
+    # ≥ base_radius_mm（底座立柱；起点夹爪中心离轴约 200～260 mm、腕心在肩部上方）
+    "link_clear_mm": 40.0, "base_radius_mm": 110.0, "base_top_mm": 160.0,
     "standoff_far_mm": 60.0, "standoff_final_mm": 0.0, "close_speed_mm_s": 20.0, "retract_speed_mm_s": 80.0,
     "move_speed_mm_s": 25.0, "move_dev_mm": 5.0, "still_speed_mm_s": 12.0, "fast_speed_mm_s": 250.0, "speed_window_ms": 300,
+    "still_window_ms": 700,
     "stable_ms": 600, "gate_mm": 8.0,
     "lead_ms": 200, "img_lag_ms": 45, "joint_wait_ms": 5,
     # 收敛判据：像素 ≤ tol_px 且等效框宽相对差 ≤ tol_w（夹取距离约 145 mm 时 2.5% ≈ 深度 3.6 mm）
@@ -87,6 +105,13 @@ TRACK_DEFAULTS = {
     # 一帧里离上次交换超过这么久就先补一包保持（10-24 实机：最慢一帧 310 ms > 看门狗 300 ms → 停机）
     "stream_keepalive_ms": 120,
 }
+# 工作区预设（覆盖 TRACK_DEFAULTS，再被调用方参数覆盖）
+WORKSPACES = {
+    "free": {},
+    "paper": {"window_deg": [45.0, 45.0, 45.0, 30.0, 30.0, 0.0], "paper_box_mm": list(PAPER_BOX_MM),
+              "max_height_mm": 260.0},
+}
+MOUNT_STEP_DEG = 5.0                      # 相机安装随 J5 打表的步长（板端线性插值，误差 < 0.01 mm）
 # 流式模式下目标离主控参考超过 5° 会被拒收；参考在实测与已下发目标之间，领先实测上限收到 4°
 STREAM_MAX_LEAD_DEG = 4.0
 # 流式模式的图像滞后：帧取回时刻 → 关节等效时刻，按主控时间戳实测（10-24 stream_bench camlag：
@@ -123,7 +148,8 @@ def _tk_dot(a, b):
     return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 
 def _tk_fk(q):
-    # 与 dummy_kinematics.forward_kinematics 同一 DH：返回 (J6 前腕部姿态 R5, 法兰位置, J1～J3 的 (轴向, 轴上一点))
+    # 与 dummy_kinematics.forward_kinematics 同一 DH：返回 (J6 前腕部姿态 R5, 法兰位置, J1～J5 的 (轴向, 轴上一点))。
+    # 轴上一点依次是底座原点、肩部 o1、肘部 o2、腕心 w、腕心 w（J4、J5 轴都过腕心）：安全检查也用这几个点
     import math
     c = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
     cum = []
@@ -139,12 +165,31 @@ def _tk_fk(q):
     z5 = [cum[4][0][2], cum[4][1][2], cum[4][2][2]]          # J6 绕自身 z 转：工具 z = J6 前腕部 z
     flange = _tk_add(w, z5, 72.0)
     axes = (([0.0, 0.0, 1.0], [0.0, 0.0, 0.0]), ([cum[0][0][2], cum[0][1][2], cum[0][2][2]], o1),
-            ([cum[1][0][2], cum[1][1][2], cum[1][2][2]], o2))
+            ([cum[1][0][2], cum[1][1][2], cum[1][2][2]], o2), ([cum[2][0][2], cum[2][1][2], cum[2][2][2]], w),
+            ([cum[3][0][2], cum[3][1][2], cum[3][2][2]], w))
     return cum[4], flange, axes
+
+def _tk_mount(p, j5):
+    # 相机在 J6 前腕部坐标系里的位姿随 J5 线性变化（标定模型 camera_transform 的斜率项，每 50° 约转 2.8°、移 5 mm）：
+    # 电脑端按 J5 每 step 度打表，这里线性插值；J5 不参与控制时表里只有起点一项
+    m = p['mount']
+    r, t = m['r'], m['t']
+    if len(r) == 1:
+        return r[0], t[0]
+    i, f = _tk_mix(m, j5)
+    a, b = r[i], r[i + 1]
+    return ([[a[j][k] + f * (b[j][k] - a[j][k]) for k in range(3)] for j in range(3)],
+            _tk_add(t[i], _tk_add(t[i + 1], t[i], -1.0), f))
+
+def _tk_mix(m, j5):
+    f = (j5 - m['j0']) / m['step']
+    i = min(len(m['r']) - 2, max(0, int(f // 1)))
+    return i, min(1.0, max(0.0, f - i))
 
 def _tk_cam(p, q):
     r5, o, axes = _tk_fk(q)
-    return _tk_mm(r5, p['r5c']), _tk_add(o, _tk_mv(r5, p['t5c'])), axes, r5, o
+    r5c, t5c = _tk_mount(p, q[4])
+    return _tk_mm(r5, r5c), _tk_add(o, _tk_mv(r5, t5c)), axes, r5, o
 
 def _tk_point(p, box, mem):
     # 方块框 (x, y, w, h, 像素数) → 相机系三维点（特征的三维参数化，见模块说明）。mem：跨帧记忆（宽高比、面积/框宽深度比）
@@ -174,8 +219,16 @@ def _tk_feat(p, P):
     k = p['K']
     return [k[2] + k[0] * P[0] / P[2], k[3] + k[1] * P[1] / P[2], k[0] * p['cube_mm'] / P[2]]
 
-def _tk_target(p, d):
-    return _tk_add(p['pg'], p['a'], d)
+def _tk_target(p, d, j5=None):
+    # 留距 d 时方块在相机系的目标位置。“方块在两指正中”的关系固定在腕部坐标系里（参考帧拍摄时的 J5 下换算），
+    # 相机安装随 J5 微变，所以相机系里的目标也随 J5 变（表里每项的 pg、a；J5 不参与控制时就是起点那一项）
+    m = p['mount']
+    if j5 is None or len(m['r']) == 1:
+        return _tk_add(p['pg'], p['a'], d)
+    i, f = _tk_mix(m, j5)
+    pg = _tk_add(m['pg'][i], _tk_add(m['pg'][i + 1], m['pg'][i], -1.0), f)
+    a = _tk_add(m['a'][i], _tk_add(m['a'][i + 1], m['a'][i], -1.0), f)
+    return _tk_add(pg, a, d)
 
 def _tk_level(p, d):
     lv = p['levels']
@@ -196,23 +249,69 @@ def _tk_inv3(m):
             [(f * g - d * i) / det, (a * i - c * g) / det, (c * d - a * f) / det],
             [(d * h - e * g) / det, (b * g - a * h) / det, (a * e - b * d) / det]]
 
-def _tk_jac(rc, axes, X):
-    # 底座系固定点 X 在相机系的坐标对 J1～J3（每度）的导数：绕关节轴转动 → 相对运动 −ω×(X − 轴上一点)
+def _tk_jac(rc, axes, X, idx=(0, 1, 2)):
+    # 底座系固定点 X 在相机系的坐标对关节 idx（每度）的导数：绕关节轴转动 → 相对运动 −ω×(X − 轴上一点)。返回 3×len(idx)
     cols = []
-    for z, o in axes:
+    for k in idx:
+        z, o = axes[k]
         cols.append([-_TK_D2R * v for v in _tk_tv(rc, _tk_cross(z, _tk_add(X, o, -1.0)))])
-    return [[cols[j][i] for j in range(3)] for i in range(3)]
+    return [[cols[j][i] for j in range(len(idx))] for i in range(3)]
 
-def _tk_dq(p, J, e):
+def _tk_jac_q(p, q, X, idx, d=0.0):
+    # 控制用雅可比（误差 e = P − P*(d, J5) 对关节）：刚体部分 + J5 的相机安装斜率（相机在腕部的位姿随 J5 变，
+    # 约占 J5 列的 5%）− 目标随 J5 的变化
+    rc, oc, axes, r5, o = _tk_cam(p, q)
+    J = _tk_jac(rc, axes, X, idx)
+    if 4 in idx and len(p['mount']['r']) > 1:
+        a5, b5 = _tk_mount(p, q[4] - .5), _tk_mount(p, q[4] + .5)
+        loc = _tk_tv(r5, _tk_add(X, o, -1.0))
+        pa = _tk_tv(a5[0], _tk_add(loc, a5[1], -1.0))
+        pb = _tk_tv(b5[0], _tk_add(loc, b5[1], -1.0))
+        ta, tb = _tk_target(p, d, q[4] - .5), _tk_target(p, d, q[4] + .5)
+        k = list(idx).index(4)
+        for i in range(3):
+            J[i][k] += pb[i] - pa[i] - (tb[i] - ta[i])
+    return J, rc, oc
+
+def _tk_wz(p, q, idx):
+    # 冗余分配：各控制关节的权重 w（越大越少用）与首选步 z（°/帧）。
+    # 腕部首选回起点角（rest_gain）；任一关节离限位 / 关节窗口不到 limit_zone_deg 时权重按 (zone/距离)² 加大、
+    # 首选步把它推离限位——J2/J3 顶到限位附近时，任务自然转给 J5（10-24 实机：方块抬高时 J3 顶 178° 限位、
+    # 框顶贴画面上沿，腕部锁死、相机朝前下 55° 看不到高处）
+    rs = _tk_rs()
+    q0, zone = p['q0'], p['limit_zone_deg']
+    w, z = [], []
+    for i in idx:
+        wi = p['joint_weight'][i]
+        zi = p['rest_gain'] * (q0[i] - q[i]) if i >= 3 else 0.0
+        lo = max(rs.JOINT_MIN[i] + p['limit_margin_deg'], q0[i] - p['window_deg'][i])
+        hi = min(rs.JOINT_MAX[i] - p['limit_margin_deg'], q0[i] + p['window_deg'][i])
+        dd = min(q[i] - lo, hi - q[i])
+        if dd < zone:
+            f = max(.1, dd / zone)
+            wi /= f * f
+            zi += p['limit_push'] * (zone - dd) * (1.0 if q[i] - lo < hi - q[i] else -1.0)
+        w.append(wi)
+        z.append(zi)
+    return w, z
+
+def _tk_dq(p, J, e, w=None, z=None):
+    # 加权阻尼最小二乘、带首选步 z：min |J·Δq + λe|² + μ² Σ wᵢ (Δqᵢ − zᵢ)²
+    #   Δq = z + W⁻¹Jᵀ (J W⁻¹ Jᵀ + I)⁻¹ (−λe − J z)，W = μ² diag(w)
+    # w 全 1、z = 0 时就是原来的 (JᵀJ + μ²I)⁻¹Jᵀ(−λe)（锁腕时与 10-23 版完全一致）。只解 3×3
+    n = len(J[0])
     mu2 = p['damping'] ** 2
-    jt = [[J[0][i], J[1][i], J[2][i]] for i in range(3)]
-    A = _tk_mm(jt, J)
-    for i in range(3):
-        A[i][i] += mu2
-    inv = _tk_inv3(A)
+    w = w or [1.0] * n
+    z = z or [0.0] * n
+    s = [1.0 / (mu2 * w[k]) for k in range(n)]
+    M = [[sum(J[i][k] * s[k] * J[j][k] for k in range(n)) + (1.0 if i == j else 0.0) for j in range(3)]
+         for i in range(3)]
+    inv = _tk_inv3(M)
     if inv is None:
         return None
-    return [-p['gain'] * v for v in _tk_mv(inv, _tk_mv(jt, e))]
+    r = [-p['gain'] * e[i] - sum(J[i][k] * z[k] for k in range(n)) for i in range(3)]
+    y = _tk_mv(inv, r)
+    return [z[k] + s[k] * (J[0][k] * y[0] + J[1][k] * y[1] + J[2][k] * y[2]) for k in range(n)]
 
 def _tk_rs():
     try:
@@ -223,22 +322,37 @@ def _tk_rs():
 
 def _tk_check(p, q, q_from):
     # 返回 None = 可以下发；否则原因代码
+    # 工作区（p['workspace']）：paper = 夹爪中心限在纸面盒内（10-23 版）；free = 不限纸面，桌面按纸面平面外推，
+    # 纸面以外离桌高度另按“过纸面最高角的水平面”取保守值（纸面相对底座倾斜约 4.5°，外推到底座附近会把桌面估低约 30 mm）
     rs = _tk_rs()
     q0 = p['q0']
-    for i in range(3):
-        if abs(q[i] - q0[i]) > p['window_deg'][i]:
+    for i in range(6):
+        if abs(q[i] - q0[i]) > p['window_deg'][i] + 1e-9:
             return 'window'
         if q[i] < rs.JOINT_MIN[i] + p['limit_margin_deg'] or q[i] > rs.JOINT_MAX[i] - p['limit_margin_deg']:
             return 'joint'
-    r5, o, _ = _tk_fk(q)
+    r5, o, axes = _tk_fk(q)
     grip = _tk_add(o, [r5[0][2], r5[1][2], r5[2][2]], p['tool_mm'])
-    b = rs.point_board(p['board'], grip)
-    h = -b[2]
     box = p['paper_box_mm']
+    hs = []
+    for pt in (grip, axes[3][1], axes[2][1]):            # 夹爪中心、腕心、肘部
+        b = rs.point_board(p['board'], pt)
+        h = -b[2]
+        if b[0] < p['table_box_mm'][0] or b[0] > p['table_box_mm'][2] or \
+                b[1] < p['table_box_mm'][1] or b[1] > p['table_box_mm'][3]:
+            h = min(h, pt[2] - p['table_z_mm'])
+        hs.append((h, b))
+    h, b = hs[0]
     if h < p['min_height_mm'] or h > p['max_height_mm']:
         return 'height'
-    if b[0] < box[0] or b[0] > box[2] or b[1] < box[1] or b[1] > box[3]:
+    if box is not None and (b[0] < box[0] or b[0] > box[2] or b[1] < box[1] or b[1] > box[3]):
         return 'area'
+    if min(hs[1][0], hs[2][0]) < p['link_clear_mm']:
+        return 'link'
+    # 底座立柱：夹爪中心、腕心在肩部以下时离 J1 轴不得小于 base_radius_mm（放开窗口后夹爪可以绕到底座旁边）
+    for pt in (grip, axes[3][1]):
+        if pt[2] < p['base_top_mm'] and (pt[0] * pt[0] + pt[1] * pt[1]) ** .5 < p['base_radius_mm']:
+            return 'base'
     try:
         r = rs.check_pose(q, p['board'], p['profile'], rs.segment_sampling_margin(q_from, q, p['profile'], 1))
     except ValueError:
@@ -274,21 +388,23 @@ def _tk_moving(p, speed, X, anchor, over, near):
         return True
     return _tk_norm(_tk_add(X, anchor, -1.0)) > p['move_dev_mm']
 
-def _tk_errors(p, P, d):
+def _tk_errors(p, P, d, j5=None):
     # 方块相对当前留距目标的误差：像素 (du, dv, 框宽相对差)、相机系 mm、界面用的 (接近, 横向) mm
-    ft = _tk_feat(p, _tk_target(p, d))
+    tg = _tk_target(p, d, j5)
+    ft = _tk_feat(p, tg)
     fm = _tk_feat(p, P)
-    e_mm = _tk_add(P, _tk_target(p, d), -1.0)
+    e_mm = _tk_add(P, tg, -1.0)
     return ([fm[0] - ft[0], fm[1] - ft[1], fm[2] / ft[2] - 1.0], e_mm,
             [round(_tk_dot(e_mm, p['a']), 1), round(_tk_dot(e_mm, p['lat']), 1)])
 
 def _tk_servo(p, io):
     q0 = list(p['q0'])
+    ctl = list(p['joints'])             # 参与控制的关节（0 起）：默认 J1、J2、J3、J5，其余保持起点值
     q_cmd = list(io.joints())
     t0 = io.now()
     d = p['standoff_far_mm']
     state, why, val = 'SEARCH', 'search', None
-    X, V, hist = None, [0.0, 0.0, 0.0], []
+    X, V, Vs, hist = None, [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], []
     seen_t, still_since, good, wf, jumps, mem = None, None, 0, None, 0, {}
     anchor, over = None, 0
     centered_t, status, iters, last_why = None, None, 0, None
@@ -319,7 +435,7 @@ def _tk_servo(p, io):
             status, why, val = 'halted', 'halted', fault
             ev = {'t': now, 'k': _tk_level(p, d), 's': state, 'q': [round(v, 2) for v in qm], 'box': None,
                   'e': None, 'off': None, 'est': None, 'why': why, 'v': val, 'age': None, 'd': round(d, 1),
-                  'spd': 0, 'X': _tk_r(X, 1), 'cmd': [round(v, 2) for v in q_cmd[:3]], 'fb': None}
+                  'spd': 0, 'X': _tk_r(X, 1), 'cmd': [round(v, 2) for v in q_cmd], 'fb': None}
             io.show(ev, qm)
             io.emit(ev)
             break
@@ -351,12 +467,14 @@ def _tk_servo(p, io):
                 wf = w if wf is None else .5 * wf + .5 * w
             box = [x, y, w, h]
         if valid:
-            rci, oci = _tk_cam(p, io.q_at(io.t_frame - p['img_lag_ms']))[:2]
+            qi = io.q_at(io.t_frame - p['img_lag_ms'])
+            rci, oci = _tk_cam(p, qi)[:2]
             Xm = _tk_add(oci, _tk_mv(rci, P))
-            hist = (hist + [(now, Xm)])[-24:]
+            hist = (hist + [(now, Xm)])[-40:]
             V = _tk_speed(hist, now, p['speed_window_ms'])
+            Vs = _tk_speed(hist, now, p['still_window_ms'])
             X, seen_t = Xm, now
-            e_px, e_mm, off = _tk_errors(p, P, d)
+            e_px, e_mm, off = _tk_errors(p, P, d, qi[4])
         else:
             e_px, e_mm, off = None, None, None
             if hit is None:
@@ -368,7 +486,7 @@ def _tk_servo(p, io):
                 status, why, val = 'lost', 'lost', now
         elif not valid and now - seen_t > p['lost_hold_ms']:
             # 看不到了：不再追，原地保持；留距没在远档就沿接近方向退回（按最后位置算，离开方块原来所在处）
-            V, good, still_since = [0.0, 0.0, 0.0], 0, None
+            V, Vs, good, still_since = [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], 0, None
             if d < p['standoff_far_mm']:
                 d = min(p['standoff_far_mm'], d + p['retract_speed_mm_s'] * dt)
                 state, why, val = 'RETRACT', 'retract', round(d)
@@ -398,13 +516,16 @@ def _tk_servo(p, io):
             else:
                 # 回差：> move_speed 才退回；< still_speed 持续 stable_ms 才开始逼近（10-23 实机：手慢慢移动约 25 mm/s
                 # 也被当成静止，方块还在动就逼近到了 30 mm）；介于两者之间只跟随、留距不变。
-                # 已在逼近 / 对准时只按 move_speed 判：臂自己在动，图像与关节时间对不齐会造出 10～20 mm/s 的假速度
-                if speed > (p['move_speed_mm_s'] if state in ('CLOSE', 'CENTER') else p['still_speed_mm_s']):
+                # 已在逼近 / 对准时只按 move_speed 判：臂自己在动，图像与关节时间对不齐会造出 10～20 mm/s 的假速度。
+                # 判静止用 still_window_ms 长窗口的速度：300 ms 窗口里框宽 0.5 px 噪声（深度约 1.7 mm）就给出 6～10 mm/s，
+                # 与 12 mm/s 门槛几乎重合（10-24 第四次实机：方块静止时速度估计 5～20 mm/s，逼近反复被打断）
+                if (speed > p['move_speed_mm_s'] if state in ('CLOSE', 'CENTER') else
+                        _tk_norm(Vs) > p['still_speed_mm_s']):
                     still_since, good = None, 0
                 elif still_since is None:
                     still_since = now
                 rc, oc = _tk_cam(p, q_cmd)[:2]
-                err = _tk_add(_tk_tv(rc, _tk_add(X, oc, -1.0)), _tk_target(p, d), -1.0)
+                err = _tk_add(_tk_tv(rc, _tk_add(X, oc, -1.0)), _tk_target(p, d, q_cmd[4]), -1.0)
                 small = _tk_norm(err) <= p['gate_mm']
                 if still_since is not None and now - still_since >= p['stable_ms'] and small and \
                         d > p['standoff_final_mm']:
@@ -434,22 +555,24 @@ def _tk_servo(p, io):
         if X is not None and status is None and (valid or now - seen_t <= p['lost_hold_ms'] or state == 'RETRACT'):
             lead = p['lead_ms'] / 1000.0 if state in ('FOLLOW', 'RETRACT') else 0.0
             Xp = _tk_add(X, V, lead) if valid or now - seen_t <= p['lost_hold_ms'] else X
-            rc, oc, axes = _tk_cam(p, q_cmd)[:3]
-            e = _tk_add(_tk_tv(rc, _tk_add(Xp, oc, -1.0)), _tk_target(p, d), -1.0)
-            dq = _tk_dq(p, _tk_jac(rc, axes, Xp), e)
-            if dq is None:
+            J, rc, oc = _tk_jac_q(p, q_cmd, Xp, ctl, d)
+            e = _tk_add(_tk_tv(rc, _tk_add(Xp, oc, -1.0)), _tk_target(p, d, q_cmd[4]), -1.0)
+            w, z = _tk_wz(p, q_cmd, ctl)
+            dqc = _tk_dq(p, J, e, w, z)
+            if dqc is None:
                 why, val = 'limit', 'singular'
                 limits += 1
             else:
-                m = max(abs(v) for v in dq)
+                m = max(abs(v) for v in dqc)
                 s = 1.0 if m <= p['max_step_deg'] else p['max_step_deg'] / m
                 lead_max = io.lead_limit() if hasattr(io, 'lead_limit') else p['max_lead_deg']
-                for i in range(3):
+                dq = [0.0] * 6
+                for k, i in enumerate(ctl):
                     lo, hi = qm[i] - lead_max, qm[i] + lead_max
-                    dq[i] = max(lo - q_cmd[i], min(hi - q_cmd[i], s * dq[i]))
+                    dq[i] = max(lo - q_cmd[i], min(hi - q_cmd[i], s * dqc[k]))
                 reason = None
                 for frac in (1.0, .5, .25):
-                    cand = [q_cmd[i] + frac * dq[i] for i in range(3)] + q0[3:6]
+                    cand = [q_cmd[i] + frac * dq[i] if i in ctl else q0[i] for i in range(6)]
                     if ka is not None:
                         ka()
                     reason = _tk_check(p, cand, q_cmd)
@@ -460,7 +583,7 @@ def _tk_servo(p, io):
                     why, val = 'limit', reason
                     limits += 1
         c3 = io.now()
-        if q_new is not None and max(abs(q_new[i] - q_cmd[i]) for i in range(3)) > .005:
+        if q_new is not None and max(abs(q_new[i] - q_cmd[i]) for i in range(6)) > .005:
             if io.send(q_new) is False:
                 # 主控拒收（离它的参考超过 5°）：不采纳这一步，已下发目标以 IO 实际发出的为准（流式模式会补一包保持）
                 why, val = 'limit', 'rejected'
@@ -470,7 +593,7 @@ def _tk_servo(p, io):
                 q_cmd = q_new
         elif hasattr(io, 'idle'):
             io.idle(q_cmd)          # 流式模式：没有新目标也要发一包保持，喂主控看门狗
-        lead_now = max(abs(q_cmd[i] - qm[i]) for i in range(3))
+        lead_now = max(abs(q_cmd[i] - qm[i]) for i in ctl)
         max_lead = max(max_lead, lead_now)
         # 时长从第一次锁定方块算（10-23 第二次实机：方块一直没进画面，30 s 全花在搜索上）；锁定前由 search_timeout_ms 管
         if lock_t is None and X is not None:
@@ -482,7 +605,7 @@ def _tk_servo(p, io):
         ev = {'t': now, 'k': k, 's': state, 'q': [round(v, 2) for v in qm], 'box': box if valid else None,
               'e': None if e_px is None else [round(e_px[0], 1), round(e_px[1], 1)], 'off': off, 'est': None,
               'why': why, 'v': val, 'age': None if seen_t is None else now - seen_t, 'd': round(d, 1),
-              'spd': round(speed), 'X': _tk_r(X, 1), 'cmd': [round(v, 2) for v in q_cmd[:3]],
+              'spd': round(speed), 'X': _tk_r(X, 1), 'cmd': [round(v, 2) for v in q_cmd],
               'fb': None if hz is None else '%.0f Hz' % hz}
         c4 = io.now()
         io.show(ev, qm)
@@ -628,7 +751,7 @@ class _TkStreamIO(_TkIO):
             # 被拒的指令不算喂看门狗（固件只在采纳时重置计时）。10-24 实机：结尾连续 3 帧被拒 → 300 ms 后
             # 看门狗停机。立刻补一包保持：J1～J3 取刚读回的实测（离参考 = 跟踪偏差，远小于 5°），腕部不变
             self.rejects += 1
-            hold = list(st.joints[:3]) + list(self.q_send[3:])
+            hold = [st.joints[i] if i in self.p['joints'] else self.q_send[i] for i in range(6)]
             self.ss.exchange(hold)
             self.fallbacks += 1
             self.target, self.q_send, self.v_send, self.t_send = hold, list(hold), [0.0] * 6, self.time.ticks_us()
@@ -802,7 +925,8 @@ REASONS = {
     "capture": "拍参考：把方块放进两指之间、对准准星（{v} s 后夹住）", "grip": "夹爪夹住方块，记录参考帧",
     "release": "{v} s 后夹爪张开，请在下面接住方块",
 }
-LIMIT_LABELS = {"window": "关节窗口", "joint": "关节限位", "height": "离纸高度", "area": "纸面范围",
+LIMIT_LABELS = {"window": "关节窗口", "joint": "关节限位", "height": "离桌高度", "area": "纸面范围",
+                "link": "肘部 / 腕心离桌余量", "base": "靠近底座立柱",
                 "clearance": "包络离纸余量", "singular": "雅可比奇异", "rejected": "主控拒收（离参考超过 5°）"}
 STATE_LABELS = {"SEARCH": "搜索", "FOLLOW": "跟踪", "CLOSE": "逼近", "CENTER": "已对准", "RETRACT": "退回",
                 "HOLD": "保持"}
@@ -855,43 +979,87 @@ def reference_path(color):
 
 
 def load_reference_box(color=None, path=ap.REFERENCE_PATH):
-    """参考框 (x, y, w, h, 像素数或 None) 与来源。
+    """参考框 (x, y, w, h, 像素数或 None)、来源与拍摄时的 J5（度；文件里没记就是 None）。
 
     优先用跟踪专用参考（--capture-reference 拍的，同色、带像素数 → 深度用面积）；没有就退回 10-18 斜向接近的
-    参考帧 closed_box（红块、夹住摆正时实拍，没有像素数 → 深度用框宽，方块转动时深度偏差大）。"""
+    参考帧 closed_box（红块、夹住摆正时实拍，没有像素数 → 深度用框宽，方块转动时深度偏差大）。
+    J5 要交给 track_params：放开 J5 后相机安装随 J5 变，参考关系须按拍参考帧时的 J5 换算，不能用起点 J5。"""
     if color is not None and reference_path(color).exists():
         data = json.loads(reference_path(color).read_text(encoding="utf-8"))
         box = [float(v) for v in data["box"]] + [float(data["pixels"])]
         source = _display_path(reference_path(color))
+        joints = data.get("joints")
     else:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         x0, y0, x1, y1 = (float(v) for v in data["closed_box"])
         box = [x0, y0, x1 - x0, y1 - y0, None]
         source = "approach_servo_reference.json closed_box"
+        joints = data.get("grasp_joints")
     x, y, w, h = box[:4]
     if not (0 <= x and x + w <= IMAGE_W and 0 <= y and y + h <= IMAGE_H and w > 10 and h > 10):
         raise ValueError("参考框无效：%s" % box)
-    return box, source
+    from canmv.retreat_safety import JOINT_MAX, JOINT_MIN
+
+    j5 = None
+    if isinstance(joints, (list, tuple)) and len(joints) >= 5:
+        j5 = float(joints[4])
+        if not (np.isfinite(j5) and JOINT_MIN[4] <= j5 <= JOINT_MAX[4]):
+            raise ValueError("参考帧 J5 无效：%s" % joints[4])
+    return box, source, j5
 
 
-def track_params(start_q, reference_box, *, board=None, profile=None, model=None, **overrides):
-    """板端跟踪参数。start_q：起点关节（J4～J6 全程保持）；reference_box：方块在两指正中时的色块框
-    (x, y, w, h[, 像素数])，有像素数时深度用面积。"""
+def track_params(start_q, reference_box, *, board=None, profile=None, model=None, reference_j5=None, **overrides):
+    """板端跟踪参数。start_q：起点关节（不参与控制的关节全程保持）；reference_box：方块在两指正中时的色块框
+    (x, y, w, h[, 像素数])，有像素数时深度用面积；reference_j5：拍参考帧时的 J5（默认 = 起点 J5）。
+    工作区按 overrides["workspace"] 取 WORKSPACES 预设。"""
+    from canmv.retreat_safety import JOINT_MAX, JOINT_MIN
+
     unknown = set(overrides) - set(TRACK_DEFAULTS)
     if unknown:
         raise TypeError("未知的跟踪参数 %s" % sorted(unknown))
     model = model or ap._model()
     board = load_board_transform() if board is None else np.asarray(board, float)
     start_q = [float(v) for v in start_q]
-    p = dict(TRACK_DEFAULTS, **overrides)
+    workspace = overrides.get("workspace", TRACK_DEFAULTS["workspace"])
+    if workspace not in WORKSPACES:
+        raise ValueError("工作区须为 %s" % sorted(WORKSPACES))
+    p = dict(TRACK_DEFAULTS, **WORKSPACES[workspace])
+    p.update(overrides)
+    joints = sorted(set(int(j) for j in p["joints"]))
+    if not {0, 1, 2} <= set(joints) or not set(joints) <= {0, 1, 2, 3, 4}:
+        raise ValueError("控制关节须含 J1～J3、只能再加 J4 / J5（J6 只转夹爪）：%s" % p["joints"])
+    if len(p["window_deg"]) != 6 or len(p["joint_weight"]) != 6:
+        raise ValueError("window_deg / joint_weight 须为 6 个值")
+    p["joints"] = joints
     K = intrinsics(model)
     T5c = wrist_camera(start_q[4], model)
     r5c, t5c = T5c[:3, :3], T5c[:3, 3]
+    # 相机安装表：J5 参与控制时覆盖 起点 ± 窗口（再裁到固件限位），否则只有起点一项
+    if 4 in joints:
+        lo = max(JOINT_MIN[4], start_q[4] - p["window_deg"][4])
+        hi = min(JOINT_MAX[4], start_q[4] + p["window_deg"][4])
+        n = int(math.ceil((hi - lo) / MOUNT_STEP_DEG))
+        j5s = [lo + i * MOUNT_STEP_DEG for i in range(n + 1)]
+    else:
+        j5s = [start_q[4]]
+    mounts = [wrist_camera(j, model) for j in j5s]
+    # 参考关系固定在腕部坐标系：参考帧里方块中心 pg_ref（相机系）→ 腕部系 X5，再按各 J5 的相机安装换回相机系。
+    # 10-23 版直接拿参考帧的相机系坐标当目标，参考帧 J5 与起点 J5 不同时差 斜率 ×ΔJ5（每 10° 约 1 mm）
+    pg_ref = back_project(K, reference_box)
+    Tref = wrist_camera(start_q[4] if reference_j5 is None else float(reference_j5), model)
+    X5 = Tref[:3, :3] @ pg_ref + Tref[:3, 3]
+    mount = {"j0": j5s[0], "step": MOUNT_STEP_DEG, "r": [T[:3, :3].tolist() for T in mounts],
+             "t": [T[:3, 3].tolist() for T in mounts],
+             "pg": [(T[:3, :3].T @ (X5 - T[:3, 3])).tolist() for T in mounts],
+             "a": [(T[:3, :3].T @ np.array([0.0, 0.0, 1.0])).tolist() for T in mounts]}
+    # 桌面：纸面盒内用纸面平面；盒外取“纸面平面外推”与“过纸面盒最高角点的水平面”中更高的（保守）
+    corners = [board @ np.array([x, y, 0.0, 1.0]) for x in PAPER_BOX_MM[0::2] for y in PAPER_BOX_MM[1::2]]
+    table_z = max(float(c[2]) for c in corners)
     a = r5c.T @ np.array([0.0, 0.0, 1.0])              # 工具 z（接近方向）在相机系
     grip_c = r5c.T @ (np.asarray(TOOL) - t5c)           # 夹爪中心在相机系（J6 前腕部坐标系里是 (0, 0, 125)）
     lat = np.cross(a, [0.0, 1.0, 0.0])                  # 横向：与接近方向、相机 y 都垂直（界面“横向向右”）
     lat = lat / np.linalg.norm(lat) * (1 if lat[0] >= 0 else -1)
-    pg = back_project(K, reference_box)
+    pg = r5c.T @ (X5 - t5c)                             # 起点 J5 下的目标（参考 J5 = 起点时就是 pg_ref）
     aspect = float(reference_box[3]) / float(reference_box[2])
     ref_pixels = float(reference_box[4]) if len(reference_box) > 4 and reference_box[4] else None
     far, final = float(p["standoff_far_mm"]), float(p["standoff_final_mm"])
@@ -908,9 +1076,10 @@ def track_params(start_q, reference_box, *, board=None, profile=None, model=None
         boxes.append([round(u - w / 2, 1), round(v - h / 2, 1), round(u + w / 2, 1), round(v + h / 2, 1)])
     p.update(
         q0=start_q, K=K, cube_mm=CUBE_MM, tool_mm=TOOL[2], roi_top=DETECTION_ROI[1], img_h=IMAGE_H,
-        aspect=aspect, ref_pixels=ref_pixels, z_ref=float(pg[2]),
-        r5c=r5c.tolist(), t5c=t5c.tolist(), a=a.tolist(), lat=lat.tolist(), pg=pg.tolist(),
+        aspect=aspect, ref_pixels=ref_pixels, z_ref=float(pg_ref[2]),
+        r5c=r5c.tolist(), t5c=t5c.tolist(), mount=mount, a=a.tolist(), lat=lat.tolist(), pg=pg.tolist(),
         grip_c=grip_c.tolist(), board=np.asarray(board, float).tolist(), profile=profile,
+        table_box_mm=list(PAPER_BOX_MM), table_z_mm=table_z,
         levels=levels, feature=feats, roi=[list(DETECTION_ROI)] * len(levels),
         # 只给 LCD 伺服界面画图用（同一套 servo_hud）：右下“路径”= 各档留距，修正量圆 = 跟踪误差
         hud_path=[[d, round(float(features(K, pg + d * a)[2]), 1)] for d in levels], hud_box=boxes,
@@ -934,6 +1103,38 @@ def check_params(p):
     if reason is not None:
         problems.append("起点本身不满足跟踪安全限制：%s" % LIMIT_LABELS.get(reason, reason))
     return problems
+
+
+def return_route(p, after, start, ns=None, step_deg=1.0):
+    """跟踪结束后回起点的关节路线（航点列表，最后一个是起点）；都不安全返回 None。
+
+    自由工作区里臂可能停在离起点很远处（J1 ±90°）：先试直线回起点；不行再试“J1 不动先收回其他关节、再转 J1”
+    与“先转 J1、再收回其他关节”。每段按 step_deg 采样，逐点过板端同一套跟踪安全检查（含包络离桌余量、底座立柱）。"""
+    ns = ns or board_namespace()
+    # 实测停点可能比已下发目标多走一点（流式外推、领先上限）：窗口放宽 5°、离桌高度 / 连杆余量放宽 10 mm，
+    # 包络离桌余量（check_pose）与底座立柱照原样
+    p = dict(p, window_deg=[w + 5.0 for w in p["window_deg"]], min_height_mm=p["min_height_mm"] - 10.0,
+             link_clear_mm=p["link_clear_mm"] - 10.0)
+    after, start = [float(v) for v in after], [float(v) for v in start]
+    mid_a = [after[0]] + start[1:]
+    mid_b = [start[0]] + after[1:]
+    for route in ([start], [mid_a, start], [mid_b, start]):
+        prev, ok = after, True
+        for goal in route:
+            n = max(1, int(math.ceil(max(abs(g - s) for g, s in zip(goal, prev)) / step_deg)))
+            last = prev
+            for i in range(1, n + 1):
+                q = [s + (g - s) * i / n for g, s in zip(goal, prev)]
+                if ns["_tk_check"](p, q, last) is not None:
+                    ok = False
+                    break
+                last = q
+            if not ok:
+                break
+            prev = goal
+        if ok:
+            return route
+    return None
 
 
 def board_namespace():
@@ -1440,6 +1641,12 @@ def main(argv=None):
     parser.add_argument("--standoff-final", type=float, default=TRACK_DEFAULTS["standoff_final_mm"],
                         help="方块静止后最终留距 mm（0 = 夹爪中心与方块重合）")
     parser.add_argument("--min-height", type=float, default=TRACK_DEFAULTS["min_height_mm"])
+    parser.add_argument("--joints", default="1235",
+                        help="参与控制的关节编号（1 起）：1235 = J1～J3 + J5（默认）、123 = 锁腕（10-23 版）、12345 再加 J4")
+    parser.add_argument("--workspace", choices=sorted(WORKSPACES), default=TRACK_DEFAULTS["workspace"],
+                        help="free = 不限纸面（默认）；paper = 夹爪中心限在纸面盒、J1～J3 离起点 ±45°（10-23 版）")
+    parser.add_argument("--j1-window", type=float, default=None,
+                        help="J1 离起点最多转多少度（free 默认 90，≤ 160）")
     parser.add_argument("--stop-on-center", action="store_true", help="第一次收敛就结束（默认继续跟踪到时长结束）")
     args = parser.parse_args(argv)
     if args.simulate:
@@ -1455,6 +1662,9 @@ def main(argv=None):
         parser.error("速度 ≤ 30°/s、时长 ≤ 300 s、0 ≤ 最终留距 ≤ 远留距、离纸高度 40～200 mm")
     if not 0 < args.accel <= 300 or (args.img_lag is not None and not 0 <= args.img_lag <= 200):
         parser.error("加速度 ≤ 300°/s²、图像滞后 0～200 ms")
+    if not re.fullmatch(r"[1-5]+", args.joints) or args.j1_window is not None and not 0 < args.j1_window <= 160:
+        parser.error("--joints 只能是 1～5 的数字（如 1235）、--j1-window 0～160°")
+    joint_set = sorted(set(int(c) - 1 for c in args.joints))
 
     from tools.grasp import auto_grasp as ag
 
@@ -1512,8 +1722,10 @@ def main(argv=None):
         record["gripper_status"] = grip
         if not args.plan_only and (grip.get("last_cli_pulse_us") != 2000 or not grip.get("pwm_active")):
             raise GraspPreflightError("夹爪未确认张开（%s）；本脚本不发夹爪指令，请先张开" % grip)
-        ref_box, ref_source = load_reference_box(color)
-        record["reference"] = {"box": ref_box, "source": ref_source}
+        ref_box, ref_source, ref_j5 = load_reference_box(color)
+        record["reference"] = {"box": ref_box, "source": ref_source, "j5_deg": ref_j5}
+        if ref_j5 is None:
+            print("提示：参考帧没有记录拍摄时的关节角，参考关系按起点 J5 换算")
         if ref_box[4] is None:
             print("提示：没有 %s 的跟踪参考，深度按框宽估计（方块转动时偏差大）；建议先 --capture-reference" % color)
         io_overrides = {"io": args.io}
@@ -1525,7 +1737,12 @@ def main(argv=None):
                                 img_lag_ms=STREAM_IMG_LAG_MS)
         if args.img_lag is not None:
             io_overrides["img_lag_ms"] = args.img_lag
-        p = track_params(current.tolist(), ref_box, board=board, profile=profile,
+        io_overrides.update(joints=joint_set, workspace=args.workspace)
+        if args.j1_window is not None:
+            window = list(dict(TRACK_DEFAULTS, **WORKSPACES[args.workspace])["window_deg"])
+            window[0] = args.j1_window
+            io_overrides["window_deg"] = window
+        p = track_params(current.tolist(), ref_box, board=board, profile=profile, reference_j5=ref_j5,
                          standoff_far_mm=args.standoff_far, standoff_final_mm=args.standoff_final,
                          min_height_mm=args.min_height, duration_s=args.duration, stop_on_center=args.stop_on_center,
                          **io_overrides)
@@ -1534,8 +1751,12 @@ def main(argv=None):
         record.update(params={k: v for k, v in p.items() if k != "profile"}, problems=problems)
         if problems:
             raise GraspPreflightError("跟踪前检查未通过，未动臂：" + "；".join(problems))
-        print("检查通过：远留距 %.0f mm → 最终 %.0f mm，关节窗口 ±%s°，夹爪中心离纸 ≥ %.0f mm，速度 ≤ %.0f°/s" %
-              (p["standoff_far_mm"], p["standoff_final_mm"], p["window_deg"], p["min_height_mm"], args.speed))
+        print("检查通过：控制 %s，工作区 %s，远留距 %.0f mm → 最终 %.0f mm，关节窗口 ±%s°，夹爪中心离桌 ≥ %.0f mm，"
+              "速度 ≤ %.0f°/s" % ("、".join("J%d" % (j + 1) for j in p["joints"]), p["workspace"], p["standoff_far_mm"],
+                                p["standoff_final_mm"], p["window_deg"], p["min_height_mm"], args.speed))
+        if p["workspace"] == "free":
+            print("自由工作区：不限纸面，J1 可离起点 ±%.0f°。请确认臂周围桌面（不只是纸面）没有杂物、线缆不会被扯到" %
+                  p["window_deg"][0])
         if args.plan_only:
             record["status"] = "planned"
             return 0
@@ -1571,11 +1792,23 @@ def main(argv=None):
         record["after_joints"] = after.tolist()
         runner.value(phase_expression("Return to Start", "Tracking finished - returning to start pose", "amber",
                                       after))
-        ag._validate_swept_path(after, start, profile, board, "回起点")
+        # 自由工作区里可能停得很远：路线逐点过跟踪安全检查（必要时分两段），每段再过抓取同一套扫掠检查
+        route = return_route(p, after.tolist(), start.tolist())
+        record["return_route"] = route
+        if route is None:
+            raise GraspPreflightError("回起点路线（直线 / 分两段）都没通过安全检查，臂停在原地：请用控制台手动处理")
+        prev = after
+        for k, goal in enumerate(route):
+            ag._validate_swept_path(prev, goal, profile, board, "回起点")
+            prev = np.asarray(goal, float)
         runner.arm()
         try:
-            runner.move(start, ag.OBSERVATION_MOTION_SPEED_DEG_S, "回起点",
-                        max_joint_delta_deg=60, max_j2_delta_deg=60, max_j3_delta_deg=60)
+            prev = after
+            for k, goal in enumerate(route):
+                delta = float(np.max(np.abs(np.asarray(goal) - prev))) + 1.0
+                runner.move(goal, ag.OBSERVATION_MOTION_SPEED_DEG_S, "回起点" if k == len(route) - 1 else "回起点（第一段）",
+                            max_joint_delta_deg=delta, max_j2_delta_deg=delta, max_j3_delta_deg=delta)
+                prev = np.asarray(goal, float)
         finally:
             runner.lock()
         record["status"] = "completed"
