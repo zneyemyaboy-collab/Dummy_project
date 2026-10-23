@@ -34,7 +34,7 @@
 结束后电脑端规划回起点路线（直线，或分两段）、逐段检查扫掠路径、以 10°/s 回起点。
 
 LCD：与 approach_servo 同一套伺服界面（servo_hud）——借用普通视觉的相机、OSD 叠画。界面只在每帧下发之后画
-（动画层约 4 ms、每 80 ms 一次；文字层约 100 ms、每 hud_info_ms 一次），不等界面取帧。
+（动画层约 5 ms、每 80 ms 一次；文字层约 12 ms、每 hud_info_ms 一次），不等界面取帧。
 """
 
 from __future__ import annotations
@@ -97,9 +97,9 @@ TRACK_DEFAULTS = {
     # 收敛判据：像素 ≤ tol_px 且等效框宽相对差 ≤ tol_w（夹取距离约 145 mm 时 2.5% ≈ 深度 3.6 mm）
     "tol_px": 2.0, "tol_w": .025, "settle": 5, "size_jump": .3, "kappa_alpha": .1,
     "lost_hold_ms": 300, "lost_timeout_ms": 2500, "lost_end_ms": 8000, "search_timeout_ms": 30000,
-    "duration_s": 60.0, "stop_on_center": False, "emit_every": 3, "max_iters": 20000, "hud_info_ms": 1500,
+    "duration_s": 60.0, "stop_on_center": False, "emit_every": 3, "max_iters": 20000, "hud_info_ms": 500,
     # 下发方式：stream = 主控流式接口（10-24 流式固件，dummy_stream）；movej = 原来的点位 move_j（基线固件）。
-    # 看门狗要大于最慢一帧（取帧 + 检测 + 界面文字层约 100 ms，见 hud_info_ms），300 ms 留够余量；
+    # 看门狗要大于最慢一帧（取帧 + 检测 + 界面文字层，10-24 前文字层约 180 ms、之后约 12 ms），300 ms 留够余量；
     # 速度 / 加速度上限由主控参考轨迹执行（点位模式实际只有指令的 72%、加速度档 5%）。
     "io": "stream", "stream_timeout_ms": 300, "stream_max_vel": 20.0, "stream_max_acc": 80.0, "stream_ff": 1.0,
     "stream_history": 256,
@@ -1156,11 +1156,11 @@ class TrackSim:
     mount_delta：真实相机与模型的安装差（板端用模型，仿真看到的是真实相机），真实相机带畸变、板端不去畸变；
     关节：指令 dead_ms 后生效，一阶滞后 tau_ms，最大关节速度 speed_deg_s（各轴同比缩放）；图像比关节滞后 img_lag_ms。
     时间：取帧对齐 30 FPS 帧边界 + 检测 blob_ms（ROI 未命中再全图一次）+ 读关节 joint_ms + 下发 send_ms +
-    界面（动画层每 80 ms 约 4 ms、文字层每 1.5 s 约 100 ms）+ 每次 emit 约 emit_ms。"""
+    界面（动画层每 80 ms 约 5 ms、文字层每 0.5 s 约 12 ms）+ 每次 emit 约 emit_ms。"""
 
     def __init__(self, q0, cube, *, model=None, mount_delta=None, noise=.5, area_noise=.05, seed=0, speed_deg_s=15.0,
                  dead_ms=80, tau_ms=90, img_lag_ms=45, blob_ms=10, joint_ms=17, send_ms=12, emit_ms=12,
-                 hud_fx_ms=4, hud_info_ms=100, hud_info_every=1500, frame_ms=1000 / 30.0):
+                 hud_fx_ms=5, hud_info_ms=12, hud_info_every=500, frame_ms=1000 / 30.0):
         self.model = model or ap._model()
         self.mount = mount_delta
         self.cube = cube

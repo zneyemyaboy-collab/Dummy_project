@@ -921,9 +921,14 @@ class _StreamSim(ts.TrackSim):
     def __init__(self, *args, halt_ms=None, reject=(), **kwargs):
         super().__init__(*args, **kwargs)
         self.halt_ms, self.reject, self.idle_calls, self.sends = halt_ms, set(reject), 0, 0
+        self.fault_seen = None
 
     def fault(self):
-        return "watchdog" if self.halt_ms is not None and self.now() >= self.halt_ms else None
+        if self.halt_ms is None or self.now() < self.halt_ms:
+            return None
+        if self.fault_seen is None:
+            self.fault_seen = self.now()
+        return "watchdog"
 
     def idle(self, q):
         self.idle_calls += 1
@@ -946,7 +951,9 @@ class StreamLoopTests(unittest.TestCase):
         res = ts.board_namespace()["_tk_servo"](self.params(), io)
         self.assertEqual((res["status"], res["why"], res["why_value"]), ("halted", "halted", "watchdog"))
         self.assertTrue(io.sent)
-        self.assertTrue(all(t < 2500 for t, _, _ in io.sent))
+        # 每帧开头查一次：同一帧里锁存之后的那一包主控自己会拒，查到故障之后不能再发
+        self.assertIsNotNone(io.fault_seen)
+        self.assertTrue(all(t < io.fault_seen for t, _, _ in io.sent))
         self.assertEqual(io.shown[-1]["why"], "halted")
 
     def test_rejected_step_keeps_the_old_target_and_still_converges(self):

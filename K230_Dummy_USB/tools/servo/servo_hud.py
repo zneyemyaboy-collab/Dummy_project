@@ -12,7 +12,8 @@ OSD3 画动画几何（角标、扫描线、锁定、准星、偏差向量，约
 每次迭代的事件 ev（与电脑端 APEV 同一份）、等关节到位期间实测的关节。界面阶段由原因码映射（_HPHASE），
 闭环之后的 GRASPING / LIFTING 等由电脑端抓取流程推送（_hud_phase）。
 
-字体：Times New Roman（SD 卡 /sdcard/res/hud/，ASCII 子集，部署时从本机 Windows 字体生成，不随仓库分发）；
+字体：Times New Roman 正体（SD 卡 /sdcard/res/hud/times.ttf，ASCII 子集，部署时从本机 Windows 字体生成，
+不随仓库分发）；粗体由正体错位叠画（板上 FreeType 换字体文件会清空字形缓存，见 _Hud._t）。
 板上没有字体文件或 FreeType 不可用时退回内置点阵字体。
 
 性能：只在“等关节到位 / dwell”空档里重画；取帧、检测、下发不等界面。任何绘制异常只把界面关掉（ok=False）。
@@ -32,21 +33,17 @@ try:               # 保持中的会话 {'s': 相机或 None, 'hud': _Hud, 'lent
 except NameError:
     _HUD = None
 
-_HFONT, _HFONTB = '/sdcard/res/hud/times.ttf', '/sdcard/res/hud/timesbd.ttf'
+_HFONT = '/sdcard/res/hud/times.ttf'
 # Times New Roman 字宽（ASCII 32～126，千分之一字号），只用于对齐；字形在板上由 FreeType 渲染
 _HW = (250, 333, 408, 500, 500, 833, 778, 180, 333, 333, 500, 564, 250, 333, 250, 278, 500, 500, 500, 500, 500,
        500, 500, 500, 500, 500, 278, 278, 564, 564, 564, 444, 921, 722, 667, 667, 722, 611, 556, 722, 722, 333,
        389, 722, 611, 889, 722, 722, 556, 722, 667, 556, 611, 722, 722, 944, 722, 722, 611, 333, 278, 333, 469,
        500, 333, 444, 500, 444, 500, 444, 333, 500, 500, 278, 278, 500, 278, 778, 500, 500, 500, 500, 333, 389,
        278, 500, 500, 722, 500, 500, 444, 480, 200, 480, 541)
-_HWB = (250, 333, 555, 500, 500, 1000, 833, 278, 333, 333, 500, 570, 250, 333, 250, 278, 500, 500, 500, 500, 500,
-        500, 500, 500, 500, 500, 333, 333, 570, 570, 570, 500, 930, 722, 667, 722, 722, 667, 611, 778, 778, 389,
-        500, 778, 667, 944, 722, 778, 611, 778, 722, 556, 667, 722, 722, 1000, 722, 722, 667, 333, 278, 333, 581,
-        500, 333, 500, 556, 444, 556, 444, 333, 500, 556, 278, 333, 556, 278, 833, 556, 500, 556, 556, 444, 389,
-        333, 556, 500, 722, 500, 500, 444, 394, 220, 394, 520)
 
 _HC = {'accent': (72, 226, 255), 'mint': (112, 255, 202), 'amber': (255, 190, 84), 'coral': (255, 112, 112),
-       'text': (238, 246, 250), 'muted': (146, 172, 186), 'line': (74, 132, 152)}
+       'text': (238, 246, 250), 'muted': (146, 172, 186), 'line': (74, 132, 152), 'shade': (4, 12, 18),
+       'ink': (6, 16, 22)}
 _HALIAS = {'cyan': 'accent', 'teal': 'mint', 'red': 'coral'}
 
 # 板端原因码 → (界面阶段, 颜色)；与 approach_servo.REASONS 一一对应
@@ -190,19 +187,14 @@ class _Hud:
             self.alpha = True
         except Exception:
             self.alpha = False
-        self.font = self.bold = None
+        self.font = None
         try:
             import os
             os.stat(_HFONT)
             self.info.draw_string_advanced(0, 0, 14, 'A', color=(1, 2, 3), font=_HFONT)
-            self.font = self.bold = _HFONT
-            try:
-                os.stat(_HFONTB)
-                self.bold = _HFONTB
-            except Exception:
-                pass
+            self.font = _HFONT
         except Exception:
-            self.font = self.bold = None
+            self.font = None
         self.reset()
 
     def reset(self):
@@ -221,7 +213,7 @@ class _Hud:
         self.q, self.moving, self.held, self.result = None, False, None, None
         self.fx_last, self.info_last, self.fx_cost, self.info_cost, self.cost = -1000, -1000, 0, 0, 0
         self.dirty, self.qdirty, self.card_lines = True, False, None
-        self.tq, self.face = None, None
+        self.tq = None
 
     # ---------------- 公共接口：全部吞掉异常 ----------------
     def _safe(self, fn, *a):
@@ -314,9 +306,9 @@ class _Hud:
             return
         t = self.now()
         since = t - self.info_last
-        # 文字层 FreeType 慢（10-21 实测：每换一次字号/粗细约 10 ms，一屏按字号分组后约 80～120 ms）：
-        # 只在 dwell（FEEDBACK，本来就是固定等待）空档里重画；臂在动（ACT，要读关节判断到位）时只画动画层，
-        # 超过 1.5 s 没更新才补一次（如原路退回时没有 dwell）
+        # 文字层只在 dwell（FEEDBACK，本来就是固定等待）空档里重画；臂在动（ACT，要读关节判断到位）时只画动画层，
+        # 超过 hud_info_ms 没更新才补一次（如原路退回时没有 dwell）。一屏约 10 ms（10-24 起只用一个字体文件，
+        # 之前正体粗体混排约 180 ms）
         news = self.dirty or self.qdirty or self.lost_t is not None or since >= 1000
         # 跟踪（track_servo）一直在下发、没有 dwell 空档：按参数 hud_info_ms 的间隔补画
         every = self.p.get('hud_info_ms', 1500) if self.p is not None else 1500
@@ -370,12 +362,11 @@ class _Hud:
     def _tw(self, s, size, bold=False):
         if self.font is None:
             return len(s) * 8 * self._scale(size)
-        w = _HWB if bold else _HW
         total = 0
         for ch in s:
             c = ord(ch)
-            total += w[c - 32] if 32 <= c < 127 else 500
-        return total * size // 1000
+            total += _HW[c - 32] if 32 <= c < 127 else 500
+        return total * size // 1000 + self._strokes(size, bold) - 1
 
     @staticmethod
     def _scale(size):
@@ -383,36 +374,44 @@ class _Hud:
 
     @staticmethod
     def _norm(size, bold):
-        # FreeType 每换一次字号/粗细要重新加载：只用 正体 14 / 17、粗体 15 / 30 四种
         if bold:
             return 15 if size < 22 else 30
         return 14 if size < 16 else 17
 
+    @staticmethod
+    def _strokes(size, bold):
+        """粗体 = 正体错位叠画几遍（15 号 2 遍、30 号 3 遍，与 Times 粗体笔画粗细相近）。"""
+        return (3 if size >= 22 else 2) if bold else 1
+
     def _t(self, im, x, y, s, color, size=15, bold=False, align='l'):
+        # 板上 FreeType 只缓存最后用过的那个字体文件的字形，换一次字体文件整屏字形都要重新光栅化
+        # （10-24 实测：正体粗体混排每屏约 170 ms，只用正体约 1 ms）：粗体用正体错位叠画，全程只用一个字体文件
         size = self._norm(size, bold)
+        n = self._strokes(size, bold) if self.font is not None else 1
         if align != 'l':
             w = self._tw(s, size, bold)
             x = x - w // 2 if align == 'c' else x - w
         if self.font is None:
             im.draw_string(int(x), int(y), s, color=color, scale=self._scale(size))
-        elif self.tq is not None:
-            self.tq.append((self.bold if bold else self.font, size, int(x), int(y), s, color))
-        else:
-            im.draw_string_advanced(int(x), int(y), size, s, color=color, font=self.bold if bold else self.font)
+            return
+        for dx in range(n):
+            if self.tq is not None:
+                self.tq.append((size, int(x) + dx, int(y), s, color))
+            else:
+                im.draw_string_advanced(int(x) + dx, int(y), size, s, color=color, font=self.font)
 
     def _flush(self, im):
-        """排队的文字按（字体, 字号）分组画；上一屏最后用的那组排在最前，少换一次。"""
+        """排队的文字按字号分组画。"""
         q, self.tq = self.tq, None
         if not q:
             return
-        face = self.face
-        q.sort(key=lambda v: (0 if (v[0], v[1]) == face else 1, v[0], v[1]))
-        for f, size, x, y, s, color in q:
-            im.draw_string_advanced(x, y, size, s, color=color, font=f)
-        self.face = (q[-1][0], q[-1][1])
+        q.sort(key=lambda v: v[0])
+        for size, x, y, s, color in q:
+            im.draw_string_advanced(x, y, size, s, color=color, font=self.font)
 
     def _a(self, color, alpha):
-        return (color[0], color[1], color[2], alpha) if self.alpha else color
+        # 板上 4 元组颜色按 (A, R, G, B) 存（10-24 实测：图层内存字节序 A R G B，元组原样写入，不与底下像素混合）
+        return (alpha, color[0], color[1], color[2]) if self.alpha else color
 
     # ---------------- 几何 ----------------
     def _glow_line(self, im, x0, y0, x1, y1, color, th=2):
@@ -479,7 +478,7 @@ class _Hud:
             self._frame(im, t, 1.0)
         else:
             self._frame(im, t)
-            if self.boot_shown < .999:
+            if self.boot_shown < .999 and self.p is None:
                 # 初始化 / 交接：整屏一道扫描线（随真实进度推进）
                 y = int(14 + 452 * ((t % 900) / 900.0))
                 self._glow_line(im, 40, y, 760, y, _HC['accent'], 1)
@@ -501,6 +500,67 @@ class _Hud:
         fx, fy = p['feature'][k]
         return k, int(fx * 2), int(fy * 2)
 
+    def _arcs(self, im, cx, cy, r, a0, n, span, color, th=1):
+        """n 段等分的圆弧（每段 span 弧度，从 a0 起），每段用 3 条短线近似。"""
+        import math
+        step = 2 * math.pi / n
+        for i in range(n):
+            a = a0 + i * step
+            px, py = None, None
+            for j in range(4):
+                b = a + span * j / 3.0
+                x, y = int(cx + r * math.cos(b)), int(cy + r * math.sin(b))
+                if px is not None:
+                    im.draw_line(px, py, x, y, color=color, thickness=th)
+                px, py = x, y
+
+    def _corners(self, im, x, y, w, h, color, L=10):
+        for cx, cy, sx, sy in ((x, y, 1, 1), (x + w, y, -1, 1), (x, y + h, 1, -1), (x + w, y + h, -1, -1)):
+            im.draw_line(int(cx), int(cy), int(cx + sx * L), int(cy), color=color, thickness=2)
+            im.draw_line(int(cx), int(cy), int(cx), int(cy + sy * L), color=color, thickness=2)
+
+    def _tag_w(self, chip, label=None, sub=None):
+        wc = self._tw(chip, 14) + 10
+        wl = self._tw(label, 15, True) + 8 if label else 0
+        return wc, wl, wc + 6 + wl + (self._tw(sub, 14) if sub else 0)
+
+    def _tag(self, im, x, y, chip, chip_col, label=None, sub=None):
+        """目标标签：实色小牌（深色字）+ 粗体名称 + 灰色附注 + 下划线；左上角在 (x, y)，自动留在屏内。"""
+        wc, wl, W = self._tag_w(chip, label, sub)
+        x = int(max(6, min(794 - W, x)))
+        y = int(max(4, min(476 - 20, y)))
+        self._shade(im, x, y, W, 18, 140)
+        im.draw_rectangle(x, y, wc, 18, color=self._a(chip_col, 225), fill=True)
+        self._t(im, x + 5, y + 1, chip, _HC['ink'], 14)
+        if label:
+            self._t(im, x + wc + 6, y, label, _HC['text'], 15, True)
+        if sub:
+            self._t(im, x + wc + 6 + wl, y + 1, sub, _HC['muted'], 14)
+        im.draw_line(x, y + 19, x + W - 1, y + 19, color=self._a(chip_col, 170), thickness=1)
+        return x, y, W
+
+    def _tag_pos(self, x, y, w, h, W, avoid=()):
+        """标签位置：框下（左 / 右对齐）→ 框上（让开上沿中点的特征点）→ 框左 / 框右，取第一个整块落在两侧面板之间、
+        又不压 avoid 里任何矩形（期望准星）的；都不行退回框下。"""
+        ax, yb, ys = x + w / 2, y + h + 8, min(max(y, 84), 368)
+        cands = [(x, yb), (x + w - W, yb)]
+        for r in avoid:                       # 框下、紧贴要让开的矩形左右两侧
+            cands += [(r[0] - 4 - W, yb), (r[0] + r[2] + 4, yb)]
+        cands += [(min(x, ax - 30 - W), y - 26), (max(x + w - W, ax + 30), y - 26), (x - W - 12, ys), (x + w + 12, ys)]
+        for tx, ty in cands:
+            if tx < 6 or tx + W > 588 or ty < 84 or ty + 20 > 388:
+                continue
+            if any(tx < r[0] + r[2] and r[0] < tx + W and ty < r[1] + r[3] and r[1] < ty + 20 for r in avoid):
+                continue
+            return tx, ty
+        return cands[0]
+
+    def _view(self, x, y, w, h):
+        """裁到两侧面板之间的画面区（跟踪的搜索区是整幅画面，扫描线不能横穿面板文字）。"""
+        x0, y0 = max(x, 20), max(y, 82)
+        x1, y1 = min(x + w, 588), min(y + h, 388)
+        return x0, y0, max(0, x1 - x0), max(0, y1 - y0)
+
     def _fx_target(self, im, t):
         import math
         p = self.p
@@ -508,21 +568,25 @@ class _Hud:
         accent, mint, amber, coral = _HC['accent'], _HC['mint'], _HC['amber'], _HC['coral']
         searching = self.box is None or self.lost_t is not None
         if searching:
-            # 搜索区（与板端检测同一 ROI）+ 扫描线与两道余晖
+            # 搜索区（与板端检测同一 ROI）+ 实线角标 + 扫描线与两道余晖
             r = _ap_roi(p['roi'][k], self.box)
-            rx, ry, rw, rh = r[0] * 2, r[1] * 2, r[2] * 2, r[3] * 2
+            rx, ry, rw, rh = self._view(r[0] * 2, r[1] * 2, r[2] * 2, r[3] * 2)
             c = amber if self.ev is not None else accent
             self._dbox(im, rx, ry, rw, rh, self._a(c, 100), t // 40)
+            self._corners(im, rx, ry, rw, rh, c, 12)
             f = (t % 1200) / 1200.0
             for i, al in ((0, 255), (1, 110), (2, 50)):
                 y = int(ry + rh * ((f - .025 * i) % 1.0))
                 im.draw_line(rx + 2, y, rx + rw - 2, y, color=self._a(c, al), thickness=2 if i == 0 else 1)
-        # 期望位置准星（参考帧 / 规划目标特征 = 方块顶面上沿中点）
+            if self.box is None:
+                self._tag(im, rx + 4, ry + 6, 'SCAN' + '.' * (1 + (t // 300) % 3), c)
+        # 期望位置准星（参考帧 / 规划目标特征 = 方块顶面上沿中点）：十字 + 逆时针转的四段外环
         aligned = self.result is not None and self.result.get('status') == 'converged'
         rc = mint if aligned else accent
         for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1)):
             self._glow_line(im, X + dx * 9, Y + dy * 9, X + dx * 22, Y + dy * 22, rc, 2)
         im.draw_circle(X, Y, 5, color=rc, thickness=1)
+        self._arcs(im, X, Y, 15, -t / 900.0, 4, .55, self._a(rc, 200), 1)
         if aligned:
             f = (t % 1000) / 1000.0
             im.draw_circle(X, Y, int(8 + 26 * f), color=self._a(mint, int(200 * (1 - f))), thickness=2)
@@ -544,27 +608,41 @@ class _Hud:
             c = coral if age > lim * .6 else amber
             self._dbox(im, int(x), int(y), int(w), int(h), c, t // 60)
             frac = min(1.0, age / lim)
-            im.draw_line(int(x), int(y + h + 30), int(x + w), int(y + h + 30), color=self._a(_HC['line'], 160),
-                         thickness=3)
-            im.draw_line(int(x), int(y + h + 30), int(x + w * frac), int(y + h + 30), color=c, thickness=3)
+            by = int(min(y + h + 30, 380))
+            im.draw_line(int(x), by, int(x + w), by, color=self._a(_HC['line'], 160), thickness=3)
+            im.draw_line(int(x), by, int(x + w * frac), by, color=c, thickness=3)
+            sub = 'last seen %.1f s ago' % age
+            tx, ty = self._tag_pos(x, y, w, h, self._tag_w('LOST', None, sub)[2], ((X - 26, Y - 26, 52, 52),))
+            self._tag(im, tx, ty, 'LOST', c, None, sub)
             return
         hold = self.ev is not None and self.ev.get('why') in ('suspect', 'moving', 'track', 'fast', 'jump')
         c = mint if aligned else (amber if hold else accent)
         L = max(12, int(min(w, h) * .24))
-        if self.lock_t is not None and t - self.lock_t < 420:
-            # 锁定：角标由 1.5 倍收拢到检测框，中心一圈扩散
-            f = 1 - (t - self.lock_t) / 420.0
-            g = .5 * f
+        cx, cy = x + w / 2, y + h / 2
+        lt = t - self.lock_t if self.lock_t is not None else 99999
+        acq = lt < 600
+        if acq:
+            # 锁定过程（0.6 s）：角标由 1.6 倍缓出收拢、框内一道扫描线自上而下、中心一圈扩散
+            f = lt / 600.0
+            e = 1 - (1 - f) ** 3
+            g = .6 * (1 - e)
+            im.draw_circle(int(cx), int(cy), int(12 + 50 * f), color=self._a(mint, int(220 * (1 - f))), thickness=2)
+            sy = int(y + h * e)
+            im.draw_line(int(x), sy, int(x + w), sy, color=self._a(mint, 230), thickness=2)
+            im.draw_line(int(x), sy - 4, int(x + w), sy - 4, color=self._a(mint, 70), thickness=1)
             x, y, w, h = x - w * g / 2, y - h * g / 2, w * (1 + g), h * (1 + g)
             c = mint
-            im.draw_circle(ax, int(y + h / 2), int(12 + 50 * (1 - f)), color=self._a(mint, int(220 * f)),
-                           thickness=2)
         self._brackets(im, x, y, w, h, c, L, 2)
-        # 实测特征点（菱形）
+        # 四边中点向内的小刻度
+        for x0, y0, x1, y1 in ((cx, y, cx, y + 7), (cx, y + h, cx, y + h - 7), (x, cy, x + 7, cy),
+                               (x + w, cy, x + w - 7, cy)):
+            im.draw_line(int(x0), int(y0), int(x1), int(y1), color=self._a(c, 200), thickness=1)
+        # 实测特征点：菱形 + 顺时针转的两段内环（与期望准星的外环重合 = 对准）
         for x0, y0, x1, y1 in ((ax - 5, ay, ax, ay - 5), (ax, ay - 5, ax + 5, ay), (ax + 5, ay, ax, ay + 5),
                                (ax, ay + 5, ax - 5, ay)):
             im.draw_line(x0, y0, x1, y1, color=c, thickness=2)
-        # 偏差向量：实测 → 期望，流动虚线 + 箭头
+        self._arcs(im, ax, ay, 10, t / (150.0 if acq else 450.0), 2, 1.2, self._a(c, 230), 1)
+        # 偏差向量：实测 → 期望，流动虚线 + 箭头 + 中点读数
         e = self.errs[-1] if self.errs else None
         if e is not None and (abs(ax - X) > 3 or abs(ay - Y) > 3):
             vc = mint if e <= p.get('tol_px', 1.5) else amber
@@ -573,6 +651,16 @@ class _Hud:
             for da in (2.55, -2.55):
                 im.draw_line(X, Y, int(X + 11 * math.cos(ang + da)), int(Y + 11 * math.sin(ang + da)), color=vc,
                              thickness=2)
+            if (X - ax) ** 2 + (Y - ay) ** 2 > 80 * 80:
+                s = '%.1f px' % e
+                mx = (ax + X) / 2 - 18 * math.sin(ang) - self._tw(s, 14) / 2
+                my = (ay + Y) / 2 + 18 * math.cos(ang) - 8
+                self._t(im, max(4, min(790 - self._tw(s, 14), mx)), max(4, min(456, my)), s, vc, 14)
+        # 目标标签（跟动画层同步刷新，不会落后于框）
+        chip = 'ALIGNED' if aligned else ('ACQUIRE' if acq else ('HOLD' if hold else 'LOCK'))
+        label, sub = (self.color or 'target').upper(), 'w %d px' % self.box[2]
+        tx, ty = self._tag_pos(x, y, w, h, self._tag_w(chip, label, sub)[2], ((X - 26, Y - 26, 52, 52),))
+        self._tag(im, tx, ty, chip, c, label, sub)
 
     def _fx_stage(self, im, t):
         # 底部流程：当前正在发生的一格亮一条下划线（执行 = 等臂到位，反馈 = 等画面稳定）
@@ -582,7 +670,7 @@ class _Hud:
         import math
         x = 34 + 112 * i
         al = int(150 + 100 * math.sin(t / 120.0))
-        im.draw_line(x, 468, x + 84, 468, color=self._a(_HC['mint'], max(60, al)), thickness=3)
+        im.draw_line(x, 460, x + 84, 460, color=self._a(_HC['mint'], max(60, al)), thickness=3)
 
     # ---------------- 信息层 ----------------
     def _draw_info(self):
@@ -602,7 +690,13 @@ class _Hud:
 
     def _shade(self, im, x, y, w, h, alpha=120):
         if self.alpha:
-            im.draw_rectangle(int(x), int(y), int(w), int(h), color=(4, 12, 18, alpha), fill=True)
+            im.draw_rectangle(int(x), int(y), int(w), int(h), color=self._a(_HC['shade'], alpha), fill=True)
+
+    def _panel(self, im, x, y, w, h, alpha=120, col=None):
+        """半透明底 + 顶边细线 + 左端一小段亮色。"""
+        self._shade(im, x, y, w, h, alpha)
+        im.draw_line(x, y, x + w - 1, y, color=self._a(_HC['line'], 150), thickness=1)
+        im.draw_line(x, y, x + 28, y, color=col or _HC['accent'], thickness=2)
 
     def _info_into(self, im, t):
         if self.card_lines is not None:
@@ -628,29 +722,15 @@ class _Hud:
             self._t(im, 400, 300, self.detail, text, 22, False, 'c')
             return
         if self.p is not None:
-            self._info_targets(im, t)
+            # 目标标签画在动画层（_fx_target），跟框同步
             self._info_column(im, t)
             self._info_bottom(im, t)
-
-    def _info_targets(self, im, t):
-        if self.box is None:
-            return
-        x, y, w, h = [v * 2 for v in self.box]
-        if self.lost_t is not None:
-            age = (t - self.box_t) / 1000.0
-            self._t(im, x, y + h + 8, 'last seen %.1f s ago' % age, _HC['amber'], 15)
-            return
-        aligned = self.result is not None and self.result.get('status') == 'converged'
-        label = (self.color or 'target').upper()
-        self._shade(im, x - 2, y - 26, self._tw(label, 15, True) + self._tw('  w %d px' % self.box[2], 14) + 10, 20)
-        self._t(im, x + 3, y - 24, label, _HC['mint'] if aligned else _HC['text'], 15, True)
-        self._t(im, x + 6 + self._tw(label, 15, True), y - 23, '  w %d px' % self.box[2], _HC['muted'], 14)
 
     def _info_column(self, im, t):
         p, ev = self.p, self.ev
         text, muted, line = _HC['text'], _HC['muted'], _HC['line']
         x0, x1 = 606, 774
-        self._shade(im, 594, 92, 188, 300)
+        self._panel(im, 594, 92, 188, 300)
         im.draw_line(594, 92, 594, 392, color=self._a(_HC['accent'], 160), thickness=1)
         tol = p.get('tol_px', 1.5)
         hit = ev is not None and ev.get('box') is not None
@@ -694,15 +774,22 @@ class _Hud:
         im.draw_line(cx, cy - R - 4, cx, cy + R + 4, color=self._a(line, 140), thickness=1)
         off = ev.get('off') if ev else None
         est = ev.get('est') if ev else None
+        def dial(v):
+            # 修正量 → 表盘上的点；超出限幅圆的截在圆外 4 px（不扎进下面的 JOINTS）
+            dx, dy = R * v[1] / mm, -R * v[0] / mm
+            n = (dx * dx + dy * dy) ** .5
+            s = min(1.0, (R + 4) / n) if n > 0 else 1.0
+            return int(cx + dx * s), int(cy + dy * s), s < 1.0
         if est:
-            im.draw_circle(int(cx + R * est[1] / mm), int(cy - R * est[0] / mm), 4, color=text, thickness=1)
-        tx = x0 + 70
+            ex, ey, _ = dial(est)
+            im.draw_circle(ex, ey, 4, color=text, thickness=1)
+        tx = x0 + 66
         if off:
             use = (off[0] * off[0] + off[1] * off[1]) ** .5
             oc = _HC['coral'] if use > mm * .9 else (_HC['amber'] if use > mm * .7 else _HC['mint'])
-            ox, oy = int(cx + R * off[1] / mm), int(cy - R * off[0] / mm)
+            ox, oy, clip = dial(off)
             im.draw_line(cx, cy, ox, oy, color=oc, thickness=2)
-            im.draw_circle(ox, oy, 3, color=oc, thickness=2)
+            im.draw_circle(ox, oy, 3, color=oc, thickness=2, fill=clip)
             self._t(im, tx, 244, 'approach %.1f' % off[0], text, 14)
             self._t(im, tx, 262, 'lateral   %.1f' % off[1], text, 14)
             self._t(im, tx, 280, p.get('hud_corr_fmt', 'used %.1f / %.0f mm') % (use, mm), oc, 14)
@@ -726,9 +813,9 @@ class _Hud:
         p, ev = self.p, self.ev
         text, muted = _HC['text'], _HC['muted']
         col = self._col(self.pc)
-        self._shade(im, 22, 400, 756, 72, 110)
-        im.draw_line(28, 408, 28, 424, color=col, thickness=3)
-        self._t(im, 38, 406, self.detail, text, 17)
+        self._panel(im, 22, 392, 756, 70, 110, col)
+        im.draw_line(28, 399, 28, 415, color=col, thickness=3)
+        self._t(im, 38, 397, self.detail, text, 17)
         why = ev.get('why') if ev else None
         hit = ev is not None and ev.get('box') is not None
         e = self.errs[-1] if (hit and self.errs) else None
@@ -749,15 +836,15 @@ class _Hud:
             subs, tone = ['', '', '', '', ''], [muted] * 5
         for i in range(5):
             x = 34 + 112 * i
-            self._t(im, x, 434, _HSTAGES[i], tone[i], 15, True)
-            self._t(im, x, 451, subs[i], text if tone[i] is not muted else muted, 14)
+            self._t(im, x, 422, _HSTAGES[i], tone[i], 15, True)
+            self._t(im, x, 439, subs[i], text if tone[i] is not muted else muted, 14)
             if i < 4:
-                im.draw_line(x + 94, 443, x + 104, 443, color=self._a(_HC['line'], 160), thickness=1)
+                im.draw_line(x + 94, 431, x + 104, 431, color=self._a(_HC['line'], 160), thickness=1)
         # 右下：路径进度（每个点一个刻度）、后撤 / 高度、臂状态
         path = p.get('hud_path')
         n = len(p['feature'])
         k = self._ref()[0]
-        bx0, bx1, by = 606, 774, 458
+        bx0, bx1, by = 606, 774, 450
         im.draw_line(bx0, by, bx1, by, color=self._a(_HC['line'], 180), thickness=1)
         for i in range(n):
             px = int(bx0 + (bx1 - bx0) * i / max(1, n - 1))
@@ -767,8 +854,8 @@ class _Hud:
         im.draw_circle(px, by, 4, color=col, thickness=2)
         if path:
             fmt = p.get('hud_path_fmt') or ('back %.0f mm', 'height %.0f mm')
-            self._t(im, bx0, 432, fmt[0] % path[k][0], text, 14)
-            self._t(im, bx1, 432, fmt[1] % path[k][1], text, 14, False, 'r')
+            self._t(im, bx0, 424, fmt[0] % path[k][0], text, 14)
+            self._t(im, bx1, 424, fmt[1] % path[k][1], text, 14, False, 'r')
 
     def _card(self, im):
         title, lines, color = self.card_lines
@@ -962,7 +1049,7 @@ def _hud_final(title, lines, color='accent'):
 # 闭环之后由电脑端推送的阶段（auto_grasp 抓取流程调用）
 GRASPING, LIFTING, RETURN_HOVER, RECOVERY = "Grasping", "Lifting", "Return to Hover", "Recovery"
 
-FONT_REMOTE = (("times.ttf", "/sdcard/res/hud/times.ttf"), ("timesbd.ttf", "/sdcard/res/hud/timesbd.ttf"))
+FONT_REMOTE = (("times.ttf", "/sdcard/res/hud/times.ttf"),)     # 粗体由正体叠画，不用 timesbd.ttf
 
 
 def ascii_text(text, limit=60):
@@ -1105,7 +1192,8 @@ class _PreviewClock:
 
 
 class _PreviewImage:
-    """板端 image.Image 的子集（ARGB8888）：clear / draw_rectangle / draw_line / draw_circle / draw_string(_advanced)。"""
+    """板端 image.Image 的子集（ARGB8888）：clear / draw_rectangle / draw_line / draw_circle / draw_string(_advanced)。
+    与板上一致：4 元组颜色是 (A, R, G, B)；直接覆盖像素、不与底下混合；文字不抗锯齿。"""
 
     ARGB8888 = "ARGB8888"
     _fonts = {}
@@ -1118,12 +1206,13 @@ class _PreviewImage:
         from PIL import Image, ImageDraw
 
         self.im = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
-        self.d = ImageDraw.Draw(self.im, "RGBA")
+        self.d = ImageDraw.Draw(self.im)
+        self.d.fontmode = "1"
         self.calls = []
 
     @staticmethod
     def _c(color):
-        return tuple(color) if len(color) == 4 else tuple(color) + (255,)
+        return (color[1], color[2], color[3], color[0]) if len(color) == 4 else tuple(color) + (255,)
 
     def draw_rectangle(self, x, y, w, h, color=(255, 255, 255), thickness=1, fill=False):
         self.calls.append(("rect", x, y, w, h, tuple(color)))
@@ -1192,9 +1281,9 @@ def preview_namespace(fonts=True):
     exec(ALIGN + HUD, ns)          # ALIGN 提供 _ap_roi（界面画的搜索区与板端检测同一 ROI）
     ns["_hmods"] = lambda: (_ImageModule, clock, display)
     if fonts and windows_font("times.ttf").exists():
-        ns["_HFONT"], ns["_HFONTB"] = str(windows_font("times.ttf")), str(windows_font("timesbd.ttf"))
+        ns["_HFONT"] = str(windows_font("times.ttf"))
     else:
-        ns["_HFONT"] = ns["_HFONTB"] = str(Path(__file__).with_name("no_such_font.ttf"))
+        ns["_HFONT"] = str(Path(__file__).with_name("no_such_font.ttf"))
     return ns, clock, display
 
 

@@ -52,9 +52,138 @@ class HudTests(unittest.TestCase):
         if not servo_hud.windows_font("times.ttf").exists():
             self.skipTest("本机没有 Times New Roman")
         self.assertTrue(self.hud.font.endswith("times.ttf"))
-        self.assertTrue(self.hud.bold.endswith("timesbd.ttf"))
         ns, _, _ = servo_hud.preview_namespace(fonts=False)
         self.assertIsNone(ns["_Hud"]().font)                       # 板上没有字体文件：内置点阵字体
+
+    def test_alpha_colors_use_the_board_argb_order(self):
+        # 板上 4 元组颜色按 (A, R, G, B) 原样写入图层（10-24 实测）；预览按同样的顺序解释
+        self.assertEqual(self.hud._a((1, 2, 3), 90), (90, 1, 2, 3))
+        self.assertEqual(servo_hud._PreviewImage._c((90, 1, 2, 3)), (1, 2, 3, 90))
+        self.hud.control(_params(), "BLUE")
+        self.hud.tick(force=True)
+        shades = [c for c in self.display.layers[2].calls if c[0] == "rect"]
+        self.assertTrue(shades)
+        self.assertTrue(all(c[5][1:] == self.ns["_HC"]["shade"] and c[5][0] >= 100 for c in shades), shades)
+
+    def _hit(self, box, **kw):
+        ev = {"t": self.clock.ms, "k": 2, "s": "APPROACH", "q": [0.0] * 6, "box": box, "e": [3.0, 4.0],
+              "off": [0.5, 0.2], "est": [0.6, 0.3], "why": "align", "v": None, "age": 0}
+        ev.update(kw)
+        return ev
+
+    def _fx(self, kind):
+        return [c for c in self.display.layers[3].calls if c[0] == kind]
+
+    def test_target_tag_follows_the_box_on_the_animation_layer(self):
+        self.hud.control(_params(), "BLUE")
+        self.hud.event(self._hit([150, 60, 80, 80]))
+        self.clock.ms += 200
+        self.hud.tick(force=True)
+        self.assertIn("ACQUIRE", [c[3] for c in self._fx("text")])          # 锁定过程
+        self.clock.ms += 1000
+        self.hud.event(self._hit([170, 64, 80, 80]))
+        self.clock.ms += 100
+        self.hud.tick()                                                      # 只重画动画层
+        tags = {c[3]: c for c in self._fx("text")}
+        self.assertIn("LOCK", tags)
+        self.assertIn("BLUE", tags)
+        # 标签在框下方、跟着这一帧的框走（框 = 处理分辨率 ×2）
+        self.assertEqual(tags["BLUE"][2], (64 + 80) * 2 + 8)
+        self.assertNotIn("BLUE", [c[3] for c in self.display.layers[2].calls if c[0] == "text"])
+
+    def test_tag_above_the_box_keeps_clear_of_the_aim_point(self):
+        self.hud.control(_params(), "BLUE")
+        self.hud.event(self._hit([150, 120, 80, 80]))                        # 框下沿 400 px：下方是底栏
+        self.clock.ms += 2000
+        self.hud.tick(force=True)
+        tags = [c for c in self._fx("text") if c[3] in ("LOCK", "BLUE", "w 80 px")]
+        self.assertEqual(len({c[3] for c in tags}), 3)
+        ax = (150 + 40) * 2
+        self.assertTrue(all(c[2] == 120 * 2 - 26 or c[2] == 120 * 2 - 25 for c in tags), tags)
+        w = self.hud._tag_w("LOCK", "BLUE", "w 80 px")[2]
+        x = min(c[1] for c in tags) - 5
+        self.assertLessEqual(x + w, ax - 30 + 1)
+
+    def test_tag_never_covers_the_expected_crosshair(self):
+        self.hud.control(_params(), "BLUE")
+        k, X, Y = 2, int(_params()["feature"][2][0] * 2), int(_params()["feature"][2][1] * 2)
+        self.hud.event(self._hit([150, 45, 80, 30], k=k))                    # 准星正好在框下方
+        self.clock.ms += 2000
+        self.hud.tick(force=True)
+        tags = [c for c in self._fx("text") if c[3] in ("LOCK", "BLUE", "w 80 px")]
+        x0, y0 = min(c[1] for c in tags) - 5, min(c[2] for c in tags) - 1
+        W = self.hud._tag_w("LOCK", "BLUE", "w 80 px")[2]
+        self.assertFalse(x0 < X + 26 and X - 26 < x0 + W and y0 < Y + 26 and Y - 26 < y0 + 20, (x0, y0, X, Y))
+
+    def test_lost_target_shows_live_age_on_the_animation_layer(self):
+        self.hud.control(_params(), "BLUE")
+        self.hud.event(self._hit([150, 60, 80, 80]))
+        self.clock.ms += 300
+        self.hud.event(self._hit(None, e=None, why="miss", age=300))
+        self.clock.ms += 700
+        self.hud.tick()
+        self.clock.ms += 400
+        self.hud.tick()
+        texts = [c[3] for c in self._fx("text")]
+        self.assertIn("LOST", texts)
+        self.assertIn("last seen 1.4 s ago", texts)                         # 从最后一次可靠检测起算
+
+    def test_search_scan_stays_between_the_panels(self):
+        p = _params()
+        p["roi"] = [[0, 0, 400, 240]] * len(p["feature"])                   # 跟踪：整幅画面
+        self.hud.control(p, "BLUE")
+        self.hud.event(self._hit(None, e=None, why="search"))
+        self.clock.ms += 500
+        self.hud.tick(force=True)
+        scan = [c for c in self._fx("line") if c[2] == c[4] and c[3] - c[1] > 300]
+        self.assertTrue(scan)
+        self.assertTrue(all(20 <= c[1] and c[3] <= 588 and 82 <= c[2] <= 388 for c in scan), scan)
+        self.assertTrue(any(c[3].startswith("SCAN") for c in self._fx("text")))
+
+    def test_correction_needle_stays_inside_the_dial(self):
+        self.hud.control(_params(), "BLUE")                                  # 限幅 10 mm
+        self.hud.event(self._hit([150, 60, 80, 80], off=[40.0, 5.0], est=[-30.0, 0.0]))
+        self.hud.tick(force=True)
+        cx, cy, R = 606 + 30, 268, 28
+        ends = [c for c in self.display.layers[2].calls if c[0] == "circle" and c[3] in (3, 4) and abs(c[2] - cy) < 80]
+        self.assertEqual(len(ends), 2)                                       # 当前修正 + 还需修正
+        for c in ends:
+            self.assertLessEqual(((c[1] - cx) ** 2 + (c[2] - cy) ** 2) ** .5, R + 5, c)
+
+    def test_bottom_texts_keep_clear_of_the_corner_brackets(self):
+        # 屏幕四角的角标底边在 y = 466（外发光到 463）：底栏文字整体上移，不压角标
+        self.hud.control(_params(), "BLUE")
+        self.hud.event(self._hit([150, 60, 80, 80]))
+        self.clock.ms += 2000
+        self.hud.set_stage("ACT")
+        self.hud.tick(force=True)
+        texts = [c for c in self.display.shown.calls if c[0] == "text"]
+        self.assertTrue(texts)
+        self.assertTrue(all(c[2] <= 440 for c in texts), [c for c in texts if c[2] > 440])
+
+    def test_whole_screen_uses_one_font_file_and_bold_is_overdrawn(self):
+        # 板上 FreeType 换字体文件会清空字形缓存（10-24 实测每屏 170 ms）：整屏只能用一个字体文件
+        if not servo_hud.windows_font("times.ttf").exists():
+            self.skipTest("本机没有 Times New Roman")
+        fonts = []
+        orig = servo_hud._PreviewImage.draw_string_advanced
+
+        def spy(im, x, y, size, text, color=(255, 255, 255), font=None):
+            fonts.append(font)
+            return orig(im, x, y, size, text, color=color, font=font)
+        self.hud.control(_params(), "BLUE")
+        self.hud.event({"t": 0, "k": 2, "s": "APPROACH", "q": [0.0] * 6, "box": [150, 60, 80, 80], "e": [3.0, 4.0],
+                        "off": [0.5, 0.2], "est": [0.6, 0.3], "why": "align", "v": None, "age": 0})
+        with mock.patch.object(servo_hud._PreviewImage, "draw_string_advanced", spy):
+            self.hud.tick(force=True)
+        self.assertGreater(len(fonts), 20)
+        self.assertEqual(set(fonts), {self.hud.font})
+        self.assertEqual(servo_hud.FONT_REMOTE, (("times.ttf", "/sdcard/res/hud/times.ttf"),))
+        texts = _texts(self.display)
+        self.assertEqual(texts.count("Target Locked"), 3)          # 30 号粗体叠画 3 遍
+        self.assertEqual(texts.count("SENSE"), 2)                  # 15 号粗体叠画 2 遍
+        # 右对齐 / 居中的粗体按叠画后的宽度算
+        self.assertEqual(self.hud._tw("ACT", 30, True), self.hud._tw("ACT", 30) + 2)
 
     def test_replay_of_real_servo_events_tracks_real_values(self):
         events = json.loads(RECORD.read_text(encoding="utf-8"))["servo"]["events"]
@@ -231,7 +360,8 @@ class BoardIoTests(unittest.TestCase):
         self.assertEqual(ap.compact_source("def f():\n    # 注释\n    x = '#a'  # 尾注释\n\n    return x\n"),
                          "def f():\n x = '#a'\n return x\n")
         source, tag = ap.board_source()
-        self.assertLess(len(source.encode("utf-8")), 50000)     # 只在板上没有同版本时粘贴（按哈希缓存）
+        # 只在板上没有同版本时粘贴（按哈希缓存）；跟踪的板端代码（含同一套界面）77 KB 实机照常粘贴运行
+        self.assertLess(len(source.encode("utf-8")), 60000)
         ns = {}
         exec(compile(source, "board", "exec"), ns)
         preview, clock, display = servo_hud.preview_namespace(fonts=False)
