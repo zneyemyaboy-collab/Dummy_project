@@ -319,6 +319,37 @@ def test_bench_sine_profile_and_limits():
         raise AssertionError("over-limit sine accepted")
 
 
+def test_joints_use_the_same_coordinates_as_move_j():
+    # 10-24 实机：J5 零点补偿 −7.2° 时，流式读到固件坐标 12.2°、实际是 5°；回起点用它调 move_j 让 J5 多抬了 7.2°
+    offsets = (0.0, 0.0, 0.0, 1.5, -7.2, 0.0)
+    original = ds.zero_offsets
+    ds.zero_offsets = lambda: offsets
+    try:
+        device = FakeStreamDevice()
+        device.joints = [0.0, -35.0, 155.0, 1.242609, 12.2, 0.0]          # 固件坐标
+        robot, _runs = make_robot(device)
+        state = ds.read_state(robot)
+        actual = (0.0, -35.0, 155.0, 2.742609, 5.0, 0.0)
+        assert all(abs(a - b) < 1e-4 for a, b in zip(state.joints, actual))
+        assert all(abs(a - b) < 1e-4 for a, b in zip(state.firmware_joints, device.joints))
+        with ds.StreamSession(robot, clock_us=FakeClock()) as session:
+            assert all(abs(a - b) < 1e-4 for a, b in zip(session.last_state.joints, actual))
+            target = list(actual)
+            target[4] += 1.0
+            state = session.exchange(target)
+            _seq, q_sent, _v = device.commands[-1]
+            assert abs(q_sent[4] - 13.2) < 1e-4 and abs(q_sent[3] - 1.242609) < 1e-4   # 发出的是固件坐标
+            assert all(abs(a - b) < 1e-4 for a, b in zip(state.joints, target))       # 读回的是实际角
+            try:
+                session.exchange([0.0, -35.0, 155.0, 2.742609, 120.0, 0.0])            # 固件 127.2° 越限
+            except ValueError:
+                pass
+            else:
+                raise AssertionError("limit not checked in firmware coordinates")
+    finally:
+        ds.zero_offsets = original
+
+
 def main():
     test_command_matches_firmware_bytes()
     test_state_matches_firmware_bytes()
@@ -329,6 +360,7 @@ def main():
     test_begin_rejected_and_wrong_firmware()
     test_tuning_ranges()
     test_bench_sine_profile_and_limits()
+    test_joints_use_the_same_coordinates_as_move_j()
     print("PASS: dummy_stream offline tests")
 
 
