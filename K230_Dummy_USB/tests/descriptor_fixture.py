@@ -3,7 +3,8 @@
 import json
 
 
-def build_descriptor():
+def build_descriptor(streaming=False):
+    """streaming=True 时按流式固件在 robot 末尾追加 stream_* 端点（336～350）。"""
     next_id = 1
 
     def prop(name, value_type, access="rw"):
@@ -111,6 +112,24 @@ def build_descriptor():
             ],
         },
     ])
-    root.append({"name": "robot", "type": "object", "members": robot})
     assert next_id == 336
+    if streaming:
+        # 与 firmware/dummy-ref-core-fw/Robot/instances/dummy_robot.h 的追加顺序一致
+        robot.extend([
+            function("stream_begin", (
+                ("timeout_ms", "uint32"), ("max_vel", "float"),
+                ("max_acc", "float")), "bool"),
+            function("stream_end"),
+            prop("stream_exchange", "raw"),
+            prop("stream_state", "raw"),
+            prop("stream_lead_s", "float"),
+            prop("stream_catch_up", "float"),
+            prop("stream_fault", "uint32", "r"),
+            prop("stream_accepted", "uint32", "r"),
+            prop("stream_rejected", "uint32", "r"),
+            prop("stream_watchdog", "uint32", "r"),
+            prop("stream_clamped", "uint32", "r"),
+        ])
+        assert next_id == 351
+    root.append({"name": "robot", "type": "object", "members": robot})
     return json.dumps(root, separators=(",", ":")).encode("ascii")

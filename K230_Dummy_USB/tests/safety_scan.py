@@ -151,14 +151,32 @@ for fragment in (
     if fragment not in interface_source:
         fail("完整端点目录缺少: " + fragment)
 
+# 流式固件（351 端点）单独登记，长度 / CRC 同样双重约束。
+for fragment in (
+        "STREAM_ENDPOINT_COUNT = 351",
+        "PROFILE_BASELINE: {",
+        "PROFILE_STREAM: {"):
+    if fragment not in interface_source:
+        fail("流式端点目录缺少: " + fragment)
+
+# 完整校验：长度、CRC 都必须等于识别出的档案参考值，再做该档案的全量 schema 校验。
 fibre_source = (CANMV / "dummy_fibre.py").read_text(encoding="utf-8")
 for fragment in (
-        "len(descriptor) != REFERENCE_JSON_LENGTH",
-        "self.interface_json_crc != REFERENCE_JSON_CRC",
-        "verify_full_schema(descriptor)",
+        'len(descriptor) != expected["json_length"]',
+        'self.interface_json_crc != expected["json_crc"]',
+        "verify_full_schema(descriptor, profile)",
         "endpoint not in ALLOWED_ENDPOINTS"):
     if fragment not in fibre_source:
         fail("Fibre 完整校验缺少: " + fragment)
+
+# 流式会话会让机械臂动：开始与交换必须经控制器安全门并标记 RISK_MOTION。
+stream_source = (CANMV / "dummy_stream.py").read_text(encoding="utf-8")
+for fragment in (
+        'RISK_MOTION, "STREAM_BEGIN"',
+        'RISK_MOTION, "STREAM_EXCHANGE"',
+        "PROFILE_STREAM"):
+    if fragment not in stream_source:
+        fail("dummy_stream 缺少安全片段: " + fragment)
 
 # 高层运动、夹爪以及底层单关节写接口必须显式标记风险。
 robot_source = (CANMV / "dummy_robot.py").read_text(encoding="utf-8")

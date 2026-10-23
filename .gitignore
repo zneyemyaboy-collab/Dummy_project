@@ -11,6 +11,10 @@ K230_Dummy_USB/firmware/*.img
 K230_Dummy_USB/firmware/*.img.gz
 K230_Dummy_USB/firmware/*.kdimg.gz
 
+# 主控固件构建产物（见 K230_Dummy_USB/firmware/dummy-ref-core-fw/README_K230.md）
+K230_Dummy_USB/firmware/dummy-ref-core-fw/build/
+K230_Dummy_USB/firmware/*.log
+
 # 第三方烧录工具（可从官方重新下载）
 K230_Dummy_USB/tools/K230BurningTool-v2.2.5/
 K230_Dummy_USB/tools/*.zip

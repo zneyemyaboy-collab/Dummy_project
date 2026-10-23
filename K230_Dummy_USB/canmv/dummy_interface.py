@@ -38,6 +38,51 @@ LEGACY_FINGERPRINT_OFFSETS_V1 = (
 )
 LEGACY_FINGERPRINT_CHUNK_SIZE_V1 = 62
 
+# 流式伺服主控固件（firmware/dummy-ref-core-fw，docs/FIRMWARE_STREAMING_SERVO_DESIGN.md）
+# 在 robot 末尾追加 15 个端点（336～350），描述变长、CRC 随之改变。Fibre 对每个非 0 号
+# 端点请求都校验 CRC，所以新旧固件必须分别登记，连接时按读到的长度 + CRC 自动识别。
+# 以下数值按固件 write_json 格式离线重建（tests/descriptor_fixture.py），待刷机后真机核对。
+STREAM_JSON_LENGTH = 23451
+STREAM_JSON_CRC = 0xF3A6
+STREAM_ENDPOINT_COUNT = 351
+STREAM_FINGERPRINT_OFFSETS = (
+    0, 1561, 3123, 4684, 6246, 7807, 9368, 10930,
+    12491, 14053, 15614, 17175, 18737, 20298, 21860, 23421,
+)
+STREAM_FINGERPRINT_SHA256 = (
+    "7051e5e81098252663123d7316afc3ae"
+    "82d98c92711973dcc3d666d3e2781467"
+)
+
+PROFILE_BASELINE = "baseline"   # 原版 inverse3_v3 与基线版：336 个端点
+PROFILE_STREAM = "stream"       # 流式伺服版：351 个端点
+DESCRIPTOR_PROFILES = {
+    PROFILE_BASELINE: {
+        "json_length": REFERENCE_JSON_LENGTH,
+        "json_crc": REFERENCE_JSON_CRC,
+        "endpoint_count": ENDPOINT_COUNT,
+        "fingerprint_offsets": REFERENCE_FINGERPRINT_OFFSETS,
+        "fingerprint_sha256": REFERENCE_FINGERPRINT_SHA256,
+    },
+    PROFILE_STREAM: {
+        "json_length": STREAM_JSON_LENGTH,
+        "json_crc": STREAM_JSON_CRC,
+        "endpoint_count": STREAM_ENDPOINT_COUNT,
+        "fingerprint_offsets": STREAM_FINGERPRINT_OFFSETS,
+        "fingerprint_sha256": STREAM_FINGERPRINT_SHA256,
+    },
+}
+MAX_KNOWN_JSON_LENGTH = max(
+    item["json_length"] for item in DESCRIPTOR_PROFILES.values())
+
+
+def descriptor_profile(name):
+    try:
+        return DESCRIPTOR_PROFILES[name]
+    except KeyError:
+        raise ValueError("未知协议档案: %r" % (name,))
+
+
 RISK_READ = "read"
 RISK_MOTION = "motion"
 RISK_MAINTENANCE = "maintenance"
@@ -86,6 +131,31 @@ TUNING_FUNCTIONS = {
         331, ((332, "float"), (333, "float")), None),
     "set_tuning_flag": (334, ((335, "uint8"),), None),
 }
+
+# 以下仅流式固件（PROFILE_STREAM）存在
+STREAM_FUNCTIONS = {
+    "stream_begin": (
+        336, ((337, "uint32"), (338, "float"), (339, "float")),
+        (340, "bool")),
+    "stream_end": (341, (), None),
+}
+EP_STREAM_EXCHANGE = 342   # 原始端点：写 32 字节指令，回 30 字节状态
+EP_STREAM_STATE = 343      # 原始端点：无输入，回 30 字节状态（任何模式可用）
+STREAM_RAW_ENDPOINTS = (
+    ("stream_exchange", EP_STREAM_EXCHANGE),
+    ("stream_state", EP_STREAM_STATE),
+)
+STREAM_PROPERTIES = (
+    ("stream_lead_s", 344, "float", "rw"),
+    ("stream_catch_up", 345, "float", "rw"),
+    ("stream_fault", 346, "uint32", "r"),
+    ("stream_accepted", 347, "uint32", "r"),
+    ("stream_rejected", 348, "uint32", "r"),
+    ("stream_watchdog", 349, "uint32", "r"),
+    ("stream_clamped", 350, "uint32", "r"),
+)
+STREAM_COMMAND_BYTES = 32
+STREAM_STATE_BYTES = 30
 
 # 每个 joint_1 ... joint_6、joint_all 均占 41 个连续端点。
 JOINT_BASES = (255, 9, 50, 91, 132, 173, 214)
@@ -151,6 +221,7 @@ FUNCTION_ARGUMENT_NAMES = {
     "set_command_mode": ("mode",),
     "set_tuning_freq_amp": ("freq", "amp"),
     "set_tuning_flag": ("flag",),
+    "stream_begin": ("timeout_ms", "max_vel", "max_acc"),
 }
 
 JOINT_LIMITS_DEG = (
@@ -166,6 +237,7 @@ COMMAND_TARGET_POINT_SEQUENTIAL = 1
 COMMAND_TARGET_POINT_INTERRUPTABLE = 2
 COMMAND_CONTINUOUS_TRAJECTORY = 3
 COMMAND_MOTOR_TUNING = 4
+COMMAND_STREAM = 5   # 只能经 stream_begin 进入
 
 
 def joint_base(index):
@@ -270,8 +342,9 @@ def _add_function(entries, path, spec):
         entries.append((path + ".result", output[0], output[1], "rw"))
 
 
-def expected_endpoint_entries():
+def expected_endpoint_entries(profile=PROFILE_BASELINE):
     """构建按端点 ID 排序的完整预期目录，仅在启动校验时临时使用。"""
+    descriptor_profile(profile)
     entries = [
         ("", 0, "json", "r"),
         ("serial_number", 1, "uint64", "r"),
@@ -316,6 +389,14 @@ def expected_endpoint_entries():
     for name in ("set_tuning_freq_amp", "set_tuning_flag"):
         _add_function(entries, "robot.tuning." + name,
                       TUNING_FUNCTIONS[name])
+
+    if profile == PROFILE_STREAM:
+        for name in ("stream_begin", "stream_end"):
+            _add_function(entries, "robot." + name, STREAM_FUNCTIONS[name])
+        for name, endpoint in STREAM_RAW_ENDPOINTS:
+            entries.append(("robot." + name, endpoint, "raw", "rw"))
+        for name, endpoint, value_type, access in STREAM_PROPERTIES:
+            entries.append(("robot." + name, endpoint, value_type, access))
 
     # 参数的真实名字由 descriptor 校验器单独读取；这里先以端点 ID 排序，
     # 再在 verify_descriptor_tree 中用真实路径替换 argN 做完整比较。
@@ -371,20 +452,21 @@ def _normalise_expected_paths(entries):
     return normalised
 
 
-def verify_descriptor_tree(root):
-    """校验全部 336 个端点的路径、ID、类型和访问属性。"""
+def verify_descriptor_tree(root, profile=PROFILE_BASELINE):
+    """校验全部端点（原版 336 个、流式版 351 个）的路径、ID、类型和访问属性。"""
+    endpoint_count = descriptor_profile(profile)["endpoint_count"]
     if not isinstance(root, list):
         raise ValueError("JSON 根节点必须是列表")
     actual = []
     _flatten_descriptor(root, "", actual)
     actual.sort(key=lambda item: item[1] if isinstance(item[1], int) else -1)
-    if len(actual) != ENDPOINT_COUNT:
+    if len(actual) != endpoint_count:
         raise ValueError("端点数量错误: %d != %d" %
-                         (len(actual), ENDPOINT_COUNT))
+                         (len(actual), endpoint_count))
     actual_by_id = {item[1]: item for item in actual}
-    if len(actual_by_id) != ENDPOINT_COUNT:
+    if len(actual_by_id) != endpoint_count:
         raise ValueError("协议描述包含重复端点 ID")
-    expected = _normalise_expected_paths(expected_endpoint_entries())
+    expected = _normalise_expected_paths(expected_endpoint_entries(profile))
     if actual != expected:
         for index in range(min(len(actual), len(expected))):
             if actual[index] != expected[index]:

@@ -8,10 +8,9 @@ except ImportError:
     import json
 
 from dummy_interface import (
-    ENDPOINT_COUNT,
+    PROFILE_BASELINE,
     REFERENCE_FINGERPRINT_VERSION,
-    REFERENCE_JSON_CRC,
-    REFERENCE_JSON_LENGTH,
+    descriptor_profile,
 )
 
 
@@ -40,11 +39,17 @@ class ProtocolCache:
     def _validate(self, value):
         if not isinstance(value, dict):
             raise ValueError("缓存根节点不是对象")
+        # 流式固件之前写的缓存没有 profile 字段，按原版描述处理
+        profile_name = value.get("profile", PROFILE_BASELINE)
+        try:
+            profile = descriptor_profile(profile_name)
+        except ValueError:
+            raise ValueError("缓存协议档案无效")
         expected = {
             "version": CACHE_VERSION,
-            "json_length": REFERENCE_JSON_LENGTH,
-            "json_crc": REFERENCE_JSON_CRC,
-            "endpoint_count": ENDPOINT_COUNT,
+            "json_length": profile["json_length"],
+            "json_crc": profile["json_crc"],
+            "endpoint_count": profile["endpoint_count"],
         }
         for key, reference in expected.items():
             if value.get(key) != reference:
@@ -54,6 +59,8 @@ class ProtocolCache:
         fingerprint = value.get("fingerprint")
         fingerprint_version = value.get("fingerprint_version")
         if fingerprint_version not in (1, FINGERPRINT_VERSION):
+            raise ValueError("缓存协议指纹版本无效")
+        if fingerprint_version == 1 and profile_name != PROFILE_BASELINE:
             raise ValueError("缓存协议指纹版本无效")
         if (not isinstance(fingerprint, str) or len(fingerprint) != 64 or
                 any(character not in "0123456789abcdef"
@@ -65,6 +72,7 @@ class ProtocolCache:
         if (not isinstance(fast_boots, int) or isinstance(fast_boots, bool) or
                 fast_boots < 0):
             raise ValueError("缓存启动计数无效")
+        value["profile"] = profile_name
         return value
 
     def load(self):
@@ -87,12 +95,15 @@ class ProtocolCache:
         self.last_reason = "可信缓存可用"
         return record
 
-    def save(self, serial_number, fingerprint, fast_boots=0):
+    def save(self, serial_number, fingerprint, fast_boots=0,
+             profile=PROFILE_BASELINE):
+        expected = descriptor_profile(profile)
         record = {
             "version": CACHE_VERSION,
-            "json_length": REFERENCE_JSON_LENGTH,
-            "json_crc": REFERENCE_JSON_CRC,
-            "endpoint_count": ENDPOINT_COUNT,
+            "profile": profile,
+            "json_length": expected["json_length"],
+            "json_crc": expected["json_crc"],
+            "endpoint_count": expected["endpoint_count"],
             "fingerprint_version": FINGERPRINT_VERSION,
             "fingerprint": str(fingerprint),
             "serial_number": int(serial_number),

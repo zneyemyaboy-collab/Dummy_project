@@ -67,6 +67,8 @@ class FakeProtocol:
         self.fast_verifications = 0
         self.fast_error = None
         self.serial_number = 123456789
+        self.profile = None
+        self.endpoint_count = 336
 
     def set_debug(self, enabled):
         self.debug_enabled = bool(enabled)
@@ -76,23 +78,27 @@ class FakeProtocol:
         self.full_verifications += 1
         self.descriptor_verified = True
         self.cached_verification_active = False
+        self.profile = "baseline"
         self.stats.requests += 1
         self.stats.record_success(0x0081)
 
     def fast_verify_descriptor(self, expected_fingerprint,
-                               fingerprint_version):
+                               fingerprint_version, profile="baseline"):
         assert expected_fingerprint == "a" * 64
         assert fingerprint_version == 2
+        assert profile == "baseline"
         self.fast_verifications += 1
         if self.fast_error is not None:
             raise self.fast_error
         self.descriptor_verified = True
         self.cached_verification_active = True
+        self.profile = profile
         return "fingerprint"
 
     def reset_verification(self):
         self.descriptor_verified = False
         self.cached_verification_active = False
+        self.profile = None
 
     def read_reference_serial_number(self):
         assert self.descriptor_verified
@@ -131,9 +137,12 @@ class FakeCache:
             return dict(self.record)
         return None
 
-    def save(self, serial_number, fingerprint, fast_boots=0):
+    def save(self, serial_number, fingerprint, fast_boots=0,
+             profile="baseline"):
         assert fingerprint == "a" * 64
+        assert profile == "baseline"
         self.record = {
+            "profile": profile,
             "serial_number": serial_number,
             "fingerprint_version": 2,
             "fingerprint": fingerprint,
@@ -393,6 +402,7 @@ def test_cached_device_identity_mismatch_falls_back_to_full():
     present = {"value": False}
     cache = FakeCache()
     cache.record = {
+        "profile": "baseline",
         "serial_number": 999,
         "fingerprint_version": 2,
         "fingerprint": "a" * 64,
@@ -419,6 +429,7 @@ def test_transient_fast_verify_failure_preserves_cache():
         present = {"value": False}
         cache = FakeCache()
         cache.record = {
+            "profile": "baseline",
             "serial_number": 123456789,
             "fingerprint_version": 2,
             "fingerprint": "a" * 64,

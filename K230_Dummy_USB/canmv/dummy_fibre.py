@@ -17,16 +17,17 @@ except ImportError:
 
 from dummy_interface import (
     ALL_ENDPOINTS,
+    DESCRIPTOR_PROFILES,
     EP_JSON,
     EP_SERIAL_NUMBER,
     LEGACY_FINGERPRINT_CHUNK_SIZE_V1,
     LEGACY_FINGERPRINT_OFFSETS_V1,
+    PROFILE_BASELINE,
     REFERENCE_FINGERPRINT_CHUNK_SIZE,
-    REFERENCE_FINGERPRINT_OFFSETS,
     REFERENCE_FINGERPRINT_VERSION,
     REFERENCE_JSON_CRC,
-    REFERENCE_JSON_LENGTH,
     TYPE_SIZES,
+    descriptor_profile,
     unpack_value,
     verify_descriptor_tree,
 )
@@ -135,10 +136,10 @@ def _finish_sha256(digest):
     return "".join("%02x" % value for value in digest.digest())
 
 
-def descriptor_fingerprint(descriptor):
+def descriptor_fingerprint(descriptor, profile=PROFILE_BASELINE):
     """计算与快速启动一致的分布式片段指纹。"""
     digest = hashlib.sha256()
-    for offset in REFERENCE_FINGERPRINT_OFFSETS:
+    for offset in descriptor_profile(profile)["fingerprint_offsets"]:
         chunk = descriptor[
             offset:offset + REFERENCE_FINGERPRINT_CHUNK_SIZE]
         if len(chunk) != REFERENCE_FINGERPRINT_CHUNK_SIZE:
@@ -253,16 +254,31 @@ class FibreProtocol:
         self.static_fallback_active = False
         self.cached_verification_active = False
         self.descriptor_fingerprint = None
+        # 已识别的协议档案（PROFILE_BASELINE / PROFILE_STREAM）；未校验时为 None
+        self.profile = None
+        self._profile_endpoints = ALLOWED_ENDPOINTS
 
     def set_debug(self, enabled):
         self.debug_enabled = bool(enabled)
 
+    def _set_profile(self, profile):
+        self.profile = profile
+        self._profile_endpoints = (
+            ALLOWED_ENDPOINTS if profile is None else
+            frozenset(range(descriptor_profile(profile)["endpoint_count"])))
+
+    @property
+    def endpoint_count(self):
+        return len(self._profile_endpoints)
+
     def enable_static_fallback(self):
+        # 静态回退只认原版描述；流式固件的 CRC 不同，回退请求会被主控丢弃
         self.interface_json_crc = REFERENCE_JSON_CRC
         self.descriptor_verified = True
         self.static_fallback_active = True
         self.cached_verification_active = False
         self.descriptor_fingerprint = None
+        self._set_profile(PROFILE_BASELINE)
         _log(self.logger, "PROTO", "WARN", "静态 CRC 回退已启用")
 
     def reset_verification(self):
@@ -272,10 +288,13 @@ class FibreProtocol:
         self.static_fallback_active = False
         self.cached_verification_active = False
         self.descriptor_fingerprint = None
+        self._set_profile(None)
 
     def build_request(self, endpoint, payload=b"", expected_length=0,
                       expect_ack=True):
-        if endpoint not in ALLOWED_ENDPOINTS:
+        # 原版目录内的端点总是允许；流式端点只在已识别为流式描述时允许
+        if (endpoint not in ALLOWED_ENDPOINTS and
+                endpoint not in self._profile_endpoints):
             _log(self.logger, "SAFETY", "ERROR",
                  "已阻止不允许的端点=%d" % endpoint)
             raise SafetyError("端点不在已验证的 Dummy 接口目录中")
@@ -400,24 +419,29 @@ class FibreProtocol:
         return bytes(result)
 
     def fast_verify_descriptor(self, expected_fingerprint=None,
-                               fingerprint_version=None):
+                               fingerprint_version=None,
+                               profile=PROFILE_BASELINE):
         """校验分布式只读指纹和描述末尾，供可信缓存快速启动。"""
         self.reset_verification()
+        expected = descriptor_profile(profile)
         if (not isinstance(expected_fingerprint, str) or
                 len(expected_fingerprint) != 64):
             raise ValueError("缺少有效的缓存协议指纹")
         if fingerprint_version not in (1, REFERENCE_FINGERPRINT_VERSION):
             raise ValueError("缓存协议指纹版本无效")
+        if fingerprint_version == 1 and profile != PROFILE_BASELINE:
+            raise ValueError("v1 协议指纹只用于原版描述")
+        current_offsets = expected["fingerprint_offsets"]
         _log(self.logger, "PROTO", "INFO",
-             "正在执行协议快速指纹校验，片段=%d" %
-             len(REFERENCE_FINGERPRINT_OFFSETS))
+             "正在执行协议快速指纹校验，档案=%s，片段=%d" %
+             (profile, len(current_offsets)))
         digest = hashlib.sha256()
         current_digest = hashlib.sha256()
         if fingerprint_version == 1:
             offsets = LEGACY_FINGERPRINT_OFFSETS_V1
             chunk_size = LEGACY_FINGERPRINT_CHUNK_SIZE_V1
         else:
-            offsets = REFERENCE_FINGERPRINT_OFFSETS
+            offsets = current_offsets
             chunk_size = REFERENCE_FINGERPRINT_CHUNK_SIZE
         try:
             for index, offset in enumerate(offsets):
@@ -425,7 +449,7 @@ class FibreProtocol:
                 digest.update(_u32(offset))
                 digest.update(chunk)
                 if fingerprint_version == 1:
-                    current_offset = REFERENCE_FINGERPRINT_OFFSETS[index]
+                    current_offset = current_offsets[index]
                     delta = current_offset - offset
                     current_chunk = chunk[
                         delta:delta + REFERENCE_FINGERPRINT_CHUNK_SIZE]
@@ -435,7 +459,7 @@ class FibreProtocol:
                 current_digest.update(_u32(current_offset))
                 current_digest.update(current_chunk)
             tail = self.call(
-                EP_JSON, _u32(REFERENCE_JSON_LENGTH), 1)
+                EP_JSON, _u32(expected["json_length"]), 1)
             if tail:
                 raise ProtocolError("协议长度超过参考值")
             actual = _finish_sha256(digest)
@@ -445,10 +469,11 @@ class FibreProtocol:
         except Exception:
             self.reset_verification()
             raise
-        self.interface_json_crc = REFERENCE_JSON_CRC
+        self.interface_json_crc = expected["json_crc"]
         self.descriptor_verified = True
         self.cached_verification_active = True
         self.descriptor_fingerprint = _finish_sha256(current_digest)
+        self._set_profile(profile)
         _log(self.logger, "PROTO", "INFO",
              "协议快速指纹通过，SHA256=%s..." % actual[:12])
         return actual
@@ -466,44 +491,61 @@ class FibreProtocol:
         _log(self.logger, "PROTO", "INFO", "正在读取协议描述端点 0")
         descriptor = bytearray()
         next_progress = 4096
-        while len(descriptor) < REFERENCE_JSON_LENGTH:
-            expected = min(
-                DESCRIPTOR_READ_CHUNK_SIZE,
-                REFERENCE_JSON_LENGTH - len(descriptor))
-            chunk = self.call(
-                EP_JSON, _u32(len(descriptor)), expected)
-            if len(chunk) != expected:
-                raise ProtocolError(
-                    "JSON 协议描述提前结束: offset=%d expected=%d actual=%d" %
-                    (len(descriptor), expected, len(chunk)))
-            if len(descriptor) + len(chunk) > MAX_JSON:
-                raise ProtocolError("JSON 协议描述过大")
-            descriptor.extend(chunk)
-            if len(descriptor) >= next_progress:
-                _log(self.logger, "PROTO", "INFO",
-                     "已读取协议描述=%d 字节" % len(descriptor))
-                next_progress += 4096
-        tail = self.call(
-            EP_JSON, _u32(REFERENCE_JSON_LENGTH), 1)
-        if tail:
-            raise ProtocolError("JSON 长度超过真机参考值")
+        # 按已登记的描述长度由短到长逐段精确读取：读到一个长度后探 1 字节末尾，
+        # 为空即在此结束；还有数据就接着读到下一个已登记长度。每次请求都等于
+        # 剩余字节数，真机 usb.Serial.read() 不会因短读而额外等待超时。
+        profile = None
+        for name, item in sorted(DESCRIPTOR_PROFILES.items(),
+                                 key=lambda pair: pair[1]["json_length"]):
+            target_length = item["json_length"]
+            if len(descriptor) > target_length:
+                continue
+            while len(descriptor) < target_length:
+                expected = min(
+                    DESCRIPTOR_READ_CHUNK_SIZE,
+                    target_length - len(descriptor))
+                chunk = self.call(
+                    EP_JSON, _u32(len(descriptor)), expected)
+                if len(chunk) != expected:
+                    raise ProtocolError(
+                        "JSON 协议描述提前结束: offset=%d expected=%d actual=%d" %
+                        (len(descriptor), expected, len(chunk)))
+                if len(descriptor) + len(chunk) > MAX_JSON:
+                    raise ProtocolError("JSON 协议描述过大")
+                descriptor.extend(chunk)
+                if len(descriptor) >= next_progress:
+                    _log(self.logger, "PROTO", "INFO",
+                         "已读取协议描述=%d 字节" % len(descriptor))
+                    next_progress += 4096
+            tail = self.call(
+                EP_JSON, _u32(target_length), 1)
+            if not tail:
+                profile = name
+                break
+            descriptor.extend(tail)
+        if profile is None:
+            raise ProtocolError("JSON 长度超过所有已知固件的参考值")
+        expected = descriptor_profile(profile)
         self.interface_json_crc = crc16(PROTOCOL_VERSION, descriptor)
         _log(self.logger, "PROTO", "INFO",
-             "JSON 长度=%d CRC=0x%04X" %
-             (len(descriptor), self.interface_json_crc))
-        if len(descriptor) != REFERENCE_JSON_LENGTH:
+             "JSON 长度=%d CRC=0x%04X 档案=%s" %
+             (len(descriptor), self.interface_json_crc, profile))
+        if len(descriptor) != expected["json_length"]:
             raise ProtocolError("JSON 长度与真机参考值不匹配: %d != %d" %
-                                (len(descriptor), REFERENCE_JSON_LENGTH))
-        if self.interface_json_crc != REFERENCE_JSON_CRC:
+                                (len(descriptor), expected["json_length"]))
+        if self.interface_json_crc != expected["json_crc"]:
             raise ProtocolError(
                 "JSON CRC 与真机参考值不匹配: 0x%04X != 0x%04X" %
-                (self.interface_json_crc, REFERENCE_JSON_CRC))
-        verify_full_schema(descriptor)
-        self.descriptor_fingerprint = descriptor_fingerprint(descriptor)
+                (self.interface_json_crc, expected["json_crc"]))
+        verify_full_schema(descriptor, profile)
+        self.descriptor_fingerprint = descriptor_fingerprint(
+            descriptor, profile)
         self.descriptor_verified = True
         self.static_fallback_active = False
         self.cached_verification_active = False
-        _log(self.logger, "PROTO", "INFO", "全部 336 个端点验证通过")
+        self._set_profile(profile)
+        _log(self.logger, "PROTO", "INFO",
+             "全部 %d 个端点验证通过" % expected["endpoint_count"])
         if keep_descriptor:
             return bytes(descriptor)
         return None
@@ -554,10 +596,10 @@ def verify_rgb_schema(descriptor):
                      "mode", EP_RGB_MODE_ARGUMENT, "uint32")
 
 
-def verify_full_schema(descriptor):
+def verify_full_schema(descriptor, profile=PROFILE_BASELINE):
     try:
         root = json.loads(descriptor.decode("utf-8"))
-        verify_descriptor_tree(root)
+        verify_descriptor_tree(root, profile)
     except (ValueError, UnicodeError) as error:
         raise ProtocolError("完整端点描述无效: %s" % error)
     return True
