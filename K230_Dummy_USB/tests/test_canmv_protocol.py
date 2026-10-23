@@ -24,12 +24,20 @@ from dummy_fibre import (  # noqa: E402
     DESCRIPTOR_READ_CHUNK_SIZE,
     MAX_RESPONSE_PAYLOAD,
     crc16,
+    descriptor_fingerprint,
 )
 from dummy_interface import (  # noqa: E402
     ENDPOINT_COUNT,
+    EP_STREAM_EXCHANGE,
+    PROFILE_BASELINE,
+    PROFILE_STREAM,
     REFERENCE_FINGERPRINT_SHA256,
     REFERENCE_JSON_CRC,
     REFERENCE_JSON_LENGTH,
+    STREAM_ENDPOINT_COUNT,
+    STREAM_FINGERPRINT_SHA256,
+    STREAM_JSON_CRC,
+    STREAM_JSON_LENGTH,
     pack_value,
     unpack_value,
 )
@@ -242,6 +250,105 @@ def test_fast_descriptor_mismatch_fails_closed():
     assert protocol.interface_json_crc == 0
 
 
+STREAM_DESCRIPTOR = build_descriptor(streaming=True)
+
+
+def test_stream_descriptor_constants_match_fixture():
+    assert len(STREAM_DESCRIPTOR) == STREAM_JSON_LENGTH
+    assert crc16(1, STREAM_DESCRIPTOR) == STREAM_JSON_CRC
+    assert (descriptor_fingerprint(STREAM_DESCRIPTOR, PROFILE_STREAM) ==
+            STREAM_FINGERPRINT_SHA256)
+    # 流式描述只在 robot 末尾追加：原版描述去掉结尾 "]}]" 后是它的前缀
+    assert STREAM_DESCRIPTOR.startswith(DESCRIPTOR[:-3])
+
+
+def test_stream_descriptor_detected_with_exact_reads():
+    transport = MockTransport()
+    transport.descriptor = STREAM_DESCRIPTOR
+    protocol = FibreProtocol(transport)
+    assert protocol.read_and_verify_descriptor() == STREAM_DESCRIPTOR
+    assert protocol.profile == PROFILE_STREAM
+    assert protocol.endpoint_count == 351
+    assert protocol.interface_json_crc == STREAM_JSON_CRC
+    # 每次请求都等于剩余字节数（真机短读会多等一次超时）：只有最后的末尾探测为空
+    requests = [read_u16(packet[4:6]) for packet in transport.sent]
+    offsets = [read_u32(packet[6:10]) for packet in transport.sent]
+    returned = [len(STREAM_DESCRIPTOR[offset:offset + length])
+                for offset, length in zip(offsets, requests)]
+    assert returned[:-1] == requests[:-1]
+    assert returned[-1] == 0
+    # 先在原版长度处探末尾（读到 1 字节），再精确读到流式长度
+    assert REFERENCE_JSON_LENGTH in offsets
+    assert offsets[-1] == STREAM_JSON_LENGTH
+
+    protocol.build_request(EP_STREAM_EXCHANGE, bytes(32))
+    try:
+        protocol.build_request(STREAM_ENDPOINT_COUNT)
+    except SafetyError:
+        pass
+    else:
+        raise AssertionError("endpoint beyond stream catalogue accepted")
+
+
+def test_stream_endpoints_blocked_on_baseline():
+    transport = MockTransport()
+    protocol = FibreProtocol(transport)
+    protocol.read_and_verify_descriptor(keep_descriptor=False)
+    assert protocol.profile == PROFILE_BASELINE
+    assert protocol.endpoint_count == ENDPOINT_COUNT
+    try:
+        protocol.build_request(EP_STREAM_EXCHANGE, bytes(32))
+    except SafetyError:
+        pass
+    else:
+        raise AssertionError("stream endpoint accepted on baseline firmware")
+
+
+def test_unknown_longer_descriptor_fails_closed():
+    transport = MockTransport()
+    transport.descriptor = STREAM_DESCRIPTOR[:-3] + b',{"x":1}]}]'
+    protocol = FibreProtocol(transport)
+    try:
+        protocol.read_and_verify_descriptor()
+    except ProtocolError:
+        pass
+    else:
+        raise AssertionError("unknown descriptor accepted")
+    assert not protocol.descriptor_verified
+    assert protocol.profile is None
+
+
+def test_fast_verify_stream_and_cross_profile_mismatch():
+    transport = MockTransport()
+    transport.descriptor = STREAM_DESCRIPTOR
+    protocol = FibreProtocol(transport)
+    protocol.fast_verify_descriptor(
+        STREAM_FINGERPRINT_SHA256, 2, PROFILE_STREAM)
+    assert protocol.profile == PROFILE_STREAM
+    assert protocol.interface_json_crc == STREAM_JSON_CRC
+
+    # 缓存是原版、板上已刷流式固件：必须失败，交给完整校验
+    protocol = FibreProtocol(transport)
+    try:
+        protocol.fast_verify_descriptor(REFERENCE_FINGERPRINT_SHA256, 2)
+    except ProtocolError:
+        pass
+    else:
+        raise AssertionError("baseline cache accepted stream firmware")
+    assert protocol.profile is None and not protocol.descriptor_verified
+
+    # 反过来：缓存是流式、板上刷回了原版
+    transport.descriptor = DESCRIPTOR
+    protocol = FibreProtocol(transport)
+    try:
+        protocol.fast_verify_descriptor(
+            STREAM_FINGERPRINT_SHA256, 2, PROFILE_STREAM)
+    except ProtocolError:
+        pass
+    else:
+        raise AssertionError("stream cache accepted baseline firmware")
+
+
 def test_scalar_types_and_no_ack():
     assert unpack_value("bool", pack_value("bool", True)) is True
     assert unpack_value("uint8", pack_value("uint8", 255)) == 255
@@ -379,6 +486,11 @@ def main():
     test_fast_descriptor_fingerprint_and_device_identity()
     test_legacy_cache_migrates_across_real_30_byte_transport()
     test_fast_descriptor_mismatch_fails_closed()
+    test_stream_descriptor_constants_match_fixture()
+    test_stream_descriptor_detected_with_exact_reads()
+    test_stream_endpoints_blocked_on_baseline()
+    test_unknown_longer_descriptor_fails_closed()
+    test_fast_verify_stream_and_cross_profile_mismatch()
     test_scalar_types_and_no_ack()
     test_call_reads_only_expected_response_size()
     test_long_command_waits_for_same_ack()

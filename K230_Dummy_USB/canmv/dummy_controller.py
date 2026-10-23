@@ -41,6 +41,8 @@ DEFAULT_MOTION_ARM_SECONDS = 300
 DEFAULT_MAINTENANCE_ARM_SECONDS = 120
 DEFAULT_JOINT_CURRENT_LIMIT_A = 1.5
 JOINT_COUNT = 6
+# 这些阶段仍走锁和安全门，只是成功时不逐条记日志（dummy_stream 高频交换）
+QUIET_STAGES = ("STREAM_EXCHANGE",)
 
 BOOTING = "BOOTING"
 WAIT_USB = "WAIT_USB"
@@ -217,7 +219,7 @@ class DummyController:
         try:
             self.protocol_cache.save(
                 serial_number, self.protocol.descriptor_fingerprint,
-                fast_boots)
+                fast_boots, self.protocol.profile)
             return True
         except Exception as error:
             self.logger.warn(
@@ -235,7 +237,8 @@ class DummyController:
                  self.protocol_cache.full_verify_interval))
             try:
                 self.protocol.fast_verify_descriptor(
-                    record["fingerprint"], record["fingerprint_version"])
+                    record["fingerprint"], record["fingerprint_version"],
+                    record["profile"])
                 serial_number = self.protocol.read_reference_serial_number()
                 if serial_number != record["serial_number"]:
                     raise ProtocolError(
@@ -276,7 +279,7 @@ class DummyController:
         try:
             serial_number = self.protocol.read_reference_serial_number()
         except Exception as error:
-            # 完整 CRC 与 336 端点 schema 已通过，控制功能可以安全运行；
+            # 完整 CRC 与全部端点 schema 已通过，控制功能可以安全运行；
             # 但缺少设备身份时绝不生成快速启动缓存。
             self.protocol_cache.invalidate()
             self.logger.warn(
@@ -434,8 +437,9 @@ class DummyController:
                 self._next_probe_ms = _ticks_add(now, self.probe_interval_ms)
                 self._transition(READY)
                 self.logger.ok(
-                    "PROTO", "Fibre 全接口就绪，方式=%s，端点=336，CRC=0x%04X" %
-                    (self.protocol_verification,
+                    "PROTO", "Fibre 全接口就绪，方式=%s，档案=%s，端点=%d，CRC=0x%04X" %
+                    (self.protocol_verification, self.protocol.profile,
+                     self.protocol.endpoint_count,
                      self.protocol.interface_json_crc))
                 self._heartbeat(now, True)
             except Exception as error:
@@ -741,7 +745,8 @@ class DummyController:
             failures_before = self.stats_data.failures
             try:
                 result = operation()
-                if risk != RISK_READ:
+                # 流式交换每秒几十次，逐条记“ACK 已确认”会拖慢日志与 SD 卡
+                if risk != RISK_READ and stage not in QUIET_STAGES:
                     if stage in ("REBOOT", "CALIBRATE_HOME"):
                         self.logger.warn(
                             "ROBOT", "%s 请求已写入；设备复位路径不等待 ACK" %
