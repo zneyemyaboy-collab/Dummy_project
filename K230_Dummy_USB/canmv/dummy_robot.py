@@ -51,7 +51,10 @@ KINEMATIC_REST_OFFSETS_DEG = (0.0, -75.0, 180.0, 0.0, 0.0, 0.0)
 # 拟合 −7.20°，误差 74～80 px → 2.52 px、按姿态留一最差 3.89 px；再放开 J2/J3 只变 0.3°。
 # 记录 calibration_data/board_relocalize/20261022_213738。改动后 host 的 RESTING_JOINTS_DEG
 # J5 须同步（tools/grasp/auto_grasp.py FIRMWARE_RESTING_J5_DEG，有测试）。
-JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 0.0, -7.2, 0.0)
+# 2026-10-24 06:3x 在休息位重新上电后主观察位核对（calibration_data/zero_checks/20261024_063244）：
+# −7.2 补偿下 78.8 px，J5 +1 圈 → 2.38 px（次好 J2+1/J3+1/J5−1 9.40 px），J4 不变 → J5 回到电机原零点，补偿归 0。
+# 电机上电只认离标定零位最近的那一圈（±3.6°）：务必在休息位上电。
+JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
 
 
 def _sleep_ms(delay_ms):

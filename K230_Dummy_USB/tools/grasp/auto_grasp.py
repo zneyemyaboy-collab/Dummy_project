@@ -129,7 +129,7 @@ MOVE_FEEDBACK_TOLERANCE_DEG = 0.5    # GraspRunner.move 单段限幅对实测起
 # firmware so there is only one resting; keep both values equal (tested).
 FIRMWARE_RESTING_J4_DEG = 0.0
 # 同理 J5：10-22 起板端 J5 零点补偿 −7.2°（canmv/dummy_robot.py），固件 resting 的实际 J5 = −7.2°
-FIRMWARE_RESTING_J5_DEG = -7.2
+FIRMWARE_RESTING_J5_DEG = 0.0
 RESTING_JOINTS_DEG = np.array([0., -75., 180., FIRMWARE_RESTING_J4_DEG, FIRMWARE_RESTING_J5_DEG, 0.])
 RESTING_FEEDBACK_TOLERANCE_DEG = .6
 # Covers firmware resting (true J4 is the J4 zero offset) and the unpowered sag.

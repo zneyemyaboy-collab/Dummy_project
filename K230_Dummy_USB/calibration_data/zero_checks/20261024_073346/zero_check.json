@@ -1,0 +1,48 @@
+{
+ "tags": 9,
+ "pnp_rms_px": 0.3,
+ "model_rms_px": 2.55,
+ "joints_deg": [
+  0.0,
+  -35.0,
+  155.0,
+  2.742,
+  12.2,
+  0.0
+ ],
+ "single_joint_fits": [
+  {
+   "joint": 1,
+   "offset_deg": -0.08,
+   "rms_px": 2.42
+  },
+  {
+   "joint": 2,
+   "offset_deg": 0.24,
+   "rms_px": 1.56
+  },
+  {
+   "joint": 3,
+   "offset_deg": 0.15,
+   "rms_px": 1.59
+  },
+  {
+   "joint": 4,
+   "offset_deg": -0.46,
+   "rms_px": 1.97
+  },
+  {
+   "joint": 5,
+   "offset_deg": 0.18,
+   "rms_px": 1.64
+  }
+ ],
+ "best_single_joint": {
+  "joint": 2,
+  "offset_deg": 0.24,
+  "rms_px": 1.56
+ },
+ "consistent": true,
+ "image": "zero_check_0010.jpg",
+ "joint_drift_deg": 0.000140333333333853
+}
