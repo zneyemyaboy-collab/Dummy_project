@@ -80,7 +80,7 @@ class FastModeTests(unittest.TestCase):
 
     def test_grasp_flow_switches_target_after_starting_vision(self):
         source = (fixtures.ROOT / "tools/grasp/auto_grasp.py").read_text(encoding="utf-8")
-        start = source.index("    def start_vision(self, color):")
+        start = source.index("    def start_vision(self, color")
         body = source[start:source.index("\n    def ", start + 10)]
         self.assertIn("set_target_color", body)
 

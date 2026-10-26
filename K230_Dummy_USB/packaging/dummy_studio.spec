@@ -28,6 +28,8 @@ hiddenimports = (collect_submodules("viser") +
                   "tools.servo.approach_servo", "tools.servo.calibration_bias_fit",
                   "tools.servo.feasibility", "tools.servo.capture_reference", "tools.servo.snap_frame",
                   "tools.servo.servo_hud",           # 伺服 LCD 界面（板端代码随伺服粘贴）
+                  # 1.2.0 视觉伺服双模式（工作台“视觉伺服”页、auto_grasp 模式 A 按需导入）
+                  "tools.servo.track_servo", "tools.servo.servo_modes", "tools.servo.stream_approach",
                   "tools.nn.fast_upload"])
 
 a = Analysis(

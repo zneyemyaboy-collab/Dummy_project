@@ -67,6 +67,7 @@ class InstallerBundleTests(unittest.TestCase):
              "import json, sys\n"
              "import workbench.app\n"
              "from tools.grasp import auto_grasp\n"
+             "from tools.servo import servo_modes, track_servo, stream_approach\n"
              "print(json.dumps([m.__file__ for m in list(sys.modules.values())"
              " if getattr(m, '__file__', None)]))"],
             cwd=root, capture_output=True, text=True, timeout=120, check=True)

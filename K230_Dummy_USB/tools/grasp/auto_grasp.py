@@ -165,6 +165,39 @@ GRIP_OPEN_SETTLE_S = .5
 # 10-23 实机（12 号格）：伺服段 18.2 → 14.9 s，无退回，末点 0.33 px。
 SERVO_SPEED_DEG_S = 8.0
 SERVO_DWELL_MS = 150
+# 10-24 起斜向接近默认流式执行（tools/servo/stream_approach.py）：同一规划与检查，连续推进、每帧修正，
+# 不再逐点等到位；主控不是流式固件时退回逐点（"segmented"）。流式下关节速度上限 SERVO_STREAM_SPEED_DEG_S
+SERVO_EXECUTION = "stream"
+# 模式 A 直接跟踪抓取（GraspRunner.direct_grasp）：收敛位夹爪中心离纸须在这个范围才闭合（参考帧夹取高度 28 mm）；
+# 闭合后垂直抬到夹爪中心离纸 DIRECT_LIFT_TCP_MM；复查时同色完整方块离原位 ≤ DIRECT_SOURCE_RADIUS_MM 判“没夹走”
+DIRECT_GRASP_HEIGHT_MM = (15.0, 45.0)
+DIRECT_LIFT_TCP_MM = 75.0
+DIRECT_SOURCE_RADIUS_MM = 15.0
+# 收敛时 J6 离起点角超过这么多不闭合（跟踪中 J6 跟随实测，被甩开太多时手指与方块面不再对齐）
+DIRECT_J6_TOLERANCE_DEG = 8.0
+# 抓取后提速（10-24）：抬升后就地看夹爪里的方块，代替“回主观察位 → 重开视觉 → 看原位已空”（实机这一圈约 12.4 s）。
+# 相机装在 J6 之前、与两指刚性相连：夹住的方块抬升后在画面里与收敛时几乎同一个框（实机收敛框约 (137, 122, 100, 112)）；
+# 没夹住的方块留在桌上，抬高 47 mm 后离相机远约一倍，框缩到一半左右并下移 / 出画面。连拍 7 帧丢前 2 帧（相机缓冲），
+# 后 5 帧至少 3 帧与收敛框相符才算夹住；判不清退回原来的原位复查
+DIRECT_HELD_FRAMES = 7
+DIRECT_HELD_SKIP = 2
+DIRECT_HELD_MIN_MATCH = 3
+DIRECT_HELD_CENTER_PX = 15.0
+DIRECT_HELD_TOP_PX = 15.0
+DIRECT_HELD_WIDTH_RATIO = (.8, 1.25)
+DIRECT_LIFT_SPEED_DEG_S = 20.0      # 抬升与带物搬运同速（原按贴近方块 10°/s，约 3 s → 1.7 s）
+
+
+def held_box_matches(box0, box):
+    """抬升后的框是否还是收敛时夹在两指之间的那个方块（中心 x、上沿 y、宽度比）。"""
+    if box0 is None or box is None:
+        return False
+    cx0, cx = box0[0] + box0[2] / 2.0, box[0] + box[2] / 2.0
+    ratio = float(box[2]) / max(1.0, float(box0[2]))
+    lo, hi = DIRECT_HELD_WIDTH_RATIO
+    return (abs(cx - cx0) <= DIRECT_HELD_CENTER_PX and abs(box[1] - box0[1]) <= DIRECT_HELD_TOP_PX and
+            lo <= ratio <= hi)
+SERVO_STREAM_SPEED_DEG_S = 6.0      # 10-24 实机 10°/s 有过冲，用户要求再慢、再稳
 # 修正量限幅（纸面 mm，模长）。10-21 由 8 加到 10：参考帧本身要吃掉约 4 mm 横向（夹爪中线偏移），
 # 8 mm 时留给方块挪动的只剩约 4 mm。再大受手指间距限制：横向修过头 12 mm 时手指会压到未移动的方块
 # （8 方向满幅检查，新摆放 0～25 号格在 10 mm 下全部通过，12 mm 只剩 20 格）。
@@ -367,10 +400,13 @@ def _joints(port, goal=None):
             violations.append(
                 "J%d=%.3f° > 上限 %.3f°" % (index + 1, value, JOINT_MAX[index]))
     overshoot = np.maximum(np.maximum(JOINT_MIN - values, values - JOINT_MAX), 0)
-    # J4 is excluded: the J2/J3 hard-stop overshoot is the same at either
-    # J4 = 0 or the firmware-resting J4.
+    # Only J2 / J3 / J5 must be at resting: J1 (base yaw), J4 and J6 (wrist
+    # roll) do not change the J2/J3 hard-stop overshoot. 2026-10-24 20:00:
+    # resting with J1 jogged to 1.5° read J2=-75.13°, and every grasp / hold
+    # task stopped at its first joint read.
+    folded = [1, 2, 4]
     if (violations and
-            np.max(np.abs(np.delete(values - RESTING_JOINTS_DEG, 3))) <=
+            np.max(np.abs((values - RESTING_JOINTS_DEG)[folded])) <=
             RESTING_FEEDBACK_TOLERANCE_DEG and
             np.max(overshoot) <= RESTING_LIMIT_OVERSHOOT_TOLERANCE_DEG):
         # The servo can report a tiny overshoot at resting's hard joint
@@ -1268,6 +1304,12 @@ class GraspRunner:
         self.servo_attempts = []         # 每次伺服接近的结果摘要（含退回、重新定位）
         self._servo_last_tag = None
         self._servo_done_at = None
+        # 目标锁定方式："observe" = 观察位开环定位（原链路）；"track" = 模式 A 先板端跟踪对准、静止后在对准位定位
+        # （tools/servo/servo_modes.py）。track_settings 为 servo_modes.TrackSettings（None = 默认值）
+        self.acquire_mode = "observe"
+        self.track_settings = None
+        self.place_at_source = False
+        self.track_attempts = []
 
     def mark(self, event):
         self.timeline_s.append([event, round(time.monotonic() - self.started_at, 3)])
@@ -1516,12 +1558,13 @@ class GraspRunner:
                 self._lend_supported = False
         return self._lend_supported
 
-    def start_vision(self, color):
+    def start_vision(self, color, check_files=True):
         self.mark("vision_start_begin")
         # 伺服结束后保持着相机与伺服界面（或任务结果卡）：先释放，LCD 交还普通视觉
         self.hud(servo_hud.RELEASE_EXPRESSION)
         # 板端文件一致性每次任务核对一次（workflow 开头清标记）；伺服后重开视觉不再经串口重读 SD 卡算哈希
-        if not getattr(self, "_board_files_checked", False):
+        # check_files=False：模式 A 跟踪前只要视觉在跑（借相机），文件核对留到复查前（10-24：开跑到展开前约 5 s）
+        if check_files and not getattr(self, "_board_files_checked", False):
             for name in ("grasp_observer.py", "vision_geometry.py"):
                 expected = hashlib.sha256((ROOT / "canmv" / name).read_bytes()).hexdigest()
                 digest = self.value("(lambda f: (__import__('ubinascii').hexlify("
@@ -1713,6 +1756,324 @@ class GraspRunner:
                             "reference_bias_px": None if bias is None else bias.tolist(),
                             "target_feature": params["feature"][-1], "max_mm": SERVO_MAX_MM}}
 
+    def on_track_event(self, event, text):
+        """模式 A 跟踪对准每帧一次（工作台在这里接实时显示）；默认什么都不做。"""
+
+    def _track_event(self, event):
+        from tools.servo import track_servo as ts
+
+        self.servo_events.append(event)
+        text = ts.describe_event(event)
+        tag = (event.get("s"), event.get("why"))
+        if tag != self._servo_last_tag and event.get("why") not in ("follow", "final", "hold", "closing", "miss"):
+            self.log.vision("跟踪 %s" % text, level="NOTE")
+        self._servo_last_tag = tag
+        self.on_track_event(event, text)
+
+    def track_acquire(self, color, profile):
+        """模式 A 跟踪对准（servo_modes 文件头）：主观察位起板端跟踪，方块在动时远处跟随，静止满稳定时间后在对准位
+        收敛；再在对准位用原有六帧定位锁定方块，交给原链路。没收敛 → 回主观察位并停止；收敛后锁不住 → 重新跟踪。
+        跟踪中被停止（取消任务 / Ctrl-C）：板端减速停在原地，任务按取消结束，不再自动移动。"""
+        from tools.servo import servo_modes as sm
+        from tools.servo import track_servo as ts
+
+        settings = self.track_settings or sm.TrackSettings(color=color)
+        problems = settings.problems(sm.MODE_GRASP)
+        if problems:
+            raise GraspPreflightError("跟踪对准参数不合格：" + "；".join(problems))
+        board = np.asarray(json.loads(BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
+        start = np.asarray(BOARD_OBSERVATION_POSES[0], float)
+        self.phase = "移到主观察位（跟踪起点）"
+        current = sm.move_to_start(self, self.port, start, profile, board)
+        p, _, problems = ts.session_params(self, current.tolist(), color, board=board, profile=profile,
+                                           speed=settings.max_speed_deg_s, emit=self.log.debug,
+                                           **settings.board_overrides(sm.MODE_GRASP, via_lock=True))
+        if problems:
+            raise GraspPreflightError("跟踪对准前检查未通过，未动臂：" + "；".join(problems))
+        if not self.camera_lend_supported():
+            self.stop_vision()       # 板上 vision_main 不支持借用：跟踪自己开相机
+        self.phase = "跟踪对准（等方块静止）"
+        self.log.vision("跟踪对准：方块在动时在 %.0f mm 外跟随，静止 %.1f s 后收到 %.0f mm 对准（最长等 %.0f s）" % (
+            sm.LOCK_TRACK_FAR_MM, settings.stable_s, sm.LOCK_TRACK_LOCK_MM, settings.duration_s), level="NOTE")
+        self.lock()                  # 板端闭环自己申请 / 锁回运动授权
+        self.mark("track_start")
+        self.servo_events, self._servo_last_tag = [], None
+        self.motion_may_be_active = True
+        try:
+            res = ts.run_board_tracking(self.port, p, color, settings.max_speed_deg_s, on_event=self._track_event,
+                                        emit=self.log.debug)
+        finally:
+            self.motion_may_be_active = False
+        self.mark("track_done")
+        summary = {k: res.get(k) for k in ("status", "why", "why_value", "hz", "centered_ms", "locked_ms",
+                                           "elapsed_ms", "final_err_px", "final_err_mm", "limits", "misses",
+                                           "max_lead_deg", "q_end", "stream")}
+        summary["events"] = list(self.servo_events)
+        self.track_attempts.append(summary)
+        self.outcome["track_attempts"] = self.track_attempts
+        if res.get("status") == "stopped":
+            raise KeyboardInterrupt("跟踪对准被停止，臂停在原地")
+        if res.get("status") != "centered":
+            reason = ts.describe_event({"why": res.get("why"), "v": res.get("why_value")})
+            ts.return_to_start(self, self.port, p, start, profile, board)
+            raise GraspPreflightError("跟踪对准未完成（%s）；已回主观察位，未闭合夹爪" % reason)
+        here = _stable_joints(self.port)
+        self.log.success("VISION", "跟踪对准完成：锁定后 %.1f s 收敛，误差 %s px" % (
+            ((res.get("centered_ms") or 0) - (res.get("locked_ms") or 0)) / 1000.0, res.get("final_err_px")))
+        self.start_vision(color)     # 释放跟踪保持的相机与界面，回到普通视觉做六帧定位
+        self.phase = "对准位目标锁定"
+        target, _ = self._collect_at_observation(color, here)
+        if target is None:
+            raise ServoReacquire("跟踪对准后在对准位没能锁定完整方块", "track_lock_failed")
+        return target
+
+    def _grip_center_board(self, joints, board):
+        tcp = np.asarray(forward_kinematics(list(joints))["T_base_tcp"], float) @ [0, 0, 125, 1]
+        return (np.linalg.inv(board) @ tcp)[:3]
+
+    def _direct_path_check(self, start, end, profile, board, label):
+        """带物移动：整臂扫掠 + 夹爪中心不低于两端较低者 2 mm 以上（方块挂在两指之间，不能先下探再上来）。"""
+        _validate_swept_path(start, end, profile, board, label)
+        floor = min(-self._grip_center_board(start, board)[2], -self._grip_center_board(end, board)[2]) - 2.0
+        for q in np.linspace(np.asarray(start, float), np.asarray(end, float), 101):
+            if -self._grip_center_board(q, board)[2] < floor:
+                raise GraspPreflightError("%s：路径中夹爪中心低于两端" % label)
+
+    def _direct_source_check(self, color, source_xy, joints):
+        """主观察位看原位：六帧锁定到同色完整方块且离原位 ≤ DIRECT_SOURCE_RADIUS_MM → 没夹走。"""
+        target = _collect(self.port, color, EMPTY_OBSERVATION_TIMEOUT_MS)
+        if target is None:
+            return {"state": "absent", "reason": "主观察位没有锁定到同色完整方块"}
+        fit = fit_cube(target, np.asarray(joints, float), allow_adjacent_tabletop=True)
+        xy = np.asarray(fit["board_top_center_mm"][:2], float)
+        distance = float(np.linalg.norm(xy - np.asarray(source_xy, float)))
+        if distance <= DIRECT_SOURCE_RADIUS_MM:
+            return {"state": "present", "reason": "原位仍有同色方块（离原位 %.1f mm）" % distance,
+                    "board_xy_mm": xy.tolist()}
+        return {"state": "absent", "reason": "看到的同色方块离原位 %.0f mm（夹爪里的或别处的）" % distance,
+                "board_xy_mm": xy.tolist()}
+
+    def _direct_held_check(self, color, box0):
+        """抬升后就地看夹爪里的方块（跟踪保持着的相机）：held / unknown（判不清 → 调用方退回原位复查）。"""
+        from tools.servo import track_servo as ts
+
+        if box0 is None:
+            return {"state": "unknown", "reason": "跟踪没有留下收敛时的方块框"}
+        self.mark("held_check_start")
+        try:
+            boxes = ts._board_call(self.port, "_tk_held(%r, %d)" % (color, DIRECT_HELD_FRAMES), timeout_s=30)
+        except Exception as error:
+            return {"state": "unknown", "reason": "板端取帧失败：%s" % error}
+        finally:
+            self.mark("held_check_done")
+        if boxes is None:
+            return {"state": "unknown", "reason": "跟踪相机已释放"}
+        frames = list(boxes)[DIRECT_HELD_SKIP:]
+        matched = sum(1 for box in frames if held_box_matches(box0, box))
+        state = "held" if matched >= DIRECT_HELD_MIN_MATCH else "unknown"
+        return {"state": state, "matched": matched, "frames": len(frames), "converged_box": list(box0),
+                "boxes": frames, "reason": "%d/%d 帧与收敛时的框相符" % (matched, len(frames))}
+
+    def direct_grasp(self, color, profile, place_joints_deg):
+        """模式 A（10-24 用户设想，servo_modes 文件头）：主观察位起板端跟踪一路收到留距 0（方块在张开的两指之间）→
+        原地闭合 → 垂直抬升 → 主观察位复查原位 → 搬运 → 松爪 → 回 resting。不经观察位锁定、规划和逐点接近。
+        跟踪的安全检查在板端每步下发前做（关节限位、离桌包络、夹爪中心离纸 ≥ 15 mm、底座）；之后每段移动照常校验。
+        没收到夹取位：回主观察位、不闭合；收敛位高度不像夹取位：不闭合；操作者停止：停在原地。"""
+        from tools.servo import servo_modes as sm
+        from tools.servo import track_servo as ts
+
+        settings = self.track_settings or sm.TrackSettings(color=color)
+        problems = settings.problems(sm.MODE_GRASP)
+        if problems:
+            raise GraspPreflightError("视觉伺服抓取参数不合格：" + "；".join(problems))
+        board = np.asarray(json.loads(BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
+        start = np.asarray(BOARD_OBSERVATION_POSES[0], float)
+        result = {"approach": "direct_servo"}
+        self.start_vision(color, check_files=False)       # 跟踪借用运行中的相机；板端文件留到复查前核对
+        profile_name = self.value("__import__('dummy_controller').get_controller().protocol.profile")
+        if profile_name != "stream":
+            raise GraspPreflightError("主控固件没有流式接口（协议档案 %s），视觉伺服抓取需要流式固件" % profile_name)
+        self.log.stage("PLAN")
+        self.phase = "展开到跟踪起点"
+        # 跟踪参数按起点算（与展开后的实测差 ≤ 0.3°），在展开途中后台算好，展开一到位就开始跟踪
+        import threading
+
+        prepared = {}
+
+        def prepare():
+            try:
+                prepared["out"] = ts.session_params(
+                    None, start.tolist(), color, board=board, profile=profile, speed=settings.max_speed_deg_s,
+                    emit=self.log.debug, width_depth=True, check_protocol=False,
+                    **settings.board_overrides(sm.MODE_GRASP))
+            except BaseException as error:          # 在主线程里重新抛
+                prepared["error"] = error
+
+        worker = threading.Thread(target=prepare, name="servo-params", daemon=True)
+        worker.start()
+        sm.move_to_start(self, self.port, start, profile, board, label="展开到跟踪起点（主观察位）",
+                         speed=TRANSIT_MOTION_SPEED_DEG_S)
+        worker.join()
+        if "error" in prepared:
+            raise prepared["error"]
+        self.log.stage("CHECK")
+        p, _, problems = prepared["out"]
+        if problems:
+            raise GraspPreflightError("跟踪前检查未通过，未动臂：" + "；".join(problems))
+        if not self.camera_lend_supported():
+            self.stop_vision()
+        self.log.stage("APPROACH")
+        self.phase = "视觉伺服收到夹取位"
+        self.log.vision("视觉伺服抓取：方块在动时在 %.0f mm 外跟随，静止 %.1f s 后以 %.0f mm/s 收到夹取位（最长 %.0f s）" % (
+            sm.GRASP_TRACK_FAR_MM, settings.stable_s, sm.GRASP_DIRECT_OVERRIDES["close_speed_mm_s"],
+            settings.duration_s), level="NOTE")
+        self.lock()                  # 板端闭环自己申请 / 锁回运动授权
+        self.mark("track_start")
+        self.servo_events, self._servo_last_tag = [], None
+        self.motion_may_be_active = True
+        res = {"status": "error"}
+        try:
+            res = ts.run_board_tracking(self.port, p, color, settings.max_speed_deg_s, on_event=self._track_event,
+                                        emit=self.log.debug)
+        except GraspPreflightError as error:
+            # 主控保护停机 / 板端异常：照样把逐帧事件记下来再抛（10-24 实机一次停机没留下记录）
+            res = {"status": "halted", "why": "halted", "why_value": str(error)}
+            raise
+        finally:
+            self.motion_may_be_active = False
+            self.mark("track_done")
+            summary = {k: res.get(k) for k in ("status", "why", "why_value", "hz", "centered_ms", "locked_ms",
+                                               "elapsed_ms", "final_err_px", "final_err_mm", "limits", "misses",
+                                               "max_lead_deg", "q_end", "stream", "init_ms", "vgov_max")}
+            summary["events"] = list(self.servo_events)
+            self.track_attempts.append(summary)
+            self.outcome["track_attempts"] = self.track_attempts
+            result["track"] = {k: v for k, v in summary.items() if k != "events"}
+        if res.get("status") == "stopped":
+            raise KeyboardInterrupt("视觉伺服抓取被停止，臂停在原地")
+        if res.get("status") != "centered":
+            reason = ts.describe_event({"why": res.get("why"), "v": res.get("why_value")})
+            ts.return_to_start(self, self.port, p, start, profile, board)
+            raise GraspPreflightError("视觉伺服没有收到夹取位（%s）；已回主观察位，未闭合夹爪" % reason)
+        self.log.stage("DESCEND")
+        here = _stable_joints(self.port)
+        grip = self._grip_center_board(here, board)
+        height = -float(grip[2])
+        result.update(grasp_joints_deg=here.tolist(), grasp_center_board_mm=[round(float(v), 2) for v in grip])
+        lo, hi = DIRECT_GRASP_HEIGHT_MM
+        if not lo <= height <= hi:
+            ts.return_to_start(self, self.port, p, start, profile, board)
+            raise GraspPreflightError("收敛位夹爪中心离纸 %.1f mm，不在 %.0f～%.0f mm（不像夹取位），未闭合；已回主观察位" % (
+                height, lo, hi))
+        if abs(float(here[5]) - float(start[5])) > DIRECT_J6_TOLERANCE_DEG:
+            ts.return_to_start(self, self.port, p, start, profile, board)
+            raise GraspPreflightError("收敛时 J6 被甩开 %.1f°（> %.0f°），手指与方块面不对齐，未闭合；已回主观察位" % (
+                float(here[5]) - float(start[5]), DIRECT_J6_TOLERANCE_DEG))
+        if self.place_at_source:
+            # 放回原位：放置角按夹取时夹爪中心的纸面位置算（闭合前算好，算不出就不夹）
+            place_joints_deg = place_joints_for_board_xy(grip[:2])
+            problems = place_joint_problems(place_joints_deg)
+            if problems:
+                ts.return_to_start(self, self.port, p, start, profile, board)
+                raise GraspPreflightError("放回原位的放置角超限：%s；未闭合，已回主观察位" % "；".join(problems))
+            result["place_at_source_board_xy_mm"] = [round(float(v), 1) for v in grip[:2]]
+        self.log.success("MOTION", "视觉伺服到夹取位：锁定后 %.1f s 收敛，夹爪中心纸面 (%.1f, %.1f)、离纸 %.1f mm" % (
+            ((res.get("centered_ms") or 0) - (res.get("locked_ms") or 0)) / 1000.0, grip[0], grip[1], height),
+            essential=True)
+        self.arm()
+        self.log.stage("CLOSE")
+        self.log.gripper("闭合指令待发送", essential=True)
+        self.mark("gripper_close_start")
+        closed = self.value("__import__('local_gripper').set_pulse_us(%d)" % GRASP_PULSE_US)
+        if closed.get("last_cli_pulse_us") != GRASP_PULSE_US or not closed.get("pwm_active"):
+            raise GraspPreflightError("夹爪 %d us 保持未确认" % GRASP_PULSE_US)
+        self.mark("gripper_close_commanded")
+        time.sleep(GRIP_CLOSE_SETTLE_S)
+        self.mark("gripper_close_settled")
+        self.log.stage("LIFT")
+        lift = np.asarray(solve_position_ik((board @ [grip[0], grip[1], -DIRECT_LIFT_TCP_MM, 1])[:3], here,
+                                            [0, 0, 125], wrist_deg=here[3:])["joints_deg"], float)
+        _lift_check(here, lift, profile, board)
+        self.move(lift, DIRECT_LIFT_SPEED_DEG_S, "伺服抓取后垂直抬升")
+        self.log.stage("VERIFY_GRASP")
+        # 先就地看夹爪里有没有方块；看到 → 从抬升位直接搬运。判不清 → 原来的回主观察位看原位
+        box0 = next((e["box"] for e in reversed(self.servo_events) if e.get("box")), None)
+        held = self._direct_held_check(color, box0)
+        result["held_check"] = held
+        self.outcome["held_check"] = held
+        carry_from = lift
+        if held["state"] == "held":
+            source = {"state": "absent", "method": "in_gripper",
+                      "reason": "抬升后夹爪里仍是收敛时的方块（%s）" % held["reason"]}
+        else:
+            self.log.vision("抬升后没能确认夹爪里的方块（%s），回主观察位看原位" % held["reason"], level="NOTE")
+            self._direct_path_check(lift, start, profile, board, "抬升后回主观察位复查")
+            self.move(start, OBSERVATION_MOTION_SPEED_DEG_S, "抬升后回主观察位复查", max_joint_delta_deg=110.0,
+                      max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
+            self.start_vision(color)     # 释放跟踪保持的相机与界面，回到普通视觉
+            source = dict(self._direct_source_check(color, grip[:2], _stable_joints(self.port)), method="source")
+            carry_from = start
+        result["grasp_verification"] = source
+        self.outcome["grasp_verification"] = source
+        if source["state"] == "present":
+            result["grasp_verdict"] = "failed"
+            self.log.error("VISION", "抓取失败：%s；停止搬运" % source["reason"])
+            self.lock()
+            result["final_joints_deg"] = _stable_joints(self.port).tolist()
+            self.robot_state = "STATIONARY"
+            result["result"] = "grasp_failed_source_still_occupied"
+            return result
+        result["grasp_verdict"] = "likely_success"
+        self.log.vision("原位置已空（%s）；夹爪无力反馈，抓取暂判为可能成功" % source["reason"])
+        if place_joints_deg is None:
+            self.lock()
+            result["final_joints_deg"] = _stable_joints(self.port).tolist()
+            self.robot_state = "STATIONARY"
+            result["result"] = "motion_complete_source_clear_unverified_hold"
+            return result
+        place = np.asarray(place_joints_deg, float)
+        self.log.stage("CARRY")
+        try:
+            self._direct_path_check(carry_from, place, profile, board, "带物搬运到放置位")
+        except GraspPreflightError:
+            if carry_from is start:
+                raise
+            # 抬升位直达放置位的扫掠不过：经主观察位（原来的路线，两段都校验）
+            self._direct_path_check(carry_from, start, profile, board, "带物经主观察位")
+            self._direct_path_check(start, place, profile, board, "带物搬运到放置位")
+            self.move(start, CARRY_MOTION_SPEED_DEG_S, "带物经主观察位", max_joint_delta_deg=110.0,
+                      max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
+        self.move(place, CARRY_MOTION_SPEED_DEG_S, "带物搬运到 MoveJ 放置位", max_joint_delta_deg=110.0,
+                  max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
+        self.log.stage("RELEASE")
+        self.mark("gripper_open_start")
+        released = self.value("__import__('local_gripper').set_pulse_us(2000)")
+        if released.get("last_cli_pulse_us") != 2000 or not released.get("pwm_active"):
+            raise GraspPreflightError("夹爪 2000 us 松爪未确认")
+        time.sleep(GRIP_OPEN_SETTLE_S)
+        self.mark("gripper_open_settled")
+        self.log.stage("RETURN")
+        try:
+            _validate_swept_path(place, RESTING_JOINTS_DEG, profile, board, "松爪后返回 resting")
+            route = [RESTING_JOINTS_DEG]
+        except GraspPreflightError:
+            _validate_swept_path(place, start, profile, board, "松爪后经主观察位返回 resting")
+            _validate_swept_path(start, RESTING_JOINTS_DEG, profile, board, "主观察位返回 resting")
+            route = [start, RESTING_JOINTS_DEG]
+        for waypoint in route:
+            self.move(waypoint, TRANSIT_MOTION_SPEED_DEG_S, "松爪后返回 resting", max_joint_delta_deg=110.0,
+                      max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
+        if np.max(np.abs(_stable_joints(self.port) - RESTING_JOINTS_DEG)) > .5:
+            raise GraspPreflightError("返回 resting 后关节反馈未到位")
+        self.log.stage("VISION_STOP")
+        self.stop_vision()
+        self.lock()
+        result["final_joints_deg"] = _stable_joints(self.port).tolist()
+        self.robot_state = "RESTING"
+        result["release_verdict"] = "unknown"
+        result["result"] = "placed_released_vision_stopped_resting"
+        return result
+
     def on_servo_event(self, event, text):
         """板端闭环每帧一次（工作台在这里接实时显示）；默认什么都不做。"""
 
@@ -1750,11 +2111,22 @@ class GraspRunner:
         self.mark("servo_start")
         self.servo_events, self._servo_last_tag = [], None
         self.motion_may_be_active = True
-        res = ap._board_call(self.port, "_ap_run(%r, %r, %r, False)" % (params, color, SERVO_SPEED_DEG_S),
-                             timeout_s=params["arm_s"] + 30, on_event=self._servo_event)
+        execution = self._servo_execution()
+        if execution == "stream":
+            from tools.servo import stream_approach as sa
+            from tools.servo import track_servo as ts
+
+            stream = sa.stream_params(params, SERVO_STREAM_SPEED_DEG_S)
+            res = ts.call_packed(self.port, "_aps_run", stream, color, SERVO_STREAM_SPEED_DEG_S,
+                                 timeout_s=stream["arm_s"] + 30, on_event=self._servo_event)
+        else:
+            res = ap._board_call(self.port, "_ap_run(%r, %r, %r, False)" % (params, color, SERVO_SPEED_DEG_S),
+                                 timeout_s=params["arm_s"] + 30, on_event=self._servo_event)
         self._servo_done_at = time.monotonic()
         self.motion_may_be_active = False
         self.mark("servo_done")
+        if res.get("status") == "stopped":
+            raise KeyboardInterrupt("视觉伺服被停止，臂停在原地")
         n = len(params["q"])
         if res.get("status") == "error" and isinstance(res.get("partial"), dict):
             res = dict(res["partial"], status="error", error=res.get("error"))
@@ -1762,7 +2134,8 @@ class GraspRunner:
         summary = {k: res.get(k) for k in ("status", "why", "why_value", "offset_mm", "target_offset_mm",
                                            "final_err_px", "saturated", "last_step", "last_box", "state",
                                            "elapsed_ms", "last_seen_ms", "since_final_ms", "error",
-                                           "rolled_j6", "roll_err_px")}
+                                           "rolled_j6", "roll_err_px", "path_s", "hz", "iters", "stream")}
+        summary["execution"] = execution
         summary["reason"] = ap.describe_event({"s": res.get("state"), "why": res.get("why"),
                                                "v": res.get("why_value")}) if res.get("why") else None
         # 失败时也完整保留逐点日志与逐帧事件：10-18 失败记录只剩摘要，无法复盘方块何时被挪动
@@ -1788,6 +2161,21 @@ class GraspRunner:
         message = "视觉伺服未在夹取位收敛（%s，第 %s/%d 点）" % (summary["reason"] or status, res.get("last_step"), n - 1)
         self._servo_retreat(servo_plan, res["offset_mm"], res["last_step"], message,
                             status in ap.REACQUIRE_STATUSES, summary)
+
+    def _servo_execution(self):
+        """斜向接近的执行方式：默认流式；主控不是流式固件（协议档案不是 stream）时退回逐点。查一次缓存。"""
+        if getattr(self, "_servo_exec", None) is None:
+            mode = SERVO_EXECUTION
+            if mode == "stream":
+                try:
+                    profile = self.value("__import__('dummy_controller').get_controller().protocol.profile")
+                except Exception:
+                    profile = None
+                if profile != "stream":
+                    self.log.warning("MOTION", "主控没有流式接口（协议档案 %s）：斜向接近改为逐点执行" % profile)
+                    mode = "segmented"
+            self._servo_exec = mode
+        return self._servo_exec
 
     def _servo_retreat(self, servo_plan, offset_mm, last_step, message, reacquire, summary):
         """板端沿伺服路径原路退回起点；reacquire 时再回定位观察位并抛 ServoReacquire，否则抛普通停止。"""
@@ -1875,9 +2263,14 @@ class GraspRunner:
             grip = self.value("__import__('local_gripper').status()")
             if grip.get("last_cli_pulse_us") != 2000 or not grip.get("pwm_active"):
                 self.open_gripper_at_start(grip)
+        if execute and self.acquire_mode == "servo":
+            return self.direct_grasp(color, profile, place_joints_deg)
         self.start_vision(color)
         self.phase = "相机搜索目标"
-        target = self.find_target(color, execute, profile)
+        if execute and self.acquire_mode == "track":
+            target = self.track_acquire(color, profile)
+        else:
+            target = self.find_target(color, execute, profile)
         if target is None:
             if execute:
                 raise GraspPreflightError("搜索全部可用观察位后未找到完整稳定的 %s 物块" % color)
@@ -1979,7 +2372,9 @@ class GraspRunner:
         if np.max(planning_drift[:5]) > .1 or planning_drift[5] > .5:
             raise GraspPreflightError("规划期间机械臂被移动")
         if np.linalg.norm(np.array(fresh_fit["board_top_center_mm"]) - fit["board_top_center_mm"]) > 2:
-            raise GraspPreflightError("接近前目标移动超过 2 mm")
+            message = "接近前目标移动超过 2 mm"
+            # 模式 A：方块被挪了就回去重新跟踪对准（有限次），不直接停
+            raise ServoReacquire(message, "moved") if self.acquire_mode == "track" else GraspPreflightError(message)
         fresh_obstacles = _scene_obstacles(fresh, current, allow_adjacent_tabletop=True)
         if (set(fresh_obstacles) != set(obstacles) or any(
                 np.linalg.norm(fresh_obstacles[key] - obstacles[key]) > 2 for key in obstacles)):
@@ -2238,7 +2633,8 @@ def resolve_approach(execute, approach=None):
 def run(port_name, color, *, execute=False, operator_override=False,
         place_joints_deg=None,
         port=None, emit=print, output_dir=RUN_DIR, log_mode="NORMAL",
-        log_color=False, log_stream=None, approach=None, servo_reference=None):
+        log_color=False, log_stream=None, approach=None, servo_reference=None,
+        acquire="observe", track_settings=None, place_at_source=False):
     """Use an exclusive CLI port, or open without toggling DTR/RTS reset.
 
     approach：执行模式默认 "servo"（1.1.0 起：斜向接近、一路视觉闭环到夹取位，取代开环）；
@@ -2249,10 +2645,16 @@ def run(port_name, color, *, execute=False, operator_override=False,
         raise ValueError("颜色必须为 RED/BLUE/SKIN/YELLOW/GREEN")
     if operator_override and not execute:
         raise ValueError("操作者放行仅适用于执行模式")
-    if operator_override and place_joints_deg is None:
+    if operator_override and place_joints_deg is None and not place_at_source:
         raise ValueError("grasp override 必须提供六轴 MoveJ 放置角度")
+    if place_at_source and (acquire != "servo" or place_joints_deg is not None):
+        raise ValueError("放回原位只用于视觉伺服抓取（模式 A），且不再另给放置角")
     if place_joints_deg is not None and not operator_override:
         raise ValueError("放置 MoveJ 角度目前仅适用于 grasp override")
+    if acquire not in ("observe", "track", "servo"):
+        raise ValueError("目标锁定方式必须是 observe / track / servo")
+    if acquire in ("track", "servo") and not execute:
+        raise ValueError("视觉伺服抓取（模式 A）只用于执行模式")
     if execute:
         require_no_board_alignment_hold()
     profile = (require_operator_override_evidence() if operator_override else
@@ -2269,6 +2671,9 @@ def run(port_name, color, *, execute=False, operator_override=False,
                      compact=True)
     runner = GraspRunner(port, log)
     runner.approach_mode = approach
+    runner.acquire_mode = acquire
+    runner.track_settings = track_settings
+    runner.place_at_source = bool(place_at_source)
     runner.servo_reference_path = servo_reference
     if execute:
         runner.preferred_observation_pose = recent_stable_observation_pose(
@@ -2288,6 +2693,8 @@ def run(port_name, color, *, execute=False, operator_override=False,
                                              if place_joints_deg is not None else None),
               "full_physical_envelope_accepted": False if operator_override else None,
               "approach": approach,
+              "acquire": acquire,
+              "track_settings": None if track_settings is None else track_settings.to_dict(),
               "status": "started"}
     destination = Path(output_dir) / ("grasp_" + uuid.uuid4().hex + ".json")
     outcome, failure = "aborted", ""

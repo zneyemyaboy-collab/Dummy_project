@@ -309,6 +309,89 @@ def servo_card(servo, now=None):
         "".join(tiles), body, _servo_camera_svg(servo), note))
 
 
+TRACK_MODES = {"grasp": ("模式 A · 视觉伺服抓取", ORANGE), "hold": ("模式 B · 保持距离追踪", TEAL)}
+TRACK_STATES = {"SEARCH": ("搜索", GREY), "FOLLOW": ("跟踪", BLUE), "CLOSE": ("逼近", TEAL),
+                "CENTER": ("已对准", GREEN), "RETRACT": ("退回", YELLOW), "HOLD": ("保持", YELLOW),
+                "PAUSE": ("暂停", YELLOW)}
+TRACK_RESULTS = {"running": ("闭环中", ORANGE), "centered": ("已对准 · 交给抓取", GREEN),
+                 "done": ("时长到 · 结束", GREEN), "lost": ("目标丢失 · 结束", YELLOW),
+                 "stopped": ("已停止 · 停在原地", RED), "halted": ("主控保护停机", RED),
+                 "error": ("异常 · 停在原地", RED), "search": ("一直没找到目标", YELLOW)}
+
+
+def track_distance_mm(track):
+    """沿接近方向的实际距离估计 = 板端目标留距 + 方块在接近方向上的误差（物理 mm，由框宽深度算出，不是像素）。"""
+    if track is None or track.standoff_mm is None or track.offset_mm is None:
+        return None
+    return float(track.standoff_mm) + float(track.offset_mm[0])
+
+
+def _track_camera_svg(track):
+    """检测框示意（400×240 处理分辨率）：框、实测特征点（框上沿中点）、本帧目标。不是实拍画面。"""
+    parts = ['<rect x="0" y="0" width="400" height="240" fill="#101316" stroke="#3a414a"/>']
+    if track.box is not None:
+        x, y, w, h = track.box[:4]
+        parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" '
+                     'stroke-width="2"/>' % (x, y, w, h, TRACK_STATES.get(track.state, ("", GREY))[1]))
+        parts.append('<circle cx="%.1f" cy="%.1f" r="4" fill="%s"/>' % (x + w / 2.0, y, ORANGE))
+        if track.error_px is not None:
+            u, v = x + w / 2.0 - track.error_px[0], y - track.error_px[1]
+            parts.append('<path d="M%.1f %.1f h16 M%.1f %.1f v16" stroke="%s" stroke-width="2"/>'
+                         % (u - 8, v, u, v - 8, BLUE))
+    else:
+        parts.append('<text x="200" y="125" fill="%s" font-size="18" text-anchor="middle">本帧未检测到</text>'
+                     % RED)
+    return ('<svg viewBox="0 0 400 240" style="width:100%%;max-width:400px;display:block;'
+            'margin:6px 0">%s</svg>' % "".join(parts))
+
+
+def track_card(track, now=None):
+    """视觉伺服两种模式共用的板端跟踪卡片；模式用颜色与标题区分。只转述板端事件，数据年龄随时间增长。"""
+    if track is None:
+        return _card("Tracking", "板端跟踪", '<span class="muted">尚未进入板端跟踪</span>')
+    now = time.time() if now is None else now
+    mode = TRACK_MODES.get(track.mode, (track.mode, GREY))
+    state = TRACK_STATES.get(track.state, (track.state, GREY))
+    result = TRACK_RESULTS.get(track.status, (track.status, YELLOW))
+    transfer = max(0.0, now - track.received_at) if track.running else 0.0
+    if track.age_ms is None:
+        age, stale = "尚无有效检测", False
+    else:
+        seconds = track.age_ms / 1000.0 + transfer
+        age, stale = "%.1f s" % seconds, track.running and seconds > 1.0
+    distance = track_distance_mm(track)
+    error = "—" if track.error_px is None else "%.1f px" % (sum(v * v for v in track.error_px) ** .5)
+    settings = track.settings or {}
+    tiles = [
+        _tile("跟踪状态", state[0], state[1]),
+        _tile("结果", result[0], result[1]),
+        _tile("估计数据年龄", age, RED if stale else GREY),
+        _tile("板端循环", track.rate or "—", GREY),
+        _tile("实际距离", "—" if distance is None else "%.0f mm" % distance, mode[1]),
+        _tile("可暂停", "是" if track.accepting else "否", GREEN if track.accepting else GREY),
+    ]
+    rows = [("原因", track.reason),
+            ("像素误差", error),
+            ("目标留距", "—" if track.standoff_mm is None else "%.0f mm" % track.standoff_mm),
+            ("距离 / 横向误差", "—" if track.offset_mm is None else "%+.1f / %+.1f mm" % tuple(track.offset_mm[:2])),
+            ("方块估计（底座）", "—" if track.estimate_mm is None else "%.0f, %.0f, %.0f mm" % tuple(track.estimate_mm)),
+            ("参数", "距离 %s mm · 稳定 %s s · 死区 %s px · 灵敏度 %s · 速度 %s°/s · 丢失 %s s" % tuple(
+                settings.get(key, "—") for key in ("distance_mm", "stable_s", "deadband_px", "sensitivity",
+                                                   "max_speed_deg_s", "lost_timeout_s"))),
+            ("板端时间戳", "—" if track.board_t_ms is None else "%.2f s · 第 %d 帧" % (
+                track.board_t_ms / 1000.0, track.frames))]
+    if track.result:
+        rows.append(("本轮结果", "%s Hz · 收敛 %s ms · 安全限制 %s 次 · 最大领先 %s°" % tuple(
+            track.result.get(key, "—") for key in ("hz", "centered_ms", "limits", "max_lead_deg"))))
+    body = "".join('<div class="k">%s</div><div class="v num">%s</div>' % (_esc(k), _esc(v)) for k, v in rows)
+    banner = ('<div style="font-size:16px;font-weight:700;color:%s;margin-bottom:6px">%s</div>'
+              % (mode[1], _esc(mode[0])))
+    note = ('<div class="muted" style="font-size:12.5px">实际距离 = 目标留距 + 方块在接近方向上的误差，由方块边长 25 mm '
+            '与相机内参按框宽算深度（物理量，不是像素）。3D 线框方块 = 视觉估计位置；幽灵臂 = 板端已下发的目标。</div>')
+    return _card("Tracking", "板端跟踪", '%s<div class="grid">%s</div><div class="kv">%s</div>%s%s' % (
+        banner, "".join(tiles), body, _track_camera_svg(track), note))
+
+
 def task_card(task):
     if task is None:
         return _card("Task", "任务", '<span class="muted">尚未运行任务</span>')
@@ -322,7 +405,8 @@ def task_card(task):
         # 还没进入任何阶段就失败（例如串口写入失败）：标在第一个阶段上。
         failed = next((code for code, _ in task.stages if code not in done), None)
     items = []
-    for code, title in task.stages:
+    for stage in task.stages:
+        code, title = stage if isinstance(stage, (tuple, list)) else (stage, stage)
         if code == failed:
             state = "fail"
         elif code in done:

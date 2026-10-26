@@ -93,6 +93,27 @@ TRACK_DEFAULTS = {
     "move_speed_mm_s": 25.0, "move_dev_mm": 5.0, "still_speed_mm_s": 12.0, "fast_speed_mm_s": 250.0, "speed_window_ms": 300,
     "still_window_ms": 700,
     "stable_ms": 600, "gate_mm": 8.0,
+    # 留距 ≤ near_mm 时逼近门限收紧到 gate_near_mm（-1 = 不收紧，命令行默认）。模式 A 一路收到留距 0（两指跨过方块）
+    "near_mm": -1.0, "gate_near_mm": 3.0,
+    # 平面深度（模式 A：方块平放纸面）：框中心的视线与“离纸 plane_mm 的平面”求交得到方块点，不靠框宽 / 像素数，
+    # 方块转动、斜看（J1 偏转时框变宽 10～15%、深度偏近、仿真停在离纸 31～40 mm）都不影响；参考目标按拍参考帧时的
+    # 关节用同一规则算。None = 关（手持跟踪用框宽 / 面积）
+    "plane_mm": None,
+    # 控制误差沿接近方向（工具 z）的分量限幅（mm；None = 不限）。远处方块一开始深度差 100 mm 以上，按同一增益修正时
+    # 臂直冲向前、方块从画面下沿出去丢失（10-24 仿真 2/6/7/8 号格）；限幅后横向 / 上下先对准、接近方向匀速推进
+    "max_axial_mm": None,
+    # 自适应速度（10-24 用户要求“随物块快慢改变速度、快速收敛、灵活机动”）：每帧关节速度上限
+    # v = clamp(vmin + k_spd·方块速度(mm/s) + k_err·误差(mm), vmin, vmax)（°/s），升得快、降得慢（时间常数 1/3 s）；
+    # 主控流式速度上限设为 vmax。方块慢 / 静止时低速平稳，快时放开。adapt_vmax = None 关（按固定上限）
+    "adapt_vmax": None, "adapt_vmin": 5.0, "adapt_k_spd": .25, "adapt_k_err": .5,
+    # J6 跟随实测（流式）：J6 只转夹爪、不影响相机，直驱（减速比 1）保持力小，其他关节快速运动时会被甩开 9～24°。
+    # 1.2.1 让指令跟随实测仍保护停机（指令慢一拍、离主控参考超过 5° 被拒）。10-24 晚改固件：J6 偏差上限单独 40°、
+    # 上报的跟踪偏差只算 J1～J5（Core-STM32F4-fw_stream_j6_20261024.bin），J6 改回按起点角保持（False）。
+    # 旧固件（J6 也按 8°）下两种设置都会因 J6 被甩开停机
+    "free_j6": False,
+    # 误差死区：像素误差 ≤ deadband_px 且框宽相对差 ≤ tol_w 时不发新目标（流式模式照常发保持包），
+    # 方块微小抖动不让臂来回动。0 = 关（命令行默认，与 10-24 实机一致）；上位机两种模式默认 1 px（≤ tol_px）
+    "deadband_px": 0.0,
     "lead_ms": 200, "img_lag_ms": 45, "joint_wait_ms": 5,
     # 收敛判据：像素 ≤ tol_px 且等效框宽相对差 ≤ tol_w（夹取距离约 145 mm 时 2.5% ≈ 深度 3.6 mm）
     "tol_px": 2.0, "tol_w": .025, "settle": 5, "size_jump": .3, "kappa_alpha": .1,
@@ -411,17 +432,28 @@ def _tk_servo(p, io):
     centered_t, status, iters, last_why = None, None, 0, None
     limits, misses, edges, sizes = 0, 0, 0, 0
     max_lead, last_t, hz, now, lock_t = 0.0, None, None, 0, None
+    vgov, vgov_max = None, 0.0                  # 自适应速度上限（°/s）与本轮最大值
     # 流式模式：慢帧中途补保持包（keepalive）；各环节最长耗时 ms（取帧、读关节、计算、下发、界面）
     ka = io.keepalive if hasattr(io, 'keepalive') else None
     slow = [0, 0, 0, 0, 0]
     e_px, e_mm, off, box, tail = None, None, None, None, []
+    # 上位机暂停（串口发 'P'，'R' 继续）：照常取帧、估计方块位置、发保持包，只是不发新目标；暂停时间不计入时长
+    paused = False
+    cmd = io.cmd if hasattr(io, 'cmd') else None
     while status is None:
         iters += 1
         now = io.now() - t0
         dt = 0.0 if last_t is None else (now - last_t) / 1000.0
         if last_t is not None and now > last_t:
             hz = 1000.0 / (now - last_t) if hz is None else .8 * hz + 200.0 / (now - last_t)
+        if paused and lock_t is not None:
+            lock_t += int(dt * 1000)
         last_t = now
+        c = cmd() if cmd is not None else None
+        if c == 'P':
+            paused = True
+        elif c == 'R':
+            paused = False
         c0 = io.now()
         hit = io.sense()
         if ka is not None:
@@ -470,6 +502,15 @@ def _tk_servo(p, io):
         if valid:
             qi = io.q_at(io.t_frame - p['img_lag_ms'])
             rci, oci = _tk_cam(p, qi)[:2]
+            pl = p.get('plane')
+            if pl is not None:
+                # 视线（相机系 P 方向）与平面 n·X = c 求交，按交点重定 P 的深度
+                dv = _tk_mv(rci, P)
+                den = pl[0][0] * dv[0] + pl[0][1] * dv[1] + pl[0][2] * dv[2]
+                if abs(den) > 1e-9:
+                    t = (pl[1] - (pl[0][0] * oci[0] + pl[0][1] * oci[1] + pl[0][2] * oci[2])) / den
+                    if .2 < t < 5.0:
+                        P = [t * P[0], t * P[1], t * P[2]]
             Xm = _tk_add(oci, _tk_mv(rci, P))
             hist = (hist + [(now, Xm)])[-40:]
             V = _tk_speed(hist, now, p['speed_window_ms'])
@@ -481,6 +522,7 @@ def _tk_servo(p, io):
             if hit is None:
                 misses += 1
         speed = _tk_norm(V)
+        d_before = d
         if X is None:
             state, why = 'SEARCH', why or 'search'
             if now > p['search_timeout_ms']:
@@ -527,7 +569,8 @@ def _tk_servo(p, io):
                     still_since = now
                 rc, oc = _tk_cam(p, q_cmd)[:2]
                 err = _tk_add(_tk_tv(rc, _tk_add(X, oc, -1.0)), _tk_target(p, d, q_cmd[4]), -1.0)
-                small = _tk_norm(err) <= p['gate_mm']
+                # 离方块近了（留距 ≤ near_mm）收紧逼近门限：模式 A 一路收到留距 0、两指要跨过方块，横向差几毫米就会碰到
+                small = _tk_norm(err) <= (p['gate_mm'] if d > p.get('near_mm', -1.0) else p.get('gate_near_mm', p['gate_mm']))
                 if still_since is not None and now - still_since >= p['stable_ms'] and small and \
                         d > p['standoff_final_mm']:
                     d = max(p['standoff_final_mm'], d - p['close_speed_mm_s'] * dt)
@@ -552,12 +595,23 @@ def _tk_servo(p, io):
                         state = 'FOLLOW'
                     if why is None:
                         why, val = 'follow', round(speed)
+        if paused and status is None:
+            state, why, val, d = 'PAUSE', 'paused', None, d_before      # 暂停期间留距不变（不逼近也不退回）
         q_new = None
-        if X is not None and status is None and (valid or now - seen_t <= p['lost_hold_ms'] or state == 'RETRACT'):
+        hold = paused or (valid and e_px is not None and state in ('FOLLOW', 'CENTER') and p['deadband_px'] > 0 and
+                          (e_px[0] ** 2 + e_px[1] ** 2) ** .5 <= p['deadband_px'] and abs(e_px[2]) <= p['tol_w'])
+        if not hold and X is not None and status is None and (
+                valid or now - seen_t <= p['lost_hold_ms'] or state == 'RETRACT'):
             lead = p['lead_ms'] / 1000.0 if state in ('FOLLOW', 'RETRACT') else 0.0
             Xp = _tk_add(X, V, lead) if valid or now - seen_t <= p['lost_hold_ms'] else X
             J, rc, oc = _tk_jac_q(p, q_cmd, Xp, ctl, d)
             e = _tk_add(_tk_tv(rc, _tk_add(Xp, oc, -1.0)), _tk_target(p, d, q_cmd[4]), -1.0)
+            lim_a = p.get('max_axial_mm')
+            if lim_a:
+                ax = _tk_add(_tk_target(p, d + 1.0, q_cmd[4]), _tk_target(p, d, q_cmd[4]), -1.0)
+                ea = e[0] * ax[0] + e[1] * ax[1] + e[2] * ax[2]
+                if abs(ea) > lim_a:
+                    e = _tk_add(e, ax, -(ea - (lim_a if ea > 0 else -lim_a)))
             w, z = _tk_wz(p, q_cmd, ctl)
             dqc = _tk_dq(p, J, e, w, z)
             if dqc is None:
@@ -566,6 +620,14 @@ def _tk_servo(p, io):
             else:
                 m = max(abs(v) for v in dqc)
                 s = 1.0 if m <= p['max_step_deg'] else p['max_step_deg'] / m
+                vmax = p.get('adapt_vmax')
+                if vmax and m > 0:
+                    want = p['adapt_vmin'] + p['adapt_k_spd'] * speed + p['adapt_k_err'] * _tk_norm(e)
+                    want = min(vmax, max(p['adapt_vmin'], want))
+                    vgov = want if vgov is None or want > vgov else vgov + (want - vgov) * min(1.0, 3.0 * dt)
+                    cap = vgov * max(dt, .025)
+                    if m * s > cap:
+                        s = cap / m
                 lead_max = io.lead_limit() if hasattr(io, 'lead_limit') else p['max_lead_deg']
                 dq = [0.0] * 6
                 for k, i in enumerate(ctl):
@@ -596,6 +658,8 @@ def _tk_servo(p, io):
             io.idle(q_cmd)          # 流式模式：没有新目标也要发一包保持，喂主控看门狗
         lead_now = max(abs(q_cmd[i] - qm[i]) for i in ctl)
         max_lead = max(max_lead, lead_now)
+        if vgov is not None and vgov > vgov_max:
+            vgov_max = vgov
         # 时长从第一次锁定方块算（10-23 第二次实机：方块一直没进画面，30 s 全花在搜索上）；锁定前由 search_timeout_ms 管
         if lock_t is None and X is not None:
             lock_t = now
@@ -622,6 +686,7 @@ def _tk_servo(p, io):
             'hz': None if hz is None else round(hz, 1), 'centered_ms': centered_t, 'locked_ms': lock_t, 'q0': q0,
             'q_end': [round(v, 3) for v in q_cmd], 'standoff_mm': round(d, 1), 'final_err_px': _tk_r(e_px, 2),
             'final_err_mm': _tk_r(e_mm, 2), 'max_lead_deg': round(max_lead, 2), 'limits': limits,
+            'vgov_max': round(vgov_max, 1),
             'misses': misses, 'edges': edges, 'size_rejects': sizes, 'tail': tail, 't0_ms': t0,
             'slow_ms': {'sense': slow[0], 'joints': slow[1], 'compute': slow[2], 'send': slow[3], 'show': slow[4]}}
 
@@ -629,13 +694,33 @@ class _TkIO(_ApIO):
     # 与 approach_servo 同一套相机借用与伺服界面（_ApIO.__init__ → _hud_open）；取帧、读关节、下发改成流式
     def __init__(self, color, speed, p):
         _ApIO.__init__(self, color, speed)
-        self.p, self.roi, self.qh, self.t_frame, self.hb = p, None, [], 0, None
+        self.p, self.roi, self.qh, self.t_frame, self.cmd_poll = p, None, [], 0, None
         self.t_frame_us = None
 
     def joints(self):
         q = list(self.api.joint_angles(True, self.p['joint_wait_ms']))
         self.qh = (self.qh + [(self.now(), q)])[-4:]
         return q
+
+    def cmd(self):
+        # 上位机单字节指令（P 暂停 / R 继续）：raw REPL 执行期间串口输入就是本程序的 stdin，不等待
+        if self.cmd_poll is None:
+            import sys
+            try:
+                import uselect as select
+            except ImportError:
+                import select
+            self.cmd_poll = select.poll()
+            self.cmd_poll.register(sys.stdin, select.POLLIN)
+        if self.cmd_poll.poll(0):
+            return __import__('sys').stdin.read(1)
+        return None
+
+    def drain(self):
+        # 收尾时读掉还没处理的上位机单字节：残留在串口里会被 raw REPL 当成下一条命令的开头
+        if self.cmd_poll is not None:
+            while self.cmd_poll.poll(0):
+                __import__('sys').stdin.read(1)
 
     def q_at(self, t):
         # 按读数时间线性插值（拍照时刻的关节）；超出范围取端点
@@ -703,11 +788,19 @@ class _TkStreamIO(_TkIO):
 
     def end(self):
         # 按 stream_max_acc 减速停下、回到点位模式；返回最后状态说明（出错返回错误文本，不抛）
-        try:
-            st = self.ss.end()
-            return None if st is None else st.describe()
-        except Exception as error:
-            return repr(error)
+        for _ in range(3):
+            try:
+                st = self.ss.end()
+                return None if st is None else st.describe()
+            except KeyboardInterrupt:
+                # 10-24 实机：暂停中按停止、退出流式时又收到一次 Ctrl-C，异常抛回电脑端成了“板端异常”；重试退出。
+                # 被打断时 stream_end 可能没发出去（StreamSession.end 在 finally 里已清掉 active）：标回再发一次，
+                # 主控对重复的结束请求没有副作用（RUNNING → STOPPING，已在 STOPPING / IDLE 不变）
+                self.ss.active = True
+                continue
+            except Exception as error:
+                return repr(error)
+        return 'end interrupted'
 
     def joints(self):
         q = list(self.ss.poll().joints)
@@ -746,6 +839,10 @@ class _TkStreamIO(_TkIO):
             lim = self.p['stream_max_vel']
             for i in range(6):
                 v[i] = max(-lim, min(lim, self.p['stream_ff'] * (q[i] - self.q_send[i]) / dt))
+        if self.p.get('free_j6', True) and self.ss.last_state is not None:
+            q = list(q)
+            q[5] = self.ss.last_state.joints[5]
+            v[5] = 0.0
         st = self.ss.exchange(q, v)
         self.sends += 1
         if st.rejected:
@@ -766,6 +863,8 @@ class _TkStreamIO(_TkIO):
         # 没有新目标：发一包保持（速度 0）。目标取主控外推到的位置（≤ 50 ms），避免往回拉
         dt = min(.05, self.time.ticks_diff(self.time.ticks_us(), self.t_send) / 1e6)
         hold = [self.q_send[i] + self.v_send[i] * dt for i in range(6)]
+        if self.p.get('free_j6', True) and self.ss.last_state is not None:
+            hold[5] = self.ss.last_state.joints[5]
         self.ss.exchange(hold)
         self.idles += 1
         self.t_x = self.time.ticks_us()
@@ -783,6 +882,22 @@ class _TkStreamIO(_TkIO):
         return {'exchanges': ss.exchanges, 'sends': self.sends, 'idles': self.idles, 'rejects': self.rejects,
                 'fallbacks': self.fallbacks, 'keepalives': self.keepalives, 'max_rtt_us': ss.max_rtt_us, 'min_rtt_us': ss.clock.min_rtt_us,
                 'end': end_state}
+
+def _tk_held(color, n):
+    # 抬升后看夹爪里的方块（10-24 抓取后提速）：用跟踪结束时保持着的相机连拍 n 帧检测，返回每帧框
+    # [x, y, w, h]（看不到为 None）；相机已释放（界面出错时跟踪会关相机）返回 None，电脑端退回原位复查
+    from media.sensor import CAM_CHN_ID_2
+    sess = _HUD
+    if sess is None or sess.get('s') is None:
+        return None
+    s = sess['s']
+    out = []
+    for i in range(n):
+        img = s.snapshot(chn=CAM_CHN_ID_2, timeout=1500)
+        hit = _vs_blob(img, color, (0, 8, 400, 232))
+        img = None
+        out.append(None if hit is None else [hit[2], hit[3], hit[4], hit[5]])
+    return out
 
 def _tk_lcdcheck(color, seconds):
     # 只读自检（10-23：用户反映跟踪时屏幕没亮、两次都没检测到方块）：按跟踪同一路径开相机与伺服界面，
@@ -868,9 +983,18 @@ def _tk_capture(color, p, place_s, close_us, open_us, hold_ms):
     finally:
         io.close()
 
+def _tk_unpack(b):
+    # 电脑端压缩下发的参数（浮点 7 位有效数字 + zlib + base64）。10-24 实测原样下发 24 KB 参数要 2.7 s，
+    # 是观察位到进入跟踪前约 4 s 等待的大头（板端建相机界面只要 0.3 s）
+    import deflate, io, binascii
+    return eval(deflate.DeflateIO(io.BytesIO(binascii.a2b_base64(b)), deflate.ZLIB).read().decode())
+
 def _tk_run(p, color, speed):
+    import time
     stream = p.get('io') == 'stream'
+    marks = [time.ticks_ms()]
     io = (_TkStreamIO if stream else _TkIO)(color, speed, p)
+    marks.append(time.ticks_ms())
     hud = getattr(io, 'hud', None)
     io.c.arm_motion('I_UNDERSTAND_MOTION', p['arm_s'])
     res, began = None, False
@@ -881,10 +1005,15 @@ def _tk_run(p, color, speed):
         else:
             io.api.set_joint_speed(speed)
             io.target = list(io.api.joint_angles(True, 10))
+        marks.append(time.ticks_ms())
         if hud is not None:
             hud.control(p, color)
+        marks.append(time.ticks_ms())
+        # 进入循环前各步耗时 ms：开相机与界面、申请授权并开始流式、界面控制面板
+        init_ms = [time.ticks_diff(marks[i + 1], marks[i]) for i in range(len(marks) - 1)]
         try:
             res = _tk_servo(p, io)
+            res['init_ms'] = init_ms
         except KeyboardInterrupt:
             # 电脑端 Ctrl-C：点位模式停在当前已下发的目标（最多领先实测 max_lead_deg）；流式模式按加速度上限减速停下
             end = io.end() if began else None
@@ -909,6 +1038,7 @@ def _tk_run(p, color, speed):
                 res['stream'] = io.info(end)
         io.c.disarm()
         io.hold()               # 界面与相机保持：电脑端回起点时继续显示，结束时释放
+        io.drain()
 '''
 
 # 板端原因代码 → 中文（v 为附带数值）。与 servo_hud._HPHASE / _HACT / _hdetail 一一对应
@@ -922,6 +1052,7 @@ REASONS = {
     "hold": "保持对准", "limit": "下一步越过安全限制（{v}），原地保持",
     "lost": "连续 {v} ms 未检测到方块", "done": "跟踪结束（{v} s）", "stopped": "电脑端中止",
     "halted": "主控流式保护停机（{v}），臂已减速停下",
+    "paused": "上位机暂停：原地保持（继续后恢复跟踪）",
     # 拍跟踪参考（_tk_capture）
     "capture": "拍参考：把方块放进两指之间、对准准星（{v} s 后夹住）", "grip": "夹爪夹住方块，记录参考帧",
     "release": "{v} s 后夹爪张开，请在下面接住方块",
@@ -930,7 +1061,7 @@ LIMIT_LABELS = {"window": "关节窗口", "joint": "关节限位", "height": "�
                 "link": "肘部 / 腕心离桌余量", "base": "靠近底座立柱",
                 "clearance": "包络离纸余量", "singular": "雅可比奇异", "rejected": "主控拒收（离参考超过 5°）"}
 STATE_LABELS = {"SEARCH": "搜索", "FOLLOW": "跟踪", "CLOSE": "逼近", "CENTER": "已对准", "RETRACT": "退回",
-                "HOLD": "保持"}
+                "HOLD": "保持", "PAUSE": "暂停"}
 
 
 def describe_event(event):
@@ -1009,7 +1140,19 @@ def load_reference_box(color=None, path=ap.REFERENCE_PATH):
     return box, source, j5
 
 
-def track_params(start_q, reference_box, *, board=None, profile=None, model=None, reference_j5=None, **overrides):
+def load_reference_joints(color=None, path=ap.REFERENCE_PATH):
+    """拍参考帧时的 6 个关节角（跟踪参考 joints，或斜向接近参考 grasp_joints）。平面深度要用它算参考目标。"""
+    if color is not None and reference_path(color).exists():
+        joints = json.loads(reference_path(color).read_text(encoding="utf-8")).get("joints")
+    else:
+        joints = json.loads(Path(path).read_text(encoding="utf-8")).get("grasp_joints")
+    if not isinstance(joints, (list, tuple)) or len(joints) != 6:
+        raise ValueError("参考帧没有记录 6 个关节角，不能用平面深度")
+    return [float(v) for v in joints]
+
+
+def track_params(start_q, reference_box, *, board=None, profile=None, model=None, reference_j5=None,
+                 reference_joints=None, **overrides):
     """板端跟踪参数。start_q：起点关节（不参与控制的关节全程保持）；reference_box：方块在两指正中时的色块框
     (x, y, w, h[, 像素数])，有像素数时深度用面积；reference_j5：拍参考帧时的 J5（默认 = 起点 J5）。
     工作区按 overrides["workspace"] 取 WORKSPACES 预设。"""
@@ -1047,6 +1190,24 @@ def track_params(start_q, reference_box, *, board=None, profile=None, model=None
     # 参考关系固定在腕部坐标系：参考帧里方块中心 pg_ref（相机系）→ 腕部系 X5，再按各 J5 的相机安装换回相机系。
     # 10-23 版直接拿参考帧的相机系坐标当目标，参考帧 J5 与起点 J5 不同时差 斜率 ×ΔJ5（每 10° 约 1 mm）
     pg_ref = back_project(K, reference_box)
+    plane = None
+    if p["plane_mm"] is not None:
+        # 平面深度：纸面法向（底座系）与平面常数；参考目标 = 拍参考帧时的视线与同一平面的交点（须有参考帧的全部关节）
+        from tools.servo.calibration_bias_fit import camera_transform
+
+        if reference_joints is None or len(reference_joints) != 6:
+            raise ValueError("平面深度需要拍参考帧时的 6 个关节角")
+        n = -np.asarray(board, float)[:3, 2]                      # 纸面系 z 朝下（方块中心 z = −12.5）→ 向上的法向
+        point = (np.asarray(board, float) @ np.array([0.0, 0.0, -float(p["plane_mm"]), 1.0]))[:3]
+        plane = [n.tolist(), float(n @ point)]
+        Tc = camera_transform([float(v) for v in reference_joints], model)
+        dv = Tc[:3, :3] @ pg_ref
+        t = (plane[1] - n @ Tc[:3, 3]) / float(n @ dv)
+        if not .2 < t < 5.0:
+            raise ValueError("参考帧视线与平面求交异常（t=%.2f）" % t)
+        pg_ref = pg_ref * t
+        if reference_j5 is None:
+            reference_j5 = float(reference_joints[4])
     Tref = wrist_camera(start_q[4] if reference_j5 is None else float(reference_j5), model)
     X5 = Tref[:3, :3] @ pg_ref + Tref[:3, 3]
     mount = {"j0": j5s[0], "step": MOUNT_STEP_DEG, "r": [T[:3, :3].tolist() for T in mounts],
@@ -1078,7 +1239,7 @@ def track_params(start_q, reference_box, *, board=None, profile=None, model=None
     p.update(
         q0=start_q, K=K, cube_mm=CUBE_MM, tool_mm=TOOL[2], roi_top=DETECTION_ROI[1], img_h=IMAGE_H,
         aspect=aspect, ref_pixels=ref_pixels, z_ref=float(pg_ref[2]),
-        r5c=r5c.tolist(), t5c=t5c.tolist(), mount=mount, a=a.tolist(), lat=lat.tolist(), pg=pg.tolist(),
+        r5c=r5c.tolist(), t5c=t5c.tolist(), mount=mount, a=a.tolist(), lat=lat.tolist(), pg=pg.tolist(), plane=plane,
         grip_c=grip_c.tolist(), board=np.asarray(board, float).tolist(), profile=profile,
         table_box_mm=list(PAPER_BOX_MM), table_z_mm=table_z,
         levels=levels, feature=feats, roi=[list(DETECTION_ROI)] * len(levels),
@@ -1160,7 +1321,7 @@ class TrackSim:
 
     def __init__(self, q0, cube, *, model=None, mount_delta=None, noise=.5, area_noise=.05, seed=0, speed_deg_s=15.0,
                  dead_ms=80, tau_ms=90, img_lag_ms=45, blob_ms=10, joint_ms=17, send_ms=12, emit_ms=12,
-                 hud_fx_ms=5, hud_info_ms=12, hud_info_every=500, frame_ms=1000 / 30.0):
+                 hud_fx_ms=5, hud_info_ms=12, hud_info_every=500, frame_ms=1000 / 30.0, host_cmds=()):
         self.model = model or ap._model()
         self.mount = mount_delta
         self.cube = cube
@@ -1178,6 +1339,7 @@ class TrackSim:
         self.target = list(q0)
         self.fx_last, self.info_last = -1e9, -1e9
         self.last_box = None
+        self.host_cmds = sorted(host_cmds)    # 上位机指令 [(时刻 ms, 'P' / 'R')]，到点由 cmd() 交给板端循环
 
     # 关节动力学：积分到 t
     def _advance(self, t):
@@ -1275,6 +1437,11 @@ class TrackSim:
         # 与板端 find_blobs 一样返回整数（像素坐标取整：上沿 / 左沿向下取整）
         return None if box is None else (int(box[0]), int(box[1]), int(round(box[2])), int(round(box[3])),
                                           int(round(box[4])))
+
+    def cmd(self):
+        if self.host_cmds and self.host_cmds[0][0] <= self.clock:
+            return self.host_cmds.pop(0)[1]
+        return None
 
     def send(self, q):
         self._advance(self.clock + self.send_ms)
@@ -1408,11 +1575,34 @@ def board_source():
     from tools.servo.feasibility import COMMON
     from tools.servo.servo_hud import HUD
 
-    source = ap.compact_source(COMMON + ap.ALIGN + HUD + ap.BOARD_IO + TRACK)
+    from tools.servo.stream_approach import APS
+
+    # APS：斜向接近的流式执行（_aps_run），复用这里的流式 IO；跟踪与接近共用一份粘贴的代码
+    source = ap.compact_source(COMMON + ap.ALIGN + HUD + ap.BOARD_IO + TRACK + APS)
     return source, hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]
 
 
-def _board_call(port, call, timeout_s, on_event=None):
+def paste_source(repl, source, tag):
+    """把板端代码粘到板上执行。先试压缩（zlib + base64，约为原文的四成，板上 deflate 解压后 exec）：
+    10-24 跟踪 + 流式接近约 90 KB，原样粘贴要 11～12 s（实机：观察位到跟踪开始的长等待）；板上没有 deflate 或解压出错
+    就原样粘贴。不写 SD 卡。返回 "packed" / "plain"。"""
+    import base64
+    import zlib
+
+    # 板上 binascii 是纯 Python 实现（binascii.py），a2b_base64 只收 bytes：按 bytes 字面量发（10-24 实测传 str 报错、
+    # 退回原样粘贴反而多等 4 s；改 bytes 后 37 KB 传输 + 解码 1.1 s + 解压 13 ms，共 4.4 s）
+    packed = base64.b64encode(zlib.compress(source.encode("utf-8"), 9))
+    try:
+        repl.exec("import deflate as _dfl, io as _dio, binascii as _dba\n"
+                  "exec(_dfl.DeflateIO(_dio.BytesIO(_dba.a2b_base64(%r)), _dfl.ZLIB).read().decode())\n"
+                  "_TK_SRC_TAG = %r\n" % (packed, tag))
+        return "packed"
+    except RuntimeError:
+        repl.exec(source + "_TK_SRC_TAG = %r\n" % tag)
+        return "plain"
+
+
+def _board_call(port, call, timeout_s, on_event=None, params=None):
     """同 approach_servo._board_call（先暂停普通视觉再粘贴、APEV 事件边读边解析），另加 Ctrl-C：给板子发 \\x03。"""
     from tools.nn.fast_upload import RawRepl
 
@@ -1428,7 +1618,15 @@ def _board_call(port, call, timeout_s, on_event=None):
                 if attempt == 2:
                     raise
         if ("V=%r" % tag) not in repl.exec("print('V=' + repr(globals().get('_TK_SRC_TAG')))"):
-            repl.exec(source + "_TK_SRC_TAG = %r\n" % tag)
+            paste_source(repl, source, tag)
+        if params is not None:
+            # 大参数按摘要缓存在板上（call_packed）：同一组参数第二次起不再经串口下发
+            key, packed, plain = params
+            if ("K=%r" % key) not in repl.exec("print('K=' + repr(globals().get('_TK_PK')))"):
+                try:
+                    repl.exec("_TK_PV = %s\n_TK_PK = %r\n" % (packed, key))
+                except RuntimeError:
+                    repl.exec("_TK_PV = %r\n_TK_PK = %r\n" % (plain, key))
 
         def result(timeout):
             try:
@@ -1436,6 +1634,13 @@ def _board_call(port, call, timeout_s, on_event=None):
             except KeyboardInterrupt:
                 print("\n已中止：通知板端停止跟踪（停在当前位置）……")
                 port.write(b"\x03")
+                # 板端在减速停下、退出流式：期间重复的停止只提示，不再发 \x03（10-24 实机停止按了两次，
+                # 第二次打断了退出流式）
+                for _ in range(10):
+                    try:
+                        return ap._stream_result(repl, 30, on_event)
+                    except KeyboardInterrupt:
+                        print("正在停止，等臂停稳（重复的停止已忽略）")
                 return ap._stream_result(repl, 30, on_event)
 
         repl._result = result
@@ -1615,6 +1820,163 @@ def demo_motion(q0, model=None):
 
 
 # ---------------------------------------------------------------- 实机
+# ---------------------------------------------------------------- 一轮跟踪（命令行与上位机两种模式共用）
+def session_params(runner, current, color, *, board, profile, io=TRACK_DEFAULTS["io"], speed=20.0,
+                   accel=TRACK_DEFAULTS["stream_max_acc"], img_lag=None, joints=None, workspace=TRACK_DEFAULTS["workspace"],
+                   j1_window=None, emit=print, record=None, width_depth=False, check_protocol=True, **overrides):
+    """按当前姿态与参考帧生成板端参数并做跟踪前检查（不动臂）；返回 (p, 参考帧信息, 问题列表)。
+    record 不为 None 时先把参考帧信息写进去（后面出错也能在记录里看到用的是哪一帧）。
+    io = stream 时核对主控协议档案（须流式固件）。overrides 直接覆盖 TRACK_DEFAULTS（留距、稳定时间、死区等）。"""
+    from tools.grasp.auto_grasp import GraspPreflightError
+
+    ref_box, ref_source, ref_j5 = load_reference_box(color)
+    ref_joints = None
+    if overrides.get("plane_mm") is not None:
+        ref_joints = load_reference_joints(color)
+    if width_depth:
+        # 只用框宽算深度（不用色块像素数）：模式 A 收到留距 0 时方块平放、正对，框宽稳定；像素数受暗侧面阈值、
+        # 张开 / 闭合手指遮挡影响（参考帧是闭合夹住时拍的），10-24 仿真用面积会停在离纸约 54 mm 处
+        ref_box = list(ref_box[:4]) + [None]
+    reference = {"box": ref_box, "source": ref_source, "j5_deg": ref_j5, "width_depth": bool(width_depth),
+                 "joints": ref_joints}
+    if record is not None:
+        record["reference"] = reference
+    if ref_j5 is None:
+        emit("提示：参考帧没有记录拍摄时的关节角，参考关系按起点 J5 换算")
+    if ref_box[4] is None and not width_depth:
+        emit("提示：没有 %s 的跟踪参考，深度按框宽估计（方块转动时偏差大）；建议先 --capture-reference" % color)
+    io_overrides = {"io": io}
+    if io == "stream":
+        # check_protocol=False：调用方已查过（模式 A 在展开前查一次，参数在展开途中后台算好）
+        profile_name = (runner.value("__import__('dummy_controller').get_controller().protocol.profile")
+                        if check_protocol else "stream")
+        if profile_name != "stream":
+            raise GraspPreflightError("主控固件没有流式接口（协议档案 %s）：刷流式固件或用 --io movej" % profile_name)
+        io_overrides.update(stream_max_vel=speed, stream_max_acc=accel, max_lead_deg=STREAM_MAX_LEAD_DEG,
+                            img_lag_ms=STREAM_IMG_LAG_MS)
+    else:
+        # 点位模式没有流式参数：模式覆盖里的流式项（如模式 A 的 stream_ff）不下发
+        overrides = {k: v for k, v in overrides.items() if not k.startswith("stream_")}
+    if img_lag is not None:
+        io_overrides["img_lag_ms"] = img_lag
+    io_overrides.update(workspace=workspace)
+    if joints is not None:
+        io_overrides["joints"] = list(joints)
+    if j1_window is not None:
+        window = list(dict(TRACK_DEFAULTS, **WORKSPACES[workspace])["window_deg"])
+        window[0] = j1_window
+        io_overrides["window_deg"] = window
+    io_overrides.update(overrides)
+    p = track_params(list(current), ref_box, board=board, profile=profile, reference_j5=ref_j5,
+                     reference_joints=ref_joints, **io_overrides)
+    p["arm_s"] = int(p["duration_s"] + p["search_timeout_ms"] / 1000.0 + 30)    # 时长从锁定算，前面最多搜索这么久
+    return p, reference, check_params(p)
+
+
+def _compact(value, digits=7):
+    """下发用：浮点收到 digits 位有效数字（相机安装表 7 位足够，误差远小于 0.01 mm），其余原样。"""
+    if isinstance(value, bool) or value is None or isinstance(value, (int, str)):
+        return value
+    if isinstance(value, float):
+        return float("%.*g" % (digits, value))
+    if isinstance(value, dict):
+        return {k: _compact(v, digits) for k, v in value.items()}
+    if isinstance(value, tuple):
+        return tuple(_compact(v, digits) for v in value)
+    if isinstance(value, list):
+        return [_compact(v, digits) for v in value]
+    if hasattr(value, "tolist"):
+        return _compact(value.tolist(), digits)
+    return value
+
+
+def pack_args(value):
+    """板端调用里的大参数 → “_tk_unpack(b'...')” 表达式：约为原文的四分之一（24 KB → 约 6 KB）。
+    板上 binascii 是纯 Python 实现、只收 bytes，所以按 bytes 字面量发。"""
+    import base64
+    import zlib
+
+    return "_tk_unpack(%r)" % base64.b64encode(zlib.compress(repr(_compact(value)).encode("utf-8"), 9))
+
+
+def call_packed(port, name, p, *args, timeout_s, on_event=None):
+    """_board_call(name(p, *args))：p 按内容摘要缓存在板上（_TK_PV / _TK_PK），摘要相同就不再下发；
+    不同时压缩下发，板上解压失败（没有 deflate 等）就原样下发。模式 A 每次都从主观察位起、参数相同，第二次起约 0 s。"""
+    import hashlib
+
+    text = repr(_compact(p))
+    key = hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
+    tail = "".join(", %r" % (a,) for a in args)
+    return _board_call(port, "%s(_TK_PV%s)" % (name, tail), timeout_s=timeout_s, on_event=on_event,
+                       params=(key, pack_args(p), p))
+
+
+def run_board_tracking(port, p, color, speed, *, on_event=None, emit=print):
+    """板端跟踪一轮（会动臂，夹爪不动）；主控保护停机 / 板端异常抛 GraspPreflightError（停在原地），其余返回结果。"""
+    from tools.grasp.auto_grasp import GraspPreflightError
+
+    result = call_packed(port, "_tk_run", p, color, speed, timeout_s=p["arm_s"] + 30, on_event=on_event)
+    emit("跟踪结束：%s；%s Hz，首次收敛 %s ms，最大领先 %s°，安全限制 %s 次" %
+         (result.get("status"), result.get("hz"), result.get("centered_ms"), result.get("max_lead_deg"),
+          result.get("limits")))
+    if result.get("stream"):
+        st = result["stream"]
+        emit("流式：交换 %s 次（下发 %s、保持 %s 其中慢帧补发 %s、被拒 %s），往返最短 %s µs / 最长 %s µs，结束 %s" %
+             (st.get("exchanges"), st.get("sends"), st.get("idles"), st.get("keepalives"), st.get("rejects"),
+              st.get("min_rtt_us"), st.get("max_rtt_us"), st.get("end")))
+    if result.get("slow_ms"):
+        emit("各环节最长耗时 ms：%s" % result["slow_ms"])
+    if result.get("status") == "halted":
+        raise GraspPreflightError("主控流式看门狗 / 保护停机（%s），臂已减速停下；先查原因再回起点" %
+                                  result.get("why_value"))
+    if result.get("status") == "error":
+        raise GraspPreflightError("板端跟踪异常（%s），停在原地等待人工处理" % result.get("error"))
+    return result
+
+
+def return_to_start(runner, port, p, start, profile, board):
+    """跟踪结束后回起点：路线逐点过跟踪安全检查（必要时分两段），每段再过抓取同一套扫掠检查。返回 (结束关节, 路线)。"""
+    from tools.grasp import auto_grasp as ag
+    from tools.servo.servo_hud import phase_expression
+
+    after = np.asarray(ag._stable_joints(port), float)
+    start = np.asarray(start, float)
+    if np.max(np.abs(after - start)) < .3:
+        return after.tolist(), []
+    runner.value(phase_expression("Return to Start", "Tracking finished - returning to start pose", "amber", after))
+    if abs(after[5] - start[5]) > .5:
+        # 先只转 J6 回起点角（只转夹爪；照样过扫掠检查）：跟踪安全检查不给 J6 窗口，
+        # 10-24 实机 J6 被甩到 −14° 停下时整条回起点路线都被拒
+        wrist = after.copy()
+        wrist[5] = start[5]
+        ag._validate_swept_path(after, wrist, profile, board, "回起点（先转回 J6）")
+        runner.arm()
+        try:
+            runner.move(wrist, ag.OBSERVATION_MOTION_SPEED_DEG_S, "回起点（先转回 J6）",
+                        max_joint_delta_deg=abs(after[5] - start[5]) + 1.0)
+        finally:
+            runner.lock()
+        after = np.asarray(ag._stable_joints(port), float)
+    route = return_route(p, after.tolist(), start.tolist())
+    if route is None:
+        raise ag.GraspPreflightError("回起点路线（直线 / 分两段）都没通过安全检查，臂停在原地：请用控制台手动处理")
+    prev = after
+    for goal in route:
+        ag._validate_swept_path(prev, goal, profile, board, "回起点")
+        prev = np.asarray(goal, float)
+    runner.arm()
+    try:
+        prev = after
+        for k, goal in enumerate(route):
+            delta = float(np.max(np.abs(np.asarray(goal) - prev))) + 1.0
+            runner.move(goal, ag.OBSERVATION_MOTION_SPEED_DEG_S, "回起点" if k == len(route) - 1 else "回起点（第一段）",
+                        max_joint_delta_deg=delta, max_j2_delta_deg=delta, max_j3_delta_deg=delta)
+            prev = np.asarray(goal, float)
+    finally:
+        runner.lock()
+    return after.tolist(), route
+
+
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf8")
@@ -1723,32 +2085,11 @@ def main(argv=None):
         record["gripper_status"] = grip
         if not args.plan_only and (grip.get("last_cli_pulse_us") != 2000 or not grip.get("pwm_active")):
             raise GraspPreflightError("夹爪未确认张开（%s）；本脚本不发夹爪指令，请先张开" % grip)
-        ref_box, ref_source, ref_j5 = load_reference_box(color)
-        record["reference"] = {"box": ref_box, "source": ref_source, "j5_deg": ref_j5}
-        if ref_j5 is None:
-            print("提示：参考帧没有记录拍摄时的关节角，参考关系按起点 J5 换算")
-        if ref_box[4] is None:
-            print("提示：没有 %s 的跟踪参考，深度按框宽估计（方块转动时偏差大）；建议先 --capture-reference" % color)
-        io_overrides = {"io": args.io}
-        if args.io == "stream":
-            profile_name = runner.value("__import__('dummy_controller').get_controller().protocol.profile")
-            if profile_name != "stream":
-                raise GraspPreflightError("主控固件没有流式接口（协议档案 %s）：刷流式固件或用 --io movej" % profile_name)
-            io_overrides.update(stream_max_vel=args.speed, stream_max_acc=args.accel, max_lead_deg=STREAM_MAX_LEAD_DEG,
-                                img_lag_ms=STREAM_IMG_LAG_MS)
-        if args.img_lag is not None:
-            io_overrides["img_lag_ms"] = args.img_lag
-        io_overrides.update(joints=joint_set, workspace=args.workspace)
-        if args.j1_window is not None:
-            window = list(dict(TRACK_DEFAULTS, **WORKSPACES[args.workspace])["window_deg"])
-            window[0] = args.j1_window
-            io_overrides["window_deg"] = window
-        p = track_params(current.tolist(), ref_box, board=board, profile=profile, reference_j5=ref_j5,
-                         standoff_far_mm=args.standoff_far, standoff_final_mm=args.standoff_final,
-                         min_height_mm=args.min_height, duration_s=args.duration, stop_on_center=args.stop_on_center,
-                         **io_overrides)
-        p["arm_s"] = int(args.duration + p["search_timeout_ms"] / 1000.0 + 30)    # 时长从锁定算，前面最多搜索这么久
-        problems = check_params(p)
+        p, _, problems = session_params(
+            runner, current.tolist(), color, board=board, profile=profile, record=record, io=args.io, speed=args.speed,
+            accel=args.accel, img_lag=args.img_lag, joints=joint_set, workspace=args.workspace,
+            j1_window=args.j1_window, standoff_far_mm=args.standoff_far, standoff_final_mm=args.standoff_final,
+            min_height_mm=args.min_height, duration_s=args.duration, stop_on_center=args.stop_on_center)
         record.update(params={k: v for k, v in p.items() if k != "profile"}, problems=problems)
         if problems:
             raise GraspPreflightError("跟踪前检查未通过，未动臂：" + "；".join(problems))
@@ -1773,47 +2114,8 @@ def main(argv=None):
                 last["text"] = text
                 print("  [%5.1f s] %s" % (ev.get("t", 0) / 1000.0, text))
 
-        result = _board_call(port, "_tk_run(%r, %r, %r)" % (p, color, args.speed), timeout_s=p["arm_s"] + 30,
-                             on_event=on_event)
-        record["result"] = result
-        print("跟踪结束：%s；%s Hz，首次收敛 %s ms，最大领先 %s°，安全限制 %s 次" %
-              (result.get("status"), result.get("hz"), result.get("centered_ms"), result.get("max_lead_deg"),
-               result.get("limits")))
-        if result.get("stream"):
-            st = result["stream"]
-            print("流式：交换 %s 次（下发 %s、保持 %s 其中慢帧补发 %s、被拒 %s），往返最短 %s µs / 最长 %s µs，结束 %s" %
-                  (st.get("exchanges"), st.get("sends"), st.get("idles"), st.get("keepalives"), st.get("rejects"),
-                   st.get("min_rtt_us"), st.get("max_rtt_us"), st.get("end")))
-        if result.get("slow_ms"):
-            print("各环节最长耗时 ms：%s" % result["slow_ms"])
-        if result.get("status") == "halted":
-            raise GraspPreflightError("主控流式看门狗 / 保护停机（%s），臂已减速停下；先查原因再回起点" %
-                                      result.get("why_value"))
-        if result.get("status") == "error":
-            raise GraspPreflightError("板端跟踪异常（%s），停在原地等待人工处理" % result.get("error"))
-        after = np.asarray(ag._stable_joints(port), float)
-        record["after_joints"] = after.tolist()
-        runner.value(phase_expression("Return to Start", "Tracking finished - returning to start pose", "amber",
-                                      after))
-        # 自由工作区里可能停得很远：路线逐点过跟踪安全检查（必要时分两段），每段再过抓取同一套扫掠检查
-        route = return_route(p, after.tolist(), start.tolist())
-        record["return_route"] = route
-        if route is None:
-            raise GraspPreflightError("回起点路线（直线 / 分两段）都没通过安全检查，臂停在原地：请用控制台手动处理")
-        prev = after
-        for k, goal in enumerate(route):
-            ag._validate_swept_path(prev, goal, profile, board, "回起点")
-            prev = np.asarray(goal, float)
-        runner.arm()
-        try:
-            prev = after
-            for k, goal in enumerate(route):
-                delta = float(np.max(np.abs(np.asarray(goal) - prev))) + 1.0
-                runner.move(goal, ag.OBSERVATION_MOTION_SPEED_DEG_S, "回起点" if k == len(route) - 1 else "回起点（第一段）",
-                            max_joint_delta_deg=delta, max_j2_delta_deg=delta, max_j3_delta_deg=delta)
-                prev = np.asarray(goal, float)
-        finally:
-            runner.lock()
+        record["result"] = run_board_tracking(port, p, color, args.speed, on_event=on_event)
+        record["after_joints"], record["return_route"] = return_to_start(runner, port, p, start, profile, board)
         record["status"] = "completed"
     except BaseException as error:
         record.update(status="aborted", error="%s: %s" % (type(error).__name__, error))

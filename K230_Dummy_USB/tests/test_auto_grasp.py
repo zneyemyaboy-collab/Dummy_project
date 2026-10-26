@@ -101,7 +101,13 @@ class AutoGraspTests(unittest.TestCase):
         with patch.object(ag, "_value", return_value=[0, -75.26, 180, 0, 0, 0]), \
                 self.assertRaisesRegex(ag.GraspPreflightError, "J2=-75.260"):
             ag._joints(object())
-        with patch.object(ag, "_value", return_value=[10, -75.13, 180.028, 0, 0, 0]), \
+        # J1 / J6 转开不影响 J2/J3 的限位越界量（10-24 20:00 实机：J1 点到 1.5° 停在休息位，读 J2 −75.13°）
+        with patch.object(ag, "_value", return_value=[1.5, -75.126, 180.002, 0.003, j5 + .073, .028]):
+            self.assertEqual(ag._joints(object())[1], -75.0)
+        with patch.object(ag, "_value", return_value=[10, -75.13, 180.028, 0, j5, 30]):
+            self.assertEqual(ag._joints(object())[2], 180.0)
+        # J5 不在休息位（相机俯仰变了）：仍按超限中止
+        with patch.object(ag, "_value", return_value=[0, -75.13, 180.028, 0, j5 + 10, 0]), \
                 self.assertRaisesRegex(ag.GraspPreflightError, "J2=-75.130"):
             ag._joints(object())
 

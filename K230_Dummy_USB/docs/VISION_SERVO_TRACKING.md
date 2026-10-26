@@ -2,6 +2,7 @@
 
 代码 `tools/servo/track_servo.py`，测试 `tests/test_track_servo.py`（22 项，真实标定模型 + 仿真相机与关节动态）。
 LCD 与斜向接近伺服同一套界面（`servo_hud`）。
+10-24 起这套板端跟踪也是工作台两种模式（视觉伺服抓取 / 保持距离追踪）的共用闭环，见 [VISION_SERVO_DUAL_MODE.md](VISION_SERVO_DUAL_MODE.md)。
 
 ## 1. 为什么另做一个模式
 

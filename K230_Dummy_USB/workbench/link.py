@@ -196,6 +196,40 @@ class ServoState:
     frames: int
 
 
+@dataclass(frozen=True)
+class TrackState:
+    """板端跟踪闭环（视觉伺服两种模式，10-24）的实时显示状态：只转述板端逐帧事件，电脑端不另做控制决策。
+
+    mode：grasp（模式 A 视觉伺服抓取的跟踪对准段）/ hold（模式 B 保持距离追踪）。
+    estimate_mm = 板端由最新一帧算出的方块点（底座系 mm，框左右沿中点与上沿），age_ms 起是它的数据年龄；
+    standoff_mm = 板端当前的目标留距（夹爪中心沿接近方向离“夹住时相对位置”的距离）；
+    command_deg = 板端已下发的目标关节（领先实测，幽灵臂显示它）。accepting：板端循环在跑、可以收暂停 / 继续。
+    """
+    seq: int
+    mode: str
+    running: bool
+    accepting: bool
+    status: str                       # running / centered / done / lost / stopped / halted / error / ...
+    state: str                        # SEARCH / FOLLOW / CLOSE / CENTER / RETRACT / HOLD / PAUSE
+    why: str
+    reason: str
+    color: Optional[str]
+    settings: dict
+    estimate_mm: Optional[tuple]
+    standoff_mm: Optional[float]
+    error_px: Optional[tuple]
+    box: Optional[tuple]
+    joints_deg: Optional[tuple]
+    command_deg: Optional[tuple]
+    rate: Optional[str]               # 板端循环频率（'31 Hz'）
+    board_t_ms: Optional[int]
+    age_ms: Optional[int]
+    received_at: float
+    frames: int
+    result: Optional[dict] = None
+    offset_mm: Optional[tuple] = None   # 方块相对留距目标的误差（接近方向, 横向）mm：实际距离 ≈ 留距 + 接近方向误差
+
+
 # 任务里夹爪脉宽的含义：≤1500 µs 视为闭合夹持（抓取用 1100 µs），≥1900 µs 视为张开。
 HELD_CLOSE_MAX_US = 1500
 HELD_OPEN_MIN_US = 1900
@@ -317,6 +351,10 @@ class RobotLink:
         self._held_seq = 0
         self._servo: Optional[ServoState] = None
         self._servo_seq = 0
+        self._track: Optional[TrackState] = None
+        self._track_seq = 0
+        self._task_port = None                # 独占任务借走的串口（暂停 / 继续写单字节用）
+        self._track_io_lock = threading.Lock()
         self.cli = DummyCli(port, baud, color=False, stream=self.logs,
                             persist_history=False, show_banner=False,
                             serial_factory=serial_factory,
@@ -894,6 +932,161 @@ class RobotLink:
                 self._servo_seq += 1
                 self._servo = None
 
+    # ------------------------------------------------------------------ 板端跟踪（视觉伺服双模式）
+    def track_state(self) -> Optional[TrackState]:
+        with self._lock:
+            return self._track
+
+    def start_track(self, mode, color, settings):
+        with self._lock:
+            self._track_seq += 1
+            self._track = TrackState(self._track_seq, str(mode), True, False, "running", "SEARCH", "start",
+                                     "等待板端第一帧", color, dict(settings or {}), None, None, None, None, None,
+                                     None, None, None, None, time.time(), 0)
+
+    def publish_track(self, event, reason):
+        """板端一帧事件 → 显示状态（只转述）。"""
+        def values(key):
+            value = event.get(key)
+            return None if value is None else tuple(float(v) for v in value)
+
+        with self._lock:
+            previous = self._track
+            if previous is None or not previous.running:
+                return
+            self._track_seq += 1
+            self._track = replace(
+                previous, seq=self._track_seq, accepting=True, state=str(event.get("s") or previous.state),
+                why=str(event.get("why")), reason=str(reason),
+                estimate_mm=values("X") or previous.estimate_mm,
+                standoff_mm=None if event.get("d") is None else float(event["d"]),
+                error_px=values("e"), box=values("box"), offset_mm=values("off"),
+                joints_deg=values("q") or previous.joints_deg,
+                command_deg=values("cmd") or previous.command_deg, rate=event.get("fb") or previous.rate,
+                board_t_ms=event.get("t"), age_ms=event.get("age"),
+                received_at=float(event.get("pc_time") or time.time()), frames=previous.frames + 1)
+
+    def finish_track(self, status, reason, result=None):
+        with self._track_io_lock:          # 之后不再往串口写暂停 / 继续
+            with self._lock:
+                if self._track is None:
+                    return
+                self._track_seq += 1
+                self._track = replace(self._track, seq=self._track_seq, running=False, accepting=False,
+                                      status=str(status), reason=str(reason), result=result)
+
+    def clear_track(self):
+        with self._lock:
+            if self._track is not None:
+                self._track_seq += 1
+                self._track = None
+
+    def _track_command(self, byte, label):
+        with self._track_io_lock:
+            with self._lock:
+                track, port = self._track, self._task_port
+            if track is None or not track.running or not track.accepting or port is None:
+                return False, "板端跟踪没有在运行（只有跟踪阶段能%s）" % label
+            try:
+                port.write(byte)
+            except Exception as error:
+                return False, "%s指令未发出：%s" % (label, error)
+        self.logs.add("[SYSTEM] %s：已通知板端（%s）" % (label, track.mode))
+        return True, "已%s；板端下一帧生效" % label
+
+    def pause_track(self) -> tuple:
+        """暂停：板端照常取帧、给主控发保持包，只是不发新目标（臂原地保持）；暂停时间不计入时长。"""
+        from tools.servo.servo_modes import PAUSE
+        return self._track_command(PAUSE, "暂停")
+
+    def resume_track(self) -> tuple:
+        from tools.servo.servo_modes import RESUME
+        return self._track_command(RESUME, "继续")
+
+    def start_visual_servo(self, mode: str, settings, place_joints_deg=None) -> tuple:
+        """视觉伺服两种模式（工作台“视觉伺服”页）。共用板端跟踪闭环，各自的任务、阶段与退出逻辑：
+
+        * grasp（模式 A）：auto_grasp 临时放行抓取，主观察位起板端跟踪一路收到夹取位、原地闭合（acquire="servo"）；
+        * hold（模式 B）：servo_modes.run_hold 保持距离追踪，全程不闭合夹爪，结束回主观察位。
+        同一时刻只能有一个独占任务（_start_task 拒绝第二个），两个控制器不会同时向机械臂发指令。"""
+        try:
+            from tools.grasp import auto_grasp
+            from tools.servo import servo_modes
+            from cli.task_logger import grasp_stages
+            from workbench import grasp_hooks
+        except ImportError as error:
+            return False, "视觉伺服依赖未安装：%s" % error
+        if mode not in servo_modes.MODE_LABELS:
+            return False, "模式必须是 grasp / hold"
+        if not isinstance(settings, servo_modes.TrackSettings):
+            try:
+                settings = servo_modes.settings_from(settings or {})
+            except (TypeError, ValueError) as error:
+                return False, "参数无效：%s" % error
+        problems = settings.problems(mode)
+        if problems:
+            return False, "参数不合格：%s" % "；".join(problems)
+        at_source = mode == servo_modes.MODE_GRASP and place_joints_deg == "source"
+        if at_source:
+            place_joints_deg = None
+        elif mode == servo_modes.MODE_GRASP:
+            if place_joints_deg is None:
+                return False, "视觉伺服抓取需要放置位置（原位、格号或纸面 x y）"
+            place_joints_deg = tuple(float(value) for value in place_joints_deg)
+            if len(place_joints_deg) != 6:
+                return False, "放置关节角必须是 6 个数值"
+            problems = auto_grasp.place_joint_problems(place_joints_deg)
+            if problems:
+                return False, "放置角超出关节限位：%s" % "；".join(problems)
+        elif place_joints_deg is not None:
+            return False, "保持距离追踪不搬运、不需要放置位置"
+        missing = grasp_hooks.missing_hook_points(auto_grasp) + grasp_hooks.missing_track_points()
+        if missing:
+            return False, "接口已变化，工作台挂钩缺失：%s" % "、".join(missing)
+        try:
+            auto_grasp.require_operator_override_evidence()
+            auto_grasp.require_no_board_alignment_hold()
+        except Exception as error:
+            return False, "未开始：%s" % error
+        color = settings.color.upper()
+        title = "%s · %s" % (color, servo_modes.MODE_LABELS[mode])
+        if mode == servo_modes.MODE_GRASP:
+            stages = tuple(grasp_stages(True, True))
+        else:
+            # (代码, 中文名) 对：任务卡按对解包。10-24 只传了代码，任务卡出错把整个渲染线程带停，3D 从此不再更新
+            stages = tuple(servo_modes.HOLD_STAGES)
+
+        def operation(port, emit, on_stage):
+            self.clear_plan()
+            self.clear_held()
+            self.clear_servo()
+            self.clear_track()
+            try:
+                if mode == servo_modes.MODE_GRASP:
+                    with grasp_hooks.observe_grasp(self, auto_grasp, color, on_stage), \
+                            grasp_hooks.observe_tracking(self, mode, color, settings, motion=False):
+                        record = auto_grasp.run(
+                            self.cli.port, color, execute=True, operator_override=True,
+                            place_joints_deg=place_joints_deg, port=port, emit=emit, log_mode="NORMAL",
+                            log_color=False, log_stream=self.logs, acquire="servo", track_settings=settings,
+                            place_at_source=at_source)
+                    summary = "结果：%s" % record.get("result", record.get("status", "完成"))
+                    if record.get("status") not in (None, "completed"):
+                        raise TaskIncomplete(summary)
+                    return summary
+                with grasp_hooks.observe_tracking(self, mode, color, settings, motion=True):
+                    record = servo_modes.run_hold(port, settings, emit=emit, on_stage=on_stage)
+                result = record.get("result") or {}
+                return "追踪结束（%s），%s Hz，已回主观察位" % (result.get("status"), result.get("hz"))
+            except BaseException as error:
+                self.update_plan("failed", message="任务停止：%s" % error)
+                raise
+            finally:
+                if self.plan_state().status != "failed":
+                    self.clear_plan()
+
+        return self._start_task(title, stages, operation)
+
     def start_pose6d_preview(self) -> tuple:
         from tools.grasp.pose6d_workflow import run_preview
 
@@ -962,6 +1155,7 @@ class RobotLink:
         with self._lock:
             self._task = TaskState(title, tuple(stages), None, (), True, None,
                                    "运行中", time.time(), None)
+            self._task_port = port
         thread = threading.Thread(target=self._task_worker,
                                   args=(port, operation), daemon=True,
                                   name="workbench-task")
@@ -1012,6 +1206,9 @@ class RobotLink:
             self._on_failure()
             message = "%s: %s" % (type(error).__name__, error)
         finally:
+            with self._track_io_lock:
+                with self._lock:
+                    self._task_port = None
             with self._send_lock:
                 try:
                     self.cli.link.release_exclusive()
@@ -1041,6 +1238,10 @@ class RobotLink:
         thread = self._task_thread
         if thread is None or not thread.is_alive():
             return False, "没有运行中的任务"
+        if getattr(self, "_cancel_sent_for", None) is thread:
+            # 已经请求过：板端正在减速停下 / 退出流式，再发一次会打断它（10-24 实机停止按了两次）
+            return True, "正在停止，请等机械臂停稳"
+        self._cancel_sent_for = thread
         # 与 CLI 中按 Ctrl+C 等价：在任务线程抛出 KeyboardInterrupt，
         # auto_grasp 会执行 recover() 并停止后续动作。
         result = ctypes.pythonapi.PyThreadState_SetAsyncExc(
@@ -1050,6 +1251,6 @@ class RobotLink:
         return True, "已请求取消；当前动作结束后停止"
 
 
-__all__ = ["RobotLink", "Snapshot", "TaskState", "LogEntry", "CommandResult",
+__all__ = ["RobotLink", "Snapshot", "TaskState", "TrackState", "LogEntry", "CommandResult",
            "command_risk", "FRESH_S", "STALE_S", "RISK_READ", "RISK_CONTROL",
            "RISK_MOTION", "RISK_MAINTENANCE", "RISK_EMERGENCY"]

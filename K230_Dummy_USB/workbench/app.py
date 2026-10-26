@@ -29,9 +29,16 @@ from workbench.scene import TwinScene, gripper_gap_mm
 
 COLORS = (("蓝色 BLUE", "BLUE"), ("绿色 GREEN", "GREEN"), ("红色 RED", "RED"),
           ("黄色 YELLOW", "YELLOW"), ("肤色 SKIN", "SKIN"))
+# 主控灯环：固件内置的 6 种颜色 / 效果（canmv/dummy_fibre.RGB_MODE_NAMES，命令 rgb mode 0～5）。
+# 任意 RGB 颜色要固件新增接口，暂不提供
+RGB_CHOICES = (("彩色流动", 0), ("白色渐变", 1), ("白色闪动", 2), ("红色", 3), ("绿色", 4), ("蓝色", 5))
 MODES = (("只读预览（不动臂）", "preview"), ("执行抓取", "execute"),
          ("临时放行 + 放置", "override"))
 PLACE_MODES = ("override",)
+# 视觉伺服页（10-24）：两种模式共用板端跟踪闭环（tools/servo/servo_modes.py）
+SERVO_MODES = (("模式 A · 视觉伺服抓取", "grasp"), ("模式 B · 保持距离追踪", "hold"))
+SERVO_COLORS = COLORS[:4]          # 肤色不做伺服目标
+SWITCH_WAIT_S = 60.0               # 切换模式：等上一任务安全结束（板端减速停下 / 回观察位）的最长时间
 BIG_MOVE_CONFIRM_DEG = 30.0
 CONNECT_QUIET_S = 4.0
 SAG_MARGIN_DEG = 1.0   # 未使能下垂约 J2=-78.3°、J3=182.7°，均越过限位
@@ -87,6 +94,7 @@ class WorkbenchApp:
         self._history = deque()
         self._task_seen = None
         self._servo_key = None
+        self._track_key = None
         self._sent_display = None
         self.ghost = GhostController()
         self._plan_seq_drawn = None
@@ -135,6 +143,8 @@ class WorkbenchApp:
             self._build_motion_tab()
         with tabs.add_tab("抓取", viser.Icon.HAND_GRAB):
             self._build_grasp_tab()
+        with tabs.add_tab("视觉伺服", viser.Icon.FOCUS_2):
+            self._build_servo_tab()
         with tabs.add_tab("设备", viser.Icon.CPU):
             self._build_device_tab()
         with tabs.add_tab("命令", viser.Icon.TERMINAL_2):
@@ -209,6 +219,44 @@ class WorkbenchApp:
         self.servo_html = gui.add_html(ui_html.servo_card(None))
         self.grasp_check_md = gui.add_markdown("")
 
+    def _build_servo_tab(self):
+        from tools.servo.servo_modes import RANGES, TrackSettings
+
+        gui = self.server.gui
+        gui.add_markdown("两种模式共用 K230 板端视觉闭环（约 30 Hz，主控流式接口）；电脑端只设参数、监督和显示。"
+                         "**会让机械臂运动**：开始前清空工作区、夹爪张开，能随时按急停。")
+        self.vs_mode = gui.add_dropdown("模式", tuple(label for label, _ in SERVO_MODES))
+        self.vs_color = gui.add_dropdown("目标颜色", tuple(label for label, _ in SERVO_COLORS))
+        self.vs_place = gui.add_text("放置位置", "原位", hint="模式 A：原位（放回抓起的位置）、格号（0～29）或纸面 x y（mm）")
+        defaults = TrackSettings.for_mode(dict(SERVO_MODES)[self.vs_mode.value])
+        self._vs_fields = []                 # (滑块, TrackSettings 字段)：恢复默认值用
+
+        def slider(label, key, step):
+            low, high, _ = RANGES[key]
+            handle = gui.add_slider(label, min=low, max=high, step=step, initial_value=getattr(defaults, key))
+            self._vs_fields.append((handle, key))
+            return handle
+
+        with gui.add_folder("参数（安全默认值）", expand_by_default=True):
+            self.vs_distance = slider("保持距离 mm", "distance_mm", 5.0)
+            self.vs_stable = slider("稳定判定 s", "stable_s", 0.1)
+            self.vs_deadband = slider("误差死区 px", "deadband_px", 0.1)
+            self.vs_sensitivity = slider("跟踪灵敏度", "sensitivity", 0.05)
+            self.vs_speed = slider("最大速度 °/s", "max_speed_deg_s", 1.0)
+            self.vs_lost = slider("丢失超时 s", "lost_timeout_s", 0.5)
+            self.vs_duration = slider("时长 s", "duration_s", 5.0)
+            reset = gui.add_button("恢复默认参数", icon=viser.Icon.REFRESH,
+                                   hint="调参后不合适时一键回到当前模式的安全默认值")
+            reset.on_click(self._on_servo_reset)
+        self._vs_mode_key = dict(SERVO_MODES)[self.vs_mode.value]
+        self.vs_mode.on_update(self._on_servo_mode)
+        self._on_servo_mode(None)
+        buttons = gui.add_button_group("控制", ("开始", "暂停", "继续", "停止"))
+        buttons.on_click(self._on_servo_buttons)
+        gui.add_markdown("停止：板端按加速度上限减速停下；模式 B 随后沿已校验路线回主观察位，"
+                         "模式 A 停在原地。紧急情况用右侧急停。")
+        self.track_html = gui.add_html(ui_html.track_card(None))
+
     def _build_device_tab(self):
         gui = self.server.gui
         with gui.add_folder("串口连接"):
@@ -236,6 +284,13 @@ class WorkbenchApp:
             dummy.on_click(self._on_dummy_query)
             power = gui.add_button_group("电机", ("使能", "重连 Dummy"))
             power.on_click(self._on_dummy_power)
+        with gui.add_folder("RGB 灯环"):
+            gui.add_markdown("主控灯环：固件内置 6 种颜色 / 效果。选好后点“应用颜色”（灯环关着会先打开）；"
+                             "抓取 / 视觉伺服任务独占串口期间不能设置。")
+            self.rgb_choice = gui.add_dropdown("颜色 / 效果", tuple(label for label, _ in RGB_CHOICES),
+                                               initial_value=RGB_CHOICES[0][0])
+            rgb = gui.add_button_group("灯环", ("应用颜色", "打开", "关闭"))
+            rgb.on_click(self._on_rgb)
         with gui.add_folder("命令通道"):
             gui.add_markdown("请求超时会锁定后续命令。复位前先确认机械臂已经静止。")
             channel = gui.add_button_group("通道", ("重开串口", "复位通道 Ctrl+C"))
@@ -551,6 +606,114 @@ class WorkbenchApp:
             self.link.note_refusal("抓取任务（%s %s）" % (color, mode), message)
         self._notify(client, "抓取任务", message, ok)
 
+    # ================================================================== 回调：视觉伺服
+    def _servo_settings(self):
+        from tools.servo.servo_modes import TrackSettings
+
+        return TrackSettings(
+            color=dict(SERVO_COLORS)[self.vs_color.value], distance_mm=float(self.vs_distance.value),
+            stable_s=float(self.vs_stable.value), deadband_px=float(self.vs_deadband.value),
+            sensitivity=float(self.vs_sensitivity.value), max_speed_deg_s=float(self.vs_speed.value),
+            lost_timeout_s=float(self.vs_lost.value), duration_s=float(self.vs_duration.value))
+
+    def _on_servo_mode(self, _event):
+        from tools.servo.servo_modes import TrackSettings
+
+        mode = dict(SERVO_MODES)[self.vs_mode.value]
+        grasp = mode == "grasp"
+        self.vs_place.visible = grasp
+        self.vs_distance.visible = not grasp
+        previous, self._vs_mode_key = self._vs_mode_key, mode
+        if previous != mode:
+            # 换模式时没改过的参数跟着换成该模式的默认值（模式 A 慢收近 8°/s，模式 B 自适应上限 25°/s）
+            old, new = TrackSettings.for_mode(previous), TrackSettings.for_mode(mode)
+            for handle, key in self._vs_fields:
+                if abs(float(handle.value) - float(getattr(old, key))) < 1e-9:
+                    handle.value = getattr(new, key)
+
+    def _on_servo_reset(self, event):
+        from tools.servo.servo_modes import MODE_LABELS, TrackSettings
+
+        mode = dict(SERVO_MODES)[self.vs_mode.value]
+        defaults = TrackSettings.for_mode(mode)
+        for handle, key in self._vs_fields:
+            handle.value = getattr(defaults, key)
+        self._notify(event.client, "参数", "已恢复%s的默认参数" % MODE_LABELS[mode], True)
+
+    def _on_servo_buttons(self, event):
+        action = event.target.value
+        if action == "暂停":
+            ok, message = self.link.pause_track()
+            self._notify(event.client, "暂停", message, ok)
+            return
+        if action == "继续":
+            ok, message = self.link.resume_track()
+            self._notify(event.client, "继续", message, ok)
+            return
+        if action == "停止":
+            ok, message = self.link.cancel_task()
+            self._notify(event.client, "停止", message, ok)
+            return
+        from tools.servo.servo_modes import MODE_GRASP, MODE_LABELS
+
+        mode = dict(SERVO_MODES)[self.vs_mode.value]
+        settings = self._servo_settings()
+        problems = settings.problems(mode)
+        if problems:
+            self._notify(event.client, "未开始", "；".join(problems), ok=False)
+            return
+        place = None
+        if mode == MODE_GRASP:
+            try:
+                from tools.grasp import auto_grasp
+                from tools.servo.servo_modes import PLACE_AT_SOURCE
+
+                if self.vs_place.value.strip() in PLACE_AT_SOURCE:
+                    place = "source"             # 放回抓起的位置（闭合前按夹取位算放置角）
+                else:
+                    place = auto_grasp.place_joints_for_board_xy(place_position_xy(self.vs_place.value))
+            except (ValueError, ImportError) as error:
+                self._notify(event.client, "放置位置", str(error), ok=False)
+                return
+            body = ("**%s**，%s 方块，放到 %s。\n\n机械臂从 resting 展开到主观察位后直接进入视觉跟踪：方块在动时在远处跟随，"
+                    "静止 %.1f s 后缓慢收近，一路收到方块在两指之间（夹取位）再原地闭合，然后抬升、复查、搬运、松爪、回 resting。"
+                    "\n\n确认：工作区无人、夹爪已上电、能随时按急停。"
+                    % (MODE_LABELS[mode], settings.color, self.vs_place.value, settings.stable_s))
+        else:
+            body = ("**%s**，%s 方块，距离 %.0f mm，最长 %.0f s，速度 ≤ %.0f°/s。\n\n夹爪先张开、全程不闭合；"
+                    "停止或结束后回主观察位。\n\n确认：手持方块的人知道机械臂会跟随移动、能随时按急停。"
+                    % (MODE_LABELS[mode], settings.color, settings.distance_mm, settings.duration_s,
+                       settings.max_speed_deg_s))
+        task = self.link.task_state()
+        if task is not None and task.running:
+            body = ("当前任务「%s」仍在运行：先停止它（等它安全结束，最长 %.0f s），再开始新模式。\n\n" %
+                    (task.title, SWITCH_WAIT_S)) + body
+        self._confirm(event.client, MODE_LABELS[mode], body, "开始",
+                      lambda: self._start_servo_mode(event.client, mode, settings, place))
+
+    def _start_servo_mode(self, client, mode, settings, place):
+        def worker():
+            task = self.link.task_state()
+            if task is not None and task.running:
+                # 切换模式：先安全终止上一任务，等它的线程完全结束（串口交还）再开始，两个控制器不会同时下发
+                self.link.cancel_task()
+                deadline = time.monotonic() + SWITCH_WAIT_S
+                while time.monotonic() < deadline:
+                    task = self.link.task_state()
+                    if task is None or not task.running:
+                        break
+                    time.sleep(0.2)
+                else:
+                    self._notify(client, "未切换", "上一任务 %.0f s 内没有结束，请现场确认后重试" % SWITCH_WAIT_S,
+                                 ok=False)
+                    return
+            ok, message = self.link.start_visual_servo(mode, settings, place)
+            if not ok:
+                self.link.note_refusal("视觉伺服（%s）" % mode, message)
+            self._notify(client, "视觉伺服", message, ok)
+
+        threading.Thread(target=worker, daemon=True, name="workbench-servo-start").start()
+
     # ================================================================== 回调：设备
     def _on_hand(self, event):
         command = {"张开": "hand open", "闭合": "hand close", "抓 25 mm": "hand grasp",
@@ -561,6 +724,25 @@ class WorkbenchApp:
         command = {"启动": "vision start", "停止": "vision stop",
                    "状态": "vision status"}[event.target.value]
         self._send(event.client, command)
+
+    def _on_rgb(self, event):
+        action = event.target.value
+        if action in ("打开", "关闭"):
+            self._send(event.client, "rgb on" if action == "打开" else "rgb off")
+            return
+        self.apply_rgb(event.client, dict(RGB_CHOICES)[self.rgb_choice.value])
+
+    def apply_rgb(self, client, mode):
+        """先打开灯环、再设模式（两条命令依次等 K230 确认；同一时刻只有一条 RPC），后台线程里做，不卡界面。"""
+        def worker():
+            ok, message = self.link.submit_and_wait("rgb on")
+            if ok:
+                ok, message = self.link.submit_and_wait("rgb mode %d" % mode)
+            if not ok:
+                self._notify(client, "RGB 灯环", message, False)
+        thread = threading.Thread(target=worker, daemon=True, name="workbench-rgb")
+        thread.start()
+        return thread
 
     def _on_dummy_query(self, event):
         command = {"状态": "status", "设备信息": "info", "授权": "auth"}[event.target.value]
@@ -695,19 +877,31 @@ class WorkbenchApp:
         while not self._stop.is_set():
             now = time.monotonic()
             dt, last = now - last, now
-            busy = self._animate(dt)
+            busy = self._guarded("3D 动画", self._animate, dt)
             quiet = now < self._quiet_until
             if now - last_ui >= 0.2 and not quiet:
                 last_ui = now
-                self._refresh_status()
-                self._refresh_logs()
-                self._refresh_results()
-                self._refresh_task()
-                self._refresh_servo()
+                # 每块面板单独兜底：10-24 任务卡出错（模式 B 阶段格式）把整个渲染线程带停，3D 实际臂从此不动
+                for name, refresh in (("状态", self._refresh_status), ("日志", self._refresh_logs),
+                                      ("结果通知", self._refresh_results), ("任务卡", self._refresh_task),
+                                      ("视觉闭环卡", self._refresh_servo), ("跟踪卡", self._refresh_track)):
+                    self._guarded(name, refresh)
             if now - last_plot >= 1.0 and not quiet:
                 last_plot = now
-                self._refresh_plot(now)
+                self._guarded("曲线", self._refresh_plot, now)
             time.sleep(ACTIVE_FRAME_S if busy else IDLE_FRAME_S)
+
+    def _guarded(self, name, function, *args):
+        """界面刷新出错只记一次日志、跳过这一帧，不让渲染线程退出（3D 与状态照常更新）。"""
+        try:
+            return function(*args)
+        except Exception as error:
+            key = (name, type(error).__name__, str(error))
+            if key != getattr(self, "_last_render_error", None):
+                self._last_render_error = key
+                self.link.logs.add("[SYSTEM] ⚠ 界面刷新出错（%s）：%s: %s" % (name, type(error).__name__, error),
+                                   "warning")
+            return False
 
     def _animate(self, dt):
         """实际臂：永远显示最后一次有效实测姿态（平滑过渡），过期只加标注。
@@ -883,6 +1077,25 @@ class WorkbenchApp:
             age = (servo.estimate_age_ms or 0) / 1000.0 + max(0.0, now - servo.received_at)
             self.scene.show_servo_estimate(servo.estimate_center_mm, servo.color,
                                            "视觉估计 · %.1f s 前" % age)
+
+    def _refresh_track(self):
+        """板端跟踪卡片与 3D 估计方块（两种模式共用）：只转述板端事件；跟踪结束后交还给斜向接近的显示。"""
+        track = self.link.track_state()
+        now = time.time()
+        age_key = round(now - track.received_at, 1) if track is not None and track.running else None
+        key = (None if track is None else track.seq, age_key)
+        if key == self._track_key:
+            return
+        running_before = self._track_key is not None and self._track_key[1] is not None
+        self._track_key = key
+        self._set_content(self.track_html, ui_html.track_card(track, now))
+        if track is not None and track.running and track.estimate_mm is not None:
+            age = (track.age_ms or 0) / 1000.0 + max(0.0, now - track.received_at)
+            distance = ui_html.track_distance_mm(track)
+            self.scene.show_servo_estimate(track.estimate_mm, track.color, "视觉估计%s · %.1f s 前" % (
+                "" if distance is None else " · 距离 %.0f mm" % distance, age))
+        elif running_before:
+            self.scene.show_servo_estimate(None, None, "")
 
     def _refresh_plot(self, now):
         with self._lock:

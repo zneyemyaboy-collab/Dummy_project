@@ -2,6 +2,7 @@
 
 详细数据见 [VISUAL_SERVO_FEASIBILITY.md](VISUAL_SERVO_FEASIBILITY.md)。
 10-23 新增：手持方块实时跟踪（流式闭环，与夹取位修正分开），见 [VISION_SERVO_TRACKING.md](VISION_SERVO_TRACKING.md)（离线完成，未上实机）。
+10-24 新增：工作台“视觉伺服”页的两种模式（A 视觉伺服抓取、B 保持距离追踪），见 [VISION_SERVO_DUAL_MODE.md](VISION_SERVO_DUAL_MODE.md)（10-24～10-26 安装版实机结果见其 §5.13）。
 
 ## 一句话现状
 

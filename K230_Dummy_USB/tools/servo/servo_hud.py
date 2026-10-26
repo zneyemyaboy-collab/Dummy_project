@@ -68,7 +68,7 @@ _HPHASE = {
     'follow': ('Visual Tracking', 'accent'), 'retract': ('Backing Off', 'amber'),
     'closing': ('Closing In', 'accent'), 'centered': ('Target Centered', 'mint'), 'hold': ('Target Centered', 'mint'),
     'limit': ('Workspace Limit', 'amber'), 'done': ('Tracking Done', 'mint'), 'stopped': ('Tracking Stopped', 'amber'),
-    'halted': ('Controller Halted', 'coral'),
+    'halted': ('Controller Halted', 'coral'), 'paused': ('Tracking Paused', 'amber'),
     'capture': ('Place the Cube', 'accent'), 'grip': ('Reference Capture', 'mint'), 'release': ('Releasing Cube', 'amber'),
 }
 # 每个原因码在“决策”一栏里的动作
@@ -80,6 +80,7 @@ _HACT = {'miss': 'rescan', 'edge': 'rescan', 'size': 'rescan', 'edge_adv': 'adva
          'restless': 'stop', 'timeout': 'stop', 'retreat': 'retreat', 'start': 'start',
          'search': 'rescan', 'edge_follow': 'track', 'follow': 'track', 'retract': 'back off', 'closing': 'advance',
          'centered': 'done', 'hold': 'hold', 'limit': 'hold', 'done': 'done', 'stopped': 'stop', 'halted': 'stop',
+         'paused': 'hold',
          'capture': 'place', 'grip': 'record', 'release': 'release'}
 _HSTAGES = ('SENSE', 'ANALYZE', 'DECIDE', 'ACT', 'FEEDBACK')
 
@@ -160,6 +161,8 @@ def _hdetail(why, v, ev, p):
         return 'Tracking finished after %s s' % v
     if why == 'stopped':
         return 'Stopped from host - arm holds position'
+    if why == 'paused':
+        return 'Paused from host - arm holds position, resume to continue'
     if why == 'halted':
         return 'Controller stopped the stream (%s) - arm holds position' % v
     if why == 'capture':
