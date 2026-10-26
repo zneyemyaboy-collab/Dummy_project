@@ -349,6 +349,24 @@ static void TestFaults()
     track.Tick(false);
     CHECK(track.c.GetFault() == FAULT_TRACKING);
     CHECK(track.c.TrackingError() > 8.0f);
+
+    // J6 直驱被甩开：40° 以内不停机，也不计入上报的跟踪偏差（10-24 模式 B 实机）
+    Sim swing(kMid);
+    swing.Send(1, kMid, zero);
+    swing.meas[5] -= 24.0f;
+    swing.Tick(false);
+    CHECK(swing.c.GetFault() == FAULT_NONE);
+    CHECK(swing.c.TrackingError() < 1.0f);
+    swing.meas[5] -= 17.0f;      // 共 41°：卡住 / 堵转照样停
+    swing.Tick(false);
+    CHECK(swing.c.GetFault() == FAULT_TRACKING);
+
+    // J5 仍按 8°
+    Sim wrist(kMid);
+    wrist.Send(1, kMid, zero);
+    wrist.meas[4] += 8.5f;
+    wrist.Tick(false);
+    CHECK(wrist.c.GetFault() == FAULT_TRACKING);
 }
 
 static void TestStop()

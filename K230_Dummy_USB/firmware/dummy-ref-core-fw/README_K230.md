@@ -35,6 +35,17 @@ SCL 打满 9 个时钟（SDA 仍低最多打到 18 个），发 STOP；没放开
 小端，第一个字是 IMU）。正常开机应为 `0x01090000` 左右（未卡住、9 个时钟、已放开）。
 **注意：这版固件全局变量整体后移，线程句柄在 `0x200035b0～0x200035bc`**（流式版是 `0x200035a0～0x200035ac`），诊断脚本要换地址；以 map 文件为准。
 
+## 流式保护：J6 偏差单独放宽（10-24 晚；10-24 20:47 已刷入，`Verified OK`，回归通过）
+
+`Robot/instances/stream_controller.{h,cpp}`：参考与实测偏差上限 J1～J5 仍是 8°（`trackingLimit`），J6 单独 40°
+（`trackingLimitJ6`）；上报给 K230 的跟踪偏差只取 J1～J5。原因：J6 直驱（减速比 1）、只转夹爪，J1 / J5 快速动作时
+被甩开 9～24°，10-24 下午模式 B 18 次里 7 次保护停机全是它。主机测试 `host_tests/test_stream_controller.cpp`
+2970 项通过（新增 J6 甩开 24° 不停、41° 停、J5 8.5° 照停）。与板上 sbrkfix 版比，函数级只有 `Controller::Tick` 变
+（+38 B）。镜像 `build/SBK` → `DummyShare/Core-STM32F4-fw_stream_j6_20261024.bin`（336096 B，MD5 d00f8519…）。
+K230 端配套：`track_servo.TRACK_DEFAULTS["free_j6"] = False`（J6 按起点角保持）；旧固件下两种设置都会停机。
+实机（模式 B 刷后 7 次）：J6 甩到 10.8°、26.6° 不再停机；有一次 J6 在 0.5 s 内被拖到 −52° 仍按 40° 停机，
+J6 保持力不足本身没有解决（见 `docs/VISION_SERVO_DUAL_MODE.md` §5.13）。
+
 ## 与源码的差异（“基线版”）
 
 机械臂实际刷的是 `DummyShare/Core-STM32F4-fw_inverse3_v3.bin`。经反汇编核对，它和源码的控制逻辑相同、

@@ -250,11 +250,17 @@ bool Controller::Tick(uint32_t nowUs, const float measured[kJoints], const uint3
     ticked_ = true;
     lastTickUs_ = nowUs;
 
+    // 各关节按自己的上限判停机；上报的跟踪偏差只取 J1～J5（K230 据此把目标留在拒收门限内，
+    // J6 被甩开不该让它把 J1～J5 的步长收紧）
     trackingError_ = 0;
+    bool overLimit = false;
     for (int j = 0; j < kJoints; j++)
     {
         float error = fabsf(ref_[j] - measured[j]);
-        if (error > trackingError_)
+        float limit = j == kJoints - 1 ? config_.trackingLimitJ6 : config_.trackingLimit;
+        if (error > limit)
+            overLimit = true;
+        if (j < kJoints - 1 && error > trackingError_)
             trackingError_ = error;
     }
 
@@ -270,7 +276,7 @@ bool Controller::Tick(uint32_t nowUs, const float measured[kJoints], const uint3
             Halt(FAULT_WATCHDOG);
         else if (stale)
             Halt(FAULT_MOTOR_STALE);
-        else if (trackingError_ > config_.trackingLimit)
+        else if (overLimit)
             Halt(FAULT_TRACKING);
     }
 

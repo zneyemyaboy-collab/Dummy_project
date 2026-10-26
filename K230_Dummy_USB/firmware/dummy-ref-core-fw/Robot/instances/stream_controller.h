@@ -59,7 +59,10 @@ struct Config
     float softMargin = 2.0f;         // 软限位距硬限位
     float jumpReject = 5.0f;         // 指令离当前参考超过此值即拒绝
     uint32_t extrapolateUs = 50000;  // 最多按速度外推这么久
-    float trackingLimit = 8.0f;      // 参考与实测偏差上限
+    float trackingLimit = 8.0f;      // 参考与实测偏差上限（J1～J5）
+    // J6 直驱（减速比 1）、只转夹爪：J1 / J5 快速动作时会被甩开 9～24°（10-24 模式 B 实机 7 次保护停机全是它），
+    // 单独放宽；仍保留上限，堵转 / 卡住时照样停
+    float trackingLimitJ6 = 40.0f;
     uint32_t staleUs = 25000;        // 电机回包最大年龄
     float leadS = 0.0f;              // 给电机的目标超前量
     float catchUp = 5.0f;            // 限速余量，°/s
