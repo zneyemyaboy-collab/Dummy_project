@@ -139,10 +139,15 @@ RESTING_LIMIT_OVERSHOOT_TOLERANCE_DEG = .25
 # 自由空间里移动（接近悬停位、松爪后回 resting）用 20°/s，带物搬运用 15°/s，
 # 相机观察/复查位由 5°/s 提到 10°/s（拍照前仍要求连续六帧静止，速度不影响取景）。
 # 固件 MoveJ 各轴同步插值，关节空间路径与速度无关，原有扫掠校验仍然有效。
+# 10-23 提速第一步：实测各段基本匀速、实际约为指令的 72%，固件加速度按电机轴计（3% ≈ J2 36 °/s²）
+# 不是瓶颈；观察/复查位 10 → 20°/s，空爪回 resting 20 → 30°/s。贴近方块不变。
+# 10-23 实机（12 号格）：89.7 → 67.4 s，回 resting J3 到位 180.000° 无过冲，事后零点核对 1.48 px 一致。
+# 提速第二步：带物搬运 15 → 20°/s（伺服见 SERVO_SPEED_DEG_S）。10-23 实机（12 号格）：67.4 → 63.7 s，零点核对 1.53 px。
 GRASP_MOTION_SPEED_DEG_S = 10.0
-TRANSIT_MOTION_SPEED_DEG_S = 20.0
-CARRY_MOTION_SPEED_DEG_S = 15.0
-OBSERVATION_MOTION_SPEED_DEG_S = 10.0
+TRANSIT_MOTION_SPEED_DEG_S = 30.0
+CARRY_MOTION_SPEED_DEG_S = 20.0
+OBSERVATION_MOTION_SPEED_DEG_S = 20.0
+ARRIVAL_POLL_S = .05                 # 到位轮询间隔（原 0.15 s；一次关节读数本身约 0.18 s）
 MOVE_ACCEL_PERCENT = 3.0
 # 到位判定：J1–J5 决定相机与夹爪位置，保持 0.3°；相机装在 J6 之前，J6 只转动
 # 夹爪，夹住方块后会被带偏约 0.35° 再缓慢回落（10-15 实测抬升多等了 5.5 s），
@@ -155,7 +160,11 @@ EMPTY_OBSERVATION_TIMEOUT_MS = 2500
 GRIP_CLOSE_SETTLE_S = 1.0
 GRIP_OPEN_SETTLE_S = .5
 # 斜向接近视觉伺服（tools/servo/approach_servo.py）；10-18 实机闭合验收位移 0.29/0.64 mm（开环 5.5 mm）
-SERVO_SPEED_DEG_S = 5.0
+# 10-23 提速第二步：每步 5 → 8°/s、到位后停留 250 → 150 ms。每步实测 ≈ 关节变化/(0.72×速度) + 停留
+# + 取帧；图像滞后关节约 45 ms、约 33 ms 一帧（docs/VISUAL_SERVO_FEASIBILITY.md），150 ms 仍有余量。
+# 10-23 实机（12 号格）：伺服段 18.2 → 14.9 s，无退回，末点 0.33 px。
+SERVO_SPEED_DEG_S = 8.0
+SERVO_DWELL_MS = 150
 # 修正量限幅（纸面 mm，模长）。10-21 由 8 加到 10：参考帧本身要吃掉约 4 mm 横向（夹爪中线偏移），
 # 8 mm 时留给方块挪动的只剩约 4 mm。再大受手指间距限制：横向修过头 12 mm 时手指会压到未移动的方块
 # （8 方向满幅检查，新摆放 0～25 号格在 10 mm 下全部通过，12 mm 只剩 20 格）。
@@ -1466,7 +1475,7 @@ class GraspRunner:
                 best, progress_at = min(best, error), time.monotonic()
             elif time.monotonic() - progress_at > 5:
                 raise GraspPreflightError("%s 连续 5 秒无进展" % label)
-            time.sleep(.15)
+            time.sleep(ARRIVAL_POLL_S)
         raise GraspPreflightError("%s 等待到位超时" % label)
 
     def recover(self):
@@ -1687,7 +1696,8 @@ class GraspRunner:
         if abs(final.get("finger_residual_yaw_deg", 0.0)) > SERVO_FINGER_RESIDUAL_DEG:
             raise GraspPreflightError("J6 在 ±%.0f° 内对不齐方块的面（残余偏航 %.1f°）" % (
                 ap.MAX_FINGER_ROLL_DEG, final["finger_residual_yaw_deg"]))
-        params = ap.servo_params(steps, reference_feature=reference, reference_bias=bias, max_mm=SERVO_MAX_MM)
+        params = ap.servo_params(steps, reference_feature=reference, reference_bias=bias, max_mm=SERVO_MAX_MM,
+                                 dwell_ms=SERVO_DWELL_MS)
         params["arm_s"] = int(len(steps) * 8 + params["final_iters"] * 3 + 60)
         grasp_height = final["height_mm"]
         self.log.success("CHECK", "斜向接近：%d 点，起点后撤 %d mm、离纸 %d mm，夹取高度 %.0f mm，J6 对齐 %.1f°；"

@@ -1,0 +1,48 @@
+{
+  "time": "2026-10-23T00:37:48",
+  "board_source": "active",
+  "plan": [
+    {
+      "label": "候选1",
+      "joints_deg": [
+        -5.0,
+        -55.0,
+        155.0,
+        2.742609,
+        40.0,
+        0.0
+      ],
+      "visible_tags": 8
+    },
+    {
+      "label": "候选2",
+      "joints_deg": [
+        5.0,
+        -55.0,
+        155.0,
+        2.742609,
+        40.0,
+        0.0
+      ],
+      "visible_tags": 7
+    }
+  ],
+  "captures": [
+    {
+      "label": "候选1",
+      "image": "reloc_01_0005.jpg",
+      "clearance_mm": 89.54654860598288,
+      "joint_drift_deg": 0.028124999999999997,
+      "tags": 7,
+      "pnp_rms_px": 0.292001510473723
+    },
+    {
+      "label": "候选2",
+      "image": "reloc_02_0005.jpg",
+      "clearance_mm": 89.2730890839643,
+      "joint_drift_deg": 0.00043000000000148475,
+      "tags": 7,
+      "pnp_rms_px": 0.9420184624157296
+    }
+  ]
+}

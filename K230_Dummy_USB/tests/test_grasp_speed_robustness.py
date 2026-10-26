@@ -146,7 +146,12 @@ class MotionSpeedTests(unittest.TestCase):
         self.assertGreater(ag.TRANSIT_MOTION_SPEED_DEG_S, ag.GRASP_MOTION_SPEED_DEG_S)
         self.assertGreater(ag.CARRY_MOTION_SPEED_DEG_S, ag.GRASP_MOTION_SPEED_DEG_S)
         self.assertLessEqual(ag.CARRY_MOTION_SPEED_DEG_S, ag.TRANSIT_MOTION_SPEED_DEG_S)
-        self.assertLessEqual(ag.TRANSIT_MOTION_SPEED_DEG_S, 20.0)
+        # 10-23 提速第一步：空爪回 resting 20 → 30°/s（上限随之放到 30）；观察/复查位 20°/s
+        self.assertLessEqual(ag.TRANSIT_MOTION_SPEED_DEG_S, 30.0)
+        self.assertLessEqual(ag.OBSERVATION_MOTION_SPEED_DEG_S, ag.TRANSIT_MOTION_SPEED_DEG_S)
+        # 提速第二步：伺服逐点仍慢于空爪移动；停留要盖住图像滞后（约 45 ms）+ 一帧（约 33 ms）
+        self.assertLess(ag.SERVO_SPEED_DEG_S, ag.GRASP_MOTION_SPEED_DEG_S)
+        self.assertGreaterEqual(ag.SERVO_DWELL_MS, 45 + 33)
 
         runner = SimulatedRunner()
         profile = json.loads(ag.PROFILE_PATH.read_text())

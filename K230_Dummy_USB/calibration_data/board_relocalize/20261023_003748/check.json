@@ -1,0 +1,43 @@
+{
+  "session": "20261023_003748",
+  "images": [
+    {
+      "image": "reloc_01_0005.jpg",
+      "joints_deg": [
+        -5.0,
+        -54.999,
+        155.0,
+        2.742,
+        40.0,
+        -0.127
+      ],
+      "tags": 7,
+      "model_rms_px": 3.35,
+      "board_error_mm_mean_vector": [
+        -1.24,
+        1.19
+      ],
+      "board_error_mm_rms": 1.74,
+      "board_error_mm_max": 2.12
+    },
+    {
+      "image": "reloc_02_0005.jpg",
+      "joints_deg": [
+        5.0,
+        -55.0,
+        155.0,
+        2.743,
+        40.0,
+        -0.07
+      ],
+      "tags": 7,
+      "model_rms_px": 5.98,
+      "board_error_mm_mean_vector": [
+        -2.24,
+        2.03
+      ],
+      "board_error_mm_rms": 3.09,
+      "board_error_mm_max": 5.13
+    }
+  ]
+}

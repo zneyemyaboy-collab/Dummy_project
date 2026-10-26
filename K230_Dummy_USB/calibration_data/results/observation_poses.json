@@ -33,8 +33,36 @@
       2.742609,
       20.0,
       0.0
+    ],
+    [
+      -5.0,
+      -55.0,
+      155.0,
+      2.742609,
+      40.0,
+      0.0
+    ],
+    [
+      5.0,
+      -55.0,
+      155.0,
+      2.742609,
+      40.0,
+      0.0
     ]
   ],
+  "near_base_poses_20261023": {
+    "note": "第 5、6 个（A、B）：靠底座一排 25-29 号格。前 4 个都看不全这一排（轮廓截断）；A 看 26-29、B 看 25-28（离线检测区余量 35-54 px），与 resting 及前 4 个直达（单轴 ≤47.2°、净空 ≥68 mm）",
+    "live_check": {
+      "session": "calibration_data/board_relocalize/20261023_003748",
+      "A": {"tags": 7, "model_rms_px": 3.35, "board_error_mm_rms": 1.74, "board_error_mm_max": 2.12,
+            "board_error_mm_mean_vector": [-1.24, 1.19]},
+      "B": {"tags": 7, "model_rms_px": 5.98, "board_error_mm_rms": 3.09, "board_error_mm_max": 5.13,
+            "board_error_mm_mean_vector": [-2.24, 2.03]}
+    },
+    "pending": "B 误差基本是整体平移（扣均值后约 0.7 mm），未加补偿；待 25 号格方块真值核对后再定。25、29 号格只在方块摆正时伺服检查能过",
+    "accepted_by_operator": "2026-10-23"
+  },
   "status": "accepted_live_board_tag_check",
   "source": "离线搜索：J2 −45～−25°、J5 5～20°、|J1|≤10°（今天实测精度好的范围），与 resting 及两两过渡 ≤50°/轴、纸面净空 ≥50 mm",
   "predicted_coverage": {
