@@ -41,6 +41,15 @@ _CAD_JOINT_AXES = ((0, 0, -1), (-1, 0, 0), (-1, 0, 0), (0, -1, 0), (-1, 0, 0),
                    (0, -1, 0))
 MESH_FILES = ("base_link.stl",) + tuple(
     "link%d_1_1.stl" % index for index in range(1, 7))
+# 工具与相机坐标系（2026-10-27 加入 URDF；数值来源与验证状态见 urdf/README.md）。
+# 夹爪中心：抓取代码（auto_grasp）写死在法兰外 125 mm、无横向偏移，这里与之一致。
+GRIPPER_CENTER_MM = (0.0, 0.0, 125.0)
+# 两指实际中线相对上面夹爪中心的偏移（工具坐标系 mm）：10-18 参考帧闭合把方块沿工具 +y
+# 推了 5.5 mm（换算为 (0.07, 5.50, 0.16)）；10-21～10-23 新摆放 10 次伺服横向修正同向，
+# 中位 3.8 mm（3.4～4.4）。只作为单独的坐标系记录，抓取 / 放置暂不使用，待现场验证。
+GRIPPER_MIDLINE_OFFSET_MM = (0.0, 5.5, 0.0)
+# URDF 里手指固定在夹住 25 mm 方块的位置（工作台 3D 仍按舵机脉宽画张合）。
+URDF_GRIP_GAP_MM = 25.0
 # 两种灰度区分底座/连杆，末端法兰用强调色，方便看 J6 自转。
 _LINK_RGBA = ((0.30, 0.33, 0.36, 1.0), (0.80, 0.82, 0.84, 1.0),
               (0.86, 0.87, 0.88, 1.0), (0.80, 0.82, 0.84, 1.0),
@@ -96,6 +105,30 @@ def link_frames_mm(joints_deg):
         current = current @ origins[index] @ _rz(math.radians(float(value)))
         frames.append(current)
     frames.append(current @ origins[6])
+    return frames
+
+
+def tool_frames_mm(vision_model=None):
+    """URDF 里额外的固定坐标系：[(名称, 父连杆, 相对父连杆的 4x4 位姿 mm)]。
+
+    ``wrist_before_j6`` 即固件 ``T_base_wrist_before_j6``：与 TCP 同原点、姿态只累计到 J5，
+    相机挂在它上面（随 J5 转、不随 J6 转）。``vision_model`` 为已接受的视觉标定
+    （``vision_calibration_active.json``）时加相机光心坐标系，取 J5 = 标定中心角的安装位姿；
+    标定里随 J5 线性变化的小修正不是固定变换，URDF 表达不了，仍由视觉代码按 J5 叠加。
+    """
+
+    origins = joint_origins_mm()
+    center = np.asarray(GRIPPER_CENTER_MM, float)
+    half_gap = URDF_GRIP_GAP_MM / 2.0
+    frames = [("wrist_before_j6", "link5", origins[5] @ origins[6]),
+              ("gripper_center", "tcp", _translation(center)),
+              ("gripper_center_measured", "tcp",
+               _translation(center + np.asarray(GRIPPER_MIDLINE_OFFSET_MM, float))),
+              ("finger_pad_minus_y", "tcp", _translation(center + (0.0, -half_gap, 0.0))),
+              ("finger_pad_plus_y", "tcp", _translation(center + (0.0, half_gap, 0.0)))]
+    if vision_model is not None:
+        frames.append(("k230_camera_optical", "wrist_before_j6",
+                       np.asarray(vision_model["T_wrist_camera_at_j5_60"], float)))
     return frames
 
 
@@ -196,18 +229,23 @@ def _with_flange(visuals):
     return visuals
 
 
-def build_urdf_xml(mesh_dir: Path | None = MESH_DIR, visuals=None):
+def build_urdf_xml(mesh_dir: Path | None = MESH_DIR, visuals=None, frames=(),
+                   name="dummy_v2_fw", header=()):
     """生成 URDF 文本。
 
     ``visuals`` 为 {连杆号: [(原点 4x4 mm, geometry XML, rgba)]}；省略时使用
     ``mesh_dir`` 下的外壳 STL，``mesh_dir`` 也为 None 时只有运动学链（测试用）。
+    ``frames`` 为 ``tool_frames_mm`` 的结果，各挂一个无外观的连杆和固定关节；
+    ``header`` 是写在文件开头的注释行。
     """
 
     origins = joint_origins_mm()
     if visuals is None and mesh_dir is not None:
         visuals = shell_visuals(mesh_dir)
     link_names = ("base",) + tuple("link%d" % index for index in range(1, 7))
-    parts = ['<?xml version="1.0"?>', '<robot name="dummy_v2_fw">']
+    parts = ['<?xml version="1.0"?>']
+    parts.extend("<!-- %s -->" % line for line in header)
+    parts.append('<robot name="%s">' % name)
     material = 0
     for index, name in enumerate(link_names):
         parts.append('<link name="%s">' % name)
@@ -229,6 +267,10 @@ def build_urdf_xml(mesh_dir: Path | None = MESH_DIR, visuals=None):
                 _pose_xml(origins[index]), math.radians(lower), math.radians(upper)))
     parts.append('<joint name="tcp_fixed" type="fixed"><parent link="link6"/>'
                  '<child link="tcp"/>%s</joint>' % _pose_xml(origins[6]))
+    for frame, parent, origin in frames:
+        parts.append('<link name="%s"/>' % frame)
+        parts.append('<joint name="%s_fixed" type="fixed"><parent link="%s"/>'
+                     '<child link="%s"/>%s</joint>' % (frame, parent, frame, _pose_xml(origin)))
     parts.append('</robot>')
     return "\n".join(parts)
 
@@ -305,8 +347,9 @@ def appearance_options():
     return options
 
 
-def load_urdf(mesh_dir: Path | None = MESH_DIR, appearance: str = SHELL_APPEARANCE):
-    """返回 yourdfpy.URDF；外观资源缺失时退化为外壳或只有运动学链。"""
+def load_urdf(mesh_dir: Path | None = MESH_DIR, appearance: str = SHELL_APPEARANCE,
+              vision_model=None):
+    """返回 yourdfpy.URDF（含 ``tool_frames_mm`` 的坐标系）；外观资源缺失时退化为外壳或只有运动学链。"""
 
     import yourdfpy
 
@@ -319,7 +362,7 @@ def load_urdf(mesh_dir: Path | None = MESH_DIR, appearance: str = SHELL_APPEARAN
         visuals = shell_visuals(mesh_dir)
     if visuals is not None:
         visuals = _with_flange(visuals)
-    xml = build_urdf_xml(None, visuals=visuals)
+    xml = build_urdf_xml(None, visuals=visuals, frames=tool_frames_mm(vision_model))
     return yourdfpy.URDF.load(io.StringIO(xml),
                               filename_handler=yourdfpy.filename_handler_null,
                               build_scene_graph=True, load_meshes=visuals is not None)
