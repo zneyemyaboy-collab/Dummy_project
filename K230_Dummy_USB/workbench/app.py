@@ -8,15 +8,18 @@
 from __future__ import annotations
 
 import argparse
+import math
 import threading
 import time
 import webbrowser
 from collections import deque
+from dataclasses import asdict, replace
 
 import numpy as np
 import viser
 
 from canmv.dummy_interface import JOINT_LIMITS_DEG
+from workbench import leader as leader_arm
 from workbench import robot_model, ui_html
 from workbench.ghost import GhostController
 from workbench.motion_display import MotionInterpolator
@@ -24,7 +27,7 @@ from workbench.link import FRESH_S, RobotLink, command_risk
 from workbench.ports import (choose_port, detect_k230, list_ports, load_settings,
                              save_settings)
 from workbench.poses import PoseLibrary, place_position_xy
-from workbench.scene import TwinScene, gripper_gap_mm
+from workbench.scene import GAP_MAX_MM, TwinScene, gripper_gap_mm
 
 
 COLORS = (("蓝色 BLUE", "BLUE"), ("绿色 GREEN", "GREEN"), ("红色 RED", "RED"),
@@ -105,9 +108,24 @@ class WorkbenchApp:
         self._plotted_until = None
         self._move_check = None
         self._stall_warning = None
+        # 主动臂（Star Arm 102-LD）：只驱动蓝色目标臂，不发送运动
+        self.leader = None
+        self.leader_following = False
+        self.leader_mapper = leader_arm.CartesianMapper(leader_arm.LeaderConfig.load())
+        self._leader_ports = {}
+        self._leader_seen = None
+        self._leader_result = None
+        self._leader_status_at = 0.0
+        self._leader_log = []            # 跟随中每帧的读数与映射结果，停止跟随时存盘（调手感用）
+        self._leader_applied = None      # 界面线程已应用的那一帧映射结果
+        self._leader_pivot = None        # 进行中的枢轴标定（leader_arm.PivotRecorder）
+        self._leader_pivot_note = ""     # 上一次枢轴标定的结果，显示在面板上
+        self._follow_stop = None
+        self._follow_thread = None
 
         self._configure_theme()
         self.scene = TwinScene(self.server, appearance=appearance)
+        self.leader_mapper.board_mm = self.scene.cal["T_base_board"]   # 主动臂映射的桌面 = 标定纸平面
         self.scene.set_observation_poses(
             [(name, joints) for name, joints in self.poses.all_poses()
              if name.startswith("观察位")])
@@ -181,6 +199,27 @@ class WorkbenchApp:
             self.jog_immediate = gui.add_checkbox(
                 "点动后立即执行", False,
                 hint="勾选后每次点动直接发送 MoveJ（仍经过反馈新鲜度与授权检查）")
+
+        with gui.add_folder("主动臂 102-LD", expand_by_default=False):
+            gui.add_markdown("读 Star Arm 102-LD 的关节角，按末端的位移和转动映射到 Dummy，"
+                             "**只改变蓝色目标臂，不发送任何运动**。点“开始跟随”时两只臂按当前姿态对齐。")
+            self.leader_port = gui.add_dropdown("主动臂串口", self._leader_port_choices())
+            leader_ports = gui.add_button_group("主动臂", ("刷新列表", "连接", "断开"))
+            leader_ports.on_click(self._on_leader_port)
+            follow = gui.add_button_group("跟随", ("开始跟随", "停止跟随"))
+            follow.on_click(self._on_leader_follow)
+            gui.add_markdown("**末端标定**：捏住扳手不动，把扳手末端顶在桌上一点，点“枢轴标定”。"
+                             "%.0f 秒后开始采集 %.0f 秒，期间末端不离开这一点，手柄前后、左右都转。"
+                             % (leader_arm.PIVOT_PREPARE_S, leader_arm.PIVOT_RECORD_S))
+            pivot = gui.add_button_group("末端标定", ("枢轴标定", "取消", "恢复默认"))
+            pivot.on_click(self._on_leader_pivot)
+            self.leader_scale = gui.add_slider("位移缩放", min=0.5, max=1.5, step=0.05,
+                                               initial_value=1.0,
+                                               hint="Dummy 夹爪移动距离 = 主动臂末端移动距离 × 缩放")
+            self.leader_skeleton = gui.add_checkbox(
+                "显示主动臂骨架", True,
+                hint="在 Dummy 左侧画出主动臂读数对应的姿态；与手里的主动臂对照，核对每个关节的方向")
+            self.leader_md = gui.add_markdown("未连接")
 
         with gui.add_folder("预设姿态", expand_by_default=False):
             self.pose_dropdown = gui.add_dropdown("姿态", self._pose_names())
@@ -401,7 +440,8 @@ class WorkbenchApp:
             target, actual = self.target, self.raw
         differs = (target is not None and actual is not None and
                    max(abs(a - b) for a, b in zip(target, actual)) > TARGET_EPSILON_DEG)
-        self.ghost.set_manual(target)   # 幽灵臂的绘制由 _render_ghost 每帧统一处理
+        # 幽灵臂的绘制由 _render_ghost 每帧统一处理
+        self.ghost.set_manual(target, "主动臂跟随（只显示，未发送）" if self.leader_following else None)
         if target is None or actual is None:
             self._set_content(self.delta_md, "等待实体关节反馈…")
             return
@@ -440,12 +480,274 @@ class WorkbenchApp:
         if self.jog_immediate.value:
             self._execute(event.client, values, confirm_big=False)
 
+    # ================================================================== 回调：主动臂
+    def _leader_port_choices(self):
+        choices = {}
+        if self.link.simulated:
+            choices[leader_arm.SIM_PORT] = leader_arm.SIM_PORT
+        for device, description, _vid, _pid in list_ports():
+            if device == self.link.cli.port:
+                continue          # K230 正在用的串口不能当主动臂打开
+            choices["%s · %s" % (device, description.replace("(%s)" % device, "").strip())] = device
+        self._leader_ports = choices
+        return tuple(choices) or ("（没有可用串口）",)
+
+    def _on_leader_port(self, event):
+        action = event.target.value
+        if action == "刷新列表":
+            self.leader_port.options = self._leader_port_choices()
+            return
+        if action == "断开":
+            self._stop_leader()
+            return
+        device = self._leader_ports.get(self.leader_port.value)
+        if device is None:
+            self._notify(event.client, "无法连接", "没有选中主动臂串口（K230 正在用的串口不在列表里）", ok=False)
+            return
+        self._stop_leader()
+        if device == leader_arm.SIM_PORT:
+            reader = leader_arm.SimulatedLeader()
+        else:
+            reader = leader_arm.LeaderReader(device, on_error=lambda message: self.link.logs.add(
+                "[LEADER] ⚠ 主动臂读数中断：%s" % message, "warning"))
+        try:
+            reader.start()
+        except Exception as error:
+            reader.stop()
+            self._notify(event.client, "连接失败", "%s：%s: %s" % (device, type(error).__name__, error), ok=False)
+            return
+        self.leader = reader
+        self._leader_seen = None
+        self.link.logs.add("[LEADER] 已连接主动臂 %s（只读关节角，不驱动 Dummy）" % device, "info")
+
+    def _on_leader_follow(self, event):
+        if event.target.value == "停止跟随":
+            self._stop_following()
+            return
+        sample = None if self.leader is None else self.leader.latest()
+        if sample is None:
+            self._notify(event.client, "无法跟随", "还没有主动臂读数：先连接主动臂", ok=False)
+            return
+        if self._leader_pivot is not None:
+            self._notify(event.client, "无法跟随", "正在做枢轴标定：等它结束或点“取消”", ok=False)
+            return
+        with self._lock:
+            start = self.target if self.target is not None else self.raw
+        limits = np.asarray(JOINT_LIMITS_DEG, float)
+        if start is None or np.any(np.minimum(np.asarray(start) - limits[:, 0],
+                                              limits[:, 1] - np.asarray(start)) < 2.0):
+            # 没有姿态，或贴着限位（休息位就是 J2/J3 限位）：从一个关节都居中的姿态开始
+            start = leader_arm.FOLLOW_START_DEG
+        self.leader_mapper.scale = float(self.leader_scale.value)
+        self.leader_mapper.engage(sample.servo_deg, start, sample.time)
+        self._leader_result = None
+        self._leader_applied = None
+        self._leader_log = [{"start_deg": [round(float(v), 3) for v in start],
+                             "scale": self.leader_mapper.scale,
+                             "tip_mm": list(self.leader_mapper.config.tip_mm),
+                             "leader0_deg": [round(v, 2) for v in sample.servo_deg]}]
+        self.leader_following = True
+        self._leader_pivot_note = ""
+        self._set_target(list(start), update_sliders=False)
+        # 映射与逆解在单独线程里算：界面线程只取最新结果，偶尔一次几十毫秒的逆解不再卡住 3D 刷新
+        self._follow_stop = threading.Event()
+        self._follow_thread = threading.Thread(target=self._leader_follow_loop, args=(self._follow_stop,),
+                                               daemon=True, name="leader-follow")
+        self._follow_thread.start()
+        self.link.logs.add("[LEADER] 开始跟随：主动臂与蓝色目标臂按当前姿态对齐（只显示，不发送）", "info")
+
+    def _on_leader_pivot(self, event):
+        action = event.target.value
+        if action == "取消":
+            if self._leader_pivot is not None:
+                self._leader_pivot = None
+                self._leader_pivot_note = "枢轴标定已取消"
+            return
+        if self.leader_following:
+            self._notify(event.client, "无法标定", "正在跟随：先点“停止跟随”", ok=False)
+            return
+        config = self.leader_mapper.config
+        if action == "恢复默认":
+            self._leader_pivot = None
+            try:
+                leader_arm.save_tip_mm(None)
+            except (OSError, ValueError) as error:
+                self._notify(event.client, "恢复失败", "%s: %s" % (type(error).__name__, error), ok=False)
+                return
+            self.leader_mapper.config = replace(config, tip_mm=leader_arm.LEADER_TIP_MM)
+            self._leader_pivot_note = "已恢复默认末端"
+            self.link.logs.add("[LEADER] 已恢复默认末端", "info")
+            return
+        if self.leader is None or self.leader.latest() is None:
+            self._notify(event.client, "无法标定", "还没有主动臂读数：先连接主动臂", ok=False)
+            return
+        self._leader_pivot_note = ""
+        self._leader_pivot = leader_arm.PivotRecorder(config, time.monotonic())
+
+    def _finish_leader_pivot(self):
+        """采集结束：解末端位置，合格就保存并立即生效；不合格保持原来的末端。"""
+        recorder, self._leader_pivot = self._leader_pivot, None
+        result = recorder.solve()
+        self._save_leader_record("pivot", {"result": asdict(result), "signs": list(recorder.config.signs),
+                                           "offsets_deg": list(recorder.config.offsets_deg)}, recorder.raw)
+        if not result.ok:
+            self._leader_pivot_note = "**枢轴标定未通过，末端没有改**：%s" % result.reason
+            self.link.logs.add("[LEADER] 枢轴标定未通过：%s（%d 帧）" % (result.reason, result.samples), "warning")
+            return
+        tip = tuple(round(v, 2) for v in result.tip_mm)
+        try:
+            leader_arm.save_tip_mm(tip)
+        except (OSError, ValueError) as error:
+            self._leader_pivot_note = "**枢轴标定结果保存失败，末端没有改**：%s: %s" % (type(error).__name__, error)
+            return
+        self.leader_mapper.config = replace(self.leader_mapper.config, tip_mm=tip)
+        summary = "末端 (%.1f, %.1f, %.1f) mm，残差 %.1f mm，用了 %d / %d 帧" % (
+            tip + (result.rms_mm, result.kept, result.samples))
+        self._leader_pivot_note = "枢轴标定已保存：%s%s" % (summary, "。**%s**" % result.reason if result.reason else "")
+        self.link.logs.add("[LEADER] 枢轴标定已保存：%s %s" % (summary, result.reason), "info")
+
+    def _leader_follow_loop(self, stop):
+        """跟随线程：每来一帧主动臂读数就映射一次，结果放进 _leader_result，并记一行跟随记录。"""
+        seen = None
+        while not stop.is_set():
+            reader = self.leader
+            sample = None if reader is None else reader.latest()
+            if sample is None or sample.time == seen:
+                stop.wait(0.003)
+                continue
+            seen = sample.time
+            began = time.perf_counter()
+            result = self.leader_mapper.update(sample.servo_deg, sample.time)
+            self._leader_log.append({
+                "t": round(sample.time, 4), "servo": [round(v, 1) for v in sample.servo_deg],
+                "grip": round(sample.gripper_deg, 1), "ok": result.ok, "why": result.reason,
+                "pos_mm": round(result.position_error_mm, 2), "rot_deg": round(result.rotation_error_deg, 2),
+                "ik_ms": round(1000.0 * (time.perf_counter() - began), 1),
+                "q": None if result.joints is None else [round(v, 2) for v in result.joints]})
+            self._leader_result = result
+
+    def _stop_following(self):
+        if not self.leader_following:
+            return
+        self.leader_following = False
+        self._follow_stop.set()
+        self._follow_thread.join(timeout=1.0)
+        self.leader_mapper.release()
+        with self._lock:
+            target = self.target
+        self._set_target(target)          # 滑块同步到最后的目标；之后可以照常检查、执行
+        self.scene.set_ghost_gripper_gap(None)
+        path = self._save_leader_log()
+        self.link.logs.add("[LEADER] 停止跟随%s" % ("" if path is None else "，记录 %s" % path), "info")
+
+    def _save_leader_log(self):
+        """跟随记录 → build/leader_follow/follow_<时间>.json（每帧：t、舵机角、手柄、ok、原因、误差、关节）。"""
+        log, self._leader_log = self._leader_log, []
+        if len(log) < 2:
+            return None
+        return self._save_leader_record("follow", log[0], log[1:])
+
+    def _save_leader_record(self, kind, meta, frames):
+        """主动臂记录 → build/leader_follow/<kind>_<时间>.json；存不下只记日志，不影响跟随和标定。"""
+        import json
+        folder = robot_model.ROOT / "build" / "leader_follow"
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+            path = folder / time.strftime(kind + "_%Y%m%d_%H%M%S.json")
+            path.write_text(json.dumps({"meta": meta, "frames": frames}, ensure_ascii=False),
+                            encoding="utf-8")
+        except OSError as error:
+            self.link.logs.add("[LEADER] ⚠ 记录没有存下：%s" % error, "warning")
+            return None
+        return path.name
+
+    def _stop_leader(self):
+        self._stop_following()
+        self._leader_pivot = None
+        if self.leader is not None:
+            self.leader.stop()
+            self.leader = None
+            self.link.logs.add("[LEADER] 已断开主动臂", "info")
+        self.scene.hide_leader()
+        self._set_content(self.leader_md, "未连接")
+
+    def _step_leader(self):
+        """每帧：画主动臂骨架；跟随时把映射结果写成目标（幽灵臂）。返回 True 表示保持 60 fps。"""
+        reader = self.leader
+        if reader is None:
+            return False
+        sample = reader.latest()
+        now = time.monotonic()
+        if sample is not None and sample.time != self._leader_seen:
+            self._leader_seen = sample.time
+            config = self.leader_mapper.config
+            opening = config.gripper_open(sample.gripper_deg)
+            if self.leader_skeleton.value:
+                self.scene.show_leader(leader_arm.leader_points_mm(config.joints_deg(sample.servo_deg), config.tip_mm),
+                                       "主动臂读数 · 手柄 %.0f%%" % (100.0 * opening))
+            else:
+                self.scene.hide_leader()
+            if self.leader_following:
+                self.leader_mapper.scale = float(self.leader_scale.value)
+                self.scene.set_ghost_gripper_gap(opening * GAP_MAX_MM)
+            if self._leader_pivot is not None:
+                self._leader_pivot.add(sample.servo_deg, sample.gripper_deg, sample.time)
+        if self._leader_pivot is not None and self._leader_pivot.phase(now)[0] == "done":
+            self._finish_leader_pivot()
+        result = self._leader_result
+        if self.leader_following and result is not None and result is not self._leader_applied:
+            # 跟随线程算好的最新结果。不经 _set_target：跟随时每帧都变，不逐帧推滑块（停止跟随时一次同步），
+            # 偏差文字由 0.2 s 一次的状态刷新更新
+            self._leader_applied = result
+            if result.joints is not None:
+                with self._lock:
+                    self.target = list(result.joints)
+                self.ghost.set_manual(self.target, "主动臂跟随（只显示，未发送）")
+        if now - self._leader_status_at >= 0.2:
+            self._leader_status_at = now
+            self._set_content(self.leader_md, self._leader_status(reader, sample, now))
+        return True
+
+    def _leader_status(self, reader, sample, now):
+        if sample is None:
+            return "已连接 %s，等待读数…%s" % (reader.port, "" if not reader.error else "（%s）" % reader.error)
+        age = now - sample.time
+        lines = ["%s · 读数 %.0f Hz%s" % (reader.port, sample.rate_hz,
+                                         "" if age < 0.5 else "，**%.1f s 没有新读数**" % age),
+                 "舵机角 %s · 手柄 %.0f°" % (" ".join("%.0f" % v for v in sample.servo_deg),
+                                         sample.gripper_deg)]
+        result = self._leader_result
+        if not self.leader_following:
+            lines.append("未跟随")
+        elif result is not None:
+            lines.append(("%s" if result.ok else "**%s**") % result.reason)
+            if result.joints is not None:
+                lines.append("目标关节 %s" % " ".join("%.0f" % v for v in result.joints))
+        tip = self.leader_mapper.config.tip_mm
+        lines.append("末端 (%.1f, %.1f, %.1f) mm%s" % (
+            tip + ("（默认值，未标定）" if tuple(tip) == leader_arm.LEADER_TIP_MM else "",)))
+        pivot = self._leader_pivot
+        if pivot is not None:
+            phase, left = pivot.phase(now)
+            lines.append("**枢轴标定：%.0f 秒后开始，把扳手末端顶在桌上**" % math.ceil(left) if phase == "prepare" else
+                         "**枢轴标定采集中，还剩 %.0f 秒，已记 %d 帧：末端不离开这一点，手柄前后、左右都转**"
+                         % (math.ceil(left), len(pivot.frames)))
+        elif self._leader_pivot_note:
+            lines.append(self._leader_pivot_note)
+        if reader.error:
+            lines.append("⚠ %s" % reader.error)
+        return "  \n".join(lines)
+
     def _on_execute(self, event):
         if self.target is None:
             return
         self._execute(event.client, list(self.target), confirm_big=True)
 
     def _execute(self, client, values, *, confirm_big):
+        if self.leader_following:
+            # 主动臂跟随只驱动幽灵臂；跟随中目标每帧都在变，不能拿其中一帧去动真机
+            self._notify(client, "未发送", "正在跟随主动臂：先点“停止跟随”，确认目标后再执行", ok=False)
+            return
         snap = self.link.snapshot()
         if not snap.feedback_fresh:
             self._notify(client, "未发送", "实体关节反馈未就绪或超过 %.1f s" % FRESH_S, ok=False)
@@ -878,6 +1180,7 @@ class WorkbenchApp:
             now = time.monotonic()
             dt, last = now - last, now
             busy = self._guarded("3D 动画", self._animate, dt)
+            busy = self._guarded("主动臂", self._step_leader) or busy
             quiet = now < self._quiet_until
             if now - last_ui >= 0.2 and not quiet:
                 last_ui = now
@@ -1109,6 +1412,14 @@ class WorkbenchApp:
 
     def stop(self):
         self._stop.set()
+        try:
+            self._stop_following()        # 还在跟随时照样存跟随记录（10-29 重启工作台丢过一次）
+        except Exception:
+            pass
+        if self._follow_stop is not None:
+            self._follow_stop.set()
+        if self.leader is not None:
+            self.leader.stop()
         self.server.stop()
 
 

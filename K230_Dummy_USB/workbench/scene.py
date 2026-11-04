@@ -55,6 +55,9 @@ GRIPPER_CENTER_MM = 125.0
 # 700 µs 视为闭合；其余线性外推并截断在 60 mm（未标定）。
 GAP_POINTS = ((700.0, 0.0), (1100.0, 25.0), (1300.0, 47.0), (1400.0, 58.0))
 GAP_MAX_MM = 60.0
+# 主动臂（Star Arm 102-LD）读数骨架画在 Dummy 左侧（Base +Y 0.4 m），不与 Dummy 重叠
+LEADER_OFFSET_M = (0.0, 0.40, 0.0)
+LEADER_RGB = (80, 200, 255)
 
 
 def _load_json(path):
@@ -433,6 +436,7 @@ class TwinScene:
         self.estimate_label = scene.add_label("/servo/estimate/label", " ",
                                               position=(0.0, 0.0, -0.03), visible=False)
         self._held_active = False
+        self.leader_handles = None       # 主动臂骨架：第一次收到读数时创建
         self._target_request = (None, None)
         self.trail = deque()
         self.trail_handle = None
@@ -589,6 +593,36 @@ class TwinScene:
                 self.plan_label.position = center / 1000.0 + np.array([0.0, 0.0, 0.035])
                 self.plan_label.text = label
         self.plan_label.visible = bool(label) and self.ghost_visible
+
+    def set_ghost_gripper_gap(self, gap_mm):
+        """幽灵臂夹爪开口（主动臂手柄）；None 按夹 25 mm 方块画。"""
+        self.ghost.set_gripper_gap(gap_mm)
+
+    def show_leader(self, points_mm, label):
+        """主动臂读数对应的骨架（画在 Dummy 旁边 LEADER_OFFSET_M 处）：Base → 各关节 → 扳手末端（mm），
+        核对关节方向用；最后一段沿手柄伸到扳手末端，腕滚转（J6）时会摆动。"""
+        offset = np.asarray(LEADER_OFFSET_M, float)
+        points = [offset + np.asarray(point, float) / 1000.0 for point in points_mm]
+        segments = np.stack([points[:-1], points[1:]], axis=1).astype(np.float32)
+        if self.leader_handles is None:
+            scene = self.server.scene
+            self.leader_handles = (
+                scene.add_line_segments("/leader/skeleton", points=segments, colors=LEADER_RGB,
+                                        thickness=4.0, thickness_units="screen"),
+                scene.add_icosphere("/leader/tip", radius=0.006, color=LEADER_RGB),
+                scene.add_label("/leader/label", label),
+            )
+        skeleton, tip, text = self.leader_handles
+        skeleton.points = segments
+        tip.position = points[-1]
+        text.position = points[-1] + np.array([0.0, 0.0, 0.04])
+        text.text = label
+        for handle in self.leader_handles:
+            handle.visible = True
+
+    def hide_leader(self):
+        for handle in self.leader_handles or ():
+            handle.visible = False
 
     def gripper_center_m(self, joints_deg):
         tcp = robot_model.link_frames_mm(finite_joints(joints_deg))[-1]

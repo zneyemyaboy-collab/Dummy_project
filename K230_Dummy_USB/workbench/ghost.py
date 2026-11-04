@@ -28,6 +28,7 @@ FAILED_HOLD_S = 3.0          # 失败目标以红色显示的时间，之后清�
 DONE_HOLD_S = 60.0           # 只读预览的结果保留时间
 ARRIVED_EPS_DEG = 0.5
 MANUAL_EPS_DEG = 0.3
+MANUAL_LABEL = "手动目标（未发送）"
 
 
 @dataclass(frozen=True)
@@ -54,6 +55,7 @@ def segment_duration(start, goal):
 class GhostController:
     def __init__(self):
         self.manual = None
+        self.manual_label = MANUAL_LABEL
         self.plan_seq = None
         self.plan = None
         self._display = None          # 当前显示的幽灵关节角
@@ -61,8 +63,9 @@ class GhostController:
         self._plan_started = 0.0
 
     # ---------------------------------------------------------------- 输入
-    def set_manual(self, target):
+    def set_manual(self, target, label=None):
         self.manual = None if target is None else np.asarray(target, float)
+        self.manual_label = label or MANUAL_LABEL
 
     def apply_plan(self, plan, actual, now):
         """规划状态变化（seq 改变）时调用。"""
@@ -141,16 +144,17 @@ class GhostController:
             return GhostView(None if joints is None else tuple(float(v) for v in joints),
                              visible, style, text, path, plan.target_center_mm,
                              plan.target_color)
-        # 手动目标：与实测不同才显示；同样平滑过渡，不瞬移。
+        # 手动目标：与实测不同才显示；同样平滑过渡，不瞬移。没有实测（Dummy 未接）时照样显示，
+        # 主动臂跟随不需要真机在线。
         self._segments = []
-        if self.manual is None or actual is None or np.max(
+        if self.manual is None or actual is not None and np.max(
                 np.abs(self.manual - np.asarray(actual, float))) <= MANUAL_EPS_DEG:
             self._display = None
             return GhostView(None, False, "manual", "", (), None, None)
         if self._display is None:
-            self._display = np.asarray(actual, float)
+            self._display = np.asarray(self.manual if actual is None else actual, float)
         self._display = self._display + (self.manual - self._display) * 0.35
         if np.max(np.abs(self._display - self.manual)) < 0.05:
             self._display = self.manual.copy()
         return GhostView(tuple(float(v) for v in self._display), True, "manual",
-                         "手动目标（未发送）", (), None, None)
+                         self.manual_label, (), None, None)

@@ -8,3 +8,5 @@ trimesh==5.1.1
 # 由装配体 STEP 生成含电机/减速器的网格（OpenCASCADE 封装，MIT）与减面
 cascadio==0.1.1
 fast-simplification==0.2.0
+# Star Arm 102-LD 主动臂（Fashion Star 总线舵机官方 SDK，版本同官方 python-sdk/single-arm/requirements.txt）
+fashionstar-uart-sdk==1.3.12
