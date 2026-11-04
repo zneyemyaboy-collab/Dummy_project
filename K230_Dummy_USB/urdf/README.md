@@ -16,7 +16,34 @@
   链条与 `canmv/dummy_kinematics.forward_kinematics` 逐项一致（测试随机抽 200 组姿态，误差 < 1e-6 mm）。
 - 只有 6 个可动关节；夹爪手指固定在夹住 25 mm 方块的位置。工作台 3D 仍按舵机脉宽画张合。
 - 外观：机械臂用 ROS 描述包的外壳 STL（复制到 `meshes/arm`，没有电机和减速器）；夹爪与 K230 开发板来自
-  `workbench/gripper_model.py`，是按实物照片做的参数化模型（±5 mm 级）。没有碰撞体和质量惯量。
+  `workbench/gripper_model.py`，是按实物照片做的参数化模型（±5 mm 级）。
+
+## 质量、惯量与碰撞体（供 MuJoCo 等动力学仿真加载，**都是估计值，未称重**）
+
+| 部分 | 来源 |
+|---|---|
+| 底座、link1～link6 | ROS 描述包 `dummy-ros2.xacro` 的 SolidWorks 导出值，换算到本文件的连杆坐标系（测试核对质心）；只含外壳件，**实物带电机和减速器，更重** |
+| 夹爪（并入 link6） | 网格体积 × 密度：PLA 按 50% 填充 620 kg/m³、金属 2700、夹持垫 1100，舵机按 55 g |
+| K230 开发板（并入 link5） | 估计 50 g，按零件体积分摊 |
+
+惯量特征值下限 1e-7 kg·m²（xacro 的法兰惯量有零项）。整机约 5.9 kg，其中底座 3.4 kg。用于动力学仿真的定性试验够用；
+要做力矩、J6 保持力这类定量分析，先实物称重或用含电机的完整装配体重算。
+
+碰撞体：连杆用外壳 STL（MuJoCo 自动取凸包）；底座用盒子（顶面比 link1 低 2 mm，避免与 J1 转盘的凸包一直相交）；
+夹爪用掌部和两只手指三个盒子（保留夹 25 mm 方块的空隙）；K230 板一个盒子。外观网格在 MuJoCo 里只显示、不参与碰撞。
+零位、休息位、主观察位、抓取位、复查位都没有自碰撞（测试校验）。
+
+## 在 MuJoCo 里加载
+
+```python
+import mujoco
+model = mujoco.MjModel.from_xml_path("urdf/dummy_v2_k230.urdf")
+```
+
+文件里的 `<mujoco><compiler .../></mujoco>` 是 MuJoCo 专用选项（其他 URDF 工具会忽略）：网格按 URDF 所在目录解析、
+保留外观网格、不合并静态体（`tcp`、`gripper_center`、`k230_camera_optical` 等在 MuJoCo 里是同名 body，可直接读位姿）。
+URDF 里没有执行器、桌面、方块和相机，这些在仿真场景里自己加（比如把这个 URDF 转成 MJCF 后 `<include>` 进场景文件）。
+手指是固定的，要在仿真里真正抓取，需要另外给手指加滑动关节。
 
 ## 坐标系
 

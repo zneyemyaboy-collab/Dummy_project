@@ -229,14 +229,24 @@ def _with_flange(visuals):
     return visuals
 
 
+def _inertial_xml(mass_kg, com_mm, inertia_kg_m2):
+    i = np.asarray(inertia_kg_m2, float)
+    return ('<inertial><origin xyz="%.9f %.9f %.9f" rpy="0 0 0"/><mass value="%.9f"/>'
+            '<inertia ixx="%.9e" ixy="%.9e" ixz="%.9e" iyy="%.9e" iyz="%.9e" izz="%.9e"/>'
+            '</inertial>' % (tuple(np.asarray(com_mm, float) / 1000.0) + (mass_kg,) +
+                             (i[0, 0], i[0, 1], i[0, 2], i[1, 1], i[1, 2], i[2, 2])))
+
+
 def build_urdf_xml(mesh_dir: Path | None = MESH_DIR, visuals=None, frames=(),
-                   name="dummy_v2_fw", header=()):
+                   name="dummy_v2_fw", header=(), inertials=None, collisions=None, extra=()):
     """生成 URDF 文本。
 
     ``visuals`` 为 {连杆号: [(原点 4x4 mm, geometry XML, rgba)]}；省略时使用
     ``mesh_dir`` 下的外壳 STL，``mesh_dir`` 也为 None 时只有运动学链（测试用）。
     ``frames`` 为 ``tool_frames_mm`` 的结果，各挂一个无外观的连杆和固定关节；
-    ``header`` 是写在文件开头的注释行。
+    ``header`` 是写在文件开头的注释行。``inertials`` 为 {连杆号: (质量 kg, 质心 mm,
+    绕质心的惯量 kg·m²，连杆坐标轴)}，``collisions`` 为 {连杆号: [(原点 4x4 mm, geometry XML)]}，
+    ``extra`` 是放在 ``<robot>`` 里最前面的 XML 行（如 MuJoCo 编译选项）。
     """
 
     origins = joint_origins_mm()
@@ -246,9 +256,15 @@ def build_urdf_xml(mesh_dir: Path | None = MESH_DIR, visuals=None, frames=(),
     parts = ['<?xml version="1.0"?>']
     parts.extend("<!-- %s -->" % line for line in header)
     parts.append('<robot name="%s">' % name)
+    parts.extend(extra)
     material = 0
     for index, name in enumerate(link_names):
         parts.append('<link name="%s">' % name)
+        if index in (inertials or {}):
+            parts.append(_inertial_xml(*inertials[index]))
+        for origin, geometry in (collisions or {}).get(index, ()):
+            parts.append('<collision>%s<geometry>%s</geometry></collision>' % (
+                _pose_xml(origin), geometry))
         for origin, geometry, rgba in (visuals or {}).get(index, ()):
             parts.append(
                 '<visual>%s<geometry>%s</geometry><material name="m%d"><color '

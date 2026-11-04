@@ -122,6 +122,45 @@ class UrdfExportTests(unittest.TestCase):
             self.frame(joints, "gripper_center_measured")[:3, 3] - self.frame(joints, "gripper_center")[:3, 3],
             rotation @ offset, atol=1e-6)
 
+    def test_arm_inertials_keep_the_xacro_centres_of_mass(self):
+        """xacro 质心（装配坐标系）经工作台配准到 Base，与按连杆坐标系换算的结果在参考姿态下重合。"""
+        import xml.etree.ElementTree as ET
+
+        root = ET.parse(str(self.export.XACRO_PATH)).getroot()
+        links = {link.get("name"): link for link in root.findall("link")}
+        frames = [np.eye(4)] + robot_model.link_frames_mm(robot_model.CAD_REFERENCE_JOINTS_DEG)[:6]
+        to_base = robot_model.assembly_to_base_mm()
+        for index, (mass, com, inertia) in self.export.arm_inertials().items():
+            link = links[self.export.XACRO_LINKS[index]]
+            xyz = lambda path: np.array([float(v) for v in link.find(path).get("xyz").split()]) * 1000.0
+            expected = to_base[:3, :3] @ (xyz("inertial/origin") - xyz("visual/origin")) + to_base[:3, 3]
+            np.testing.assert_allclose((frames[index] @ np.r_[com, 1.0])[:3], expected, atol=1e-6)
+            self.assertGreater(mass, 0.0)
+        # xacro 的 link6（法兰）惯量有零项；写进 URDF 的值加了下限，必须正定
+        for mass, com, inertia in self.export.link_inertials(self.vision).values():
+            self.assertTrue(np.all(np.linalg.eigvalsh(inertia) >= self.export.MIN_INERTIA_KG_M2 * 0.999))
+
+    @unittest.skipUnless(importlib.util.find_spec("mujoco") is not None, "需要 mujoco")
+    def test_mujoco_loads_the_urdf_without_self_contact_at_working_poses(self):
+        import mujoco
+
+        model = mujoco.MjModel.from_xml_path(str(self.export.OUT_DIR / self.export.URDF_NAME))
+        data = mujoco.MjData(model)
+        self.assertEqual(model.njnt, 6)
+        self.assertTrue(np.all(model.body_mass[2:] >= 0.0))
+        body = lambda name: mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_BODY, name)
+        for joints in ([0, 0, 0, 0, 0, 0], [0, -75, 180, 0, 0, 0], [0, -35, 155, 2.742609, 5, 0],
+                       [0, 30, 107, 2.742609, 10, 0], [0, 15, 115, 2.742609, 20, 0]):
+            data.qpos[:] = np.radians(joints)
+            mujoco.mj_forward(model, data)
+            self.assertEqual(data.ncon, 0, "姿态 %s 有自碰撞" % joints)
+            tcp = np.asarray(forward_kinematics(joints)["T_base_tcp"], float)
+            np.testing.assert_allclose(data.xpos[body("gripper_center")] * 1000.0,
+                                       (tcp @ [0, 0, 125, 1])[:3], atol=1e-4)
+        # 外观网格只显示、不参与碰撞；参与碰撞的是 7 个连杆外形 + 夹爪 3 个盒子 + K230 板
+        colliding = (model.geom_contype | model.geom_conaffinity) > 0
+        self.assertEqual(int(colliding.sum()), 11)
+
     def test_gripper_mesh_sits_on_the_flange_and_reaches_the_fingertips(self):
         meshes = self.export.gripper_meshes()
         vertices = np.vstack([mesh.vertices for mesh in meshes.values()]) * 1000.0

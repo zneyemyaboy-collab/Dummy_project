@@ -90,6 +90,143 @@ def camera_meshes(vision_model):
     return {look: trimesh.util.concatenate(parts) for look, parts in groups.items()}
 
 
+# ---- 质量与惯量（只是近似，供 MuJoCo 等动力学仿真加载；都没有实物称重） ----
+# 六根连杆：ROS 描述包 dummy-ros2.xacro 的 SolidWorks 导出值（外壳件，不含电机与减速器，实物更重）。
+XACRO_PATH = robot_model.MESH_DIR.parent / "urdf" / "dummy-ros2.xacro"
+XACRO_LINKS = ("base_link",) + tuple("link%d_1_1" % index for index in range(1, 7))
+# 夹爪：按 gripper_model 网格体积 × 密度估算；PLA 打印件按 50% 填充；舵机按常见 40×20 mm 舵机 55 g。
+GRIPPER_DENSITY_KG_M3 = {"pla": 620.0, "metal": 2700.0, "pad": 1100.0}
+GRIPPER_SERVO_KG = 0.055
+# K230 开发板连镜头、支架：估计 50 g，按各零件体积分摊
+K230_TOTAL_KG = 0.05
+# 惯量下限（kg·m²），避免细小零件让仿真数值不稳
+MIN_INERTIA_KG_M2 = 1e-7
+
+
+def arm_inertials():
+    """{连杆号: (质量 kg, 质心 mm, 绕质心惯量 kg·m²)}，从 xacro 换算到工作台连杆坐标系。
+
+    xacro 的连杆坐标系与 STL 装配坐标系只差一个平移（visual origin，rpy 为 0）；
+    工作台外壳外观 ``shell_visuals`` 给出装配坐标系 → 连杆坐标系的变换，两者相乘即可。"""
+    import xml.etree.ElementTree as ET
+
+    root = ET.parse(str(XACRO_PATH)).getroot()
+    links = {link.get("name"): link for link in root.findall("link")}
+    shells = robot_model.shell_visuals(robot_model.MESH_DIR)
+    result = {}
+    for index, name in enumerate(XACRO_LINKS):
+        link = links[name]
+        inertial = link.find("inertial")
+        mass = float(inertial.find("mass").get("value"))
+        com_xacro = np.array([float(v) for v in inertial.find("origin").get("xyz").split()]) * 1000.0
+        offset = np.array([float(v) for v in link.find("visual/origin").get("xyz").split()]) * 1000.0
+        i = {key: float(value) for key, value in inertial.find("inertia").attrib.items()}
+        tensor = np.array([[i["ixx"], i["ixy"], i["ixz"]],
+                           [i["ixy"], i["iyy"], i["iyz"]],
+                           [i["ixz"], i["iyz"], i["izz"]]])
+        to_link = shells[index][0][0]
+        rotation = to_link[:3, :3]
+        com = rotation @ (com_xacro - offset) + to_link[:3, 3]
+        result[index] = (mass, com, rotation @ tensor @ rotation.T)
+    return result
+
+
+def _mesh_inertial(mesh, mass_kg, transform_m=np.eye(4)):
+    """实体网格按均匀密度、给定总质量的 (质量, 质心 mm, 绕质心惯量 kg·m²)，再变换到父坐标系。"""
+    scale = mass_kg / max(float(mesh.mass), 1e-12)          # trimesh 默认密度 1 → mass = 体积
+    rotation = transform_m[:3, :3]
+    com = (rotation @ mesh.center_mass + transform_m[:3, 3]) * 1000.0
+    return mass_kg, com, rotation @ (np.asarray(mesh.moment_inertia) * scale) @ rotation.T
+
+
+def combine_inertials(parts):
+    """多个 (质量, 质心 mm, 绕各自质心惯量) 合成一个，平行轴定理。"""
+    mass = sum(part[0] for part in parts)
+    com = sum(part[0] * np.asarray(part[1], float) for part in parts) / mass
+    tensor = np.zeros((3, 3))
+    for m, c, inertia in parts:
+        r = (np.asarray(c, float) - com) / 1000.0
+        tensor += np.asarray(inertia, float) + m * (np.dot(r, r) * np.eye(3) - np.outer(r, r))
+    return mass, com, tensor
+
+
+def _with_floor(inertial):
+    mass, com, tensor = inertial
+    values, vectors = np.linalg.eigh(tensor)
+    return mass, com, vectors @ np.diag(np.maximum(values, MIN_INERTIA_KG_M2)) @ vectors.T
+
+
+def link_inertials(vision_model):
+    """URDF 用的连杆惯性：xacro 外壳件 + 夹爪（并入 link6）+ K230 开发板（并入 link5）。"""
+    inertials = arm_inertials()
+    tcp = np.eye(4)
+    tcp[:3, 3] = robot_model.joint_origins_mm()[6][:3, 3] / 1000.0
+    gripper = []
+    for look, mesh in gripper_meshes().items():
+        mass = GRIPPER_SERVO_KG if look == "servo" else GRIPPER_DENSITY_KG_M3[look] * float(mesh.volume)
+        gripper.append(_mesh_inertial(mesh, mass, tcp))
+    inertials[6] = combine_inertials([inertials[6]] + gripper)
+    camera = camera_meshes(vision_model)
+    volume = sum(float(mesh.volume) for mesh in camera.values())
+    inertials[5] = combine_inertials(
+        [inertials[5]] + [_mesh_inertial(mesh, K230_TOTAL_KG * float(mesh.volume) / volume)
+                          for mesh in camera.values()])
+    return {link: _with_floor(value) for link, value in inertials.items()}
+
+
+def _box_xml(lower_m, upper_m):
+    size = np.asarray(upper_m, float) - np.asarray(lower_m, float)
+    return '<box size="%.6f %.6f %.6f"/>' % tuple(size)
+
+
+def _box_origin_mm(lower_m, upper_m, transform_mm=np.eye(4)):
+    origin = np.eye(4)
+    origin[:3, 3] = (np.asarray(lower_m, float) + np.asarray(upper_m, float)) / 2.0 * 1000.0
+    return transform_mm @ origin
+
+
+def link_collisions(vision_model):
+    """碰撞体：机械臂用外壳 STL（MuJoCo 自动取凸包）；夹爪掌部与两只手指、K230 板各用一个盒子，
+    手指分开，夹 25 mm 方块的空隙保留（整只夹爪取凸包会把指间填满）。"""
+    import trimesh
+
+    collisions = {link: [(origin, geometry)] for link, ((origin, geometry, _),)
+                  in robot_model.shell_visuals(Path(ARM_MESH_DIR)).items()}
+    # 底座：J1 转盘嵌在底座外壳里，两者凸包重叠约 10 mm；底座焊在 world 上，MuJoCo 不排除它与 link1
+    # 的碰撞，所以底座改用盒子，顶面比 link1 外壳最低点低 2 mm
+    shells = robot_model.shell_visuals(robot_model.MESH_DIR)
+    def shell(link):
+        mesh = trimesh.load(robot_model.MESH_DIR / robot_model.MESH_FILES[link], process=False)
+        mesh.apply_transform(shells[link][0][0])
+        return mesh
+    base = shell(0).bounds / 1000.0
+    link1 = shell(1)
+    link1.apply_transform(robot_model.joint_origins_mm()[0])
+    base[1, 2] = min(base[1, 2], (link1.bounds[0, 2] - 2.0) / 1000.0)
+    collisions[0] = [(_box_origin_mm(*base), _box_xml(*base))]
+    tcp = robot_model.joint_origins_mm()[6]
+    palm = trimesh.util.concatenate([mesh for _, mesh, _ in gripper_model.static_parts()])
+    boxes = [palm.bounds]
+    poses = gripper_model.moving_poses(robot_model.URDF_GRIP_GAP_MM)
+    for side in (-1, 1):
+        finger = trimesh.util.concatenate([mesh for _, mesh, _ in gripper_model.finger_parts(side)])
+        finger.apply_transform(_pose_matrix(*poses[(side, "finger")]))
+        boxes.append(finger.bounds)
+    collisions[6] = collisions.get(6, []) + [
+        (_box_origin_mm(lower, upper, tcp), _box_xml(lower, upper)) for lower, upper in boxes]
+    board = trimesh.util.concatenate([mesh for _, mesh, _ in gripper_model.canmv_k230_v3_parts()])
+    lower, upper = board.bounds                               # 相机坐标系下的板子外框
+    collisions[5] = collisions.get(5, []) + [
+        (_box_origin_mm(lower, upper, camera_in_link5_mm(vision_model)), _box_xml(lower, upper))]
+    return collisions
+
+
+# MuJoCo 读 URDF 的编译选项：网格路径按 URDF 所在目录解析、保留外观网格（只显示、不参与碰撞）；
+# 不合并静态体：tcp、gripper_center、k230_camera_optical 等坐标系在 MuJoCo 里保留为同名 body，可直接读位姿
+MUJOCO_EXTRA = ('<mujoco><compiler strippath="false" discardvisual="false" '
+                'balanceinertia="true" fusestatic="false"/></mujoco>',)
+
+
 def _stl_bytes(mesh):
     buffer = io.BytesIO()
     mesh.export(buffer, file_type="stl")
@@ -116,7 +253,9 @@ def generate(vision_model=None):
                 (origin, '<mesh filename="%s"/>' % path, gripper_model.LOOKS[look][0]))
     xml = robot_model.build_urdf_xml(None, visuals=visuals,
                                      frames=robot_model.tool_frames_mm(vision_model),
-                                     name=ROBOT_NAME, header=HEADER)
+                                     name=ROBOT_NAME, header=HEADER,
+                                     inertials=link_inertials(vision_model),
+                                     collisions=link_collisions(vision_model), extra=MUJOCO_EXTRA)
     files[URDF_NAME] = (xml + "\n").encode("utf-8")
     return files
 

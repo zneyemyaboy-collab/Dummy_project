@@ -7,22 +7,36 @@
 <!-- correction in vision_calibration_active.json is applied by the vision code, not here. -->
 <!-- Sources and validation status: urdf/README.md -->
 <robot name="dummy_v2_k230">
+<mujoco><compiler strippath="false" discardvisual="false" balanceinertia="true" fusestatic="false"/></mujoco>
 <link name="base">
+<inertial><origin xyz="0.001104749 0.000061443 0.035278904" rpy="0 0 0"/><mass value="3.405423203"/><inertia ixx="6.440000000e-03" ixy="1.100000000e-05" ixz="-1.640000000e-04" iyy="6.318000000e-03" iyz="2.000000000e-06" izz="6.723000000e-03"/></inertial>
+<collision><origin xyz="-0.004999522 -0.000000039 0.028249534" rpy="0.000000000 0.000000000 0.000000000"/><geometry><box size="0.110000 0.100000 0.087500"/></geometry></collision>
 <visual><origin xyz="0.000523000 -0.019225000 -0.020184000" rpy="0.000000000 0.000000000 -1.570796327"/><geometry><mesh filename="meshes/arm/base_link.stl" scale="0.001 0.001 0.001"/></geometry><material name="m0"><color rgba="0.300 0.330 0.360 1.000"/></material></visual>
 </link>
 <link name="link1">
+<inertial><origin xyz="0.005464327 0.005744742 0.092545619" rpy="0 0 0"/><mass value="0.400011995"/><inertia ixx="1.520000000e-04" ixy="-5.800000000e-05" ixz="-3.900000000e-05" iyy="1.720000000e-04" iyz="-2.700000000e-05" izz="2.500000000e-04"/></inertial>
+<collision><origin xyz="0.000523000 -0.019225000 -0.020184000" rpy="0.000000000 0.000000000 -1.570796327"/><geometry><mesh filename="meshes/arm/link1_1_1.stl" scale="0.001 0.001 0.001"/></geometry></collision>
 <visual><origin xyz="0.000523000 -0.019225000 -0.020184000" rpy="0.000000000 0.000000000 -1.570796327"/><geometry><mesh filename="meshes/arm/link1_1_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="m1"><color rgba="0.800 0.820 0.840 1.000"/></material></visual>
 </link>
 <link name="link2">
+<inertial><origin xyz="0.001583674 -0.070147864 -0.006976329" rpy="0 0 0"/><mass value="0.964419402"/><inertia ixx="3.848000000e-03" ixy="-1.300000000e-05" ixz="1.000000000e-05" iyy="4.990000000e-04" iyz="2.740000000e-04" izz="3.808000000e-03"/></inertial>
+<collision><origin xyz="-0.034477000 0.129184000 -0.019225000" rpy="1.570796327 1.570796327 0.000000000"/><geometry><mesh filename="meshes/arm/link2_1_1.stl" scale="0.001 0.001 0.001"/></geometry></collision>
 <visual><origin xyz="-0.034477000 0.129184000 -0.019225000" rpy="1.570796327 1.570796327 0.000000000"/><geometry><mesh filename="meshes/arm/link2_1_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="m2"><color rgba="0.860 0.870 0.880 1.000"/></material></visual>
 </link>
 <link name="link3">
+<inertial><origin xyz="-0.022369081 -0.036467614 -0.010419737" rpy="0 0 0"/><mass value="0.381722697"/><inertia ixx="3.700000000e-04" ixy="-6.800000000e-05" ixz="2.400000000e-05" iyy="1.460000000e-04" iyz="6.500000000e-05" izz="3.280000000e-04"/></inertial>
+<collision><origin xyz="-0.034477000 0.275184000 -0.019225000" rpy="1.570796327 1.570796327 0.000000000"/><geometry><mesh filename="meshes/arm/link3_1_1.stl" scale="0.001 0.001 0.001"/></geometry></collision>
 <visual><origin xyz="-0.034477000 0.275184000 -0.019225000" rpy="1.570796327 1.570796327 0.000000000"/><geometry><mesh filename="meshes/arm/link3_1_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="m3"><color rgba="0.800 0.820 0.840 1.000"/></material></visual>
 </link>
 <link name="link4">
+<inertial><origin xyz="-0.000268283 0.001621307 -0.034786279" rpy="0 0 0"/><mass value="0.443700099"/><inertia ixx="1.078000000e-03" ixy="1.000000000e-06" ixz="1.000000000e-06" iyy="1.103000000e-03" iyz="3.200000000e-05" izz="1.200000000e-04"/></inertial>
+<collision><origin xyz="0.327184000 -0.019225000 -0.149477000" rpy="1.570796327 0.000000000 -1.570796327"/><geometry><mesh filename="meshes/arm/link4_1_1.stl" scale="0.001 0.001 0.001"/></geometry></collision>
 <visual><origin xyz="0.327184000 -0.019225000 -0.149477000" rpy="1.570796327 0.000000000 -1.570796327"/><geometry><mesh filename="meshes/arm/link4_1_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="m4"><color rgba="0.860 0.870 0.880 1.000"/></material></visual>
 </link>
 <link name="link5">
+<inertial><origin xyz="-0.011389586 -0.046871307 -0.011521662" rpy="0 0 0"/><mass value="0.182941699"/><inertia ixx="2.211643199e-04" ixy="-1.937306923e-05" ixz="4.066054026e-05" iyy="1.628481030e-04" iyz="4.399397342e-05" izz="2.274809772e-04"/></inertial>
+<collision><origin xyz="0.327184000 0.149477000 -0.019225000" rpy="-3.141592654 1.570796327 0.000000000"/><geometry><mesh filename="meshes/arm/link5_1_1.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+<collision><origin xyz="-0.045774218 -0.058489899 0.003245801" rpy="-3.063087174 1.496202867 2.017811539"/><geometry><box size="0.090250 0.056200 0.014100"/></geometry></collision>
 <visual><origin xyz="0.327184000 0.149477000 -0.019225000" rpy="-3.141592654 1.570796327 0.000000000"/><geometry><mesh filename="meshes/arm/link5_1_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="m5"><color rgba="0.800 0.820 0.840 1.000"/></material></visual>
 <visual><origin xyz="0.000000000 0.000000000 0.000000000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><mesh filename="meshes/camera/camera_connector_white.stl"/></geometry><material name="m6"><color rgba="0.880 0.870 0.840 1.000"/></material></visual>
 <visual><origin xyz="0.000000000 0.000000000 0.000000000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><mesh filename="meshes/camera/camera_flex_orange.stl"/></geometry><material name="m7"><color rgba="0.920 0.450 0.100 1.000"/></material></visual>
@@ -35,6 +49,11 @@
 <visual><origin xyz="0.000000000 0.000000000 0.000000000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><mesh filename="meshes/camera/camera_silver.stl"/></geometry><material name="m14"><color rgba="0.740 0.750 0.770 1.000"/></material></visual>
 </link>
 <link name="link6">
+<inertial><origin xyz="0.006923457 -0.000055559 0.118672313" rpy="0 0 0"/><mass value="0.147733782"/><inertia ixx="2.210220447e-04" ixy="-5.595920735e-08" ixz="8.593516789e-06" iyy="2.094343324e-04" iyz="-3.133105022e-07" izz="4.838036375e-05"/></inertial>
+<collision><origin xyz="0.327184000 -0.019225000 -0.149477000" rpy="1.570796327 0.000000000 -1.570796327"/><geometry><mesh filename="meshes/arm/link6_1_1.stl" scale="0.001 0.001 0.001"/></geometry></collision>
+<collision><origin xyz="0.008000000 0.000000000 0.105000000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><box size="0.046000 0.068000 0.066000"/></geometry></collision>
+<collision><origin xyz="0.000000000 -0.021750000 0.187500000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><box size="0.024000 0.018500 0.049000"/></geometry></collision>
+<collision><origin xyz="0.000000000 0.021750000 0.187500000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><box size="0.024000 0.018500 0.049000"/></geometry></collision>
 <visual><origin xyz="0.327184000 -0.019225000 -0.149477000" rpy="1.570796327 0.000000000 -1.570796327"/><geometry><mesh filename="meshes/arm/link6_1_1.stl" scale="0.001 0.001 0.001"/></geometry><material name="m15"><color rgba="0.930 0.620 0.200 1.000"/></material></visual>
 <visual><origin xyz="0.000000000 0.000000000 0.072000000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><mesh filename="meshes/gripper/gripper_metal.stl"/></geometry><material name="m16"><color rgba="0.620 0.640 0.670 1.000"/></material></visual>
 <visual><origin xyz="0.000000000 0.000000000 0.072000000" rpy="0.000000000 0.000000000 0.000000000"/><geometry><mesh filename="meshes/gripper/gripper_pad.stl"/></geometry><material name="m17"><color rgba="0.860 0.870 0.850 1.000"/></material></visual>
