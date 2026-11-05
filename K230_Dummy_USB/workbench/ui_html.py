@@ -1,16 +1,4 @@
-"""工作台面板的 HTML 组件与全局样式（viser 的 add_html 直接渲染这些片段）。
-
-设计规范（2026-10-15）：
-* 字体：拉丁字母与数字用 Times New Roman；中文回落到微软雅黑 UI（Times 无中文字形，
-  屏幕小字号下雅黑比宋体清晰）。数字统一 ``tabular-nums`` 等宽对齐。
-* 字号层级：卡片标题 12.5 px（双语、字距加宽）→ 正文/控件 15 px → 关键数值 17 px 粗体
-  → 抬头 21 px。行高 1.45，卡片内边距 12 px，圆角 8 px。
-* 颜色：深色工业底（#14171b / 卡片 #1d2126 / 描边 #2b3138），品牌橙 #ed9e33；状态色
-  绿 #3fb950、黄 #e3a92b、红 #f0524b、灰 #8a939c；幽灵臂：手动目标蓝 #4d9eff、
-  规划预演青绿 #26d6aa。
-viser 自身在元素上写死了 -apple-system 字体，单靠覆盖 CSS 变量无效（实测），
-因此这里在元素级用 !important 指定字体。
-"""
+"""工作台面板的 HTML 组件（viser 的 add_html 直接渲染这些片段）。样式见 ``ui_theme``。"""
 
 from __future__ import annotations
 
@@ -18,116 +6,53 @@ import html
 import time
 
 from canmv.dummy_interface import JOINT_LIMITS_DEG
+from workbench.ui_theme import FONT_STACK, STYLE  # noqa: F401  STYLE 由 app 注入页面
 
 
 ORANGE, BLUE, TEAL, GREEN, RED, YELLOW, GREY = (
     "#ed9e33", "#4d9eff", "#26d6aa", "#3fb950", "#f0524b", "#e3a92b", "#8a939c")
 LEVEL_COLORS = {"error": RED, "warning": YELLOW, "success": GREEN, "info": "#c9d1d9"}
 NEAR_LIMIT_DEG = 5.0
-FONT_STACK = ('"Times New Roman", Times, "Microsoft YaHei UI", "Microsoft YaHei", '
-              '"PingFang SC", serif')
-
-STYLE = """
-<style>
-:root, :root:root {
-  --wb-font: %(font)s;
-  --mantine-font-family: var(--wb-font) !important;
-  --mantine-font-family-headings: var(--wb-font) !important;
-  --mantine-font-size-xs: 15px !important;
-  --mantine-font-size-sm: 15px !important;
-  --mantine-font-size-md: 16px !important;
-  --mantine-radius-xs: 5px !important;
-  --mantine-radius-sm: 6px !important;
-  --wb-card: #1d2126; --wb-line: #2b3138; --wb-text: #e8ebee; --wb-muted: #8a939c;
+# 卡片标题的线条图标（24×24）
+CARD_ICONS = {
+    "系统": '<path d="M3 12h4l3 8 4-16 3 8h4"/>',
+    "关节": '<path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h6M14 18h6"/><circle cx="15" cy="6" r="2"/>'
+            '<circle cx="9" cy="12" r="2"/><circle cx="12" cy="18" r="2"/>',
+    "末端": '<circle cx="12" cy="12" r="6"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
+    "法兰位姿": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/>',
+    "图例": '<path d="M4 6h3M4 12h3M4 18h3M11 6h9M11 12h9M11 18h9"/>',
+    "任务": '<path d="M4 7l2 2 3-4M4 16l2 2 3-4M13 7h7M13 16h7"/>',
+    "视觉闭环": '<path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>'
+                '<circle cx="12" cy="12" r="3"/>',
+    "板端跟踪": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 12l6-6"/>',
 }
-/* viser 在元素上写死了系统字体：元素级强制统一（图标为 SVG，不受影响）。 */
-body, body *:not(svg):not(path) { font-family: var(--wb-font) !important;
-  font-variant-numeric: tabular-nums lining-nums; }
-.mantine-Text-root, .mantine-InputWrapper-label, .mantine-Checkbox-label,
-.mantine-Switch-label { font-size: 15px !important; letter-spacing: .01em; }
-.mantine-Input-input, .mantine-NumberInput-input, .mantine-Select-input,
-.mantine-TextInput-input { font-size: 15.5px !important; }
-.mantine-Button-root { border-radius: 6px !important; min-height: 34px; }
-.mantine-Button-label { font-size: 15px !important; font-weight: 600 !important;
-  letter-spacing: .03em; }
-.mantine-Slider-markLabel { font-size: 12px !important; color: var(--wb-muted) !important; }
-.mantine-Slider-thumb { border-width: 2px !important; }
-.mantine-Notification-title, .mantine-Notifications-root * { font-size: 15px !important; }
-.mantine-Paper-root { border-color: var(--wb-line) !important; }
-/* 页签标题 */
-[role="tab"] span, [role="tab"] { font-size: 15px !important; letter-spacing: .04em; }
-
-.wb { font-size: 15px; color: var(--wb-text); line-height: 1.45; }
-.wb .num { font-variant-numeric: tabular-nums lining-nums; }
-.wb .muted { color: var(--wb-muted); }
-.wb .card { background: var(--wb-card); border: 1px solid var(--wb-line); border-radius: 8px;
-            padding: 11px 12px 12px; margin: 0 0 10px 0;
-            box-shadow: 0 1px 0 rgba(255,255,255,.03) inset, 0 6px 16px rgba(0,0,0,.18); }
-.wb .title { display: flex; justify-content: space-between; align-items: baseline;
-             font-size: 12.5px; letter-spacing: .14em; color: var(--wb-muted);
-             margin-bottom: 8px; text-transform: uppercase; }
-.wb .title b { color: #c9d1d9; font-weight: 600; letter-spacing: .08em; }
-.wb .head { padding: 12px 12px 10px; border-radius: 8px; margin-bottom: 10px;
-            background: linear-gradient(135deg, #22272e 0%%, #171a1f 100%%);
-            border: 1px solid var(--wb-line); border-left: 3px solid #ed9e33; }
-.wb .head .name { font-size: 21px; font-weight: 700; letter-spacing: .06em; color: #f2f4f6; }
-.wb .head .sub { font-size: 13.5px; color: var(--wb-muted); margin-top: 2px; }
-.wb .pill { display: inline-block; font-size: 12.5px; padding: 2px 8px; border-radius: 999px;
-            border: 1px solid; margin: 8px 6px 0 0; letter-spacing: .05em; }
-.wb .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-.wb .tile { background: #171a1e; border-radius: 6px; padding: 6px 9px 7px;
-            border-left: 3px solid #484f58; }
-.wb .tile .k { font-size: 12.5px; color: var(--wb-muted); letter-spacing: .04em; }
-.wb .tile .v { font-size: 15.5px; font-weight: 700; white-space: nowrap; overflow: hidden;
-               text-overflow: ellipsis; }
-.wb .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%%;
-           margin-right: 7px; vertical-align: 2px; }
-.wb .alert { margin-top: 8px; padding: 7px 9px; border-radius: 6px; font-size: 14px;
-             background: rgba(240,82,75,.10); border: 1px solid rgba(240,82,75,.38);
-             color: #ffb8b3; }
-.wb table { width: 100%%; border-collapse: collapse; }
-.wb td { padding: 5px 2px; }
-.wb td.j { font-weight: 700; width: 30px; color: #d6dbe0; font-size: 15.5px; }
-.wb td.v { text-align: right; width: 84px; font-size: 17px; font-weight: 700; }
-.wb td.d { text-align: right; width: 54px; font-size: 13.5px; }
-.wb .bar { position: relative; height: 8px; background: #121519; border-radius: 4px;
-           border: 1px solid var(--wb-line); }
-.wb .bar .zero { position: absolute; top: -2px; bottom: -2px; width: 1px; background: #4a525b; }
-.wb .bar .act { position: absolute; top: -3px; width: 4px; height: 12px; margin-left: -2px;
-                border-radius: 2px; background: #ed9e33; box-shadow: 0 0 6px rgba(237,158,51,.45); }
-.wb .bar .tgt { position: absolute; top: -4px; width: 2px; height: 14px; margin-left: -1px;
-                background: #4d9eff; }
-.wb .kv { display: grid; grid-template-columns: 82px 1fr; row-gap: 5px; align-items: baseline; }
-.wb .kv .k { color: var(--wb-muted); font-size: 13.5px; }
-.wb .kv .v { font-size: 16px; font-weight: 600; white-space: pre; }
-.wb .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 10px; font-size: 13.5px; }
-.wb .sw { display: inline-block; width: 18px; height: 10px; border-radius: 2px;
-          margin-right: 7px; vertical-align: 0; }
-.wb .steps { list-style: none; padding: 0; margin: 6px 0 0 0; }
-.wb .steps li { position: relative; padding: 0 0 10px 27px; font-size: 15px; }
-.wb .steps li:before { content: ""; position: absolute; left: 7px; top: 19px; bottom: -2px;
-                       width: 2px; background: var(--wb-line); }
-.wb .steps li:last-child:before { display: none; }
-.wb .steps .ic { position: absolute; left: 0; top: 3px; width: 16px; height: 16px;
-                 border-radius: 50%%; border: 2px solid #4a525b; box-sizing: border-box; }
-.wb .steps .done .ic { background: #3fb950; border-color: #3fb950; }
-.wb .steps .run .ic { border-color: #ed9e33; box-shadow: 0 0 0 3px rgba(237,158,51,.25); }
-.wb .steps .fail .ic { background: #f0524b; border-color: #f0524b; }
-.wb .steps .done { color: #d6dbe0; } .wb .steps .todo { color: #6b737c; }
-.wb .log { font-size: 14px; line-height: 1.55; max-height: 68vh; overflow: auto;
-           white-space: pre-wrap; }
-.wb .log .t { color: #6b737c; margin-right: 8px; }
-</style>
-""" % {"font": FONT_STACK}
+# 轴向配色与 3D 坐标轴一致
+AXIS_COLORS = (("X", "#f4635b"), ("Y", "#3fd07a"), ("Z", "#5aa9ff"))
 
 
 def _esc(text):
     return html.escape(str(text))
 
 
-def _card(title_en, title_cn, body, extra=""):
-    return ('<div class="wb"><div class="card"><div class="title"><span>%s <b>%s</b></span>'
-            '%s</div>%s</div></div>' % (_esc(title_en), _esc(title_cn), extra, body))
+def _card(title, body, extra=""):
+    icon = CARD_ICONS.get(title)
+    glyph = '<svg viewBox="0 0 24 24">%s</svg>' % icon if icon else ""
+    return ('<div class="wb"><div class="card"><div class="title"><span class="name">%s%s</span>'
+            '<span>%s</span></div>%s</div></div>' % (glyph, _esc(title), extra, body))
+
+
+def row_marker(count):
+    """隐藏标记：让后面 count 个按钮排成一行。"""
+    return '<i class="wb-keys wb-r%d"></i>' % count
+
+
+def swatch_marker(count):
+    """隐藏标记：后面 count 个按钮是颜色色卡。"""
+    return '<i class="wb-keys wb-r%d wb-sw"></i>' % count
+
+
+def caption(text):
+    return '<div class="wb-cap">%s</div>' % _esc(text)
 
 
 def _tile(label, value, color):
@@ -142,42 +67,41 @@ def _state(ok, good, bad, unknown="未知"):
     return (good, GREEN) if ok else (bad, RED)
 
 
-def header_card(port, simulated):
-    mode = ("SIM · 离线模拟", BLUE) if simulated else ("LIVE · 实机", GREEN)
-    return ('<div class="wb"><div class="head"><div class="name">DUMMY V2</div>'
-            '<div class="sub">六轴机械臂数字孪生 · K230 视觉抓取工作台</div>'
-            '<span class="pill" style="color:%s;border-color:%s">%s</span>'
-            '<span class="pill" style="color:#c9d1d9;border-color:#3a414a">PORT %s</span>'
-            '</div></div>' % (mode[1], mode[1], _esc(mode[0]), _esc(port)))
+def _light(label, value, color):
+    return ('<div class="light"><span class="led" style="color:%s"></span>'
+            '<span class="k">%s</span><span class="v">%s</span></div>'
+            % (color, _esc(label), _esc(value)))
 
 
-def status_card(snap, warnings=()):
+def _pill(text, color="#c9d1d9"):
+    return '<span class="pill" style="color:%s">%s</span>' % (color, _esc(text))
+
+
+def status_card(snap, warnings=(), simulated=False):
     # 卡片内容只随“状态”变化：实时时不显示逐帧跳动的数据年龄，频率取整到 0.5 Hz。
     # 每次内容变化都要推送到浏览器，持续跳动的数字会拖慢新页面的 3D 加载。
     if snap.feedback_fresh:
         rate = round((snap.telemetry_hz or 0.0) * 2.0) / 2.0
-        feedback = "实时 · %g Hz" % rate if rate else "实时"
+        feedback = "%g Hz" % rate if rate else "实时"
     elif snap.angles_age_s is not None:
         feedback = "过期 %d s" % snap.angles_age_s
     else:
         feedback = "等待"
-    tiles = [
-        _tile("串口 " + snap.port, *_state(snap.connected, "已连接", "未连接")),
-        _tile("K230 RPC", *_state(snap.rpc_ready, "就绪", "未就绪")),
-        _tile("Dummy 主控", *_state(snap.dummy_online, "在线", "离线")),
-        _tile("关节反馈", feedback,
-              GREEN if snap.feedback_fresh else (RED if snap.angles_age_s else GREY)),
-        _tile("运动授权", *(("已解锁", ORANGE) if snap.motion_armed else
-                            (("锁定", GREY) if snap.motion_armed is False else ("未知", GREY)))),
-        _tile("命令通道", snap.busy_label if snap.channel_busy else "空闲",
-              YELLOW if snap.channel_busy else GREEN),
-        _tile("夹爪 PWM", snap.gripper_state or "—", GREY),
-        _tile("视觉", snap.vision_state or "—",
-              GREEN if snap.vision_state == "RUNNING" else GREY),
-    ]
+    lights = (
+        _light("K230", *_state(snap.rpc_ready, "就绪", "未就绪")),
+        _light("主控", *_state(snap.dummy_online, "在线", "离线")),
+        _light("反馈", feedback, GREEN if snap.feedback_fresh else (RED if snap.angles_age_s else GREY)),
+        _light("授权", *(("已解锁", ORANGE) if snap.motion_armed else
+                         (("锁定", GREY) if snap.motion_armed is False else ("未知", GREY)))),
+    )
+    link, color = _state(snap.connected, "已连接", "未连接")
+    pill = _pill("%s · %s" % ("模拟" if simulated else snap.port, link), color)
+    foot = "夹爪 %s · 视觉 %s · 通道 %s" % (snap.gripper_state or "—", snap.vision_state or "—",
+                                       snap.busy_label if snap.channel_busy else "空闲")
     messages = list(warnings) + ([snap.last_error] if snap.last_error else [])
     alert = "".join('<div class="alert">%s</div>' % _esc(text) for text in messages)
-    return _card("System", "系统状态", '<div class="grid">%s</div>%s' % ("".join(tiles), alert))
+    return _card("系统", '<div class="lights">%s</div><div class="foot">%s</div>%s' % (
+        "".join(lights), _esc(foot), alert), pill)
 
 
 def joint_card(actual, target):
@@ -208,23 +132,34 @@ def joint_card(actual, target):
     legend = ('<span style="font-size:12px;letter-spacing:.05em">'
               '<span style="color:%s">■</span> 实测 <span style="color:%s">■</span> 目标</span>'
               % (ORANGE, BLUE))
-    return _card("Joints", "关节", "<table>%s</table>" % "".join(rows), legend)
+    return _card("关节", "<table>%s</table>" % "".join(rows), legend)
 
 
 def _xyz(values):
     return "  ".join("%7.1f" % v for v in values)
 
 
+def _kv(rows):
+    return '<div class="kv">%s</div>' % "".join(
+        '<div class="k">%s</div><div class="v num">%s</div>' % (_esc(k), _esc(v)) for k, v in rows)
+
+
+def _axes(label, unit, values):
+    cells = "".join('<div class="ax"><i style="color:%s">%s</i><b class="num">%.1f</b></div>' % (color, name, value)
+                    for (name, color), value in zip(AXIS_COLORS, values))
+    return '<div class="axes"><div class="k">%s<small>%s</small></div>%s</div>' % (_esc(label), _esc(unit), cells)
+
+
 def tcp_card(summary):
+    rows = [_axes("夹爪中心", "底座 mm", summary["gripper_mm"])]
     board = summary["gripper_board_mm"]
-    rows = [("法兰 XYZ", _xyz(summary["flange_mm"]) + "  mm"),
-            ("法兰 ABC", _xyz(summary["abc_deg"]) + "  °"),
-            ("夹爪中心", _xyz(summary["gripper_mm"]) + "  mm")]
     if board is not None:
-        rows.append(("纸面坐标", _xyz(board) + "  mm"))
-    body = "".join('<div class="k">%s</div><div class="v num">%s</div>' % (_esc(k), _esc(v))
-                   for k, v in rows)
-    return _card("End effector", "末端位姿 · Base", '<div class="kv">%s</div>' % body)
+        rows.append(_axes("纸面坐标", "纸面 mm", board))
+    return _card("末端", "".join(rows))
+
+
+def flange_card(summary):
+    return _card("法兰位姿", _axes("位置", "mm", summary["flange_mm"]) + _axes("姿态", "ABC °", summary["abc_deg"]))
 
 
 def legend_card():
@@ -236,7 +171,7 @@ def legend_card():
                    % (color, _esc(text)) for color, text in items)
     note = ('<div class="muted" style="font-size:12.5px;margin-top:8px">夹爪无 CAD：法兰→夹持中心 '
             '125 mm、指尖 +15 mm 为实测，主体尺寸与开口为估计。</div>')
-    return _card("Legend", "图例", '<div class="legend">%s</div>%s' % (body, note))
+    return _card("图例", '<div class="legend">%s</div>%s' % (body, note))
 
 
 SERVO_STATES = {"APPROACH": ("接近", GREEN), "TRACK": ("跟随等待", YELLOW), "RETREAT": ("原路退回", ORANGE)}
@@ -267,7 +202,7 @@ def _servo_camera_svg(servo):
 
 def servo_card(servo, now=None):
     if servo is None:
-        return _card("Servo", "视觉闭环", '<span class="muted">本次任务尚未进入视觉闭环</span>')
+        return _card("视觉闭环", '<span class="muted">本次任务尚未进入视觉闭环</span>')
     now = time.time() if now is None else now
     state = SERVO_STATES.get(servo.state, (servo.state, GREY))
     result = SERVO_RESULTS.get(servo.status, ("已退回 · 重新定位", YELLOW))
@@ -305,7 +240,7 @@ def servo_card(servo, now=None):
     note = ('<div class="muted" style="font-size:12.5px">检测框示意（K230 处理分辨率 400×240），非实拍画面；'
             '橙点 = 实测特征，蓝十字 = 本帧目标，虚线 = 两指之间。3D 线框方块 = 视觉估计位置，'
             '实心半透明方块 = 锁定时的规划位置。</div>')
-    return _card("Servo", "视觉闭环", '<div class="grid">%s</div><div class="kv">%s</div>%s%s' % (
+    return _card("视觉闭环", '<div class="grid">%s</div><div class="kv">%s</div>%s%s' % (
         "".join(tiles), body, _servo_camera_svg(servo), note))
 
 
@@ -348,7 +283,7 @@ def _track_camera_svg(track):
 def track_card(track, now=None):
     """视觉伺服两种模式共用的板端跟踪卡片；模式用颜色与标题区分。只转述板端事件，数据年龄随时间增长。"""
     if track is None:
-        return _card("Tracking", "板端跟踪", '<span class="muted">尚未进入板端跟踪</span>')
+        return _card("板端跟踪", '<span class="muted">尚未进入板端跟踪</span>')
     now = time.time() if now is None else now
     mode = TRACK_MODES.get(track.mode, (track.mode, GREY))
     state = TRACK_STATES.get(track.state, (track.state, GREY))
@@ -388,13 +323,13 @@ def track_card(track, now=None):
               % (mode[1], _esc(mode[0])))
     note = ('<div class="muted" style="font-size:12.5px">实际距离 = 目标留距 + 方块在接近方向上的误差，由方块边长 25 mm '
             '与相机内参按框宽算深度（物理量，不是像素）。3D 线框方块 = 视觉估计位置；幽灵臂 = 板端已下发的目标。</div>')
-    return _card("Tracking", "板端跟踪", '%s<div class="grid">%s</div><div class="kv">%s</div>%s%s' % (
+    return _card("板端跟踪", '%s<div class="grid">%s</div><div class="kv">%s</div>%s%s' % (
         banner, "".join(tiles), body, _track_camera_svg(track), note))
 
 
 def task_card(task):
     if task is None:
-        return _card("Task", "任务", '<span class="muted">尚未运行任务</span>')
+        return _card("任务", '<span class="muted">尚未运行任务</span>')
     outcome = {"completed": ("已完成", GREEN), "cancelled": ("已取消", YELLOW),
                "aborted": ("已停止", RED)}.get(task.outcome, ("运行中", ORANGE))
     if task.running:
@@ -423,7 +358,7 @@ def task_card(task):
             'font-size:13.5px;margin-left:6px">● %s</span><span class="muted num" '
             'style="float:right;font-size:13px">%.0f s</span></div><ul class="steps">%s</ul>%s'
             % (_esc(task.title), outcome[1], outcome[0], elapsed, "".join(items), message))
-    return _card("Task", "任务", body)
+    return _card("任务", body)
 
 
 def log_view(entries):

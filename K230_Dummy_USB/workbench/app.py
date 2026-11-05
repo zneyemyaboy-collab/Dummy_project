@@ -1,7 +1,7 @@
 """Dummy V2 + K230 上位机工作台（viser 网页界面）。
 
-布局：左侧控制面板（运动 / 抓取 / 设备 / 命令），右侧状态面板（状态 / 曲线 /
-日志），中间是数字孪生 3D 场景。实际臂只由实体遥测驱动；半透明蓝色“幽灵臂”
+布局：左侧控制面板（急停、运动授权，页签 运动 / 主动臂 / 抓取 / 视觉伺服 / 设备），
+右侧状态面板（状态 / 曲线 / 日志），中间是数字孪生 3D 场景。实际臂只由实体遥测驱动；半透明蓝色“幽灵臂”
 显示尚未发送的目标，确认后才通过 ``RobotLink`` 发送。
 """
 
@@ -12,6 +12,8 @@ import threading
 import time
 import webbrowser
 from collections import deque
+from types import SimpleNamespace
+from typing import NamedTuple, Optional
 
 import numpy as np
 import viser
@@ -61,7 +63,13 @@ CAMERA_VIEWS = {
     "俯视": ((0.16, 0.0, 0.80), (0.16, 0.0, 0.0)),
     "工作区": ((0.52, -0.22, 0.36), (0.30, 0.03, -0.02)),
 }
-# 风险登记为“运动”但不会让机械臂或夹爪位移的命令，命令行页无需二次确认。
+LEFT_PANEL_WIDTH, RIGHT_PANEL_WIDTH = 372, 344
+# 键帽的功能色：viser 的按钮没有自定义类名，ui_theme 靠 color 对应的内联样式变量区分
+KEY_COLORS = {"plain": "gray", "move": "orange", "power": "green", "info": "blue", "stop": "pink"}
+# 方块色卡的实物颜色
+SWATCH_RGB = {"BLUE": (58, 124, 232), "GREEN": (52, 176, 96), "RED": (226, 62, 52), "YELLOW": (244, 200, 52),
+              "SKIN": (238, 194, 156)}
+# 风险登记为“运动”但不会让机械臂或夹爪位移的命令，命令行无需二次确认。
 _NO_ACTUATION_PREFIXES = ("motion unlock", "robot speed", "robot accel", "robot acceleration",
                           "hand status", "grasp preview", "grasp status")
 
@@ -72,6 +80,43 @@ def moves_arm_free(source):
 
 def _fmt(values, digits=1):
     return " / ".join(("%%.%df" % digits) % value for value in values)
+
+
+class Key(NamedTuple):
+    """一个键帽。role 见 KEY_COLORS；value 是传给处理函数的动作名，默认同 label。"""
+    label: str
+    icon: Optional[str] = None
+    role: str = "plain"
+    hint: Optional[str] = None
+    value: Optional[str] = None
+
+
+SAFETY_KEYS = {False: Key("解锁运动 300 s", viser.Icon.LOCK), True: Key("锁定运动", viser.Icon.LOCK_OPEN, "move")}
+
+
+class ColorKeys:
+    """一排方块色卡，点谁选谁。``value`` 和下拉框一样是 COLORS 里的标签。"""
+
+    def __init__(self, gui, title, choices):
+        self.value = choices[0][0]
+        self._keys = {}
+        gui.add_html(ui_html.caption(title))
+        gui.add_html(ui_html.swatch_marker(len(choices)))
+        for label, code in choices:
+            key = gui.add_button(label[0], color=SWATCH_RGB[code])
+            key.on_click(lambda _, label=label: self.select(label))
+            self._keys[label] = key
+        self.select(self.value)
+
+    def select(self, label):
+        self.value = label
+        for choice, key in self._keys.items():
+            key.icon = viser.Icon.CHECK if choice == label else None
+
+
+def _pressed(handler, label):
+    """独立按钮的点击转成按钮组事件：处理函数都按 event.target.value 分支。"""
+    return lambda event: handler(SimpleNamespace(client=event.client, target=SimpleNamespace(value=label)))
 
 
 class WorkbenchApp:
@@ -149,120 +194,140 @@ class WorkbenchApp:
             control_width="large", show_logo=False)
         self.server.gui.set_panel_label("Dummy V2 · K230 工作台")
 
+    def _keys(self, handler, *keys):
+        """一行键帽，点击按按钮组事件交给 handler。三键、四键行是方形按键（见 ui_theme）。"""
+        gui = self.server.gui
+        gui.add_html(ui_html.row_marker(len(keys)))
+        handles = []
+        for key in keys:
+            handle = gui.add_button(key.label, icon=key.icon, color=KEY_COLORS[key.role], hint=key.hint)
+            handle.on_click(_pressed(handler, key.value or key.label))
+            handles.append(handle)
+        return handles
+
     def _build_left_panel(self):
         gui = self.server.gui
         gui.main_panel.dock_left()
-        # 全局样式：放大字号、统一字体，并定义右侧卡片的样式类。
+        gui.main_panel.set_width(LEFT_PANEL_WIDTH)
+        # 全局样式：放大字号、统一字体，并定义按键和卡片的样式。
         gui.add_html(ui_html.STYLE)
+        # 放在页签外面：切到哪一页都看得到急停
+        stop = gui.add_button("失能 / 急停  E-STOP", icon=viser.Icon.ALERT_OCTAGON, color="red",
+                              hint="命令通道空闲时立即发送整机失能；通道忙时请用实体急停")
+        stop.on_click(self._on_stop)
+        self.safety_button = gui.add_button(SAFETY_KEYS[False].label, icon=SAFETY_KEYS[False].icon,
+                                            color=KEY_COLORS[SAFETY_KEYS[False].role],
+                                            hint="解锁后 300 秒内允许 MoveJ、抓取等运动命令")
+        self.safety_button.on_click(self._on_safety_button)
         tabs = gui.add_tab_group()
         with tabs.add_tab("运动", viser.Icon.ARROWS_MOVE):
             self._build_motion_tab()
+        with tabs.add_tab("主动臂", viser.Icon.DEVICE_GAMEPAD_2):
+            self._build_leader_tab()
         with tabs.add_tab("抓取", viser.Icon.HAND_GRAB):
             self._build_grasp_tab()
         with tabs.add_tab("视觉伺服", viser.Icon.FOCUS_2):
             self._build_servo_tab()
         with tabs.add_tab("设备", viser.Icon.CPU):
             self._build_device_tab()
-        with tabs.add_tab("命令", viser.Icon.TERMINAL_2):
-            self._build_command_tab()
 
     def _build_motion_tab(self):
         gui = self.server.gui
-        gui.add_markdown(
-            "拖动滑块只改变**蓝色目标臂**；确认目标后点击 **执行 MoveJ** 才会发送。"
-            "角度为实际关节角（度）。")
         self.sliders = []
         for index, (lower, upper) in enumerate(JOINT_LIMITS_DEG):
             slider = gui.add_slider("J%d" % (index + 1), min=lower, max=upper,
                                     step=0.1, initial_value=min(max(0.0, lower), upper),
-                                    disabled=True)
+                                    disabled=True, hint="%g° ～ %g°" % (lower, upper))
             slider.on_update(self._on_slider)
             self.sliders.append(slider)
         self.delta_md = gui.add_markdown("等待实体关节反馈…")
-        sync = gui.add_button("目标 = 当前姿态", icon=viser.Icon.REFRESH)
-        sync.on_click(self._on_sync_target)
         self.speed = gui.add_slider("速度 °/s", min=1.0, max=30.0, step=1.0,
                                     initial_value=10.0,
                                     hint="每次 MoveJ 前先设置该关节速度")
-        self.execute_button = gui.add_button("执行 MoveJ", icon=viser.Icon.PLAYER_PLAY,
-                                             color="orange", disabled=True)
+        self.execute_button = gui.add_button("执行 MoveJ", icon=viser.Icon.PLAYER_PLAY, disabled=True,
+                                             hint="滑块只改变蓝色目标臂，点这里才发送")
         self.execute_button.on_click(self._on_execute)
+        sync = gui.add_button("目标 = 当前姿态", icon=viser.Icon.REFRESH, color=KEY_COLORS["plain"])
+        sync.on_click(self._on_sync_target)
 
-        with gui.add_folder("点动", expand_by_default=True):
+        with gui.add_folder("点动", expand_by_default=False):
             self.jog_joint = gui.add_dropdown("关节", tuple("J%d" % i for i in range(1, 7)))
             self.jog_step = gui.add_dropdown("步长", ("0.5°", "1°", "2°", "5°", "10°"),
                                              initial_value="2°")
-            jog = gui.add_button_group("改变目标", ("− 减小", "+ 增大"))
-            jog.on_click(self._on_jog)
+            self._keys(self._on_jog, Key("减小", viser.Icon.MINUS, "move", value="− 减小"),
+                       Key("增大", viser.Icon.PLUS, "move", value="+ 增大"))
             self.jog_immediate = gui.add_checkbox(
                 "点动后立即执行", False,
                 hint="勾选后每次点动直接发送 MoveJ（仍经过反馈新鲜度与授权检查）")
 
-        with gui.add_folder("主动臂 102-LD", expand_by_default=False):
-            gui.add_markdown("读 Star Arm 102-LD 的关节角，**按关节一一对应到 Dummy，两臂姿势同步**，"
-                             "手柄朝下顶桌时指尖也贴桌。“开始跟随”**只改变蓝色目标臂，不发送任何运动**；"
-                             "“真机跟随”才让真机动。")
-            self.leader_port = gui.add_dropdown("主动臂串口", self._leader_port_choices())
-            leader_ports = gui.add_button_group("主动臂", ("刷新列表", "连接", "断开"))
-            leader_ports.on_click(self._on_leader_port)
-            follow = gui.add_button_group("跟随", ("开始跟随", "停止跟随"))
-            follow.on_click(self._on_leader_follow)
+        with gui.add_folder("预设姿态", expand_by_default=False):
+            self.pose_dropdown = gui.add_dropdown("姿态", self._pose_names())
+            load = gui.add_button("载入为目标", icon=viser.Icon.DOWNLOAD, color=KEY_COLORS["plain"])
+            load.on_click(self._on_load_pose)
+            self.pose_name = gui.add_text("新名称", "")
+            save = gui.add_button("把当前目标存为预设", icon=viser.Icon.DEVICE_FLOPPY, color=KEY_COLORS["plain"])
+            save.on_click(self._on_save_pose)
+            hint = "固件动作：以固件内部速度执行，期间命令通道被占用，看不到中途反馈"
+            self._keys(self._on_firmware_motion, Key("Resting", viser.Icon.ARROW_BACK_UP, "move", hint),
+                       Key("Homing", viser.Icon.HOME, "move", hint))
+
+    def _build_leader_tab(self):
+        gui = self.server.gui
+        self.leader_port = gui.add_dropdown("串口", self._leader_port_choices())
+        self._keys(self._on_leader_port, Key("刷新列表", viser.Icon.REFRESH),
+                   Key("连接", viser.Icon.PLUG_CONNECTED, "power"),
+                   Key("断开", viser.Icon.PLUG_CONNECTED_X, "stop"))
+        self.leader_md = gui.add_markdown("未连接")
+        hint = "只改变蓝色目标臂，不发送任何运动"
+        self._keys(self._on_leader_follow, Key("开始跟随", viser.Icon.EYE, "info", hint),
+                   Key("停止跟随", viser.Icon.EYE_OFF, hint=hint))
+        tele = gui.add_button("真机跟随", icon=viser.Icon.PLAYER_PLAY, hint="真机跟着主动臂动，开始前先确认")
+        tele.on_click(_pressed(self._on_tele, "真机跟随"))
+        stop = gui.add_button("停止真机", icon=viser.Icon.PLAYER_STOP, color=KEY_COLORS["stop"],
+                              hint="减速停下并回主观察位")
+        stop.on_click(_pressed(self._on_tele, "停止真机"))
+        with gui.add_folder("参数", expand_by_default=False):
+            self.tele_speed = gui.add_slider("最大速度 °/s", min=5.0, max=45.0, step=1.0, initial_value=15.0,
+                                             hint="真机关节速度上限")
+            self.tele_acc = gui.add_slider("加速度 °/s²", min=20.0, max=200.0, step=5.0, initial_value=60.0,
+                                           hint="真机关节加速度上限")
+            self.tele_height = gui.add_slider("离桌下限 mm", min=25.0, max=200.0, step=5.0, initial_value=60.0,
+                                              hint="夹爪中心离桌面的下限，不含刹车余量")
+            self.tele_gripper = gui.add_checkbox("夹爪跟手柄", True, hint="开启后手柄开合驱动真机夹爪，只在同步完成后跟")
             self.leader_skeleton = gui.add_checkbox(
                 "显示主动臂骨架", True,
                 hint="在 Dummy 左侧画出主动臂读数对应的姿态；与手里的主动臂对照，核对每个关节的方向")
-            self.leader_md = gui.add_markdown("未连接")
-            self.tele_speed = gui.add_slider("真机最大关节速度 °/s", min=5.0, max=45.0, step=1.0, initial_value=15.0)
-            self.tele_acc = gui.add_slider("真机加速度上限 °/s²", min=20.0, max=200.0, step=5.0, initial_value=60.0)
-            self.tele_height = gui.add_slider("夹爪中心离桌下限 mm", min=25.0, max=200.0, step=5.0, initial_value=60.0)
-            self.tele_gripper = gui.add_checkbox("夹爪跟手柄", True, hint="开启后手柄开合驱动真机夹爪，只在同步完成后跟")
-            tele = gui.add_button_group("真机", ("真机跟随", "停止真机"))
-            tele.on_click(self._on_tele)
-
-        with gui.add_folder("预设姿态", expand_by_default=False):
-            self.pose_dropdown = gui.add_dropdown("姿态", self._pose_names())
-            load = gui.add_button("载入为目标", icon=viser.Icon.DOWNLOAD)
-            load.on_click(self._on_load_pose)
-            self.pose_name = gui.add_text("新名称", "")
-            save = gui.add_button("把当前目标存为预设", icon=viser.Icon.DEVICE_FLOPPY)
-            save.on_click(self._on_save_pose)
-
-        with gui.add_folder("固件动作", expand_by_default=False):
-            gui.add_markdown("固件自带的 Resting/Homing 以固件内部速度执行，"
-                             "期间命令通道被占用，无法看到中途反馈。")
-            firmware = gui.add_button_group("固件", ("Resting", "Homing"))
-            firmware.on_click(self._on_firmware_motion)
 
     def _build_grasp_tab(self):
         gui = self.server.gui
-        gui.add_markdown("抓取任务独占串口运行，期间 3D 仍由任务读取的关节角更新。"
-                         "**执行**会让机械臂运动，开始前请清空工作区。")
-        self.grasp_color = gui.add_dropdown("颜色", tuple(label for label, _ in COLORS))
+        self.grasp_color = ColorKeys(gui, "目标颜色", COLORS)
         self.grasp_mode = gui.add_dropdown("模式", tuple(label for label, _ in MODES))
         self.place_text = gui.add_text("放置 J1..J6", "", visible=False,
                                        hint="临时放行模式的放置位 MoveJ 关节角")
-        use_target = gui.add_button("放置位 = 当前目标", visible=False)
+        use_target = gui.add_button("放置位 = 当前目标", color=KEY_COLORS["plain"], visible=False)
         use_target.on_click(self._on_place_from_target)
         self.place_where = gui.add_text("放置位置", "", visible=False,
                                         hint="格号（0～29，如 12）或纸面 x y（mm，可在纸外，如 200 40）")
-        from_where = gui.add_button("按位置算放置角", visible=False)
+        from_where = gui.add_button("按位置算放置角", color=KEY_COLORS["plain"], visible=False)
         from_where.on_click(self._on_place_from_position)
         self._place_widgets = (self.place_text, use_target, self.place_where, from_where)
         self.grasp_mode.on_update(self._on_grasp_mode)
-        buttons = gui.add_button_group("任务", ("开始", "取消任务", "检查条件"))
-        buttons.on_click(self._on_grasp_buttons)
-        self.task_progress = gui.add_progress_bar(0.0, animated=False, color="orange")
-        self.task_html = gui.add_html(ui_html.task_card(None))
-        self.servo_html = gui.add_html(ui_html.servo_card(None))
+        start = gui.add_button("开始抓取", icon=viser.Icon.PLAYER_PLAY, hint="执行模式会让机械臂运动，先清空工作区")
+        start.on_click(_pressed(self._on_grasp_buttons, "开始"))
+        self._keys(self._on_grasp_buttons, Key("取消任务", viser.Icon.X, "stop"),
+                   Key("检查条件", viser.Icon.CHECKLIST, "info"))
+        # 跑过任务才显示：平常这一页只有上面几个控件
+        self.task_progress = gui.add_progress_bar(0.0, animated=False, color="orange", visible=False)
+        self.task_html = gui.add_html(ui_html.task_card(None), visible=False)
+        self.servo_html = gui.add_html(ui_html.servo_card(None), visible=False)
         self.grasp_check_md = gui.add_markdown("")
 
     def _build_servo_tab(self):
         from tools.servo.servo_modes import RANGES, TrackSettings
 
         gui = self.server.gui
-        gui.add_markdown("两种模式共用 K230 板端视觉闭环（约 30 Hz，主控流式接口）；电脑端只设参数、监督和显示。"
-                         "**会让机械臂运动**：开始前清空工作区、夹爪张开，能随时按急停。")
+        self.vs_color = ColorKeys(gui, "目标颜色", SERVO_COLORS)
         self.vs_mode = gui.add_dropdown("模式", tuple(label for label, _ in SERVO_MODES))
-        self.vs_color = gui.add_dropdown("目标颜色", tuple(label for label, _ in SERVO_COLORS))
         self.vs_place = gui.add_text("放置位置", "原位", hint="模式 A：原位（放回抓起的位置）、格号（0～29）或纸面 x y（mm）")
         defaults = TrackSettings.for_mode(dict(SERVO_MODES)[self.vs_mode.value])
         self._vs_fields = []                 # (滑块, TrackSettings 字段)：恢复默认值用
@@ -273,7 +338,13 @@ class WorkbenchApp:
             self._vs_fields.append((handle, key))
             return handle
 
-        with gui.add_folder("参数（安全默认值）", expand_by_default=True):
+        start = gui.add_button("开始伺服", icon=viser.Icon.PLAYER_PLAY, hint="会让机械臂运动：先清空工作区、张开夹爪")
+        start.on_click(_pressed(self._on_servo_buttons, "开始"))
+        hint = "停止：减速停下；模式 B 随后回主观察位，模式 A 停在原地"
+        self._keys(self._on_servo_buttons, Key("暂停", viser.Icon.PLAYER_PAUSE, hint=hint),
+                   Key("继续", viser.Icon.PLAYER_TRACK_NEXT, "move", hint),
+                   Key("停止", viser.Icon.PLAYER_STOP, "stop", hint))
+        with gui.add_folder("参数", expand_by_default=False):
             self.vs_distance = slider("保持距离 mm", "distance_mm", 5.0)
             self.vs_stable = slider("稳定判定 s", "stable_s", 0.1)
             self.vs_deadband = slider("误差死区 px", "deadband_px", 0.1)
@@ -281,85 +352,69 @@ class WorkbenchApp:
             self.vs_speed = slider("最大速度 °/s", "max_speed_deg_s", 1.0)
             self.vs_lost = slider("丢失超时 s", "lost_timeout_s", 0.5)
             self.vs_duration = slider("时长 s", "duration_s", 5.0)
-            reset = gui.add_button("恢复默认参数", icon=viser.Icon.REFRESH,
+            reset = gui.add_button("恢复默认参数", icon=viser.Icon.RESTORE, color=KEY_COLORS["plain"],
                                    hint="调参后不合适时一键回到当前模式的安全默认值")
             reset.on_click(self._on_servo_reset)
         self._vs_mode_key = dict(SERVO_MODES)[self.vs_mode.value]
         self.vs_mode.on_update(self._on_servo_mode)
         self._on_servo_mode(None)
-        buttons = gui.add_button_group("控制", ("开始", "暂停", "继续", "停止"))
-        buttons.on_click(self._on_servo_buttons)
-        gui.add_markdown("停止：板端按加速度上限减速停下；模式 B 随后沿已校验路线回主观察位，"
-                         "模式 A 停在原地。紧急情况用右侧急停。")
-        self.track_html = gui.add_html(ui_html.track_card(None))
+        self.track_html = gui.add_html(ui_html.track_card(None), visible=False)
 
     def _build_device_tab(self):
         gui = self.server.gui
-        with gui.add_folder("串口连接"):
+        with gui.add_folder("串口"):
             if self.link.simulated:
                 gui.add_markdown("模拟模式：不打开任何串口。")
             else:
                 self.port_dropdown = gui.add_dropdown("K230 串口", self._port_choices(),
                                                       initial_value=self._port_label(
                                                           self.link.cli.port))
-                ports = gui.add_button_group("串口", ("刷新列表", "连接所选", "自动识别"))
-                ports.on_click(self._on_port)
-        with gui.add_folder("夹爪（K230 PCA9685 CH0）"):
-            hand = gui.add_button_group("夹爪", ("张开", "闭合", "抓 25 mm", "状态"))
-            hand.on_click(self._on_hand)
+                self._keys(self._on_port, Key("刷新列表", viser.Icon.REFRESH),
+                           Key("连接所选", viser.Icon.PLUG_CONNECTED, "power"),
+                           Key("自动识别", viser.Icon.SCAN, "info"))
+        with gui.add_folder("主控"):
+            self._keys(self._on_dummy_power, Key("使能", viser.Icon.POWER, "power"),
+                       Key("重连 Dummy", viser.Icon.REFRESH))
+            self._keys(self._on_dummy_query, Key("状态", viser.Icon.INFO_CIRCLE, "info"),
+                       Key("设备信息", viser.Icon.CPU, "info"), Key("授权", viser.Icon.KEY, "info"))
+        with gui.add_folder("夹爪"):
+            self._keys(self._on_hand, Key("张开", viser.Icon.ARROWS_MAXIMIZE, "move"),
+                       Key("闭合", viser.Icon.ARROWS_MINIMIZE, "move"),
+                       Key("抓 25 mm", viser.Icon.HAND_GRAB, "move"), Key("状态", viser.Icon.INFO_CIRCLE, "info"))
             self.pulse = gui.add_slider("脉宽 µs", min=700, max=2000, step=10,
                                         initial_value=1500)
-            set_pulse = gui.add_button("设置脉宽")
+            set_pulse = gui.add_button("设置脉宽", icon=viser.Icon.ADJUSTMENTS_HORIZONTAL, color=KEY_COLORS["move"])
             set_pulse.on_click(lambda event: self._send(event.client,
                                                         "hand pulse %d" % self.pulse.value))
-        with gui.add_folder("K230 视觉"):
-            vision = gui.add_button_group("视觉", ("启动", "停止", "状态"))
-            vision.on_click(self._on_vision)
-        with gui.add_folder("Dummy 主控"):
-            dummy = gui.add_button_group("查询", ("状态", "设备信息", "授权"))
-            dummy.on_click(self._on_dummy_query)
-            power = gui.add_button_group("电机", ("使能", "重连 Dummy"))
-            power.on_click(self._on_dummy_power)
-        with gui.add_folder("RGB 灯环"):
-            gui.add_markdown("主控灯环：固件内置 6 种颜色 / 效果。选好后点“应用颜色”（灯环关着会先打开）；"
-                             "抓取 / 视觉伺服任务独占串口期间不能设置。")
+        with gui.add_folder("K230 视觉", expand_by_default=False):
+            self._keys(self._on_vision, Key("启动", viser.Icon.PLAYER_PLAY, "power"),
+                       Key("停止", viser.Icon.PLAYER_STOP, "stop"), Key("状态", viser.Icon.INFO_CIRCLE, "info"))
+        with gui.add_folder("RGB 灯环", expand_by_default=False):
             self.rgb_choice = gui.add_dropdown("颜色 / 效果", tuple(label for label, _ in RGB_CHOICES),
                                                initial_value=RGB_CHOICES[0][0])
-            rgb = gui.add_button_group("灯环", ("应用颜色", "打开", "关闭"))
-            rgb.on_click(self._on_rgb)
-        with gui.add_folder("命令通道"):
-            gui.add_markdown("请求超时会锁定后续命令。复位前先确认机械臂已经静止。")
-            channel = gui.add_button_group("通道", ("重开串口", "复位通道 Ctrl+C"))
-            channel.on_click(self._on_channel)
-
-    def _build_command_tab(self):
-        gui = self.server.gui
-        gui.add_markdown("与 `dummy_cli` 使用同一套命令和安全检查，例如 `angles`、"
-                         "`hand status`、`help movej`。原始 `py` 命令在工作台中禁用。")
-        self.command_text = gui.add_text("命令", "")
-        send = gui.add_button("发送", icon=viser.Icon.SEND)
-        send.on_click(self._on_command)
-        self.command_md = gui.add_markdown("")
+            hint = "灯环关着时应用颜色会先打开；任务独占串口期间不能设置"
+            self._keys(self._on_rgb, Key("应用颜色", viser.Icon.WAND, "info", hint),
+                       Key("打开", viser.Icon.BULB, "power", hint), Key("关闭", viser.Icon.BULB_OFF, hint=hint))
+        with gui.add_folder("命令通道", expand_by_default=False):
+            hint = "请求超时会锁定后续命令；复位前先确认机械臂已经静止"
+            self._keys(self._on_channel, Key("重开串口", viser.Icon.REFRESH, hint=hint),
+                       Key("复位通道 Ctrl+C", viser.Icon.RESTORE, "stop", hint))
+        with gui.add_folder("命令行", expand_by_default=False):
+            self.command_text = gui.add_text("命令", "", hint="与 dummy_cli 同一套命令和安全检查，如 angles、hand status、"
+                                                            "help movej；原始 py 命令禁用")
+            send = gui.add_button("发送", icon=viser.Icon.SEND, color=KEY_COLORS["plain"])
+            send.on_click(self._on_command)
+            self.command_md = gui.add_markdown("")
 
     def _build_right_panel(self):
         gui = self.server.gui
         panel = gui.add_panel()
         with panel.add_tab("状态", viser.Icon.HEARTBEAT):
-            self.header_html = gui.add_html(ui_html.header_card(self.link.cli.port,
-                                                                self.link.simulated))
-            stop = gui.add_button("失能 / 急停  E-STOP", icon=viser.Icon.ALERT_OCTAGON,
-                                  color="red",
-                                  hint="命令通道空闲时立即发送整机失能；通道忙时请用实体急停")
-            stop.on_click(self._on_stop)
-            safety = gui.add_button_group("运动授权", ("解锁 300 s", "锁定"))
-            safety.on_click(self._on_safety)
             self.status_html = gui.add_html('<div class="wb muted">正在连接…</div>')
             self.joint_html = gui.add_html("")
             self.tcp_html = gui.add_html("")
-            views = gui.add_button_group("视角", tuple(CAMERA_VIEWS))
-            views.on_click(self._on_view)
-            gui.add_html(ui_html.legend_card())
-            with gui.add_folder("显示", expand_by_default=False):
+            with gui.add_folder("视图", expand_by_default=False):
+                self._keys(self._on_view, *(Key(name) for name in CAMERA_VIEWS))
                 options = robot_model.appearance_options()
                 self._appearance_keys = {title: key for key, title in options.items()}
                 if options:
@@ -377,6 +432,8 @@ class WorkbenchApp:
                     box = gui.add_checkbox(label, default)
                     box.on_update(lambda _, layer=layer, box=box:
                                   self.scene.set_layer(layer, box.value))
+                gui.add_html(ui_html.legend_card())
+                self.flange_html = gui.add_html("")
         with panel.add_tab("曲线", viser.Icon.CHART_LINE):
             empty = np.zeros(2)
             self.plot = gui.add_uplot(
@@ -389,7 +446,7 @@ class WorkbenchApp:
         with panel.add_tab("日志", viser.Icon.LIST):
             self.log_html = gui.add_html("")
         panel.dock_right()
-        panel.set_width(390)
+        panel.set_width(RIGHT_PANEL_WIDTH)
 
     # ================================================================== 工具
     def _notify(self, client, title, body, ok=True):
@@ -1126,7 +1183,6 @@ class WorkbenchApp:
         if ok:
             save_settings({"port": device})
             self.port_dropdown.value = self._port_label(device)
-            self.header_html.content = ui_html.header_card(device, self.link.simulated)
         self._notify(event.client, "串口", message, ok)
 
     def _on_channel(self, event):
@@ -1160,6 +1216,10 @@ class WorkbenchApp:
             self._notify(client, source, message.splitlines()[0] if message else "", ok)
         else:
             self.command_text.value = ""
+
+    def _on_safety_button(self, event):
+        action = "锁定" if self.link.snapshot().motion_armed else "解锁 300 s"
+        _pressed(self._on_safety, action)(event)
 
     def _on_safety(self, event):
         if event.target.value == "锁定":
@@ -1328,12 +1388,19 @@ class WorkbenchApp:
 
     def _refresh_status(self):
         snap = self.link.snapshot()
-        self._set_content(self.status_html, ui_html.status_card(snap, self._check_motion()))
+        self._set_content(self.status_html, ui_html.status_card(snap, self._check_motion(), self.link.simulated))
+        key = SAFETY_KEYS[bool(snap.motion_armed)]
+        if self.safety_button.label != key.label:
+            self.safety_button.label = key.label
+            self.safety_button.icon = key.icon
+            self.safety_button.color = KEY_COLORS[key.role]
         with self._lock:
             actual, target = self.raw, self.target
         if actual is not None:
             self._set_content(self.joint_html, ui_html.joint_card(actual, target))
-            self._set_content(self.tcp_html, ui_html.tcp_card(self.scene.tcp_summary(actual)))
+            summary = self.scene.tcp_summary(actual)
+            self._set_content(self.tcp_html, ui_html.tcp_card(summary))
+            self._set_content(self.flange_html, ui_html.flange_card(summary))
             self._refresh_target_view()
 
     def _refresh_logs(self):
@@ -1374,6 +1441,7 @@ class WorkbenchApp:
             return
         self._task_seen = task
         self.task_html.content = ui_html.task_card(task)
+        self.task_html.visible = self.task_progress.visible = True
         if task.stages:
             done = len(set(task.completed) | ({task.current} if task.outcome == "completed"
                                               else set()))
@@ -1395,6 +1463,7 @@ class WorkbenchApp:
             return
         self._servo_key = key
         self._set_content(self.servo_html, ui_html.servo_card(servo, now))
+        self.servo_html.visible = servo is not None
         if servo is None or not servo.running or servo.estimate_center_mm is None:
             self.scene.show_servo_estimate(None, None, "")
         else:
@@ -1413,6 +1482,7 @@ class WorkbenchApp:
         running_before = self._track_key is not None and self._track_key[1] is not None
         self._track_key = key
         self._set_content(self.track_html, ui_html.track_card(track, now))
+        self.track_html.visible = track is not None
         if track is not None and track.running and track.estimate_mm is not None:
             age = (track.age_ms or 0) / 1000.0 + max(0.0, now - track.received_at)
             distance = ui_html.track_distance_mm(track)
