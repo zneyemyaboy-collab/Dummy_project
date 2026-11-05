@@ -4,18 +4,23 @@
 102 系列与 Dummy 构型不同（102：腕俯仰与肩、肘三轴平行，再接腕偏转、腕滚转；Dummy：
 三轴交于一点的球形手腕），不能关节对关节，所以按末端位姿映射：
 
-* 两只臂的 Base 重合（都是 z 向上、x 朝前，可设绕 z 的转角），两边桌面对齐：主动臂 Base 原点就在
-  桌面上（LD 底座网格最低点 z = 0），Dummy 桌面取标定纸平面；
-* 主动臂扳手末端 ↔ Dummy 指尖：水平位置 = 缩放 × 扳手末端水平位置，离桌高度 = 缩放 × 扳手末端离桌高度；
-* 姿态：沿手柄由腕部指向扳手末端 ↔ 夹爪接近方向（工具 z），扳手开合方向 ↔ 夹爪夹紧方向（工具 y）；
-* 再对 Dummy 解 6 轴位姿解析逆解，按固定规则选一组解（见 ``choose_solution``），目标臂按关节速度限幅滑过去。
+* 两只臂的 Base 重合（都是 z 向上、x 朝前，可设绕 z 的转角），两边桌面对齐：主动臂这边的桌面高度见
+  ``LeaderConfig.table_z_mm``（实测，不在 Base 平面上），Dummy 桌面取标定纸平面；
+* 主动臂末端（手柄前端，link6 原点）↔ Dummy 指尖：水平位置 = 缩放 × 末端水平位置，离桌高度 = 缩放 × 末端离桌高度；
+* 姿态：腕滚转轴（link6 z，手柄前端朝向）↔ 夹爪接近方向（工具 z），指环开合方向（link6 x）↔ 夹爪夹紧方向（工具 y）；
+* 再对 Dummy 解 6 轴位姿解析逆解，按固定规则选一组解（见 ``choose_solution``），目标臂按关节速度限幅滑过去；
+* Dummy 手腕到指尖 212 mm，主动臂只有 119 mm，手柄端平时 Dummy 常常够不到这个朝向。这时保持指尖位置，把夹爪朝竖直
+  向下转到够得着为止（见 ``reachable_solutions``）。
 
 10-29 第二次试玩后由“开始跟随时对齐、之后只按增量”改为绝对映射：增量映射里开始时两边的离桌高度差一直
-保留（扳手贴到桌面，Dummy 还悬着几厘米），两只臂的姿态也对不上。关节方向（符号）错了映射会明显不对，
+保留（末端贴到桌面，Dummy 还悬着几厘米），两只臂的姿态也对不上。关节方向（符号）错了映射会明显不对，
 所以工作台在 3D 里画出主动臂自身的骨架，接上实物后对照着核对，方向反了改 ``LeaderConfig.signs``。
 
 10-29 第三次试玩后逆解由“以上一帧为初值的数值解”改为解析解：数值解走到哪组解取决于走过的路径，主动臂回到原位
 Dummy 不一定回到原来的关节角。解析解每帧列出全部解、按规则选，同一主动臂姿态对应同一组关节角。
+
+11-05 现场定下末端和朝向：用户在骨架上指出真正的末端是 link6 原点，手柄前端朝下顶桌（实录里 link6 z 竖直朝下）。
+之前按握柄方向（link6 y）当接近方向，顶桌时夹爪是横的，差了 90°。
 
 舵机通信用 Fashion Star 官方 ``fashionstar_uart_sdk``（1 Mbps；关节 ID 0～5、夹爪手柄 ID 6），
 打开时照官方示例 ``stararm102_ro.py`` 先卸力、再重置圈数（LD 本来就是卸力拖动的）。
@@ -58,11 +63,14 @@ LEADER_CHAIN = (
     ((0.035, -0.00138, 0.0), (-math.pi / 2.0, 0.0, 0.0), (0.0, 0.0, -1.0)),
     ((0.1186, 0.0, 0.005875), (-math.pi / 2.0, 0.0, -math.pi / 2.0), (0.0, 0.0, -1.0)),
 )
-# 主动臂末端点在 link6 坐标系下的默认值（mm），只是没做枢轴标定时的占位。取自 LD URDF 的 link7_left/right 网格
-# （闭合位）：左 (10.6, 75.5, −3.0)、右 (−19.1, 75.6, −2.5)。10-29 第三次试玩用户指出这个点是握柄底端、不是
-# 扳手末端（之前的 link6 原点也不对），网格上认不准实物的扳手末端，所以用枢轴标定实测（见 solve_pivot），
-# 结果存在 star_arm_102ld.json 的 tip_mm。
-LEADER_TIP_MM = (-4.2, 75.6, -2.7)
+# 主动臂末端点在 link6 坐标系下（mm）：11-05 用户在 3D 骨架上指出真正的末端就是 link6 原点（手柄前端，在 J6 轴上；
+# 顶桌实录 J6 扭转时解出的接触点也离轴不到 6 mm）。之前的 (−4.2, 75.6, −2.7) 是握柄底端。
+LEADER_TIP_MM = (0.0, 0.0, 0.0)
+# 主动臂这边的桌面在其 Base 下的高度（mm）：11-05 手柄前端顶桌 7 段实录、约 3000 帧的中位数，抖动 rms 3.8 mm。
+# 比 Base 平面低，原因没查（底座垫高或关节零点都可能），不影响映射。
+LEADER_TABLE_Z_MM = -14.0
+# 顶桌读数在桌面上下这个范围内算贴着桌面，不报“低于桌面”
+TABLE_NOISE_MM = 8.0
 # 规格表的关节范围（度），只用于显示读数是否离谱，不参与计算。
 LEADER_RANGES_DEG = ((-110, 110), (0, 180), (0, 270), (-90, 90), (-65, 65), (-150, 150))
 # 官方示例把手柄角 ×1.5 后限在 0～90°（对应 FL 夹爪 0～90°）；这里换成 0～1 的张开比例。
@@ -101,25 +109,14 @@ MIN_TIP_RADIUS_MM = 50.0              # 指尖离 J1 轴太近时方位不可靠
 TIP_CLEARANCE_MM = 0.0                # 指尖离桌不低于此（只驱动幽灵臂：允许贴到桌面；接真机前要留余量）
 # 没有标定纸平面时的桌面高度（Base 下，mm）：工作区里纸面约在 Base 原点下方 8 mm
 DEFAULT_TABLE_Z_MM = -8.4
-# 主动臂扳手末端坐标系 → Dummy 工具坐标系：列依次是 Dummy 工具 x、y、z 在扳手坐标系里的方向。
-# 扳手坐标系 y 沿手柄由腕部指向扳手末端 → 工具 z（接近）；x 是扳手开合方向（LD link7 绕 z 摆、两侧沿 x 分开）
-# → 工具 −y（夹紧，两指对称，取使主动臂零位对应 J6 ≈ 0 的那一侧）；工具 x = y × z → 扳手 −z。
-# 主动臂零位（手柄竖直朝下）对应夹爪竖直朝下、手指左右夹、J6 ≈ 0（取 +y 时 J6 ≈ −178°，多转半圈）。
-LEADER_TO_TOOL = np.array([[0.0, -1.0, 0.0], [0.0, 0.0, 1.0], [-1.0, 0.0, 0.0]])
-# 枢轴标定：把扳手末端顶在桌上一点、绕它转手柄。点开始后留时间把手放到主动臂上，之后自动采集一段
-PIVOT_PREPARE_S = 3.0
-PIVOT_RECORD_S = 12.0
-PIVOT_MIN_STEP_DEG = 0.5              # 手柄姿态变化超过这么多才记一帧：停着不动的帧不增加信息
-PIVOT_MIN_SAMPLES = 60
-PIVOT_MIN_KEPT_RATIO = 0.6            # 剔除离群帧后至少留下这么多（开头结尾手没放稳的帧会被剔掉）
-PIVOT_OUTLIER_MM = 5.0
-PIVOT_MAX_RMS_MM = 4.0
-# 转动幅度：第二大方向的标准差。只绕一根轴转时，末端沿这根轴的分量解不出来。末端误差约 噪声 / (幅度 × √帧数)：
-# 1 mm 噪声、100 帧、5° 时约 1 mm，够用；再严就连 ±25° 的正常绕转（实测约 7°）也会误判失败
-PIVOT_MIN_SPREAD_DEG = 5.0
-PIVOT_MAX_TRIGGER_SPAN_DEG = 6.0      # 扳手本身会绕手柄转：标定时要捏住不动，否则末端不是一个定点
-PIVOT_TIP_RANGE_MM = (20.0, 300.0)    # 解出的末端离 link6 原点的距离，超出就是数据不对
-PIVOT_TABLE_WARN_MM = 15.0            # 顶点离主动臂 Base 平面太远：提示核对，不算失败
+# 主动臂 link6 坐标系 → Dummy 工具坐标系：列依次是 Dummy 工具 x、y、z 在 link6 系里的方向。
+# link6 z（腕滚转轴，手柄前端朝向）→ 工具 z（接近）；link6 x（指环开合方向）→ 工具 −y（夹紧）；
+# link6 y（握柄方向）→ 工具 x。这样两臂的 J6 同轴，手柄前端朝下顶桌对应夹爪竖直朝下、手指左右夹、J6 ≈ 0。
+LEADER_TO_TOOL = np.array([[0.0, -1.0, 0.0], [1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
+# 够不到目标朝向时放宽姿态：先按这个步长往竖直向下找到有解，再二分几次
+RELAX_STEP_DEG = 5.0
+RELAX_REFINE_STEPS = 4
+RELAXED_NOTE = "够不到这个朝向：指尖位置照跟，姿态放宽"
 
 # Dummy 没有反馈也没有目标时从这里开始：夹爪中心约 (170, 0, 110) mm、工具轴前倾 30° 朝下，各关节都离限位远；
 # 也是开始跟随时求逆解的备选初值之一
@@ -156,7 +153,8 @@ class LeaderConfig:
     offsets_deg: tuple = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     base_yaw_deg: float = 0.0          # 主动臂 Base 相对 Dummy Base 绕 z 的转角
     gripper_sign: float = 1.0
-    tip_mm: tuple = LEADER_TIP_MM      # 扳手末端在 link6 系下的位置（枢轴标定结果）
+    tip_mm: tuple = LEADER_TIP_MM      # 末端在 link6 系下的位置
+    table_z_mm: float = LEADER_TABLE_Z_MM   # 主动臂这边的桌面在其 Base 下的高度
 
     @classmethod
     def load(cls, path: Path = CONFIG_PATH):
@@ -167,7 +165,8 @@ class LeaderConfig:
                    offsets_deg=tuple(float(v) for v in data.get("offsets_deg", cls.offsets_deg)),
                    base_yaw_deg=float(data.get("base_yaw_deg", 0.0)),
                    gripper_sign=float(data.get("gripper_sign", 1.0)),
-                   tip_mm=tuple(float(v) for v in data.get("tip_mm", LEADER_TIP_MM)))
+                   tip_mm=tuple(float(v) for v in data.get("tip_mm", LEADER_TIP_MM)),
+                   table_z_mm=float(data.get("table_z_mm", LEADER_TABLE_Z_MM)))
 
     def joints_deg(self, servo_deg):
         servo = np.asarray(servo_deg, float)[:6]
@@ -190,142 +189,15 @@ def leader_frames_mm(joints_deg):
 
 
 def leader_pose_mm(joints_deg, tip_mm=LEADER_TIP_MM):
-    """主动臂末端（扳手末端）位姿：link6 姿态，原点移到 tip_mm。"""
+    """主动臂末端位姿：link6 姿态，原点移到 tip_mm。"""
     return leader_frames_mm(joints_deg)[-1] @ robot_model._translation(tip_mm)
 
 
 def leader_points_mm(joints_deg, tip_mm=LEADER_TIP_MM):
-    """骨架折线：Base 原点 → 各关节 → 扳手末端（mm）。"""
+    """骨架折线：Base 原点 → 各关节 → 末端（mm）。"""
     frames = leader_frames_mm(joints_deg)
     tip = frames[-1] @ robot_model._translation(tip_mm)
     return [np.zeros(3)] + [frame[:3, 3] for frame in frames] + [tip[:3, 3]]
-
-
-@dataclass
-class PivotResult:
-    ok: bool
-    reason: str                       # 失败原因 / 成功时的提醒，直接给用户看
-    tip_mm: Optional[tuple] = None    # 扳手末端在 link6 系下
-    pivot_mm: Optional[tuple] = None  # 顶点在主动臂 Base 下
-    rms_mm: float = 0.0
-    samples: int = 0
-    kept: int = 0
-    spread_deg: float = 0.0
-
-
-def _fit_pivot(frames):
-    """最小二乘解 R_i·p + t_i = c：返回 (p, c, 每帧残差 mm)。"""
-    rotations = np.array([frame[:3, :3] for frame in frames])
-    origins = np.array([frame[:3, 3] for frame in frames])
-    count = len(frames)
-    matrix = np.zeros((3 * count, 6))
-    matrix[:, :3] = rotations.reshape(-1, 3)
-    matrix[:, 3:] = np.tile(-np.eye(3), (count, 1))
-    solution = np.linalg.lstsq(matrix, -origins.reshape(-1), rcond=None)[0]
-    tip, pivot = solution[:3], solution[3:]
-    return tip, pivot, np.linalg.norm(rotations @ tip + origins - pivot, axis=1)
-
-
-def _rotation_spread_deg(frames):
-    """手柄转动幅度：各帧姿态相对平均姿态的转动向量，第二大方向的标准差（度）。"""
-    rotations = Rotation.from_matrix(np.array([frame[:3, :3] for frame in frames]))
-    vectors = (rotations.mean().inv() * rotations).as_rotvec()
-    return math.degrees(float(np.linalg.svd(vectors - vectors.mean(axis=0), compute_uv=False)[1]) /
-                        math.sqrt(len(frames)))
-
-
-def solve_pivot(link6_frames_mm, trigger_span_deg=0.0) -> PivotResult:
-    """枢轴标定：扳手末端顶在一点不动、手柄绕它转，每帧 link6 位姿都满足 R_i·p + t_i = c，解出末端 p。
-    开头结尾手没放稳的帧按残差剔除。这里只信数据：幅度不够、残差大、解出的长度离谱都判失败，不保存。"""
-    frames = list(link6_frames_mm)
-    total = len(frames)
-    if total < PIVOT_MIN_SAMPLES:
-        return PivotResult(False, "有效数据只有 %d 帧（要 %d 帧）：手柄转动太少" % (total, PIVOT_MIN_SAMPLES),
-                           samples=total)
-    if trigger_span_deg > PIVOT_MAX_TRIGGER_SPAN_DEG:
-        return PivotResult(False, "标定时扳手动了 %.0f°：捏住扳手不动再标定一次" % trigger_span_deg, samples=total)
-    kept = frames
-    for _ in range(4):
-        tip, pivot, errors = _fit_pivot(kept)
-        limit = max(PIVOT_OUTLIER_MM, 3.0 * float(np.median(errors)))
-        inliers = [frame for frame, error in zip(kept, errors) if error <= limit]
-        if len(inliers) == len(kept) or len(inliers) < PIVOT_MIN_SAMPLES:
-            break
-        kept = inliers
-    tip, pivot, errors = _fit_pivot(kept)
-    rms = float(np.sqrt(np.mean(errors ** 2)))
-    spread = _rotation_spread_deg(kept)
-    result = PivotResult(False, "", tuple(float(v) for v in tip), tuple(float(v) for v in pivot), rms, total,
-                         len(kept), spread)
-    length = float(np.linalg.norm(tip))
-    if len(kept) < PIVOT_MIN_KEPT_RATIO * total:
-        result.reason = "只有 %d / %d 帧绕同一点转：扳手末端可能滑动了" % (len(kept), total)
-    elif spread < PIVOT_MIN_SPREAD_DEG:
-        result.reason = "转动幅度不够（%.0f°，要 %.0f°）：前后、左右都要转" % (spread, PIVOT_MIN_SPREAD_DEG)
-    elif rms > PIVOT_MAX_RMS_MM:
-        result.reason = "残差 %.1f mm 太大（要 ≤ %.0f mm）：扳手末端可能滑动了" % (rms, PIVOT_MAX_RMS_MM)
-    elif not PIVOT_TIP_RANGE_MM[0] <= length <= PIVOT_TIP_RANGE_MM[1]:
-        result.reason = "解出的末端离腕部 %.0f mm，不合理" % length
-    else:
-        result.ok = True
-        if abs(pivot[2]) > PIVOT_TABLE_WARN_MM:
-            result.reason = "顶点比主动臂 Base 平面%s %.0f mm：确认顶的是桌面" % (
-                "高" if pivot[2] > 0 else "低", abs(pivot[2]))
-    return result
-
-
-class PivotRecorder:
-    """枢轴标定的采集过程：点开始后先留 PIVOT_PREPARE_S 把手放好，再采 PIVOT_RECORD_S，到时间自动结束。"""
-
-    def __init__(self, config, now):
-        self.config = config
-        self.began = now
-        self.frames = []
-        self.raw = []                 # 采集段内每帧读数：存盘后可以离线重算，标定失败不用再去现场
-        self._last = None
-        self._trigger = []
-
-    def phase(self, now):
-        """返回 (阶段, 该阶段剩余秒数)：prepare / record / done。"""
-        elapsed = now - self.began
-        if elapsed < PIVOT_PREPARE_S:
-            return "prepare", PIVOT_PREPARE_S - elapsed
-        if elapsed < PIVOT_PREPARE_S + PIVOT_RECORD_S:
-            return "record", PIVOT_PREPARE_S + PIVOT_RECORD_S - elapsed
-        return "done", 0.0
-
-    def add(self, servo_deg, gripper_deg, now):
-        if self.phase(now)[0] != "record":
-            return
-        self._trigger.append(float(gripper_deg))
-        self.raw.append({"t": round(float(now), 4), "servo": [round(float(v), 2) for v in servo_deg],
-                         "grip": round(float(gripper_deg), 2)})
-        frame = leader_frames_mm(self.config.joints_deg(servo_deg))[-1]
-        if self._last is not None:
-            change = np.linalg.norm(Rotation.from_matrix(self._last[:3, :3].T @ frame[:3, :3]).as_rotvec())
-            if math.degrees(float(change)) < PIVOT_MIN_STEP_DEG:
-                return
-        self._last = frame
-        self.frames.append(frame)
-
-    def solve(self) -> PivotResult:
-        span = max(self._trigger) - min(self._trigger) if self._trigger else 0.0
-        return solve_pivot(self.frames, span)
-
-
-def save_tip_mm(tip_mm, path: Path = CONFIG_PATH):
-    """把枢轴标定结果写进配置文件（保留其他字段）；None 删掉、恢复默认末端。"""
-    path = Path(path)
-    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
-    if tip_mm is None:
-        data.pop("tip_mm", None)
-        if not data:                  # 文件里只有末端（或本来就没有文件）：不留空配置
-            path.unlink(missing_ok=True)
-            return
-    else:
-        data["tip_mm"] = [round(float(v), 2) for v in tip_mm]
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def dummy_center_pose_mm(joints_deg):
@@ -335,7 +207,7 @@ def dummy_center_pose_mm(joints_deg):
 
 
 def dummy_tip_pose_mm(joints_deg):
-    """Dummy 指尖（夹 25 mm 时法兰外 140 mm）在 Base 下的位姿：主动臂扳手末端对应的点。"""
+    """Dummy 指尖（夹 25 mm 时法兰外 140 mm）在 Base 下的位姿：主动臂末端对应的点。"""
     tcp = robot_model.link_frames_mm(joints_deg)[-1]
     return tcp @ robot_model._translation(DUMMY_TIP_MM)
 
@@ -453,13 +325,63 @@ def dummy_ik_at_j1(target_mm, j1_deg, previous_deg):
     return joints, abs(lateral)
 
 
+def _turned_toward_down(target_mm, angle_rad):
+    """指尖位置不动，工具 z 朝竖直向下转 angle_rad（最短路径：绕工具 z 的滚转保持不变）。"""
+    target = np.asarray(target_mm, float)
+    axis = np.cross(target[:3, 2], (0.0, 0.0, -1.0))
+    length = float(np.linalg.norm(axis))
+    axis = axis / length if length > 1e-6 else np.array([0.0, 1.0, 0.0])
+    turned = target.copy()
+    turned[:3, :3] = Rotation.from_rotvec(axis * angle_rad).as_matrix() @ target[:3, :3]
+    return turned
+
+
+def _tip_azimuth_deg(target):
+    """指尖方位（度）；离 J1 轴太近时方位不可靠，按正前方算。"""
+    if math.hypot(target[0, 3], target[1, 3]) < MIN_TIP_RADIUS_MM:
+        return 0.0
+    return math.degrees(math.atan2(target[1, 3], target[0, 3]))
+
+
+def _facing_solutions(target):
+    """限位内、J1 朝着指尖方位的解。背对指尖的解虽然到得了位，但手臂要绕到底座后面。"""
+    azimuth = _tip_azimuth_deg(target)
+    return [joints for joints in dummy_ik_solutions(target)
+            if abs(_wrap_deg(joints[0] - azimuth)) <= BRANCH_KEEP_DEG]
+
+
+def reachable_solutions(target_mm):
+    """目标够得到就是它的解；够不到这个朝向就保持指尖位置，把工具轴朝竖直向下转最小的角度直到有解。
+    返回 (解, 实际用的目标, 放宽了多少度)；朝下也够不到时解为空。只由目标决定、与走过的路径无关，
+    所以主动臂回到同一姿态时关节角也一样（最近解做不到这一点：11-05 实录回放同一姿态 J1 能差到 170°）。"""
+    target = np.asarray(target_mm, float)
+    solutions = _facing_solutions(target)
+    if solutions:
+        return solutions, target, 0.0
+    full = math.acos(min(1.0, max(-1.0, -float(target[2, 2]))))
+    step = math.radians(RELAX_STEP_DEG)
+    low, high = 0.0, None
+    for angle in tuple(np.arange(step, full, step)) + (full,):
+        if _facing_solutions(_turned_toward_down(target, angle)):
+            high = float(angle)
+            break
+        low = float(angle)
+    if high is None:
+        return [], target, 0.0
+    for _ in range(RELAX_REFINE_STEPS):
+        middle = 0.5 * (low + high)
+        if _facing_solutions(_turned_toward_down(target, middle)):
+            high = middle
+        else:
+            low = middle
+    turned = _turned_toward_down(target, high)
+    return _facing_solutions(turned), turned, math.degrees(high)
+
+
 def choose_solution(solutions, target_mm, previous_deg=None):
     """从 dummy_ik_solutions 的解里选一组：离开过正常范围再回来时一定回到正常解，所以同一主动臂姿态对应
     同一组关节角（只有手腕 / J1 正处在 BRANCH_NORMAL_DEG～BRANCH_KEEP_DEG 之间时才取决于从哪边来）。"""
-    target = np.asarray(target_mm, float)
-    azimuth = 0.0
-    if math.hypot(target[0, 3], target[1, 3]) >= MIN_TIP_RADIUS_MM:
-        azimuth = math.degrees(math.atan2(target[1, 3], target[0, 3]))
+    azimuth = _tip_azimuth_deg(np.asarray(target_mm, float))
 
     def within(joints, limit):
         return abs(_wrap_deg(joints[0] - azimuth)) <= limit and abs(joints[3]) <= limit
@@ -491,7 +413,7 @@ class MappingResult:
 
 @dataclass
 class CartesianMapper:
-    """主动臂扳手末端位姿（绝对）→ Dummy 指尖位姿 → Dummy 关节目标（见模块说明）。
+    """主动臂末端位姿（绝对）→ Dummy 指尖位姿 → Dummy 关节目标（见模块说明）。
 
     ``board_mm`` 是标定纸在 Dummy Base 下的位姿（桌面平面）；None 时桌面取 DEFAULT_TABLE_Z_MM。
     """
@@ -511,7 +433,8 @@ class CartesianMapper:
         """主动臂读数 → Dummy 指尖目标位姿（未做桌面限高）。"""
         leader = leader_pose_mm(self.config.joints_deg(leader_servo_deg), self.config.tip_mm)
         align = Rotation.from_euler("z", self.config.base_yaw_deg, degrees=True).as_matrix()
-        position = self.scale * align @ leader[:3, 3]         # 主动臂 Base 原点在桌面上：z 就是离桌高度
+        above_table = leader[:3, 3] - (0.0, 0.0, self.config.table_z_mm)
+        position = self.scale * align @ above_table
         position[2] += table_z_mm(self.board_mm, position[0], position[1])
         target = np.eye(4)
         target[:3, 3] = position
@@ -520,12 +443,12 @@ class CartesianMapper:
 
     def engage(self, leader_servo_deg, dummy_joints_deg, now):
         """开始跟随：目标臂从 dummy_joints_deg（当前目标 / 实测）出发，滑到主动臂当前姿态对应的位置。
-        够得到就取正常解（与从哪里开始无关）；够不到就试几组初值，取离目标最近的。"""
+        够得到（包括放宽姿态后）就取正常解，与从哪里开始无关；够不到就试几组初值，取离目标最近的。"""
         self._joints = np.asarray(dummy_joints_deg, float)
         target = self._clamped(self.target_pose_mm(leader_servo_deg))[0]
-        solutions = dummy_ik_solutions(target)
+        solutions, reachable, _ = reachable_solutions(target)
         if solutions:
-            self._solution = choose_solution(solutions, target)
+            self._solution = choose_solution(solutions, reachable)
             self._last_exact = self._solution
         else:
             best = None
@@ -550,8 +473,8 @@ class CartesianMapper:
             return target, False, height
         target = target.copy()
         target[2, 3] = floor
-        # 扳手正好贴着桌面时读数会在 0 上下抖，低于 0.5 mm 以内只限高、不报“低于桌面”
-        return target, height < -0.5, height
+        # 末端贴着桌面时读数在桌面上下抖，抖动范围内只限高、不报“低于桌面”
+        return target, height < -TABLE_NOISE_MM, height
 
     def _limit_j1(self, target, joints, limit):
         """腕心靠近 J1 轴（肩部奇异）时 J1 要瞬间转几十度。J1 本身按限速走，其余关节按 J1 实际走到的位置重新解：
@@ -562,20 +485,23 @@ class CartesianMapper:
         return dummy_ik_at_j1(target, self._solution[0] + math.copysign(limit, gap), self._solution)
 
     def update(self, leader_servo_deg, now) -> MappingResult:
-        """够得到就精确跟；够不到（关节限位 / 臂展）就取限位内离目标最近、且贴近最后精确构型的解继续跟，
-        不原地停住；目标指尖低于桌面时抬到桌面高度再跟。只有最近解的指尖仍低于桌面才停在上一帧。"""
+        """够得到就精确跟；够不到这个朝向就保持指尖位置、放宽姿态；连指尖位置都够不到（关节限位 / 臂展）才取限位内
+        离目标最近、且贴近最后精确构型的解继续跟，不原地停住。目标指尖低于桌面时抬到桌面高度再跟。
+        只有最近解的指尖仍低于桌面才停在上一帧。"""
         if not self.engaged:
             return MappingResult(None, False, "未开始跟随")
         target, raised, height = self._clamped(self.target_pose_mm(leader_servo_deg))
         point = tuple(float(v) for v in target[:3, 3])
         hold = tuple(float(v) for v in self._joints)
         notes = ["指尖贴着桌面（主动臂低于桌面 %.0f mm）" % -height] if raised else []
-        solutions = dummy_ik_solutions(target)
-        exact = bool(solutions)
+        solutions, reachable, relaxed = reachable_solutions(target)
         limit = self.max_speed_deg_s * max(1e-3, now - self._time)
-        if exact:
-            joints, position_error, rotation_error = choose_solution(solutions, target, self._solution), 0.0, 0.0
-            lagging = self._limit_j1(target, joints, limit)
+        exact = bool(solutions) and not relaxed
+        if solutions:
+            joints, position_error, rotation_error = choose_solution(solutions, reachable, self._solution), 0.0, relaxed
+            if relaxed:
+                notes.append("%s %.0f°" % (RELAXED_NOTE, relaxed))
+            lagging = self._limit_j1(reachable, joints, limit)
             if lagging is not None:
                 joints, position_error = lagging
                 notes.append("J1 限速追赶中（差 %.0f mm）" % position_error)
@@ -686,8 +612,8 @@ class LeaderReader:
 class SimulatedLeader:
     """模拟主动臂（工作台 ``--sim`` 与测试用）：在一个舒适姿态附近缓慢画圈，手柄周期开合。"""
 
-    # 扳手末端约在 (191, 4, 84) mm、手柄朝下：绝对映射下 Dummy 夹爪在前方离桌 8 cm 左右朝下
-    BASE_DEG = (0.0, 60.0, -10.0, -60.0, 0.0, 0.0)
+    # 手柄前端朝下、在前方离桌几厘米：绝对映射下 Dummy 夹爪朝下
+    BASE_DEG = (0.0, 134.0, -140.0, 97.0, 0.0, 0.0)
 
     def __init__(self, port=SIM_PORT, clock=time.monotonic, **_):
         self.port = port

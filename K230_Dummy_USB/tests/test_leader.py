@@ -34,191 +34,51 @@ class LeaderChainTests(unittest.TestCase):
             np.testing.assert_allclose(frames[index][:3, 3], position, atol=0.1)
             np.testing.assert_allclose(frames[index][:3, :3] @ (0, 0, -1), axis, atol=1e-9)
 
-    def test_end_point_is_the_trigger_tip(self):
-        # 10-29 用户指正：末端是扳手末端，零位时在腕滚转关节（link6 原点）正下方约 76 mm
-        frames = L.leader_frames_mm([0.0] * 6)
-        tip = L.leader_pose_mm([0.0] * 6)[:3, 3]
-        np.testing.assert_allclose(tip - frames[-1][:3, 3], (-2.7, 4.2, -75.6), atol=0.05)
-        points = L.leader_points_mm([10.0, 20.0, -30.0, 15.0, 5.0, 40.0])
-        np.testing.assert_allclose(points[-1], L.leader_pose_mm([10.0, 20.0, -30.0, 15.0, 5.0, 40.0])[:3, 3])
-        self.assertEqual(len(points), 8)            # Base + 6 个关节 + 扳手末端
+    def test_end_point_is_the_handle_front_on_the_wrist_roll_axis(self):
+        # 11-05 用户在骨架上指出：真正的末端是 link6 原点，转 J6 时它不动
+        np.testing.assert_allclose(L.leader_pose_mm([0.0] * 6), L.leader_frames_mm([0.0] * 6)[-1])
+        pose = [10.0, 20.0, -30.0, 15.0, 5.0, 40.0]
+        points = L.leader_points_mm(pose)
+        np.testing.assert_allclose(points[-1], L.leader_pose_mm(pose)[:3, 3])
+        self.assertEqual(len(points), 8)            # Base + 6 个关节 + 末端
+        np.testing.assert_allclose(L.leader_pose_mm(pose[:5] + [-60.0])[:3, 3], points[-1], atol=1e-9)
 
     def test_config_signs_and_offsets(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "leader.json"
-            path.write_text(json.dumps({"signs": [1, -1, 1, 1, -1, 1],
-                                        "offsets_deg": [0, 90, 0, 0, 0, 0]}), encoding="utf-8")
+            path.write_text(json.dumps({"signs": [1, -1, 1, 1, -1, 1], "offsets_deg": [0, 90, 0, 0, 0, 0],
+                                        "tip_mm": [1, 2, 3], "table_z_mm": -20}), encoding="utf-8")
             config = L.LeaderConfig.load(path)
+        self.assertEqual((config.tip_mm, config.table_z_mm), ((1.0, 2.0, 3.0), -20.0))
         np.testing.assert_allclose(config.joints_deg([10, 100, 20, 0, 5, 0]), [10, -10, 20, 0, -5, 0])
-        self.assertEqual(L.LeaderConfig.load(Path("no/such/file.json")).signs, (1.0,) * 6)
+        defaults = L.LeaderConfig.load(Path("no/such/file.json"))
+        self.assertEqual(defaults.signs, (1.0,) * 6)
+        self.assertEqual((defaults.tip_mm, defaults.table_z_mm), (L.LEADER_TIP_MM, L.LEADER_TABLE_Z_MM))
         self.assertEqual(config.gripper_open(30.0), 0.5)
         self.assertEqual(config.gripper_open(-5.0), 0.0)
         self.assertEqual(config.gripper_open(200.0), 1.0)
 
 
-class PivotCalibrationTests(unittest.TestCase):
-    """10-29 第三次试玩：网格上认不准扳手末端（两次都被用户指出点错），改成实物枢轴标定。"""
-
-    TIP = np.array([12.0, 95.0, -30.0])
-    POINT = np.array([200.0, 10.0, 0.0])
-
-    def frames(self, count=200, noise_mm=0.3, degrees=30.0, axes=(1.0, 1.0, 1.0), seed=3):
-        """link6 位姿：末端 TIP 始终顶在 POINT，手柄绕它转。"""
-        rng = np.random.default_rng(seed)
-        result = []
-        for _ in range(count):
-            rotvec = np.radians(rng.uniform(-degrees, degrees, 3)) * axes
-            frame = np.eye(4)
-            frame[:3, :3] = Rotation.from_rotvec(rotvec).as_matrix()
-            frame[:3, 3] = self.POINT - frame[:3, :3] @ self.TIP + rng.normal(0.0, noise_mm, 3)
-            result.append(frame)
-        return result
-
-    def test_recovers_the_tip_and_the_touched_point(self):
-        result = L.solve_pivot(self.frames())
-        self.assertTrue(result.ok, result.reason)
-        np.testing.assert_allclose(result.tip_mm, self.TIP, atol=0.5)
-        np.testing.assert_allclose(result.pivot_mm, self.POINT, atol=0.5)
-        self.assertLess(result.rms_mm, 1.0)
-        self.assertEqual(result.reason, "")
-
-    def test_frames_before_the_hand_settled_are_dropped(self):
-        frames = self.frames()
-        for frame in frames[:25]:                         # 开头手还没放稳：末端离顶点几厘米
-            frame[:3, 3] += (30.0, -20.0, 40.0)
-        result = L.solve_pivot(frames)
-        self.assertTrue(result.ok, result.reason)
-        np.testing.assert_allclose(result.tip_mm, self.TIP, atol=0.5)
-        self.assertEqual(result.kept, 175)
-
-    def test_turning_about_one_axis_is_rejected(self):
-        # 只绕一根轴转时末端沿这根轴的分量解不出来，残差却很小：不能因为残差小就保存
-        result = L.solve_pivot(self.frames(axes=(0.0, 1.0, 0.0)))
-        self.assertFalse(result.ok)
-        self.assertIn("幅度", result.reason)
-
-    def test_slipping_tip_is_rejected(self):
-        frames = self.frames()
-        for index, frame in enumerate(frames):            # 末端一路滑了 6 cm
-            frame[:3, 3] += (60.0 * index / len(frames), 0.0, 0.0)
-        self.assertFalse(L.solve_pivot(frames).ok)
-
-    def test_too_few_frames_and_moving_trigger_are_rejected(self):
-        self.assertIn("帧", L.solve_pivot(self.frames(count=20)).reason)
-        self.assertIn("扳手", L.solve_pivot(self.frames(), trigger_span_deg=20.0).reason)
-
-    def test_point_off_the_table_is_only_a_warning(self):
-        self.POINT = np.array([200.0, 10.0, 40.0])
-        result = L.solve_pivot(self.frames())
-        self.assertTrue(result.ok)
-        self.assertIn("40 mm", result.reason)
-
-    def test_recorder_waits_then_records_and_stops(self):
-        recorder = L.PivotRecorder(L.LeaderConfig(), 100.0)
-        self.assertEqual(recorder.phase(100.0)[0], "prepare")
-        recorder.add([0.0] * 6, 0.0, 101.0)
-        self.assertEqual(recorder.frames, [])             # 准备时间内不记
-        start = 100.0 + L.PIVOT_PREPARE_S
-        recorder.add([0.0] * 6, 0.0, start + 0.1)
-        recorder.add([0.0, 0.0, 0.0, 0.0, 0.0, 0.1], 0.0, start + 0.2)    # 几乎没动：不多记
-        recorder.add([0.0, 0.0, 0.0, 0.0, 0.0, 5.0], 40.0, start + 0.3)
-        self.assertEqual(len(recorder.frames), 2)
-        self.assertEqual(recorder.phase(start + L.PIVOT_RECORD_S + 0.1)[0], "done")
-        recorder.add([0.0, 0.0, 0.0, 0.0, 0.0, 30.0], 0.0, start + L.PIVOT_RECORD_S + 0.1)
-        self.assertEqual(len(recorder.frames), 2)         # 时间到后不再记
-        self.assertFalse(recorder.solve().ok)
-
-    def test_saved_tip_is_loaded_and_used_by_the_mapping(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "sub" / "leader.json"
-            L.save_tip_mm((1.234, 2.0, 3.0), path)
-            data = json.loads(path.read_text(encoding="utf-8"))
-            self.assertEqual(data["tip_mm"], [1.23, 2.0, 3.0])
-            data["signs"] = [1, -1, 1, 1, 1, 1]
-            path.write_text(json.dumps(data), encoding="utf-8")
-            L.save_tip_mm((5.0, 90.0, 0.0), path)         # 其他字段保留
-            config = L.LeaderConfig.load(path)
-            self.assertEqual(config.tip_mm, (5.0, 90.0, 0.0))
-            self.assertEqual(config.signs[1], -1.0)
-            L.save_tip_mm(None, path)
-            self.assertEqual(L.LeaderConfig.load(path).tip_mm, L.LEADER_TIP_MM)
-            self.assertTrue(path.is_file())               # 还有 signs：文件留着
-            only_tip = Path(tmp) / "only_tip.json"
-            L.save_tip_mm((1.0, 2.0, 3.0), only_tip)
-            L.save_tip_mm(None, only_tip)
-            self.assertFalse(only_tip.exists())           # 只有末端：恢复默认后不留空配置
-            L.save_tip_mm(None, only_tip)                 # 本来就没有文件也不出错
-            self.assertFalse(only_tip.exists())
-        mapper = L.CartesianMapper(L.LeaderConfig(tip_mm=(0.0, 0.0, 0.0)))
-        expected = L.leader_frames_mm([10.0, 40.0, -30.0, 5.0, 0.0, 0.0])[-1][:3, 3]
-        target = mapper.target_pose_mm([10.0, 40.0, -30.0, 5.0, 0.0, 0.0])
-        np.testing.assert_allclose(target[:2, 3], expected[:2], atol=1e-9)
-        self.assertEqual(len(L.leader_points_mm([0.0] * 6, (0.0, 0.0, 0.0))), 8)
-
-
+# 11-05 实录：手柄前端朝下顶桌时的舵机角（一处伸得远、手腕扭 23°，一处靠近底座、手腕扭 48°）
+TABLE_TOUCH_DEG = ((-0.6, 158.0, -154.1, 86.6, -2.1, 23.1), (5.0, 114.6, -77.3, 50.3, 0.0, 48.2))
 BOARD = np.asarray(json.loads((Path(__file__).resolve().parents[1] / "calibration_data" / "results" /
                                "vision_calibration_active.json").read_text(encoding="utf-8"))["T_base_board"], float)
 
 
-class PivotPanelTests(unittest.TestCase):
-    """工作台收尾：模拟主动臂不会绕定点转，浏览器里走不到标定通过的路径，这里直接测。"""
-
-    def stub(self, result):
-        logs = []
-        self.records = []
-        recorder = SimpleNamespace(solve=lambda: result, config=L.LeaderConfig(), raw=[{"t": 1.0}])
-        return SimpleNamespace(leader_mapper=L.CartesianMapper(), _leader_pivot=recorder,
-                               _leader_pivot_note="", _leader_result=None, leader_following=False,
-                               _save_leader_record=lambda *args: self.records.append(args),
-                               link=SimpleNamespace(logs=SimpleNamespace(add=lambda *args: logs.append(args)))), logs
-
-    def test_passing_calibration_is_saved_applied_and_shown(self):
-        result = L.PivotResult(True, "顶点比主动臂 Base 平面高 40 mm：确认顶的是桌面", (12.345, 95.0, -30.0),
-                               (200.0, 0.0, 40.0), 1.26, 200, 180, 20.0)
-        app, logs = self.stub(result)
-        with mock.patch.object(L, "save_tip_mm") as save:
-            WorkbenchApp._finish_leader_pivot(app)
-        save.assert_called_once_with((12.35, 95.0, -30.0))
-        self.assertEqual(app.leader_mapper.config.tip_mm, (12.35, 95.0, -30.0))
-        self.assertIsNone(app._leader_pivot)
-        self.assertIn("残差 1.3 mm", app._leader_pivot_note)
-        self.assertIn("180 / 200", app._leader_pivot_note)
-        self.assertIn("确认顶的是桌面", app._leader_pivot_note)
-        self.assertEqual(logs[0][1], "info")
+class LeaderStatusTests(unittest.TestCase):
+    def status(self, config=None):
+        app = SimpleNamespace(leader_mapper=L.CartesianMapper(config or L.LeaderConfig()), leader_following=True,
+                              _leader_result=L.MappingResult((1.6, -2.5, 111.4, -0.3, 61.1, 1.7), True, "跟随中"))
         sample = L.LeaderSample(10.0, (0.0,) * 6, 0.0, 30.0)
-        text = WorkbenchApp._leader_status(app, SimpleNamespace(port="COM5", error=None), sample, 10.0)
-        self.assertIn("末端 (12.3", text)
-        self.assertNotIn("未标定", text)
+        return WorkbenchApp._leader_status(app, SimpleNamespace(port="COM5", error=None), sample, 10.0)
 
     def test_status_shows_target_joints_while_following(self):
         # 现场靠这一行核对“复位后关节回到原值”：跟随时滑块不逐帧更新
-        app, _ = self.stub(L.PivotResult(False, ""))
-        app._leader_pivot, app.leader_following = None, True
-        app._leader_result = L.MappingResult((1.6, -2.5, 111.4, -0.3, 61.1, 1.7), True, "跟随中")
-        sample = L.LeaderSample(10.0, (0.0,) * 6, 0.0, 30.0)
-        text = WorkbenchApp._leader_status(app, SimpleNamespace(port="COM5", error=None), sample, 10.0)
-        self.assertIn("目标关节 2 -2 111 -0 61 2", text)
-        self.assertIn("默认值，未标定", text)
+        self.assertIn("目标关节 2 -2 111 -0 61 2", self.status())
 
-    def test_failed_calibration_keeps_the_old_tip(self):
-        app, logs = self.stub(L.PivotResult(False, "转动幅度不够", samples=80))
-        with mock.patch.object(L, "save_tip_mm") as save:
-            WorkbenchApp._finish_leader_pivot(app)
-        save.assert_not_called()
-        self.assertEqual(app.leader_mapper.config.tip_mm, L.LEADER_TIP_MM)
-        self.assertIn("未通过", app._leader_pivot_note)
-        self.assertEqual(logs[0][1], "warning")
-        kind, meta, frames = self.records[0]              # 失败也留原始数据，离线重算不用再去现场
-        self.assertEqual((kind, frames), ("pivot", [{"t": 1.0}]))
-        self.assertFalse(meta["result"]["ok"])
-        json.dumps(meta)
-
-    def test_save_failure_keeps_the_old_tip(self):
-        app, _ = self.stub(L.PivotResult(True, "", (1.0, 90.0, 0.0), (0.0, 0.0, 0.0), 1.0, 100, 100, 20.0))
-        with mock.patch.object(L, "save_tip_mm", side_effect=OSError("只读")):
-            WorkbenchApp._finish_leader_pivot(app)
-        self.assertEqual(app.leader_mapper.config.tip_mm, L.LEADER_TIP_MM)
-        self.assertIn("保存失败", app._leader_pivot_note)
+    def test_end_point_is_only_shown_when_the_config_overrides_it(self):
+        self.assertNotIn("末端", self.status())
+        self.assertIn("末端 (1.0, 2.0, 3.0)", self.status(L.LeaderConfig(tip_mm=(1.0, 2.0, 3.0))))
 
 
 class LeaderPanelFlowTests(unittest.TestCase):
@@ -253,9 +113,8 @@ class LeaderPanelFlowTests(unittest.TestCase):
         text = self.panel()
         self.assertIn("读数 60 Hz", text)
         self.assertIn("未跟随", text)
-        self.assertIn("默认值，未标定", text)
 
-    def test_following_shows_target_joints_and_blocks_calibration(self):
+    def test_following_shows_target_joints(self):
         self.press(self.app._on_leader_follow, "开始跟随")
         deadline = time.monotonic() + 2.0
         while self.app._leader_result is None and time.monotonic() < deadline:
@@ -263,46 +122,10 @@ class LeaderPanelFlowTests(unittest.TestCase):
         text = self.panel()
         self.assertIn("目标关节", text)
         self.assertNotIn("未跟随", text)
-        self.press(self.app._on_leader_pivot, "枢轴标定")
-        self.assertIsNone(self.app._leader_pivot)
-        self.assertIn("无法标定", self.app._notify.call_args[0])
         self.press(self.app._on_leader_follow, "停止跟随")
         self.assertFalse(self.app.leader_following)
         self.assertEqual(self.app._save_leader_record.call_args[0][0], "follow")
         self.assertIn("未跟随", self.panel())
-
-    def test_calibration_counts_down_records_and_reports_without_changing_the_tip(self):
-        self.press(self.app._on_leader_pivot, "枢轴标定")
-        self.assertIn("3 秒后开始", self.panel())
-        self.press(self.app._on_leader_follow, "开始跟随")     # 标定中不能开始跟随
-        self.assertFalse(self.app.leader_following)
-        recorder = self.app._leader_pivot
-        recorder.began -= L.PIVOT_PREPARE_S
-        self.assertIn("采集中", self.panel())
-        time.sleep(0.02)
-        self.panel()
-        self.assertGreater(len(recorder.raw), 0)
-        recorder.began -= L.PIVOT_RECORD_S
-        text = self.panel()                                   # 模拟主动臂不绕定点转：必须判失败
-        self.assertIsNone(self.app._leader_pivot)
-        self.assertIn("未通过", text)
-        self.assertEqual(self.app.leader_mapper.config.tip_mm, L.LEADER_TIP_MM)
-        kind, meta, frames = self.app._save_leader_record.call_args[0]
-        self.assertEqual(kind, "pivot")
-        self.assertEqual(len(frames), len(recorder.raw))
-        json.dumps(meta)
-
-    def test_cancel_and_restore(self):
-        self.press(self.app._on_leader_pivot, "枢轴标定")
-        self.press(self.app._on_leader_pivot, "取消")
-        self.assertIsNone(self.app._leader_pivot)
-        self.assertIn("已取消", self.panel())
-        self.app.leader_mapper.config = L.LeaderConfig(tip_mm=(1.0, 90.0, 0.0))
-        self.assertNotIn("未标定", self.panel())
-        with mock.patch.object(L, "save_tip_mm") as save:
-            self.press(self.app._on_leader_pivot, "恢复默认")
-        save.assert_called_once_with(None)
-        self.assertIn("默认值，未标定", self.panel())
 
 
 class DummyIkTests(unittest.TestCase):
@@ -369,7 +192,7 @@ class DummyIkTests(unittest.TestCase):
 
 
 class CartesianMapperTests(unittest.TestCase):
-    """绝对映射：扳手末端 ↔ Dummy 指尖，两边桌面对齐（10-29 第二次试玩：贴不到桌面、两臂初始姿态不一致）。"""
+    """绝对映射：主动臂末端 ↔ Dummy 指尖，两边桌面对齐（10-29 第二次试玩：贴不到桌面、两臂初始姿态不一致）。"""
 
     def setUp(self):
         self.leader0 = np.asarray(L.SimulatedLeader.BASE_DEG, float)
@@ -402,29 +225,54 @@ class CartesianMapperTests(unittest.TestCase):
         self.assertTrue(a.ok and b.ok, (a.reason, b.reason))
         np.testing.assert_allclose(a.joints, b.joints, atol=0.05)
 
-    def test_fingertip_matches_trigger_tip_position_and_height_above_table(self):
+    def test_fingertip_matches_the_leader_end_position_and_height_above_table(self):
         result = self.settle(self.leader0, L.FOLLOW_START_DEG)
         self.assertTrue(result.ok, result.reason)
-        trigger = L.leader_pose_mm(self.leader0)[:3, 3]
+        end = L.leader_pose_mm(self.leader0)[:3, 3]
         tip = L.dummy_tip_pose_mm(result.joints)[:3, 3]
-        np.testing.assert_allclose(tip[:2], trigger[:2], atol=0.05)
-        self.assertAlmostEqual(self.height_above_table(result.joints), trigger[2], delta=0.05)
+        np.testing.assert_allclose(tip[:2], end[:2], atol=0.05)
+        self.assertAlmostEqual(self.height_above_table(result.joints), end[2] - L.LEADER_TABLE_Z_MM, delta=0.05)
 
-    def test_trigger_on_the_table_puts_the_fingertips_on_the_table(self):
-        from scipy.optimize import brentq
-
-        for shoulder, wrist in ((50.0, 40.0), (70.0, 20.0)):
-            elbow = brentq(lambda j3: L.leader_pose_mm([0, shoulder, j3, wrist, 0, 0])[2, 3], -150.0, 0.0)
-            result = self.settle([0.0, shoulder, elbow, wrist, 0.0, 0.0], L.FOLLOW_START_DEG)
+    def test_handle_front_on_the_table_puts_the_gripper_straight_down_on_the_table(self):
+        # 11-05 现场：之前按握柄方向当接近方向，顶桌时夹爪是横的
+        for servo in TABLE_TOUCH_DEG:
+            result = self.settle(servo, L.FOLLOW_START_DEG)
+            self.assertEqual(result.rotation_error_deg, 0.0, result.reason)
             self.assertNotIn("边界", result.reason)
-            self.assertAlmostEqual(self.height_above_table(result.joints), 0.0, delta=0.05)
+            self.assertNotIn("低于桌面", result.reason)
+            self.assertGreater(-L.dummy_tip_pose_mm(result.joints)[2, 2], np.cos(np.radians(12.0)))
+            self.assertLess(abs(self.height_above_table(result.joints)), L.TABLE_NOISE_MM)
 
-    def test_leader_zero_pose_points_the_gripper_down_with_j6_near_zero(self):
-        result = self.settle([0.0] * 6, L.FOLLOW_START_DEG)
-        self.assertTrue(result.ok, result.reason)
-        np.testing.assert_allclose(L.dummy_tip_pose_mm(result.joints)[:3, 2], (0, 0, -1), atol=0.01)
+    def test_gripper_axis_is_the_wrist_roll_axis_and_both_j6_start_at_zero(self):
+        result = self.settle(self.leader0, L.FOLLOW_START_DEG)
+        leader, dummy = L.leader_pose_mm(self.leader0), L.dummy_tip_pose_mm(result.joints)
+        np.testing.assert_allclose(dummy[:3, 2], leader[:3, 2], atol=1e-6)
+        np.testing.assert_allclose(dummy[:3, 1], -leader[:3, 0], atol=1e-6)      # 夹紧方向 = 指环开合方向
         self.assertLess(abs(result.joints[5]), 5.0)
         self.assertAlmostEqual(np.linalg.det(L.LEADER_TO_TOOL), 1.0)
+
+    def test_folded_pose_keeps_the_fingertip_and_relaxes_the_orientation(self):
+        # Dummy 手腕到指尖比主动臂长，手柄端平、收回时到不了这个朝向：保住位置，夹爪往下偏
+        target = self.mapper._clamped(self.mapper.target_pose_mm([0.0] * 6))[0]
+        self.assertEqual(L.dummy_ik_solutions(target), [])
+        result = self.settle([0.0] * 6, L.FOLLOW_START_DEG)
+        self.assertFalse(result.ok)
+        self.assertIn(L.RELAXED_NOTE, result.reason)
+        self.assertGreater(result.rotation_error_deg, 10.0)
+        np.testing.assert_allclose(L.dummy_tip_pose_mm(result.joints)[:3, 3], target[:3, 3], atol=0.05)
+        self.assert_within_limits(result.joints)
+        self.assertLess(abs(result.joints[0]), 5.0)
+        self.assertLess(abs(result.joints[5]), 5.0)
+
+    def test_relaxing_turns_no_more_than_needed_and_never_faces_away_from_the_tip(self):
+        # 10-29 实录 267 s：主动臂在折叠位附近，最近解把 J1 转到 −162°
+        for servo in ([0.0] * 6, [-10.0, 0.0, 0.0, 1.0, -5.0, 9.0]):
+            target = self.mapper._clamped(self.mapper.target_pose_mm(servo))[0]
+            solutions, reachable, relaxed = L.reachable_solutions(target)
+            self.assertGreater(relaxed, 1.0)
+            np.testing.assert_allclose(reachable[:3, 3], target[:3, 3])
+            self.assertEqual(L._facing_solutions(L._turned_toward_down(target, np.radians(relaxed - 1.0))), [])
+            self.assertLess(abs(L.choose_solution(solutions, reachable)[0]), 30.0)
 
     def test_translation_is_one_to_one_and_scale_shrinks_reach_and_height(self):
         flat = L.CartesianMapper()                         # 水平桌面：位移直接可比
@@ -442,19 +290,19 @@ class CartesianMapperTests(unittest.TestCase):
         trigger = L.leader_pose_mm(self.leader0)[:3, 3]
         tip = L.dummy_tip_pose_mm(scaled.joints)[:3, 3]
         np.testing.assert_allclose(tip[:2], 0.8 * trigger[:2], atol=0.05)
-        self.assertAlmostEqual(self.height_above_table(scaled.joints, None), 0.8 * trigger[2], delta=0.05)
+        self.assertAlmostEqual(self.height_above_table(scaled.joints, None),
+                               0.8 * (trigger[2] - L.LEADER_TABLE_Z_MM), delta=0.05)
 
-    def test_wrist_roll_turns_and_moves_the_gripper_like_the_trigger_tip(self):
+    def test_wrist_roll_turns_the_gripper_on_the_spot(self):
         self.mapper = L.CartesianMapper()
         before = self.settle(self.leader0, L.FOLLOW_START_DEG)
         rolled = self.leader0.copy()
-        rolled[5] += 10.0                                 # 只转腕滚转：扳手末端绕转轴摆动
+        rolled[5] += 10.0                                 # 只转腕滚转：末端在转轴上，不动
         after = self.settle(rolled)
         self.assertTrue(after.ok, after.reason)
         d0, d1 = L.dummy_tip_pose_mm(before.joints), L.dummy_tip_pose_mm(after.joints)
         l0, l1 = L.leader_pose_mm(self.leader0), L.leader_pose_mm(rolled)
-        self.assertGreater(np.linalg.norm(l1[:3, 3] - l0[:3, 3]), 5.0)
-        np.testing.assert_allclose(d1[:3, 3] - d0[:3, 3], l1[:3, 3] - l0[:3, 3], atol=0.05)
+        np.testing.assert_allclose(d1[:3, 3], d0[:3, 3], atol=0.05)
         self.assertAlmostEqual(rotation_between(d0, d1), 10.0, delta=0.2)
         self.assertLess(np.degrees(np.linalg.norm(Rotation.from_matrix(
             (l1[:3, :3] @ l0[:3, :3].T).T @ (d1[:3, :3] @ d0[:3, :3].T)).as_rotvec())), 0.2)
@@ -477,8 +325,8 @@ class CartesianMapperTests(unittest.TestCase):
 
     def test_trigger_below_the_table_keeps_the_fingertips_on_the_table(self):
         low = self.leader0.copy()
-        low[1] += 30.0                                    # 肩部前压 30°：扳手末端压到桌面以下约 10 mm
-        self.assertLess(L.leader_pose_mm(low)[2, 3], -5.0)
+        low[1] += 30.0                                    # 肩部前压 30°：末端压到桌面以下
+        self.assertLess(L.leader_pose_mm(low)[2, 3], L.LEADER_TABLE_Z_MM - L.TABLE_NOISE_MM)
         result = self.settle(low, L.FOLLOW_START_DEG)
         self.assertFalse(result.ok)
         self.assertIn("桌面", result.reason)
@@ -505,11 +353,13 @@ class CartesianMapperTests(unittest.TestCase):
         for leader_pose in ([0.0] * 6, self.leader0):
             home = self.settle(leader_pose, L.FOLLOW_START_DEG)
             q = np.asarray(home.joints)
-            target = self.mapper._clamped(self.mapper.target_pose_mm(leader_pose))[0]
-            for solution in L.dummy_ik_solutions(target):
+            target = L.reachable_solutions(self.mapper._clamped(self.mapper.target_pose_mm(leader_pose))[0])[1]
+            solutions = L.dummy_ik_solutions(target)
+            self.assertGreater(len(solutions), 1)
+            for solution in solutions:
                 self.mapper._solution = solution.copy()
                 back = self.settle(leader_pose, frames=120)
-                self.assertTrue(back.ok, back.reason)
+                self.assertNotIn("边界", back.reason)
                 np.testing.assert_allclose(back.joints, q, atol=0.05)
             wound = q + (0, 0, 0, 0, 0, 360.0)
             self.mapper._solution = wound
@@ -527,18 +377,41 @@ class CartesianMapperTests(unittest.TestCase):
             current = point
         np.testing.assert_allclose(self.settle(self.leader0, frames=120).joints, home, atol=0.05)
 
+    def test_same_folded_pose_gives_the_same_joints_after_a_long_walk(self):
+        # 放宽姿态的解也只由主动臂姿态决定（用最近解时走过的路不同，回来 J1 能差到 170°）
+        rng = np.random.default_rng(11)
+        low, high = np.array([-100, 0, -150, -90, -60, -140.0]), np.array([100, 150, 0, 90, 60, 140.0])
+        folded = np.zeros(6)
+        home = np.asarray(self.settle(folded, L.FOLLOW_START_DEG).joints)
+        current = folded
+        for point in [rng.uniform(low, high) for _ in range(6)] + [folded]:
+            for servo in np.linspace(current, point, int(np.abs(point - current).max() / 5.0) + 2)[1:]:
+                self.t += 0.033
+                self.mapper.update(servo, self.t)
+            current = point
+        np.testing.assert_allclose(self.settle(folded, frames=120).joints, home, atol=0.05)
+
     def test_crossing_the_j1_axis_turns_j1_at_the_speed_limit_and_keeps_the_tip_close(self):
         # 10-29 实录 131.6 s：主动臂几乎不动，腕心擦过 J1 轴，J1 三帧内 23° → 65° → −22°，目标臂指尖甩出 80 mm 以上
         self.mapper = L.CartesianMapper()
-        start = np.array([-3.0, 0.0, -20.0, -9.0, 0.0, 0.0])
-        self.settle(start, L.FOLLOW_START_DEG)
+        tool = np.eye(4)
+        tool[:3, :3] = Rotation.from_euler("y", 135.0, degrees=True).as_matrix()     # 夹爪朝前下 45°
+
+        def target_with_wrist_at(y):
+            pose = tool.copy()
+            pose[:3, 3] = np.array([10.0, y, 250.0]) + L._WRIST_TO_TIP * tool[:3, 2]
+            return pose
+
+        current = {"pose": target_with_wrist_at(40.0)}
+        self.mapper.target_pose_mm = lambda servo: current["pose"]
+        self.settle(self.leader0, L.FOLLOW_START_DEG)
         previous = self.mapper._solution[0]
         step = L.MAX_JOINT_SPEED_DEG_S * 0.033
         radii, lagged = [], 0
-        for j3 in np.linspace(-20.0, -40.0, 120):
-            servo = start + (0, 0, j3 + 20.0, 0, 0, 0)
+        for y in np.linspace(40.0, -40.0, 120):
+            current["pose"] = target_with_wrist_at(y)
             self.t += 0.033
-            result = self.mapper.update(servo, self.t)
+            result = self.mapper.update(self.leader0, self.t)
             self.assertLessEqual(abs(self.mapper._solution[0] - previous), step + 1e-9)
             previous = self.mapper._solution[0]
             wrist = L.robot_model.link_frames_mm(self.mapper._solution)[4][:3, 3]

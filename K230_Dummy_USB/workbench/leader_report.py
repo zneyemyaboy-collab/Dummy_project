@@ -1,11 +1,10 @@
-"""汇总主动臂的跟随 / 枢轴标定记录（只读文件，不连任何设备）。
+"""汇总主动臂的跟随记录（只读文件，不连任何设备）。
 
     python -m workbench.leader_report            # 最近 5 份记录
     python -m workbench.leader_report --last 1
     python -m workbench.leader_report a.json b.json
 
 跟随记录最要紧的一项是回位一致性：主动臂每次停在同一姿态时，Dummy 目标关节是否是同一组值。
-枢轴标定记录存了原始读数，这里按当前算法重算，现场没过的数据不用再去现场就能查原因。
 """
 
 from __future__ import annotations
@@ -40,9 +39,8 @@ def record_folders():
 
 
 def latest_records(count, folders=None):
-    paths = [path for folder in (folders or record_folders()) if folder.is_dir()
-             for pattern in ("follow_*.json", "pivot_*.json") for path in folder.glob(pattern)]
-    # 文件名里是时间：跟随记录和标定记录要按时间排在一起，不能按前缀
+    paths = [path for folder in (folders or record_folders()) if folder.is_dir() for path in folder.glob("follow_*.json")]
+    # 文件名里是时间；开发目录和安装版的记录要按时间排在一起
     return sorted(paths, key=lambda path: path.stem.split("_", 1)[1])[-count:]
 
 
@@ -68,7 +66,9 @@ def settled_stops(frames):
     for start, stop in find_stops(frames):
         # 取后半段，去掉最后几帧：主动臂开始动了 1° 以内还算“停住”，目标关节已经在变
         tail = frames[(start + stop) // 2:stop - STOP_END_FRAMES]
-        if not all(frame["ok"] and frame["q"] is not None for frame in tail):
+        # 放宽姿态的帧也比：解只由主动臂姿态决定，应该回得来
+        if not all((frame["ok"] or leader_arm.RELAXED_NOTE in str(frame.get("why", ""))) and frame["q"] is not None
+                   for frame in tail):
             continue
         joints = np.array([frame["q"] for frame in tail], float)
         if float((joints.max(axis=0) - joints.min(axis=0)).max()) > SETTLED_MAX_RANGE_DEG:
@@ -141,37 +141,8 @@ def summarize_follow(path):
     return lines
 
 
-def summarize_pivot(path):
-    data = json.loads(Path(path).read_text(encoding="utf-8"))
-    meta, frames = data["meta"], data["frames"]
-    saved = meta.get("result") or {}
-    lines = ["枢轴标定 %s：%d 帧，当时%s%s" % (Path(path).name, len(frames), "通过" if saved.get("ok") else "未通过",
-                                       "（%s）" % saved["reason"] if saved.get("reason") else "")]
-    if not frames:
-        return lines
-    config = leader_arm.LeaderConfig(signs=tuple(meta.get("signs", (1.0,) * 6)),
-                                     offsets_deg=tuple(meta.get("offsets_deg", (0.0,) * 6)))
-    recorder = leader_arm.PivotRecorder(config, frames[0]["t"] - leader_arm.PIVOT_PREPARE_S)
-    recorder.phase = lambda now: ("record", 0.0)      # 记录里的帧都在采集段内，不按时间再筛
-    for frame in frames:
-        recorder.add(frame["servo"], frame["grip"], frame["t"])
-    result = recorder.solve()
-    grips = [frame["grip"] for frame in frames]
-    lines.append("  重算：%s，用 %d / %d 帧，残差 %.1f mm，转动幅度 %.0f°，扳手变化 %.0f°" % (
-        "通过" if result.ok else "未通过（%s）" % result.reason, result.kept, result.samples, result.rms_mm,
-        result.spread_deg, max(grips) - min(grips)))
-    if result.tip_mm is not None:
-        lines.append("  末端 (%.1f, %.1f, %.1f) mm，离腕部 %.0f mm；顶点 (%.0f, %.0f, %.0f) mm" % (
-            result.tip_mm + (float(np.linalg.norm(result.tip_mm)),) + result.pivot_mm))
-    return lines
-
-
-def summarize(path):
-    return summarize_pivot(path) if Path(path).name.startswith("pivot_") else summarize_follow(path)
-
-
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="汇总主动臂跟随 / 枢轴标定记录")
+    parser = argparse.ArgumentParser(description="汇总主动臂跟随记录")
     parser.add_argument("paths", nargs="*", help="记录文件；不给就取最近几份")
     parser.add_argument("--last", type=int, default=5, help="取最近几份（默认 5）")
     args = parser.parse_args(argv)
@@ -180,7 +151,7 @@ def main(argv=None):
         print("没有找到记录：", ", ".join(str(folder) for folder in record_folders()))
         return 1
     for path in paths:
-        print("\n".join(summarize(path)))
+        print("\n".join(summarize_follow(path)))
     return 0
 
 

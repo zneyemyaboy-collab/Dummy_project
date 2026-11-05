@@ -599,8 +599,8 @@ class TwinScene:
         self.ghost.set_gripper_gap(gap_mm)
 
     def show_leader(self, points_mm, label):
-        """主动臂读数对应的骨架（画在 Dummy 旁边 LEADER_OFFSET_M 处）：Base → 各关节 → 扳手末端（mm），
-        核对关节方向用；最后一段沿手柄伸到扳手末端，腕滚转（J6）时会摆动。"""
+        """主动臂读数对应的骨架（画在 Dummy 旁边 LEADER_OFFSET_M 处）：Base → 各关节 → 末端（mm），
+        核对关节方向用；小球在末端（手柄前端）。"""
         offset = np.asarray(LEADER_OFFSET_M, float)
         points = [offset + np.asarray(point, float) / 1000.0 for point in points_mm]
         segments = np.stack([points[:-1], points[1:]], axis=1).astype(np.float32)

@@ -1,4 +1,4 @@
-"""主动臂记录汇总：回位一致性判得对不对、枢轴标定原始数据能离线重算。"""
+"""主动臂记录汇总：回位一致性判得对不对。"""
 
 import json
 import tempfile
@@ -6,7 +6,6 @@ import unittest
 from pathlib import Path
 
 import numpy as np
-from scipy.optimize import least_squares
 
 from workbench import leader as L
 from workbench import leader_report as report
@@ -32,6 +31,15 @@ Q_AWAY = [30.0, 10.0, 100.0, 5.0, 70.0, 20.0]
 
 
 class ReturnConsistencyTests(unittest.TestCase):
+    def test_relaxed_orientation_stops_are_compared_too(self):
+        # 折叠零位够不到目标朝向，但解只由主动臂姿态决定：这种停留也要比
+        why = L.RELAXED_NOTE + " 35°"
+        frames = (hold(0.0, HOME, Q_HOME, ok=False, why=why) + move(1.0, HOME, AWAY, Q_AWAY) +
+                  move(1.5, AWAY, HOME, Q_AWAY) + hold(2.0, HOME, Q_AWAY, ok=False, why=why))
+        pairs, worst, _, _ = report.return_consistency(frames)
+        self.assertEqual(pairs, 1)
+        self.assertGreater(worst, report.SAME_JOINTS_DEG)
+
     def walk(self, q_back):
         return (hold(0.0, HOME, Q_HOME) + move(1.0, HOME, AWAY, Q_AWAY) + hold(1.5, AWAY, Q_AWAY) +
                 move(2.5, AWAY, HOME, Q_AWAY) + hold(3.0, HOME, q_back))
@@ -64,7 +72,7 @@ class ReturnConsistencyTests(unittest.TestCase):
             frames += hold(4.0, AWAY, Q_AWAY, ok=False, why="已到 Dummy 限位 / 工作空间边界（差 9 mm / 3°）")
             path.write_text(json.dumps({"meta": {"scale": 1.0, "tip_mm": [1.0, 90.0, 0.0]}, "frames": frames}),
                             encoding="utf-8")
-            text = "\n".join(report.summarize(path))
+            text = "\n".join(report.summarize_follow(path))
         self.assertIn("**不一致**", text)
         self.assertIn("J4", text)
         self.assertIn("(1.0, 90.0, 0.0)", text)
@@ -75,59 +83,22 @@ class ReturnConsistencyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "follow_20261104_120000.json"
             path.write_text(json.dumps({"meta": {}, "frames": hold(0.0, HOME, Q_HOME)}), encoding="utf-8")
-            text = "\n".join(report.summarize(path))
+            text = "\n".join(report.summarize_follow(path))
         self.assertIn("没有测到", text)
         self.assertIn("记录里没有", text)
 
 
-class PivotReportTests(unittest.TestCase):
-    TIP = np.array([12.0, 95.0, -30.0])
-
-    def pivot_servos(self, count=150):
-        """真实运动链上末端 TIP 顶在一点不动的舵机角：手柄绕顶点转，其余关节用最小二乘解。"""
-        start = np.array([0.0, 60.0, -30.0, -40.0, 0.0, 0.0])
-        point = L.leader_pose_mm(start, self.TIP)[:3, 3]
-        servos, seed = [], start
-        for k in range(count):
-            a = 2.0 * np.pi * k / count
-            wanted = (start[3] + 18.0 * np.sin(a), start[4] + 25.0 * np.sin(2.0 * a), start[5] + 25.0 * np.cos(a))
-
-            def residual(arm):
-                return L.leader_pose_mm(np.r_[arm, wanted], self.TIP)[:3, 3] - point
-
-            seed = np.r_[least_squares(residual, seed[:3]).x, wanted]
-            servos.append(seed.round(2))
-        return servos
-
-    def test_raw_record_is_solved_again_offline(self):
-        frames = [{"t": 100.0 + k / 30.0, "servo": list(map(float, servo)), "grip": 2.0}
-                  for k, servo in enumerate(self.pivot_servos())]
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "pivot_20261104_120000.json"
-            path.write_text(json.dumps({"meta": {"result": {"ok": False, "reason": "转动幅度不够"}}, "frames": frames}),
-                            encoding="utf-8")
-            text = "\n".join(report.summarize(path))
-        self.assertIn("当时未通过", text)
-        self.assertIn("重算：通过", text)
-        self.assertIn("末端 (12.0, 95.0, -30.0) mm", text)
-
-    def test_empty_pivot_record_does_not_fail(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "pivot_20261104_120000.json"
-            path.write_text(json.dumps({"meta": {"result": {"ok": False, "reason": "有效数据只有 0 帧"}}, "frames": []}),
-                            encoding="utf-8")
-            self.assertEqual(len(report.summarize(path)), 1)
-
-
 class LatestRecordsTests(unittest.TestCase):
-    def test_follow_and_pivot_records_are_sorted_together_by_time(self):
+    def test_follow_records_are_sorted_by_time_across_folders(self):
         with tempfile.TemporaryDirectory() as tmp:
-            folder = Path(tmp)
-            for name in ("follow_20261104_120000.json", "pivot_20261104_110000.json",
-                         "pivot_20261104_130000.json", "other.json"):
+            first, second = Path(tmp) / "a", Path(tmp) / "b"
+            first.mkdir()
+            second.mkdir()
+            for folder, name in ((first, "follow_20261104_120000.json"), (second, "follow_20261104_110000.json"),
+                                 (second, "follow_20261104_130000.json"), (first, "other.json")):
                 (folder / name).write_text("{}", encoding="utf-8")
-            names = [path.name for path in report.latest_records(2, [folder, folder / "none"])]
-        self.assertEqual(names, ["follow_20261104_120000.json", "pivot_20261104_130000.json"])
+            names = [path.name for path in report.latest_records(2, [first, second, first / "none"])]
+        self.assertEqual(names, ["follow_20261104_120000.json", "follow_20261104_130000.json"])
 
 
 if __name__ == "__main__":
