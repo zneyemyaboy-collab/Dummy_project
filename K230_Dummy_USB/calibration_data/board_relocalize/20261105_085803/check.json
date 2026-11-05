@@ -1,0 +1,214 @@
+{
+  "session": "20261105_085803",
+  "images": [
+    {
+      "image": "reloc_01_0006.jpg",
+      "joints_deg": [
+        0.0,
+        -45.0,
+        150.0,
+        2.743,
+        10.0,
+        -0.042
+      ],
+      "tags": 8,
+      "model_rms_px": 1.22,
+      "board_error_mm_mean_vector": [
+        -0.07,
+        0.95
+      ],
+      "board_error_mm_rms": 1.01,
+      "board_error_mm_max": 1.49
+    },
+    {
+      "image": "reloc_02_0006.jpg",
+      "joints_deg": [
+        -3.0,
+        -35.0,
+        150.0,
+        1.0,
+        12.0,
+        -0.021
+      ],
+      "tags": 12,
+      "model_rms_px": 1.29,
+      "board_error_mm_mean_vector": [
+        0.01,
+        -0.47
+      ],
+      "board_error_mm_rms": 0.84,
+      "board_error_mm_max": 1.49
+    },
+    {
+      "image": "reloc_03_0005.jpg",
+      "joints_deg": [
+        4.0,
+        -35.0,
+        150.0,
+        10.0,
+        5.0,
+        -0.232
+      ],
+      "tags": 8,
+      "model_rms_px": 1.34,
+      "board_error_mm_mean_vector": [
+        -0.3,
+        -0.76
+      ],
+      "board_error_mm_rms": 1.05,
+      "board_error_mm_max": 1.51
+    },
+    {
+      "image": "reloc_04_0005.jpg",
+      "joints_deg": [
+        -4.0,
+        -30.0,
+        145.0,
+        -6.0,
+        20.0,
+        0.281
+      ],
+      "tags": 9,
+      "model_rms_px": 1.46,
+      "board_error_mm_mean_vector": [
+        0.24,
+        0.48
+      ],
+      "board_error_mm_rms": 0.78,
+      "board_error_mm_max": 1.24
+    },
+    {
+      "image": "reloc_05_0003.jpg",
+      "joints_deg": [
+        0.0,
+        -25.0,
+        140.0,
+        2.743,
+        10.0,
+        0.028
+      ],
+      "tags": 10,
+      "model_rms_px": 1.78,
+      "board_error_mm_mean_vector": [
+        0.29,
+        -1.03
+      ],
+      "board_error_mm_rms": 1.32,
+      "board_error_mm_max": 2.11
+    },
+    {
+      "image": "reloc_06_0003.jpg",
+      "joints_deg": [
+        2.0,
+        -20.0,
+        135.0,
+        7.0,
+        15.0,
+        -0.091
+      ],
+      "tags": 11,
+      "model_rms_px": 2.49,
+      "board_error_mm_mean_vector": [
+        -0.78,
+        -1.21
+      ],
+      "board_error_mm_rms": 1.72,
+      "board_error_mm_max": 3.08
+    },
+    {
+      "image": "reloc_07_0003.jpg",
+      "joints_deg": [
+        0.0,
+        -10.0,
+        125.0,
+        3.0,
+        20.0,
+        -0.021
+      ],
+      "tags": 9,
+      "model_rms_px": 2.7,
+      "board_error_mm_mean_vector": [
+        -0.17,
+        -1.35
+      ],
+      "board_error_mm_rms": 1.69,
+      "board_error_mm_max": 2.98
+    },
+    {
+      "image": "reloc_08_0003.jpg",
+      "joints_deg": [
+        -10.0,
+        -55.0,
+        165.0,
+        2.742,
+        10.0,
+        -0.021
+      ],
+      "tags": 14,
+      "model_rms_px": 1.52,
+      "board_error_mm_mean_vector": [
+        0.81,
+        0.37
+      ],
+      "board_error_mm_rms": 1.06,
+      "board_error_mm_max": 1.64
+    },
+    {
+      "image": "reloc_09_0003.jpg",
+      "joints_deg": [
+        0.0,
+        -65.0,
+        165.0,
+        2.743,
+        10.0,
+        -0.021
+      ],
+      "tags": 12,
+      "model_rms_px": 2.81,
+      "board_error_mm_mean_vector": [
+        0.22,
+        2.54
+      ],
+      "board_error_mm_rms": 2.61,
+      "board_error_mm_max": 3.89
+    },
+    {
+      "image": "reloc_10_0003.jpg",
+      "joints_deg": [
+        15.0,
+        -55.0,
+        165.0,
+        2.742,
+        10.0,
+        -0.021
+      ],
+      "tags": 8,
+      "model_rms_px": 2.98,
+      "board_error_mm_mean_vector": [
+        -0.74,
+        2.22
+      ],
+      "board_error_mm_rms": 2.46,
+      "board_error_mm_max": 3.63
+    },
+    {
+      "image": "reloc_snapshot_0003.jpg",
+      "joints_deg": [
+        0.0,
+        -35.0,
+        155.0,
+        2.743,
+        5.0,
+        0.0
+      ],
+      "tags": 14,
+      "model_rms_px": 1.43,
+      "board_error_mm_mean_vector": [
+        0.68,
+        0.01
+      ],
+      "board_error_mm_rms": 0.91,
+      "board_error_mm_max": 1.76
+    }
+  ]
+}

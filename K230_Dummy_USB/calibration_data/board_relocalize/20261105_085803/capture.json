@@ -1,0 +1,208 @@
+{
+  "time": "2026-11-05T09:00:03",
+  "board_source": "snapshot",
+  "plan": [
+    {
+      "label": "观察位1（主）",
+      "joints_deg": [
+        0.0,
+        -45.0,
+        150.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 10
+    },
+    {
+      "label": "高位A",
+      "joints_deg": [
+        -3.0,
+        -35.0,
+        150.0,
+        1.0,
+        12.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "高位B",
+      "joints_deg": [
+        4.0,
+        -35.0,
+        150.0,
+        10.0,
+        5.0,
+        0.0
+      ],
+      "visible_tags": 12
+    },
+    {
+      "label": "高位C",
+      "joints_deg": [
+        -4.0,
+        -30.0,
+        145.0,
+        -6.0,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 11
+    },
+    {
+      "label": "高位D",
+      "joints_deg": [
+        0.0,
+        -25.0,
+        140.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "高位E",
+      "joints_deg": [
+        2.0,
+        -20.0,
+        135.0,
+        7.0,
+        15.0,
+        0.0
+      ],
+      "visible_tags": 12
+    },
+    {
+      "label": "高位F",
+      "joints_deg": [
+        0.0,
+        -10.0,
+        125.0,
+        3.0,
+        20.0,
+        0.0
+      ],
+      "visible_tags": 13
+    },
+    {
+      "label": "观察位2",
+      "joints_deg": [
+        -10.0,
+        -55.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 16
+    },
+    {
+      "label": "观察位3",
+      "joints_deg": [
+        0.0,
+        -65.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 15
+    },
+    {
+      "label": "观察位4",
+      "joints_deg": [
+        15.0,
+        -55.0,
+        165.0,
+        2.742609,
+        10.0,
+        0.0
+      ],
+      "visible_tags": 12
+    }
+  ],
+  "captures": [
+    {
+      "label": "观察位1（主）",
+      "image": "reloc_01_0006.jpg",
+      "clearance_mm": 109.19669685287403,
+      "joint_drift_deg": 0.00043000000000148475,
+      "tags": 8,
+      "pnp_rms_px": 0.3161234170655163
+    },
+    {
+      "label": "高位A",
+      "image": "reloc_02_0006.jpg",
+      "clearance_mm": 116.48478408631863,
+      "joint_drift_deg": 0.0004199999999983106,
+      "tags": 12,
+      "pnp_rms_px": 0.3637641753169985
+    },
+    {
+      "label": "高位B",
+      "image": "reloc_03_0005.jpg",
+      "clearance_mm": 116.49585973136375,
+      "joint_drift_deg": 0.0004199999999983106,
+      "tags": 8,
+      "pnp_rms_px": 0.48551173544220394
+    },
+    {
+      "label": "高位C",
+      "image": "reloc_04_0005.jpg",
+      "clearance_mm": 101.1872542170953,
+      "joint_drift_deg": 0.0006000000000199179,
+      "tags": 9,
+      "pnp_rms_px": 0.3008613148158768
+    },
+    {
+      "label": "高位D",
+      "image": "reloc_05_0003.jpg",
+      "clearance_mm": 101.186977422383,
+      "joint_drift_deg": 0.0,
+      "tags": 10,
+      "pnp_rms_px": 0.31187036309439753
+    },
+    {
+      "label": "高位E",
+      "image": "reloc_06_0003.jpg",
+      "clearance_mm": 120.86556877106838,
+      "joint_drift_deg": 0.000560000000000116,
+      "tags": 11,
+      "pnp_rms_px": 0.42763027908566525
+    },
+    {
+      "label": "高位F",
+      "image": "reloc_07_0003.jpg",
+      "clearance_mm": 116.81210243555515,
+      "joint_drift_deg": 0.0,
+      "tags": 9,
+      "pnp_rms_px": 0.27375459951695474
+    },
+    {
+      "label": "观察位2",
+      "image": "reloc_08_0003.jpg",
+      "clearance_mm": 107.7747027767279,
+      "joint_drift_deg": 0.00042099999999978266,
+      "tags": 14,
+      "pnp_rms_px": 0.32032124991324107
+    },
+    {
+      "label": "观察位3",
+      "image": "reloc_09_0003.jpg",
+      "clearance_mm": 107.77366015769059,
+      "joint_drift_deg": 0.0004199999999912052,
+      "tags": 12,
+      "pnp_rms_px": 0.3785410752296977
+    },
+    {
+      "label": "观察位4",
+      "image": "reloc_10_0003.jpg",
+      "clearance_mm": 105.7297011283296,
+      "joint_drift_deg": 0.00043000000000148475,
+      "tags": 8,
+      "pnp_rms_px": 0.32025991168382373
+    }
+  ]
+}

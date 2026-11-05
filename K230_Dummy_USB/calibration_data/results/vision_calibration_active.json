@@ -61,22 +61,22 @@
   ],
   "T_base_board": [
     [
-      -0.02910805564673878,
-      -0.996521454432828,
-      0.07808784765600771,
-      425.22416220670584
+      -0.04275601000941561,
+      -0.996052836156593,
+      0.07778606039954752,
+      427.30995478309904
     ],
     [
-      -0.9995591648332336,
-      0.02856157003058035,
-      -0.008106337969552773,
-      83.73541055517245
+      -0.9990660158920016,
+      0.04213860660867674,
+      -0.009562098240552562,
+      75.2479248962354
     ],
     [
-      0.005847828174178488,
-      -0.07828938352337288,
-      -0.996913524501085,
-      -8.394222922768114
+      0.0062465588732950805,
+      -0.07812224662339456,
+      -0.9969242173228393,
+      -10.01981551001895
     ],
     [
       0.0,
@@ -132,26 +132,26 @@
   "pointer_board_command_correction_revalidated": false,
   "source_candidate": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\pose_dependent_eye_in_hand_candidate.json",
   "relocalization": {
-    "time": "20261020_210247",
-    "session": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board_relocalize\\20261020_204723",
+    "time": "20261105_090816",
+    "session": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board_relocalize\\20261105_085803",
     "method": "board_relocalize.py board_moved",
     "images": 10,
-    "fit_rms_px": 2.067,
-    "loo_worst_image_px": 3.582,
-    "dJ4_check_deg": -0.211,
+    "fit_rms_px": 2.06,
+    "loo_worst_image_px": 3.478,
+    "dJ4_check_deg": -0.267,
     "change": {
       "origin_shift_mm": [
-        135.28,
-        -43.6,
-        8.27
+        2.09,
+        -8.49,
+        -1.63
       ],
       "centre_shift_mm": [
-        -71.28,
-        -17.62,
-        -6.1
+        0.84,
+        -6.89,
+        -1.57
       ],
-      "rotation_deg": 89.363
+      "rotation_deg": 0.783
     },
-    "backup": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\backup_before_relocalize_20261020_210247"
+    "backup": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\backup_before_relocalize_20261105_090816"
   }
 }

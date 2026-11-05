@@ -1,0 +1,157 @@
+{
+  "schema_version": 1,
+  "status": "accepted_for_read_only_projection",
+  "model": "effective_camera_mount_pose_linear_in_j5",
+  "image": {
+    "width": 400,
+    "height": 240,
+    "rotate_180": true,
+    "channel": 2,
+    "pixel_format": "RGB565"
+  },
+  "camera_matrix": [
+    [
+      501.4022588861393,
+      0.0,
+      199.97335953984359
+    ],
+    [
+      0.0,
+      534.7000536980048,
+      120.95327221161313
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "dist_coeffs": [
+    0.11400572281937274,
+    -0.27877869833461455,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "T_wrist_camera_at_j5_60": [
+    [
+      -0.03221506493069509,
+      0.9327709411584152,
+      0.35902724259024615,
+      -67.52505792063768
+    ],
+    [
+      -0.9972191976078689,
+      -0.005844558446526593,
+      -0.07429477141012861,
+      2.4697195962185923
+    ],
+    [
+      -0.06720164814816099,
+      -0.3604222696601994,
+      0.9303653723237777,
+      -4.587278395059797
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_board": [
+    [
+      -0.02910805564673878,
+      -0.996521454432828,
+      0.07808784765600771,
+      425.22416220670584
+    ],
+    [
+      -0.9995591648332336,
+      0.02856157003058035,
+      -0.008106337969552773,
+      83.73541055517245
+    ],
+    [
+      0.005847828174178488,
+      -0.07828938352337288,
+      -0.996913524501085,
+      -8.394222922768114
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "j5_pivot_deg": 60.0,
+  "j5_scale_deg": 50.0,
+  "delta_rotation_slope_rotvec_deg": [
+    -0.6132045174150581,
+    1.4832265032215741,
+    2.340097146366849
+  ],
+  "delta_translation_slope_mm": [
+    4.422607161263157,
+    -1.2775916717041038,
+    2.8357271673358335
+  ],
+  "quality": {
+    "fit_samples": 13,
+    "independent_check_samples": 8,
+    "temporal_repeat_samples": 2,
+    "fit_translation_max_mm": 1.1033396586651514,
+    "fit_board_corner_max_error_mm": 3.537993654871892,
+    "check_translation_max_mm": 3.2607961022006644,
+    "check_board_corner_max_error_mm": 3.2607961022006644,
+    "check_rotation_max_deg": 1.035251472690392,
+    "check_pnp_max_rms_px": 0.8313183663154573,
+    "temporal_translation_max_mm": 0.804437789813942,
+    "scaled_jacobian_condition": 48.10480219489473,
+    "cross_posture_board_xy_max_mm": 2.9542366228457,
+    "candidate_gates_passed": true,
+    "thresholds": {
+      "fit_translation_max_mm": 5,
+      "fit_board_corner_max_error_mm": 5,
+      "check_translation_max_mm": 5,
+      "check_board_corner_max_error_mm": 5,
+      "check_rotation_max_deg": 1.5,
+      "check_pnp_max_rms_px": 1.5,
+      "temporal_translation_max_mm": 5,
+      "scaled_jacobian_condition": 100,
+      "cross_posture_board_xy_max_mm": 5
+    }
+  },
+  "physical_validation": {
+    "record": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\supervised_grasp_validation_20261005.json",
+    "verified": true,
+    "scope": "one stationary target at J5=10 degrees; empirical fore-aft and gripper closure corrections used"
+  },
+  "actuation_enabled": false,
+  "pointer_board_command_correction_revalidated": false,
+  "source_candidate": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\recalibration_20261005\\resume_20261005\\pose_dependent_eye_in_hand_candidate.json",
+  "relocalization": {
+    "time": "20261020_210247",
+    "session": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\board_relocalize\\20261020_204723",
+    "method": "board_relocalize.py board_moved",
+    "images": 10,
+    "fit_rms_px": 2.067,
+    "loo_worst_image_px": 3.582,
+    "dJ4_check_deg": -0.211,
+    "change": {
+      "origin_shift_mm": [
+        135.28,
+        -43.6,
+        8.27
+      ],
+      "centre_shift_mm": [
+        -71.28,
+        -17.62,
+        -6.1
+      ],
+      "rotation_deg": 89.363
+    },
+    "backup": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\K230_Dummy_USB\\calibration_data\\results\\backup_before_relocalize_20261020_210247"
+  }
+}

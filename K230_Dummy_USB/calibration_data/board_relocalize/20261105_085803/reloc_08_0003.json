@@ -1,0 +1,38 @@
+{
+  "capture_uptime_ms": 1183968,
+  "schema_version": 1,
+  "height": 240,
+  "width": 400,
+  "rotate_180": true,
+  "pixel_format": "RGB565",
+  "channel": 2,
+  "auto_exposure": true,
+  "joints_deg": [
+    -9.9999115,
+    -55.00018,
+    164.9998,
+    2.7423985,
+    10.00041,
+    -0.02109375
+  ],
+  "joints_before": [
+    -10.00012,
+    -55.00018,
+    164.9998,
+    2.742609,
+    10.00041,
+    -0.02109375
+  ],
+  "joints_after": [
+    -9.999703,
+    -55.00018,
+    164.9998,
+    2.742188,
+    10.00041,
+    -0.02109375
+  ],
+  "camera_mount": "eye_in_hand",
+  "camera_mount_frame": "wrist_before_j6",
+  "board_fixed_in_base": true,
+  "capture_purpose": "board relocalization 观察位2"
+}
