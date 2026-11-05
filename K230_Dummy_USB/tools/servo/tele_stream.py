@@ -78,6 +78,7 @@ TELE_DEFAULTS = {
     "stream_timeout_ms": 300,
     "stream_ff": .5,          # 10-24 实机：前馈 1.0 时 J6 被甩开
     "max_lead_deg": ts.STREAM_MAX_LEAD_DEG,
+    "j6_lead_deg": 15.0,      # J6 目标离实测的上限，见 _tl_step；主控停机线 40°，留出追赶时拉开的差
     "limit_margin_deg": 2.5,  # 主控软限位收 2°
     "grip_ms": 120, "grip_band_us": 20,
 }
@@ -103,14 +104,14 @@ def _tl_clamp(p, q):
     m = p['limit_margin_deg'] + .01
     return [max(rs.JOINT_MIN[i] + m, min(rs.JOINT_MAX[i] - m, q[i])) for i in range(6)]
 
-def _tl_step(q, vc, goal, vg, cap, acc, dt, meas, lead, line):
+def _tl_step(q, vc, goal, vg, cap, acc, dt, meas, lead, line, lead6):
     # 朝 goal 走一步，返回 (目标, 速度)。限速 cap、限加速度 acc（dt 上限 50 ms），J1～J5 再钳在实测 ± lead。
     # 目标轨迹本身就满足主控的速度、加速度上限：主控参考才贴得住目标。只限速时 J6 急加减速，参考落后目标
     # 超过 5° 被拒收（11-05 回放 120 s 被拒最多 634 次）。
     # vg：目标自身的速度。按“刹得住”算的速度是冲着静止目标去的，目标在动时会多落后 v²/2a，叠加 vg 才贴得住。
     # line：同步时各关节等比例走直线（路径可预期）；跟随时各管各的，否则落后最多的关节拖慢其余关节。
-    # J6 不按实测钳：直驱、保持力小，其他关节快动时会被甩开（固件给 J6 单独 40° 上限，上报偏差也不算它），
-    # 按实测钳反而把目标拉离主控参考、被拒收
+    # J6 直驱（减速比 1）、保持力小，会被甩开，要留宽窗口 lead6，只在差太大时才追着实测走：不钳时 J6 被甩开后差值
+    # 一路涨到主控的 40°，保护停机（11-05 现场：1.5 s 甩了 44°）。追的时候同样限速，一步跳过去会超 5° 被拒收
     n = max(.001, min(dt, .05))
     d = [goal[i] - q[i] for i in range(6)]
     big = max(abs(x) for x in d) if line else 0.0
@@ -127,6 +128,10 @@ def _tl_step(q, vc, goal, vg, cap, acc, dt, meas, lead, line):
         if i < 5:
             y = max(meas[i] - lead, min(meas[i] + lead, y))
             x = max(-cap, min(cap, (y - q[i]) / n))
+        else:
+            y = max(meas[i] - lead6, min(meas[i] + lead6, y))
+            x = max(-cap, min(cap, (y - q[i]) / n))
+            y = q[i] + x * n
         out.append(y)
         vel.append(x)
     return out, vel
@@ -221,9 +226,9 @@ def _tl_loop(p, io):
         else:
             lead = max(.5, min(p['max_lead_deg'], 4.5 - st.tracking_error_deg))
             if mode == 'S':
-                nxt, vc = _tl_step(q, vc, goal, zero, p['sync_speed'], acc, dt, st.joints, lead, True)
+                nxt, vc = _tl_step(q, vc, goal, zero, p['sync_speed'], acc, dt, st.joints, lead, True, p['j6_lead_deg'])
             else:
-                nxt, vc = _tl_step(q, vc, goal, vg, p['max_speed'], acc, dt, st.joints, lead, False)
+                nxt, vc = _tl_step(q, vc, goal, vg, p['max_speed'], acc, dt, st.joints, lead, False, p['j6_lead_deg'])
             nxt, lim = _tl_safe(p, q, _tl_clamp(p, nxt))
             if lim is not None:
                 vc = [vc[i] if nxt[i] != q[i] else 0.0 for i in range(6)]
@@ -598,8 +603,31 @@ class TeleChannel:
         return text
 
 
+# 读 PCA9685 的 MODE1：板端只记着上次写的脉宽，夹爪板掉线它也不知道，必须真读一次寄存器。返回 (已初始化, MODE1)。
+# 不用 i2c.scan()：总线没设备时要 85 s 以上；单次读 1 s 就报错。用新建的 I2C 对象：11-05 重新接上夹爪板后，
+# 旧对象读失败，新建一个就通了（旧对象随后也恢复）
+GRIPPER_PROBE = ("(lambda m:(m._default_gripper is not None,m.create_i2c(m.I2C_ID,m.I2C_SCL_PIN,m.I2C_SDA_PIN,m.I2C_FREQ)"
+                 ".readfrom_mem(m.PCA9685_ADDR,0,1)[0]))(__import__('gripper'))")
+# 夹爪板重新上电后在睡眠态、没有 PWM：重新初始化（只关通道，不发脉冲；scan=False 同样是为了不卡）
+GRIPPER_REINIT = ("(lambda m:m._default_gripper.pca._init() if m._default_gripper else "
+                  "setattr(m,'_default_gripper',m.Gripper(scan=False)))(__import__('gripper'))")
+PCA9685_SLEEP = 0x10
+
+
+def _gripper_online(runner, ag):
+    """确认夹爪板真的在线；断过电的重新初始化。返回 True 表示 PWM 刚被关掉、要重新写脉宽。"""
+    try:
+        ready, mode = runner.value(GRIPPER_PROBE)
+        if ready and not mode & PCA9685_SLEEP:
+            return False
+        runner.value(GRIPPER_REINIT)
+        return True
+    except Exception as error:
+        raise ag.GraspPreflightError("夹爪板没有回应（I2C 不通）：查夹爪供电和接线，或取消勾选“夹爪跟随”") from error
+
+
 def _preflight(port, runner, *, ag, enter_friendly_repl, prepare_hot_deploy, gripper):
-    """串口与板端状态检查；gripper=True 时确认夹爪张开（PWM 打开后才能按周期写脉宽）。"""
+    """串口与板端状态检查；gripper=True 时确认夹爪板在线、夹爪张开（PWM 打开后才能按周期写脉宽）。"""
     enter_friendly_repl(port)
     if runner.value("__import__('dummy_controller').get_controller().state") != "READY":
         raise ag.GraspPreflightError("Dummy 未就绪")
@@ -612,8 +640,9 @@ def _preflight(port, runner, *, ag, enter_friendly_repl, prepare_hot_deploy, gri
         raise ag.GraspPreflightError("主控固件没有流式接口，不能实时跟随")
     if not gripper:
         return 0
+    restarted = _gripper_online(runner, ag)
     status = runner.value("__import__('local_gripper').status()")
-    if status.get("last_cli_pulse_us") == 2000 and status.get("pwm_active"):
+    if not restarted and status.get("last_cli_pulse_us") == 2000 and status.get("pwm_active"):
         return 0
     runner.arm()
     try:

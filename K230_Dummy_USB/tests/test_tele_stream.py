@@ -58,6 +58,7 @@ class Firmware:
         self.tau = tau
         self.halted, self.fault, self.rejects = False, 0, 0
         self.peak_vel = 0.0
+        self.slip = None                   # (起始 s, 结束 s, °/s)：这段时间 J6 不听指令、被甩着走
 
     def advance(self, to_s):
         while self.t + self.DT <= to_s:
@@ -70,7 +71,10 @@ class Firmware:
             self.vel += np.clip(want - self.vel, -self.max_acc * self.DT, self.max_acc * self.DT)
             self.ref += self.vel * self.DT
             self.peak_vel = max(self.peak_vel, float(np.max(np.abs(self.vel))))
+            j6 = self.meas[5]
             self.meas += (self.ref - self.meas) * (1.0 - math.exp(-self.DT / self.tau))
+            if self.slip is not None and self.slip[0] <= self.t < self.slip[1]:
+                self.meas[5] = j6 + self.slip[2] * self.DT
             if self.halted:
                 continue
             if self.t - self.t_feed > self.timeout:
@@ -207,9 +211,9 @@ class FrameTests(unittest.TestCase):
 
 class StepTests(unittest.TestCase):
     @staticmethod
-    def step(q, goal, cap=20.0, acc=1e6, dt=.025, meas=None, lead=4.0, line=False, vc=None, vg=None):
+    def step(q, goal, cap=20.0, acc=1e6, dt=.025, meas=None, lead=4.0, line=False, vc=None, vg=None, lead6=15.0):
         return NS["_tl_step"](q, vc or [0.0] * 6, goal, vg or [0.0] * 6, cap, acc, dt, q if meas is None else meas,
-                              lead, line)
+                              lead, line, lead6)
 
     def test_sync_step_keeps_the_straight_line_and_the_speed_limit(self):
         out, _ = self.step([0.0] * 6, [30.0, 15.0, 0.0, 0.0, 0.0, 0.0], line=True)
@@ -225,6 +229,15 @@ class StepTests(unittest.TestCase):
         self.assertAlmostEqual(out[0], .5)
         self.assertAlmostEqual(out[1], .2, msg="落后的关节不拖慢别的关节")
         self.assertAlmostEqual(out[5], -.5)
+
+    def test_j6_inside_its_window_ignores_the_measurement(self):
+        out, _ = self.step([0.0] * 6, [0.0] * 6, meas=[0.0, 0.0, 0.0, 0.0, 0.0, -10.0])
+        self.assertAlmostEqual(out[5], 0.0)
+
+    def test_flung_j6_pulls_the_reference_along_at_the_speed_limit(self):
+        out, vel = self.step([0.0] * 6, [0.0] * 6, cap=15.0, meas=[0.0, 0.0, 0.0, 0.0, 0.0, -40.0])
+        self.assertAlmostEqual(out[5], -15.0 * .025, msg="不能一步跳过去：超 5° 主控拒收")
+        self.assertAlmostEqual(vel[5], -15.0)
 
     def test_long_gap_does_not_turn_into_a_big_step(self):
         out, _ = self.step([0.0] * 6, [30.0, 0.0, 0.0, 0.0, 0.0, 0.0], dt=2.0)
@@ -266,7 +279,7 @@ class StepTests(unittest.TestCase):
         self.assertLessEqual(abs(vel[0]), 20.0)
 
     def test_j6_is_not_pulled_back_to_its_measurement(self):
-        q, meas = [0.0] * 5 + [30.0], [0.0] * 5 + [10.0]
+        q, meas = [0.0] * 5 + [30.0], [0.0] * 5 + [20.0]       # 窗口内不钳：J6 反馈一跳就是几度
         out, _ = self.step(q, [0.0] * 5 + [31.0], dt=.05, meas=meas)
         self.assertAlmostEqual(out[5], 31.0)
 
@@ -317,6 +330,24 @@ class LoopTests(unittest.TestCase):
         res, io = run(stream(goal, stop_ms=15000), p)
         self.assertEqual(res["rejects"], 0)
         self.assertFalse(io.fw.halted)
+
+    def flung_j6(self, **overrides):
+        # 11-05 现场：J6 约 1.5 s 被甩开 44°，目标不动，差到 41° 主控保护停机
+        p = dict(params(settings=tl.TeleSettings(duration_s=60.0)), **overrides)
+        firmware = Firmware(p["q0"], p)
+        firmware.slip = (1.0, 2.5, -30.0)
+        return run(stream(lambda t: offset(0.0), stop_ms=6000), p, firmware=firmware)
+
+    def test_flung_j6_does_not_halt_the_arm(self):
+        res, io = self.flung_j6()
+        self.assertFalse(io.fw.halted)
+        self.assertEqual(res["rejects"], 0)
+        self.assertLess(abs(io.fw.meas[5] - offset(0.0)[5]), .5, "甩完自己转回目标")
+
+    def test_flung_j6_halts_without_the_window(self):
+        # 模型自检：不钳时确实复现现场的停机
+        _, io = self.flung_j6(j6_lead_deg=1e9)
+        self.assertEqual(io.fw.fault, 3)
 
     def test_tracks_a_moving_target_with_small_lag(self):
         def goal(t):
@@ -644,12 +675,22 @@ class MapperClearanceTests(unittest.TestCase):
 
 class FakeRunner:
     motion_count, timeline_s = 0, {}
+    mode1 = 0x20                       # PCA9685 MODE1：在线且已唤醒
+    last = None                        # 最近一个实例，测试看它收到了什么
+
+    def __new__(cls, *_, **__):
+        FakeRunner.last = super().__new__(cls)
+        return FakeRunner.last
 
     def __init__(self, *_, **__):
         self.calls = []
 
     def value(self, expression):
         self.calls.append(expression)
+        if expression == tl.GRIPPER_PROBE:
+            if self.mode1 is OSError:
+                raise OSError("I2C")
+            return self.mode1 is not None, self.mode1 or 0
         if "controller().state" in expression:
             return "READY"
         if "protocol.profile" in expression:
@@ -673,7 +714,7 @@ class FakeRunner:
 class SessionTests(unittest.TestCase):
     """run_session 的流程分支：串口和板端调用换成假的。"""
 
-    def run_session(self, result, *, before=None, channel=None, **kw):
+    def run_session(self, result, *, before=None, channel=None, settings=None, **kw):
         channel = channel or tl.TeleChannel()
         stages, events = [], []
 
@@ -696,7 +737,7 @@ class SessionTests(unittest.TestCase):
                 mock.patch.object(ts, "return_to_start", self.back):
             if before is not None:
                 before(channel)
-            record = tl.run_session(object(), tl.TeleSettings(), channel, emit=lambda text: None, on_stage=stages.append,
+            record = tl.run_session(object(), settings or tl.TeleSettings(), channel, emit=lambda text: None, on_stage=stages.append,
                                     on_event=events.append, record_dir=folder.name, **kw)
         return record, stages, channel
 
@@ -748,6 +789,39 @@ class SessionTests(unittest.TestCase):
             self.run_session({"status": "halted", "why": "halted", "fault": 1}, channel=channel)
         self.assertTrue(channel.closed)
 
+    def gripper_session(self, mode1):
+        with mock.patch.object(FakeRunner, "mode1", mode1):
+            return self.run_session({"status": "done", "why": "stop", "frames": 10})
+
+    def test_stale_gripper_status_does_not_hide_a_dead_board(self):
+        # 11-05 现场：夹爪板没上电，板端状态还写着 2000 µs，到第一次写夹爪才 OSError，跟随中途中止
+        with self.assertRaises(ag.GraspPreflightError) as caught:
+            self.gripper_session(OSError)
+        self.assertIn("夹爪板没有回应", str(caught.exception))
+        self.board.assert_not_called()
+
+    def test_gripper_board_awake_needs_no_write(self):
+        record, _, _ = self.gripper_session(0x20)
+        self.assertEqual(record["gripper_commands"], 0)
+        self.assertNotIn(tl.GRIPPER_REINIT, FakeRunner.last.calls)
+
+    def test_repowered_gripper_board_is_initialized_and_opened(self):
+        record, _, _ = self.gripper_session(0x11)      # PCA9685 上电默认：睡眠态
+        self.assertEqual(record["gripper_commands"], 1)
+        calls = FakeRunner.last.calls
+        self.assertLess(calls.index(tl.GRIPPER_REINIT), [i for i, c in enumerate(calls) if "set_pulse_us" in c][0])
+
+    def test_uninitialized_gripper_is_initialized_without_a_bus_scan(self):
+        record, _, _ = self.gripper_session(None)
+        self.assertEqual(record["gripper_commands"], 1)
+        self.assertIn("scan=False", tl.GRIPPER_REINIT)
+
+    def test_no_gripper_skips_the_board_check(self):
+        with mock.patch.object(FakeRunner, "mode1", OSError):
+            record, _, _ = self.run_session({"status": "done", "why": "stop", "frames": 10},
+                                            settings=tl.TeleSettings(gripper=False))
+        self.assertEqual(record["status"], "completed")
+
     def test_bad_settings_refused_before_touching_the_port(self):
         with self.assertRaises(ag.GraspPreflightError):
             tl.run_session(None, tl.TeleSettings(max_speed_deg_s=100.0), tl.TeleChannel())
@@ -787,6 +861,22 @@ class WorkbenchTests(unittest.TestCase):
         while len(channel.port.data) < count and time.monotonic() < deadline:
             time.sleep(.01)
         self.assertGreaterEqual(len(channel.port.data), count)
+
+    def test_channel_survives_the_gap_before_the_task_registers(self):
+        # 11-05 现场：take_exclusive 的约 0.1 s 里还没有任务，60 fps 循环不能把通道清掉
+        self.running = False
+
+        def start(settings, channel):
+            self.app._step_leader()                       # 任务登记之前跑到的一帧
+            self.running = True
+            return True, "任务已开始"
+
+        self.link.start_tele = mock.Mock(side_effect=start)
+        self.app._start_tele(None, self.settings)
+        self.assertIs(self.app._tele, self.link.start_tele.call_args[0][1])
+        self.assertEqual(self.app.leader_mapper.clearance_mm, self.settings.lift_mm())
+        self.app._step_leader()
+        self.assertIsNotNone(self.app._tele)
 
     def test_refused_task_leaves_the_mapper_untouched(self):
         self.app._start_tele(None, self.settings)             # 模拟链路：独占任务被拒

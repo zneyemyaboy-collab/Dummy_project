@@ -594,13 +594,14 @@ class WorkbenchApp:
         self.leader_mapper.height_fn = tele_stream.grip_height_fn(params)
         self.leader_mapper.clearance_mm = settings.lift_mm()
         self._tele_gripper = settings.gripper
-        self._tele = channel
         ok, message = self.link.start_tele(settings, channel)
         if not ok:
-            self._tele = None
             self._reset_tele_limits()
             self._notify(client, "未开始", message, ok=False)
             return
+        # 任务登记之后才放进 _tele：接管串口要约 0.1 s，提前放进去，_check_tele_done 这段时间看到“没有任务”就把
+        # 通道清掉，板端一帧也收不到（11-05 现场：3 s 后“没收到第一帧”）。板端要准备几秒才要帧，晚放不耽误
+        self._tele = channel
         self.link.logs.add("[LEADER] 真机跟随已开始（速度上限 %.0f °/s）" % settings.max_speed_deg_s, "info")
 
     def _reset_tele_limits(self):
