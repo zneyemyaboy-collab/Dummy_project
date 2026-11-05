@@ -71,6 +71,8 @@ GRIPPER_FULL_DEG = 90.0
 SHOULDER_OFFSET_DEG = -90.5
 ELBOW_OFFSET_DEG = 191.0
 HANDLE_ZERO_PITCH_DEG = 90.0          # 主动臂零位手柄水平朝前。手柄俯仰 = 90 + J2 + J3 + J4，Dummy 夹爪俯仰 = J2 + J3 + J5
+# J4 跟手腕偏转的比例：J5 在 ±这个角度内从 −1 渐变到 +1，超出后固定。见 synced_joints_deg
+WRIST_FLIP_DEG = 10.0
 LIMIT_NOTE = "到限位"
 LIFT_ITERATIONS = 4
 MIN_LIFT_REACH_MM = 50.0
@@ -180,15 +182,17 @@ def synced_joints_deg(leader_deg):
     """主动臂关节角 → Dummy 关节角（关节同步）：返回 (关节角, 到了限位的关节号)。
 
     J1、J6 转轴方向相反。J2、J3 按上面的偏置。J5 让夹爪俯仰等于手柄俯仰，J2、J3 到限位时也一样。
-    主动臂 J5 是手腕偏转、Dummy J4 是前臂滚转：夹爪朝下时两者等效，这是桌面操作的姿势；手柄朝前时 Dummy 只能滚转，
-    夹爪轴不跟着偏，这里不为此改动手腕（手腕伸直附近按朝向解 J4 会大幅翻转）。
+    主动臂 J5 是手腕偏转、Dummy J4 是前臂滚转：滚转把夹爪甩向哪边取决于 J5 的正负（下压和上翘相反），所以 J4 的比例
+    随 J5 过零翻向，手柄往哪摆夹爪就往哪甩（11-05 实录 61% 的姿势原来是反的）。手腕伸直时滚转甩不动夹爪，J4 渐变到 0；
+    甩动幅度约为手柄的 sin(J5)，夹爪朝下时才接近。这里不按朝向解 J4：手腕伸直附近它会大幅翻转。
     """
     j1, j2, j3, j4, j5, j6 = (float(value) for value in leader_deg)
     lower, upper = _limits()
     shoulder = min(upper[1], max(lower[1], j2 + SHOULDER_OFFSET_DEG))
     elbow = min(upper[2], max(lower[2], j3 + ELBOW_OFFSET_DEG))
-    wanted = np.array([-j1, j2 + SHOULDER_OFFSET_DEG, j3 + ELBOW_OFFSET_DEG, -j5,
-                       HANDLE_ZERO_PITCH_DEG + j2 + j3 + j4 - shoulder - elbow, -j6])
+    pitch = HANDLE_ZERO_PITCH_DEG + j2 + j3 + j4 - shoulder - elbow
+    wanted = np.array([-j1, j2 + SHOULDER_OFFSET_DEG, j3 + ELBOW_OFFSET_DEG,
+                       -j5 * min(1.0, max(-1.0, pitch / WRIST_FLIP_DEG)), pitch, -j6])
     joints = np.clip(wanted, lower, upper)
     return joints, [index + 1 for index in range(6) if abs(joints[index] - wanted[index]) > 1e-9]
 

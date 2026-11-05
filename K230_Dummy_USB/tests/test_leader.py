@@ -177,6 +177,30 @@ class JointSyncTests(unittest.TestCase):
         self.assertGreater(leader_axis @ dummy_axis, np.cos(np.radians(10.0)))
         self.assertGreater(leader_axis[1] * dummy_axis[1], 0.0)
 
+    def test_yawing_the_handle_swings_the_gripper_the_same_way_with_the_wrist_up_or_down(self):
+        # 主动臂 J4 取 34（夹爪下压）、−30（上翘）、−50（上翘更多）；11-05 实录里上翘的姿势方向是反的
+        for pitch in (34.0, -30.0, -50.0):
+            for yaw in (-15.0, 0.0, 15.0):
+                base = np.array([0.0, 95.0, -103.0, pitch, yaw, 0.0])
+                turned = base + [0.0, 0.0, 0.0, 0.0, 2.0, 0.0]
+                handle = L.leader_frames_mm(turned)[-1][:3, 2] - L.leader_frames_mm(base)[-1][:3, 2]
+                gripper = (L.dummy_tip_pose_mm(L.synced_joints_deg(turned)[0])[:3, 2]
+                           - L.dummy_tip_pose_mm(L.synced_joints_deg(base)[0])[:3, 2])
+                self.assertGreater(handle @ gripper, 0.0, (pitch, yaw))
+
+    def test_wrist_roll_fades_through_a_straight_wrist_without_a_jump(self):
+        servo = np.array([0.0, 95.0, -103.0, 0.0, 20.0, 0.0])
+        roll = []
+        for j4 in np.arange(-20.0, 40.0, .5):
+            servo[3] = j4
+            joints = L.synced_joints_deg(servo)[0]
+            roll.append((joints[4], joints[3]))
+        roll = np.array(roll)
+        self.assertLess(np.abs(np.diff(roll[:, 1])).max(), 20.0 / L.WRIST_FLIP_DEG * .5 + 1e-9)
+        straight = np.argmin(np.abs(roll[:, 0]))
+        self.assertAlmostEqual(roll[straight, 1], 0.0, delta=1.5)
+        self.assertEqual(np.sign(roll[0, 1]), -np.sign(roll[-1, 1]))
+
     def test_folded_leader_gives_the_dummy_rest_pose_with_the_gripper_level(self):
         result = self.settle([0.0] * 6)
         np.testing.assert_allclose(result.joints, (0.0, -75.0, 180.0, 0.0, -15.0, 0.0), atol=1e-6)
