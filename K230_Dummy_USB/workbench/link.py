@@ -1087,6 +1087,33 @@ class RobotLink:
 
         return self._start_task(title, stages, operation)
 
+    def start_tele(self, settings, channel, on_event=None) -> tuple:
+        """主动臂真机跟随：独占串口跑 tele_stream.run_session，帧由调用方经 channel 发，实测关节进 3D。"""
+        from tools.servo import tele_stream
+
+        problems = settings.problems()
+        if problems:
+            return False, "参数不合格：%s" % "；".join(problems)
+
+        def operation(port, emit, on_stage):
+            self.clear_plan()
+            self.clear_held()
+            self.clear_servo()
+            self.clear_track()
+
+            def event(ev):
+                if ev.get("q"):
+                    self._publish_angles([value / 10.0 for value in ev["q"]], "task")
+                if on_event is not None:
+                    on_event(ev)
+
+            record = tele_stream.run_session(port, settings, channel, emit=emit, on_stage=on_stage, on_event=event)
+            result = record.get("result") or {}
+            where = "臂停在原地" if record.get("status") == "stopped_in_place" else "已回主观察位"
+            return "跟随结束（%s），%s" % (tele_stream.WHY_LABELS.get(result.get("why"), result.get("why")), where)
+
+        return self._start_task("主动臂真机跟随", tele_stream.STAGES, operation)
+
     def start_pose6d_preview(self) -> tuple:
         from tools.grasp.pose6d_workflow import run_preview
 

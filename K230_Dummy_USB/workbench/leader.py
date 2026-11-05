@@ -1,6 +1,7 @@
 """Star Arm 102-LD 主动臂：读关节角、正运动学，映射成 Dummy 关节目标。
 
-本模块只算目标关节角给工作台的蓝色目标臂（幽灵臂）显示，**不发任何 Dummy 运动指令**。
+本模块只算目标关节角，**不发任何 Dummy 运动指令**：工作台拿它驱动蓝色目标臂（幽灵臂）；
+点“真机跟随”时再经 ``tools/servo/tele_stream.py`` 发给板端，板端做最终安全裁决。
 
 映射是关节同步（``JointMapper``）：两臂都是 J1 回转 + 肩、肘俯仰，手腕都能俯仰和滚转，关节一一对应，姿势就同步。
 每帧只由当前读数决定，主动臂回到同一姿态 Dummy 就回到同一组关节角，没有逆解，也就没有换解和奇异点。
@@ -74,7 +75,7 @@ LIMIT_NOTE = "到限位"
 LIFT_ITERATIONS = 4
 MIN_LIFT_REACH_MM = 50.0
 
-MAX_JOINT_SPEED_DEG_S = 90.0          # 目标关节速度限幅（只显示也限，后续接真机沿用）
+MAX_JOINT_SPEED_DEG_S = 90.0          # 目标关节速度限幅；真机的速度上限在板端（tele_stream）
 # Dummy 指尖：夹 25 mm 方块时指尖在法兰外 140 mm（gripper_model.tip_z_mm(25)，与工作台 3D 夹爪一致）
 DUMMY_TIP_MM = (0.0, 0.0, 140.0)
 # 没有标定纸平面时的桌面高度（Base 下，mm）：工作区里纸面约在 Base 原点下方 8 mm
@@ -201,6 +202,9 @@ class JointMapper:
     config: LeaderConfig = field(default_factory=LeaderConfig)
     max_speed_deg_s: float = MAX_JOINT_SPEED_DEG_S
     board_mm: Optional[np.ndarray] = None
+    clearance_mm: float = 0.0        # 离桌下限：只显示时指尖贴桌
+    # 真机跟随时换成板端的量法（夹爪中心、纸面外保守取平面），下限也抬到板端检查之上：joints → mm
+    height_fn: Optional[Callable] = None
 
     def __post_init__(self):
         self.engaged = False
@@ -217,18 +221,20 @@ class JointMapper:
         self.engaged = False
 
     def _height_above_table(self, joints):
+        if self.height_fn is not None:
+            return float(self.height_fn(joints))
         tip = dummy_tip_pose_mm(joints)[:3, 3]
         return float(tip[2] - table_z_mm(self.board_mm, tip[0], tip[1]))
 
     def _lifted_to_table(self, joints):
-        """指尖低于桌面时把肩往后收（J5 反向补偿，夹爪朝向不变），抬到桌面高度。返回 (关节角, 原来压低多少 mm)。"""
-        pressed = -self._height_above_table(joints)
+        """指尖低于下限时把肩往后收（J5 反向补偿，夹爪朝向不变），抬到下限。返回 (关节角, 原来压低多少 mm)。"""
+        pressed = self.clearance_mm - self._height_above_table(joints)
         if pressed <= 0.0:
             return joints, 0.0
         lower, upper = _limits()
         lifted = np.array(joints, float)
         for _ in range(LIFT_ITERATIONS):
-            depth = -self._height_above_table(lifted)
+            depth = self.clearance_mm - self._height_above_table(lifted)
             if depth <= 0.0:
                 break
             frames = robot_model.link_frames_mm(lifted)

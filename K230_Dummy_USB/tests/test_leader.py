@@ -60,7 +60,7 @@ BOARD = np.asarray(json.loads((Path(__file__).resolve().parents[1] / "calibratio
 
 class LeaderStatusTests(unittest.TestCase):
     def status(self, config=None):
-        app = SimpleNamespace(leader_mapper=L.JointMapper(config or L.LeaderConfig()), leader_following=True,
+        app = SimpleNamespace(leader_mapper=L.JointMapper(config or L.LeaderConfig()), leader_following=True, _tele=None,
                               _leader_result=L.MappingResult((1.6, -2.5, 111.4, -0.3, 61.1, 1.7), True, "跟随中"))
         sample = L.LeaderSample(10.0, (0.0,) * 6, 0.0, 30.0)
         return WorkbenchApp._leader_status(app, SimpleNamespace(port="COM5", error=None), sample, 10.0)

@@ -1576,9 +1576,10 @@ def board_source():
     from tools.servo.servo_hud import HUD
 
     from tools.servo.stream_approach import APS
+    from tools.servo.tele_stream import TELE
 
-    # APS：斜向接近的流式执行（_aps_run），复用这里的流式 IO；跟踪与接近共用一份粘贴的代码
-    source = ap.compact_source(COMMON + ap.ALIGN + HUD + ap.BOARD_IO + TRACK + APS)
+    # APS：斜向接近的流式执行（_aps_run），复用这里的流式 IO；TELE：主动臂实时跟随，复用安全检查。共用一份粘贴的代码
+    source = ap.compact_source(COMMON + ap.ALIGN + HUD + ap.BOARD_IO + TRACK + APS + TELE)
     return source, hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]
 
 

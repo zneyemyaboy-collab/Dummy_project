@@ -106,8 +106,10 @@ class WorkbenchApp:
         self._plotted_until = None
         self._move_check = None
         self._stall_warning = None
-        # 主动臂（Star Arm 102-LD）：只驱动蓝色目标臂，不发送运动
+        # 主动臂（Star Arm 102-LD）：平常只驱动蓝色目标臂；点“真机跟随”后才经 _tele 发给真机
         self.leader = None
+        self._tele = None                # 真机跟随中的 tele_stream.TeleChannel
+        self._tele_gripper = False
         self.leader_following = False
         self.leader_mapper = leader_arm.JointMapper(leader_arm.LeaderConfig.load())
         self._leader_ports = {}
@@ -198,7 +200,8 @@ class WorkbenchApp:
 
         with gui.add_folder("主动臂 102-LD", expand_by_default=False):
             gui.add_markdown("读 Star Arm 102-LD 的关节角，**按关节一一对应到 Dummy，两臂姿势同步**，"
-                             "手柄朝下顶桌时指尖也贴桌。**只改变蓝色目标臂，不发送任何运动**。")
+                             "手柄朝下顶桌时指尖也贴桌。“开始跟随”**只改变蓝色目标臂，不发送任何运动**；"
+                             "“真机跟随”才让真机动。")
             self.leader_port = gui.add_dropdown("主动臂串口", self._leader_port_choices())
             leader_ports = gui.add_button_group("主动臂", ("刷新列表", "连接", "断开"))
             leader_ports.on_click(self._on_leader_port)
@@ -208,6 +211,12 @@ class WorkbenchApp:
                 "显示主动臂骨架", True,
                 hint="在 Dummy 左侧画出主动臂读数对应的姿态；与手里的主动臂对照，核对每个关节的方向")
             self.leader_md = gui.add_markdown("未连接")
+            self.tele_speed = gui.add_slider("真机最大关节速度 °/s", min=5.0, max=45.0, step=1.0, initial_value=15.0)
+            self.tele_acc = gui.add_slider("真机加速度上限 °/s²", min=20.0, max=200.0, step=5.0, initial_value=60.0)
+            self.tele_height = gui.add_slider("夹爪中心离桌下限 mm", min=25.0, max=200.0, step=5.0, initial_value=60.0)
+            self.tele_gripper = gui.add_checkbox("夹爪跟手柄", True, hint="开启后手柄开合驱动真机夹爪，只在同步完成后跟")
+            tele = gui.add_button_group("真机", ("真机跟随", "停止真机"))
+            tele.on_click(self._on_tele)
 
         with gui.add_folder("预设姿态", expand_by_default=False):
             self.pose_dropdown = gui.add_dropdown("姿态", self._pose_names())
@@ -429,7 +438,7 @@ class WorkbenchApp:
         differs = (target is not None and actual is not None and
                    max(abs(a - b) for a, b in zip(target, actual)) > TARGET_EPSILON_DEG)
         # 幽灵臂的绘制由 _render_ghost 每帧统一处理
-        self.ghost.set_manual(target, "主动臂跟随（只显示，未发送）" if self.leader_following else None)
+        self.ghost.set_manual(target, self._follow_label() if self.leader_following else None)
         if target is None or actual is None:
             self._set_content(self.delta_md, "等待实体关节反馈…")
             return
@@ -508,14 +517,21 @@ class WorkbenchApp:
         self._leader_seen = None
         self.link.logs.add("[LEADER] 已连接主动臂 %s（只读关节角，不驱动 Dummy）" % device, "info")
 
+    def _follow_label(self):
+        return "主动臂跟随（真机跟随中）" if self._tele is not None else "主动臂跟随（只显示，未发送）"
+
     def _on_leader_follow(self, event):
         if event.target.value == "停止跟随":
             self._stop_following()
             return
+        if not self.leader_following:
+            self._start_following(event.client)
+
+    def _start_following(self, client):
         sample = None if self.leader is None else self.leader.latest()
         if sample is None:
-            self._notify(event.client, "无法跟随", "还没有主动臂读数：先连接主动臂", ok=False)
-            return
+            self._notify(client, "无法跟随", "还没有主动臂读数：先连接主动臂", ok=False)
+            return False
         with self._lock:
             start = self.target if self.target is not None else self.raw
         limits = np.asarray(JOINT_LIMITS_DEG, float)
@@ -537,6 +553,79 @@ class WorkbenchApp:
                                                daemon=True, name="leader-follow")
         self._follow_thread.start()
         self.link.logs.add("[LEADER] 开始跟随：蓝色目标臂按关节同步主动臂（只显示，不发送）", "info")
+        return True
+
+    def _on_tele(self, event):
+        if event.target.value == "停止真机":
+            self._stop_tele()
+            return
+        from tools.servo import tele_stream
+
+        if self._tele is not None:
+            self._notify(event.client, "真机跟随", "已经在跟随：先点“停止真机”", ok=False)
+            return
+        settings = tele_stream.TeleSettings(max_speed_deg_s=float(self.tele_speed.value),
+                                            max_acc_deg_s2=float(self.tele_acc.value),
+                                            min_height_mm=float(self.tele_height.value),
+                                            gripper=bool(self.tele_gripper.value))
+        problems = settings.problems()
+        if problems:
+            self._notify(event.client, "未开始", "；".join(problems), ok=False)
+            return
+        if self.leader is None or self.leader.latest() is None:
+            self._notify(event.client, "未开始", "还没有主动臂读数：先连接主动臂", ok=False)
+            return
+        body = ("**真机会跟着主动臂动。确认工作区无人，一只手放在实体急停旁。**\n\n"
+                "1. 真机展开到主观察位。\n"
+                "2. 以 %.0f °/s 沿直线走到主动臂的姿势，这时手**举着不动**。\n"
+                "3. 差 2° 以内转入跟随，最大关节速度 %.0f °/s，夹爪中心离桌不低于 %.0f mm%s。\n\n"
+                "点“停止真机”后减速停下、回主观察位。断线或主控保护停机时停在原地。" %
+                (settings.sync_speed_deg_s, settings.max_speed_deg_s, settings.min_height_mm,
+                 "，夹爪跟手柄" if settings.gripper else ""))
+        self._confirm(event.client, "真机跟随", body, "开始", lambda: self._start_tele(event.client, settings))
+
+    def _start_tele(self, client, settings):
+        from tools.servo import tele_stream
+
+        if not self.leader_following and not self._start_following(client):
+            return
+        channel = tele_stream.TeleChannel()
+        params = tele_stream.tele_params([0.0] * 6, self.scene.cal["T_base_board"], None, settings)
+        self.leader_mapper.height_fn = tele_stream.grip_height_fn(params)
+        self.leader_mapper.clearance_mm = settings.lift_mm()
+        self._tele_gripper = settings.gripper
+        self._tele = channel
+        ok, message = self.link.start_tele(settings, channel)
+        if not ok:
+            self._tele = None
+            self._reset_tele_limits()
+            self._notify(client, "未开始", message, ok=False)
+            return
+        self.link.logs.add("[LEADER] 真机跟随已开始（速度上限 %.0f °/s）" % settings.max_speed_deg_s, "info")
+
+    def _reset_tele_limits(self):
+        self.leader_mapper.height_fn = None
+        self.leader_mapper.clearance_mm = 0.0
+
+    def _stop_tele(self, return_home=True):
+        """停止真机：跟随中由板端减速停下；还没进入跟随或已在回观察位时取消任务。可以重复调用。"""
+        channel = self._tele
+        if channel is None:
+            return False
+        first = not channel.stop_requested
+        channel.stop(return_home=return_home)
+        # 跟随已结束、正在回观察位时，第一次“停止”或急停才取消；连点第二下不能打断减速和回位
+        if not channel.ready or (channel.closed and (first or not return_home)):
+            self.link.cancel_task()
+        return True
+
+    def _check_tele_done(self):
+        if self._tele is None:
+            return
+        task = self.link.task_state()
+        if task is None or not task.running:
+            self._tele = None
+            self._reset_tele_limits()
 
     def _leader_follow_loop(self, stop):
         """跟随线程：每来一帧主动臂读数就映射一次，结果放进 _leader_result，并记一行跟随记录。"""
@@ -550,6 +639,10 @@ class WorkbenchApp:
             seen = sample.time
             began = time.perf_counter()
             result = self.leader_mapper.update(sample.servo_deg, sample.time)
+            channel = self._tele
+            if channel is not None and result.joints is not None:
+                opening = self.leader_mapper.config.gripper_open(sample.gripper_deg)
+                channel.send(result.joints, int(round(1000.0 * opening)) if self._tele_gripper else -1)
             self._leader_log.append({
                 "t": round(sample.time, 4), "servo": [round(v, 1) for v in sample.servo_deg],
                 "grip": round(sample.gripper_deg, 1), "ok": result.ok, "why": result.reason,
@@ -560,6 +653,7 @@ class WorkbenchApp:
     def _stop_following(self):
         if not self.leader_following:
             return
+        self._stop_tele()                 # 不再有目标帧：真机不能留在跟随里
         self.leader_following = False
         self._follow_stop.set()
         self._follow_thread.join(timeout=1.0)
@@ -603,6 +697,7 @@ class WorkbenchApp:
 
     def _step_leader(self):
         """每帧：画主动臂骨架；跟随时把映射结果写成目标（幽灵臂）。返回 True 表示保持 60 fps。"""
+        self._check_tele_done()
         reader = self.leader
         if reader is None:
             return False
@@ -627,7 +722,7 @@ class WorkbenchApp:
             if result.joints is not None:
                 with self._lock:
                     self.target = list(result.joints)
-                self.ghost.set_manual(self.target, "主动臂跟随（只显示，未发送）")
+                self.ghost.set_manual(self.target, self._follow_label())
         if now - self._leader_status_at >= 0.2:
             self._leader_status_at = now
             self._set_content(self.leader_md, self._leader_status(reader, sample, now))
@@ -648,6 +743,9 @@ class WorkbenchApp:
             lines.append(("%s" if result.ok else "**%s**") % result.reason)
             if result.joints is not None:
                 lines.append("目标关节 %s" % " ".join("%.0f" % v for v in result.joints))
+        channel = self._tele
+        if channel is not None:
+            lines.append(channel.status())
         tip = self.leader_mapper.config.tip_mm
         if tuple(tip) != leader_arm.LEADER_TIP_MM:
             lines.append("末端 (%.1f, %.1f, %.1f) mm" % tuple(tip))
@@ -662,7 +760,7 @@ class WorkbenchApp:
 
     def _execute(self, client, values, *, confirm_big):
         if self.leader_following:
-            # 主动臂跟随只驱动幽灵臂；跟随中目标每帧都在变，不能拿其中一帧去动真机
+            # 跟随中目标每帧都在变，不能拿其中一帧去动真机
             self._notify(client, "未发送", "正在跟随主动臂：先点“停止跟随”，确认目标后再执行", ok=False)
             return
         snap = self.link.snapshot()
@@ -1071,6 +1169,11 @@ class WorkbenchApp:
                       "解锁", lambda: self._send(event.client, "motion unlock 300"))
 
     def _on_stop(self, event):
+        if self._stop_tele(return_home=False):
+            # 跟随时串口归板端循环用，急停命令发不出去：让板端减速停下、停在原地。要立刻断电用实体急停
+            self.link.logs.add("[LEADER] 急停：真机减速停下、停在原地", "warning")
+            self._notify(event.client, "急停", "真机减速停下、停在原地；要立刻断电用实体急停", ok=False)
+            return
         self._send(event.client, "emergency-stop", "失能 / 急停")
 
     # ================================================================== 刷新循环
