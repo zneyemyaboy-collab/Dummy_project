@@ -1,0 +1,65 @@
+{
+ "note": "10-18 旧摆放落点实测（docs/VISUAL_SERVO_FEASIBILITY.md、VISION_SERVO_OVERVIEW.md），读数来自主观察位相机",
+ "compensation_mm": [
+  1.93,
+  -0.18
+ ],
+ "trials": [
+  {
+   "label": "13→18（开环抓取 4 次）",
+   "q_place": [
+    -1.173236010965063,
+    53.85305481739808,
+    72.89140418769477,
+    2.742609,
+    10.0,
+    0.0
+   ],
+   "dest_xy": [
+    129.0,
+    129.0
+   ],
+   "landing_minus_dest_mm": [
+    [
+     -0.61,
+     -3.98
+    ],
+    [
+     1.12,
+     -5.13
+    ],
+    [
+     2.03,
+     -5.89
+    ],
+    [
+     2.09,
+     -6.25
+    ]
+   ],
+   "compensated_reading": true
+  },
+  {
+   "label": "29→29（伺服抓取 1 次）",
+   "q_place": [
+    -10.902,
+    70.912,
+    47.22,
+    2.743,
+    10,
+    0
+   ],
+   "dest_xy": [
+    167.0,
+    205.0
+   ],
+   "landing_minus_dest_mm": [
+    [
+     -0.75,
+     -6.83
+    ]
+   ],
+   "compensated_reading": true
+  }
+ ]
+}

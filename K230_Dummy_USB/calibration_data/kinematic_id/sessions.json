@@ -1,0 +1,194 @@
+{
+ "schema_version": 1,
+ "sessions": [
+  {
+   "name": "1005",
+   "board": "old",
+   "note": "手眼标定批次，姿态范围最宽（J2 −35～34、J3 53～150、J5 5～65），活动相机外参就是从这批拟合的",
+   "images": [
+    "recalibration_20261005/resume_20261005/frames/resume_cal_0001.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0001.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0002.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0003.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0004.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0005.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0006.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0007.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0008.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0009.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0010.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0011.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0012.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0013.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0014.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0015.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0016.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0017.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0018.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0019.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0022.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0023.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0024.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0025.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0026.jpg",
+    "recalibration_20261005/resume_20261005/fresh_batch/batchR5_0027.jpg",
+    "recalibration_20261005/resume_20261005/grasp_orientation_checks/fresh_batch/batchR5_0020.jpg",
+    "recalibration_20261005/resume_20261005/grasp_orientation_checks/fresh_batch/batchR5_0021.jpg",
+    "recalibration_20261005/resume_20261005/midpoint_check/fresh_batch/batchR5_0030.jpg",
+    "recalibration_20261005/resume_20261005/post_restart_anchor/fresh_batch/batchR5_0029.jpg",
+    "recalibration_20261005/resume_20261005/post_restart_low_repeat/fresh_batch/batchR5_0033.jpg",
+    "recalibration_20261005/resume_20261005/repeat_anchor/fresh_batch/batchR5_0028.jpg",
+    "recalibration_20261005/resume_20261005/second_grasp/clear_observation/grasp2C_0001.jpg",
+    "recalibration_20261005/resume_20261005/second_grasp/initial_observation/grasp2O_0001.jpg",
+    "recalibration_20261005/resume_20261005/wrist_isolation/fresh_batch/batchR5_0031.jpg",
+    "recalibration_20261005/resume_20261005/wrist_isolation/fresh_batch/batchR5_0032.jpg"
+   ]
+  },
+  {
+   "name": "1011a",
+   "board": "old",
+   "note": "观察位四视角",
+   "images": [
+    "grasp_runs/pose6d/front_observation_live_image_20261011/camera_frame_1.png",
+    "grasp_runs/pose6d/full_board_view_2_image_20261011/camera_frame_1.png",
+    "grasp_runs/pose6d/full_board_view_3_image_20261011/camera_frame_1.png",
+    "grasp_runs/pose6d/full_board_view_4_image_20261011/camera_frame_1.png"
+   ]
+  },
+  {
+   "name": "1011b",
+   "board": "old",
+   "note": "J4 零点跳后",
+   "images": [
+    "grasp_runs/cli/diagnosis_green_edge_20261011/graspEdge_0001.jpg",
+    "grasp_runs/diagnostic_20261011_green/greencheck_0001.jpg",
+    "grasp_runs/pose6d/tabletop_observation_5_m50_150_image/tableview_0001.jpg",
+    "grasp_runs/pose6d/tabletop_observation_m5_m45_150_image/tablefront_0001.jpg"
+   ]
+  },
+  {
+   "name": "1012",
+   "board": "old",
+   "note": "J4 零点跳后，含 J5=0 与 J6 对比",
+   "images": [
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerhi2_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerhi3_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerhi3j500_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerhi3repeat_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerhi4_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerhigh_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerj500_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerj510_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerj6base_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornerj6plus10_0001.jpg",
+    "grasp_runs/cli/corner_projection_check_20261012_083203/cornermidj500_0001.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/j4corr_0001.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/j4high_0001.jpg"
+   ]
+  },
+  {
+   "name": "1014a",
+   "board": "old",
+   "note": "J4 修正后验收",
+   "images": [
+    "grasp_runs/cli/j4_offset_field_check_20261014/acceptance/accview1_0001.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/acceptance/accview2_0001.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/acceptance/accview3_0001.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/acceptance/accview4_0001.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/preview/prevblue_0001.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/preview/prevblue_0002.jpg",
+    "grasp_runs/cli/j4_offset_field_check_20261014/preview/prevview1_0001.jpg"
+   ]
+  },
+  {
+   "name": "1014b",
+   "board": "old",
+   "note": "J4 零点又跳",
+   "images": [
+    "grasp_runs/cli/observation_route_20261014/routev1_0001.jpg",
+    "grasp_runs/cli/observation_route_20261014/routev2_0001.jpg",
+    "grasp_runs/cli/observation_route_20261014/routev3_0001.jpg",
+    "grasp_runs/cli/observation_route_20261014/routev4_0001.jpg"
+   ]
+  },
+  {
+   "name": "1014c",
+   "board": "old",
+   "note": "观察位调优，J1 −10～20",
+   "images": [
+    "grasp_runs/cli/observation_tuning_20261014/final/final1_A_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/final/final2_Y_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/final/final3_D_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/final/final4_G_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/final/final5_C_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/j4check_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r2a_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r2b_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r2c_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r2d_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r3g1_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r3g2_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r5g4_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/r6b2_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/tunev1_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/tunev2_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/tunev3_0001.jpg",
+    "grasp_runs/cli/observation_tuning_20261014/tunev4_0001.jpg"
+   ]
+  },
+  {
+   "name": "1020",
+   "board": "new",
+   "note": "重新摆放后的重标定，三批",
+   "images": [
+    "board_relocalize/20261020_204723/reloc_01_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_02_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_03_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_04_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_05_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_06_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_07_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_08_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_09_0001.jpg",
+    "board_relocalize/20261020_204723/reloc_10_0001.jpg",
+    "board_relocalize/20261020_220034/reloc_01_0002.jpg",
+    "board_relocalize/20261020_220034/reloc_02_0002.jpg",
+    "board_relocalize/20261020_220034/reloc_03_0002.jpg",
+    "board_relocalize/20261020_220034/reloc_04_0002.jpg",
+    "board_relocalize/20261020_220656/reloc_01_0003.jpg",
+    "board_relocalize/20261020_220656/reloc_02_0003.jpg",
+    "board_relocalize/20261020_220656/reloc_03_0003.jpg",
+    "board_relocalize/20261020_220656/reloc_04_0003.jpg"
+   ]
+  },
+  {
+   "name": "1022",
+   "board": "new",
+   "note": "J5 零点跳 −7.2° 后的十姿态",
+   "images": [
+    "board_relocalize/20261022_213738/reloc_01_0004.jpg",
+    "board_relocalize/20261022_213738/reloc_02_0004.jpg",
+    "board_relocalize/20261022_213738/reloc_03_0004.jpg",
+    "board_relocalize/20261022_213738/reloc_04_0004.jpg",
+    "board_relocalize/20261022_213738/reloc_05_0002.jpg",
+    "board_relocalize/20261022_213738/reloc_06_0002.jpg",
+    "board_relocalize/20261022_213738/reloc_07_0002.jpg",
+    "board_relocalize/20261022_213738/reloc_08_0002.jpg",
+    "board_relocalize/20261022_213738/reloc_09_0002.jpg",
+    "board_relocalize/20261022_213738/reloc_10_0002.jpg"
+   ]
+  },
+  {
+   "name": "1023",
+   "board": "new",
+   "note": "J5 补偿后，含 J5=40",
+   "images": [
+    "board_relocalize/20261023_003748/reloc_01_0005.jpg",
+    "board_relocalize/20261023_003748/reloc_02_0005.jpg",
+    "zero_checks/obs_check/zero_obs_0001.jpg",
+    "zero_checks/obs_check/zero_obs_0002.jpg",
+    "zero_checks/obs_check/zero_obs_0003.jpg"
+   ]
+  }
+ ]
+}

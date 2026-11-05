@@ -58,6 +58,10 @@ URDF 里没有执行器、桌面、方块和相机，这些在仿真场景里自
 
 ### 实测中线偏移（`gripper_center_measured`）
 
+> **11-05 修正**：离线辨识（`docs/KINEMATIC_IDENTIFICATION.md`）量出中线离 J6 轴约 2.5～3 mm，不是 5.5 mm。
+> 5.5 mm 里其余部分是 J4 零点差 −3.22° 等造成的，发生在 J6 之前，不随 J6 转，不能当工具偏移用。
+> 下面保留当时的记录，这个坐标系的数值等现场验证后再改。
+
 两指合拢时真正的中心不在 `gripper_center`，而是沿工具 +y（夹紧方向）偏几毫米，这是放回原位一直偏 5～7 mm 的来源
 （`docs/VISION_SERVO_OVERVIEW.md`）。
 
