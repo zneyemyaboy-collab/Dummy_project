@@ -109,7 +109,7 @@ class WorkbenchApp:
         # 主动臂（Star Arm 102-LD）：只驱动蓝色目标臂，不发送运动
         self.leader = None
         self.leader_following = False
-        self.leader_mapper = leader_arm.CartesianMapper(leader_arm.LeaderConfig.load())
+        self.leader_mapper = leader_arm.JointMapper(leader_arm.LeaderConfig.load())
         self._leader_ports = {}
         self._leader_seen = None
         self._leader_result = None
@@ -197,16 +197,13 @@ class WorkbenchApp:
                 hint="勾选后每次点动直接发送 MoveJ（仍经过反馈新鲜度与授权检查）")
 
         with gui.add_folder("主动臂 102-LD", expand_by_default=False):
-            gui.add_markdown("读 Star Arm 102-LD 的关节角，按末端的位移和转动映射到 Dummy，"
-                             "**只改变蓝色目标臂，不发送任何运动**。点“开始跟随”时两只臂按当前姿态对齐。")
+            gui.add_markdown("读 Star Arm 102-LD 的关节角，**按关节一一对应到 Dummy，两臂姿势同步**，"
+                             "手柄朝下顶桌时指尖也贴桌。**只改变蓝色目标臂，不发送任何运动**。")
             self.leader_port = gui.add_dropdown("主动臂串口", self._leader_port_choices())
             leader_ports = gui.add_button_group("主动臂", ("刷新列表", "连接", "断开"))
             leader_ports.on_click(self._on_leader_port)
             follow = gui.add_button_group("跟随", ("开始跟随", "停止跟随"))
             follow.on_click(self._on_leader_follow)
-            self.leader_scale = gui.add_slider("位移缩放", min=0.5, max=1.5, step=0.05,
-                                               initial_value=1.0,
-                                               hint="Dummy 夹爪移动距离 = 主动臂末端移动距离 × 缩放")
             self.leader_skeleton = gui.add_checkbox(
                 "显示主动臂骨架", True,
                 hint="在 Dummy 左侧画出主动臂读数对应的姿态；与手里的主动臂对照，核对每个关节的方向")
@@ -526,22 +523,20 @@ class WorkbenchApp:
                                               limits[:, 1] - np.asarray(start)) < 2.0):
             # 没有姿态，或贴着限位（休息位就是 J2/J3 限位）：从一个关节都居中的姿态开始
             start = leader_arm.FOLLOW_START_DEG
-        self.leader_mapper.scale = float(self.leader_scale.value)
         self.leader_mapper.engage(sample.servo_deg, start, sample.time)
         self._leader_result = None
         self._leader_applied = None
         self._leader_log = [{"start_deg": [round(float(v), 3) for v in start],
-                             "scale": self.leader_mapper.scale,
-                             "tip_mm": list(self.leader_mapper.config.tip_mm),
+                             "mapping": "关节同步",
                              "leader0_deg": [round(v, 2) for v in sample.servo_deg]}]
         self.leader_following = True
         self._set_target(list(start), update_sliders=False)
-        # 映射与逆解在单独线程里算：界面线程只取最新结果，偶尔一次几十毫秒的逆解不再卡住 3D 刷新
+        # 映射在单独线程里算：界面线程只取最新结果
         self._follow_stop = threading.Event()
         self._follow_thread = threading.Thread(target=self._leader_follow_loop, args=(self._follow_stop,),
                                                daemon=True, name="leader-follow")
         self._follow_thread.start()
-        self.link.logs.add("[LEADER] 开始跟随：主动臂与蓝色目标臂按当前姿态对齐（只显示，不发送）", "info")
+        self.link.logs.add("[LEADER] 开始跟随：蓝色目标臂按关节同步主动臂（只显示，不发送）", "info")
 
     def _leader_follow_loop(self, stop):
         """跟随线程：每来一帧主动臂读数就映射一次，结果放进 _leader_result，并记一行跟随记录。"""
@@ -558,7 +553,6 @@ class WorkbenchApp:
             self._leader_log.append({
                 "t": round(sample.time, 4), "servo": [round(v, 1) for v in sample.servo_deg],
                 "grip": round(sample.gripper_deg, 1), "ok": result.ok, "why": result.reason,
-                "pos_mm": round(result.position_error_mm, 2), "rot_deg": round(result.rotation_error_deg, 2),
                 "ik_ms": round(1000.0 * (time.perf_counter() - began), 1),
                 "q": None if result.joints is None else [round(v, 2) for v in result.joints]})
             self._leader_result = result
@@ -624,7 +618,6 @@ class WorkbenchApp:
             else:
                 self.scene.hide_leader()
             if self.leader_following:
-                self.leader_mapper.scale = float(self.leader_scale.value)
                 self.scene.set_ghost_gripper_gap(opening * GAP_MAX_MM)
         result = self._leader_result
         if self.leader_following and result is not None and result is not self._leader_applied:

@@ -66,9 +66,9 @@ def settled_stops(frames):
     for start, stop in find_stops(frames):
         # 取后半段，去掉最后几帧：主动臂开始动了 1° 以内还算“停住”，目标关节已经在变
         tail = frames[(start + stop) // 2:stop - STOP_END_FRAMES]
-        # 放宽姿态的帧也比：解只由主动臂姿态决定，应该回得来
-        if not all((frame["ok"] or leader_arm.RELAXED_NOTE in str(frame.get("why", ""))) and frame["q"] is not None
-                   for frame in tail):
+        # 关节到限位的帧也比：结果只由主动臂姿态决定，应该回得来
+        if not all((frame["ok"] or leader_arm.LIMIT_NOTE in str(frame.get("why", ""))) and
+                   frame["q"] is not None for frame in tail):
             continue
         joints = np.array([frame["q"] for frame in tail], float)
         if float((joints.max(axis=0) - joints.min(axis=0)).max()) > SETTLED_MAX_RANGE_DEG:
@@ -98,7 +98,7 @@ def reason_shares(frames):
     counts = Counter()
     for frame in frames:
         for part in str(frame.get("why", "")).split("；"):
-            counts[re.sub(r"\d+(\.\d+)?", "N", part)] += 1
+            counts[re.sub(r"(?<![A-Z])\d+(\.\d+)?", "N", part)] += 1
     return [(reason, count / len(frames)) for reason, count in counts.most_common()]
 
 
@@ -122,10 +122,8 @@ def summarize_follow(path):
     duration = frames[-1]["t"] - frames[0]["t"]
     exact = sum(1 for frame in frames if frame["ok"]) / len(frames)
     times = [frame["ik_ms"] for frame in frames]
-    tip = meta.get("tip_mm")
-    lines = ["跟随 %s：%.0f s，%.0f Hz，缩放 %s，末端 %s" % (
-        Path(path).name, duration, (len(frames) - 1) / max(duration, 1e-6), meta.get("scale"),
-        "记录里没有" if tip is None else tuple(round(v, 1) for v in tip)),
+    lines = ["跟随 %s：%.0f s，%.0f Hz，映射：%s" % (
+        Path(path).name, duration, (len(frames) - 1) / max(duration, 1e-6), meta.get("mapping", "按末端")),
         "  精确跟上 %.1f%%，最长连续没跟上 %.1f s，映射耗时均值 %.1f / 最长 %.0f ms" % (
             100.0 * exact, longest_not_ok_s(frames), float(np.mean(times)), max(times))]
     others = [(reason, share) for reason, share in reason_shares(frames) if reason != "跟随中"]
