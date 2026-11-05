@@ -98,7 +98,7 @@ class InstallerBundleTests(unittest.TestCase):
         # 随摆放变化的现场标定集中在 tools/active_calibration（RESULTS / 文件名，正则扫不到）
         from tools import active_calibration
         for path in (active_calibration.VISION_MODEL_PATH, active_calibration.BOARD_IN_BASE_PATH,
-                     active_calibration.POSITION_BIAS_PATH):
+                     active_calibration.POSITION_BIAS_PATH, active_calibration.PLACE_CORRECTION_PATH):
             self.assertIn("calibration_data/results/" + path.name, bundled)
         self.assertGreaterEqual(checked, 6)
 

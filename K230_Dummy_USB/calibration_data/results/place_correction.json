@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "enabled": true,
+  "landing_error_x_mm": [
+    -6.4965,
+    -0.0084,
+    0.01439
+  ],
+  "fit": {
+    "landings": 10,
+    "cells": [
+      12,
+      22,
+      4,
+      5,
+      9,
+      15,
+      19
+    ],
+    "rms_mm": 0.42,
+    "max_mm": 0.86,
+    "leave_one_cell_out_rms_mm": 0.73
+  },
+  "source": "2026-11-05 实机：方块都从 17 号格抓起，K230 看标签量真实落点（place_audit.py），纸面 x 落点偏差拟合平面；见 docs/KINEMATIC_IDENTIFICATION.md"
+}

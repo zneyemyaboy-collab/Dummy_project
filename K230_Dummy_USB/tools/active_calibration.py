@@ -20,4 +20,5 @@ RESULTS = Path(os.environ.get("DUMMY_ACTIVE_CALIBRATION_DIR") or
 VISION_MODEL_PATH = RESULTS / "vision_calibration_active.json"
 BOARD_IN_BASE_PATH = RESULTS / "board_in_base_vision_active.json"
 POSITION_BIAS_PATH = RESULTS / "grasp_position_bias.json"
+PLACE_CORRECTION_PATH = RESULTS / "place_correction.json"
 OBSERVATION_POSES_PATH = RESULTS / "observation_poses.json"

@@ -39,7 +39,7 @@ from tools.grasp.grasp_planner import (
     GraspPreflightError, build_grasp_targets, solve_position_ik,
     require_measured_collision_profile, validate_collision_path,
 )
-from tools.grasp import fast_safety, position_bias
+from tools.grasp import fast_safety, place_correction, position_bias
 from tools.grasp.tool_tcp import DEFAULT_CONFIG, load_active_gripper_tcp
 from tools.servo import servo_hud
 from tools.upload_canmv_files import enter_friendly_repl
@@ -1057,12 +1057,14 @@ def place_joint_problems(place_joints_deg):
             for axis in range(6) if not JOINT_MIN[axis] <= goal[axis] <= JOINT_MAX[axis]]
 
 
-def place_joints_for_board_xy(xy, *, tcp_height_mm=PLACE_TCP_HEIGHT_MM, seed=None):
+def place_joints_for_board_xy(xy, *, tcp_height_mm=PLACE_TCP_HEIGHT_MM, seed=None, corrected=True):
     """纸面 (x, y) mm 正上方 tcp_height_mm 处的放置角（位置 IK，腕部取标准姿态）；超限或无解抛 GraspPreflightError。
 
-    纸面外的位置也可以算（按纸面平面外延），只是落点区域不在标定范围内、需现场确认。"""
+    corrected：xy 是想让方块落到的真实纸面位置，按 place_correction 修纸面 x。放回原位时 xy 是夹取时的模型夹爪位置，
+    和抓取有同样的偏差，要传 False。纸面外的位置也可以算（按纸面平面外延），只是落点区域不在标定范围内、需现场确认。"""
     board = np.asarray(json.loads(BOARD_PATH.read_text(encoding="utf-8"))["T_base_board"])
-    point = (board @ [float(xy[0]), float(xy[1]), -float(tcp_height_mm), 1.0])[:3]
+    target = place_correction.corrected_xy(xy) if corrected else xy
+    point = (board @ [float(target[0]), float(target[1]), -float(tcp_height_mm), 1.0])[:3]
     seed = BOARD_OBSERVATION_POSES[0] if seed is None else seed
     try:
         solved = solve_position_ik(point, list(seed), [0, 0, 125])
@@ -1971,7 +1973,7 @@ class GraspRunner:
                 float(here[5]) - float(start[5]), DIRECT_J6_TOLERANCE_DEG))
         if self.place_at_source:
             # 放回原位：放置角按夹取时夹爪中心的纸面位置算（闭合前算好，算不出就不夹）
-            place_joints_deg = place_joints_for_board_xy(grip[:2])
+            place_joints_deg = place_joints_for_board_xy(grip[:2], corrected=False)
             problems = place_joint_problems(place_joints_deg)
             if problems:
                 ts.return_to_start(self, self.port, p, start, profile, board)
