@@ -985,9 +985,14 @@ def _tk_capture(color, p, place_s, close_us, open_us, hold_ms):
 
 def _tk_unpack(b):
     # 电脑端压缩下发的参数（浮点 7 位有效数字 + zlib + base64）。10-24 实测原样下发 24 KB 参数要 2.7 s，
-    # 是观察位到进入跟踪前约 4 s 等待的大头（板端建相机界面只要 0.3 s）
-    import deflate, io, binascii
-    return eval(deflate.DeflateIO(io.BytesIO(binascii.a2b_base64(b)), deflate.ZLIB).read().decode())
+    # 是观察位到进入跟踪前约 4 s 等待的大头（板端建相机界面只要 0.3 s）。
+    # 解码用固件内置的 ubinascii：SD 卡上的 binascii.py 是纯 Python，11-05 实测 40 KB 要 1271 ms、内置的 1 ms
+    import deflate, io
+    try:
+        import ubinascii as ba
+    except ImportError:
+        import binascii as ba
+    return eval(deflate.DeflateIO(io.BytesIO(ba.a2b_base64(b)), deflate.ZLIB).read().decode())
 
 def _tk_run(p, color, speed):
     import time
@@ -1583,24 +1588,72 @@ def board_source():
     return source, hashlib.sha1(source.encode("utf-8")).hexdigest()[:12]
 
 
-def paste_source(repl, source, tag):
+def paste_source(repl, source, tag, plain_fallback=True):
     """把板端代码粘到板上执行。先试压缩（zlib + base64，约为原文的四成，板上 deflate 解压后 exec）：
     10-24 跟踪 + 流式接近约 90 KB，原样粘贴要 11～12 s（实机：观察位到跟踪开始的长等待）；板上没有 deflate 或解压出错
     就原样粘贴。不写 SD 卡。返回 "packed" / "plain"。"""
     import base64
     import zlib
 
-    # 板上 binascii 是纯 Python 实现（binascii.py），a2b_base64 只收 bytes：按 bytes 字面量发（10-24 实测传 str 报错、
-    # 退回原样粘贴反而多等 4 s；改 bytes 后 37 KB 传输 + 解码 1.1 s + 解压 13 ms，共 4.4 s）
+    # 按 bytes 字面量发（SD 卡上的 binascii.py 只收 bytes，10-24 传 str 报错）。解码优先用固件内置的 ubinascii：
+    # 11-05 实测 40 KB 内置 1 ms、binascii.py 1271 ms（10-24 记的“解码 1.1 s”就是它）。换了代码参数缓存一并清空
     packed = base64.b64encode(zlib.compress(source.encode("utf-8"), 9))
+    tail = "_TK_PC = {}\n_TK_SRC_TAG = %r\n" % tag
     try:
-        repl.exec("import deflate as _dfl, io as _dio, binascii as _dba\n"
-                  "exec(_dfl.DeflateIO(_dio.BytesIO(_dba.a2b_base64(%r)), _dfl.ZLIB).read().decode())\n"
-                  "_TK_SRC_TAG = %r\n" % (packed, tag))
+        repl.exec("import deflate as _dfl, io as _dio\n"
+                  "try:\n    import ubinascii as _dba\nexcept ImportError:\n    import binascii as _dba\n"
+                  "exec(_dfl.DeflateIO(_dio.BytesIO(_dba.a2b_base64(%r)), _dfl.ZLIB).read().decode())\n" % packed
+                  + tail)
         return "packed"
     except RuntimeError:
-        repl.exec(source + "_TK_SRC_TAG = %r\n" % tag)
+        if not plain_fallback:
+            raise
+        repl.exec(source + tail)
         return "plain"
+
+
+# 板上按摘要缓存的参数组数：模式 A 跟踪、斜向接近、模式 B、主动臂跟随各一组，来回切换不再重发
+PARAM_SLOTS = 6
+# 进出 raw REPL 的等待（fast_upload.RawRepl 默认 0.2 s）：每次板端调用进出各一回，到位后开始跟踪、
+# 跟踪结束到闭合夹爪都要等它。11-06 实机（不动臂）板端调用与普通 RPC 交替：视觉停着 30 轮、视觉开着先借相机
+# 15 轮，0.05 s 都没有读错，每次调用 0.47 → 0.18～0.25 s。视觉开着又不借相机时 0.2 s 和 0.05 s 都偶尔传错
+# （SyntaxError，板子忙时 raw-paste 丢字节，原来就有）：所以板端调用先借相机，预热只在视觉停着时做
+BOARD_SETTLE_S = 0.05
+
+
+def _probe(repl, tag, key):
+    """一次往返查板上代码版本和参数缓存：(代码是当前版本, 这组参数已缓存)。"""
+    out = repl.exec("print('V=' + repr(globals().get('_TK_SRC_TAG')) + ' K=' + repr(%r in globals().get('_TK_PC', {})))"
+                    % key)
+    return ("V=%r" % tag) in out, "K=True" in out
+
+
+def _store_params(repl, key, packed, plain):
+    store = ("_TK_PC = globals().get('_TK_PC') or {}\n"
+             "if len(_TK_PC) >= %d:\n    _TK_PC.clear()\n"
+             "_TK_PC[%r] = %%s\n" % (PARAM_SLOTS, key))
+    try:
+        repl.exec(store % packed)
+    except RuntimeError:
+        repl.exec(store % repr(plain))
+
+
+def prewarm(port):
+    """空闲时把板端代码先粘到板上（工作台连上 K230、普通视觉停着时调用，不动臂、不碰视觉和相机）。
+    K230 重启后第一次伺服 / 跟随要先粘约 45 KB 压缩代码（11-06 实测 4.55 s），挪到空闲时做。
+    压缩粘贴失败不退回原样粘贴（100 KB、约 9 s 占着串口），抛出，用到时 _board_call 照常处理。
+    返回 "cached" / "packed"。"""
+    from tools.nn.fast_upload import RawRepl
+
+    source, tag = board_source()
+    repl = RawRepl(port)
+    repl.settle_s = BOARD_SETTLE_S
+    repl.enter()
+    try:
+        current, _ = _probe(repl, tag, None)
+        return "cached" if current else paste_source(repl, source, tag, plain_fallback=False)
+    finally:
+        repl.exit()
 
 
 def _board_call(port, call, timeout_s, on_event=None, params=None):
@@ -1609,6 +1662,7 @@ def _board_call(port, call, timeout_s, on_event=None, params=None):
 
     source, tag = board_source()
     repl = RawRepl(port)
+    repl.settle_s = BOARD_SETTLE_S
     repl.enter()
     try:
         for attempt in range(3):
@@ -1618,16 +1672,13 @@ def _board_call(port, call, timeout_s, on_event=None, params=None):
             except RuntimeError:
                 if attempt == 2:
                     raise
-        if ("V=%r" % tag) not in repl.exec("print('V=' + repr(globals().get('_TK_SRC_TAG')))"):
+        current, cached = _probe(repl, tag, params[0] if params is not None else None)
+        if not current:
             paste_source(repl, source, tag)
-        if params is not None:
+            cached = False
+        if params is not None and not cached:
             # 大参数按摘要缓存在板上（call_packed）：同一组参数第二次起不再经串口下发
-            key, packed, plain = params
-            if ("K=%r" % key) not in repl.exec("print('K=' + repr(globals().get('_TK_PK')))"):
-                try:
-                    repl.exec("_TK_PV = %s\n_TK_PK = %r\n" % (packed, key))
-                except RuntimeError:
-                    repl.exec("_TK_PV = %r\n_TK_PK = %r\n" % (plain, key))
+            _store_params(repl, *params)
 
         def result(timeout):
             try:
@@ -1893,7 +1944,7 @@ def _compact(value, digits=7):
 
 def pack_args(value):
     """板端调用里的大参数 → “_tk_unpack(b'...')” 表达式：约为原文的四分之一（24 KB → 约 6 KB）。
-    板上 binascii 是纯 Python 实现、只收 bytes，所以按 bytes 字面量发。"""
+    按 bytes 字面量发（ubinascii 和 SD 卡上的 binascii.py 都收 bytes）。"""
     import base64
     import zlib
 
@@ -1901,14 +1952,15 @@ def pack_args(value):
 
 
 def call_packed(port, name, p, *args, timeout_s, on_event=None):
-    """_board_call(name(p, *args))：p 按内容摘要缓存在板上（_TK_PV / _TK_PK），摘要相同就不再下发；
-    不同时压缩下发，板上解压失败（没有 deflate 等）就原样下发。模式 A 每次都从主观察位起、参数相同，第二次起约 0 s。"""
+    """_board_call(name(p, *args))：p 按内容摘要缓存在板上（_TK_PC，最多 PARAM_SLOTS 组），摘要相同就不再下发；
+    不同时压缩下发，板上解压失败（没有 deflate 等）就原样下发。模式 A 每次都从主观察位起、参数相同，第二次起约 0 s；
+    11-05 起多组并存：跟踪、斜向接近、主动臂跟随来回切换也不再重发（以前只缓存一组，换一种就重发约 8 KB）。"""
     import hashlib
 
     text = repr(_compact(p))
     key = hashlib.sha1(text.encode("utf-8")).hexdigest()[:16]
     tail = "".join(", %r" % (a,) for a in args)
-    return _board_call(port, "%s(_TK_PV%s)" % (name, tail), timeout_s=timeout_s, on_event=on_event,
+    return _board_call(port, "%s(_TK_PC[%r]%s)" % (name, key, tail), timeout_s=timeout_s, on_event=on_event,
                        params=(key, pack_args(p), p))
 
 

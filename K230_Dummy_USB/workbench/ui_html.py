@@ -9,9 +9,10 @@ from canmv.dummy_interface import JOINT_LIMITS_DEG
 from workbench.ui_theme import FONT_STACK, STYLE  # noqa: F401  STYLE 由 app 注入页面
 
 
+# 与 ui_theme 的色板一致：琥珀 = 实测，电光蓝 = 目标（三维蓝色目标臂），青绿 = 规划预演
 ORANGE, BLUE, TEAL, GREEN, RED, YELLOW, GREY = (
-    "#ed9e33", "#4d9eff", "#26d6aa", "#3fb950", "#f0524b", "#e3a92b", "#8a939c")
-LEVEL_COLORS = {"error": RED, "warning": YELLOW, "success": GREEN, "info": "#c9d1d9"}
+    "#ffad33", "#4aa3ff", "#2fd6b0", "#34d399", "#ff5a5f", "#f2c94c", "#5f7a92")
+LEVEL_COLORS = {"error": RED, "warning": YELLOW, "success": GREEN, "info": "#93abc1"}
 NEAR_LIMIT_DEG = 5.0
 # 卡片标题的线条图标（24×24）
 CARD_ICONS = {
@@ -26,8 +27,13 @@ CARD_ICONS = {
                 '<circle cx="12" cy="12" r="3"/>',
     "板端跟踪": '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 12l6-6"/>',
 }
+# 卡片标题后面的英文代号（测控台的通道名）
+CARD_CODES = {"系统": "SYS", "关节": "JNT", "末端": "TCP", "法兰位姿": "FLG", "图例": "KEY", "任务": "TSK",
+              "视觉闭环": "VSN", "板端跟踪": "TRK"}
+# 检测框示意图的底色、线色（与 ui_theme 的 sunken、line-strong、line 一致）
+SCOPE_GROUND, SCOPE_FRAME, SCOPE_GUIDE, SCOPE_HUD = "#03070b", "#1d374c", "#13222f", "#5cd0ff"
 # 轴向配色与 3D 坐标轴一致
-AXIS_COLORS = (("X", "#f4635b"), ("Y", "#3fd07a"), ("Z", "#5aa9ff"))
+AXIS_COLORS = (("X", "#ff5a5f"), ("Y", "#34d399"), ("Z", "#4aa3ff"))
 
 
 def _esc(text):
@@ -37,8 +43,9 @@ def _esc(text):
 def _card(title, body, extra=""):
     icon = CARD_ICONS.get(title)
     glyph = '<svg viewBox="0 0 24 24">%s</svg>' % icon if icon else ""
-    return ('<div class="wb"><div class="card"><div class="title"><span class="name">%s%s</span>'
-            '<span>%s</span></div>%s</div></div>' % (glyph, _esc(title), extra, body))
+    code = '<em class="code">%s</em>' % CARD_CODES[title] if title in CARD_CODES else ""
+    return ('<div class="wb"><div class="card"><div class="title"><span class="name">%s%s%s</span>'
+            '<span>%s</span></div>%s</div></div>' % (glyph, _esc(title), code, extra, body))
 
 
 def row_marker(count):
@@ -56,9 +63,9 @@ def caption(text):
 
 
 def _tile(label, value, color):
-    return ('<div class="tile" style="border-left-color:%s"><div class="k">%s</div>'
-            '<div class="v"><span class="dot" style="background:%s"></span>%s</div></div>'
-            % (color, _esc(label), color, _esc(value)))
+    return ('<div class="tile"><div class="k">%s</div>'
+            '<div class="v"><span class="dot" style="color:%s"></span>%s</div></div>'
+            % (_esc(label), color, _esc(value)))
 
 
 def _state(ok, good, bad, unknown="未知"):
@@ -73,7 +80,7 @@ def _light(label, value, color):
             % (color, _esc(label), _esc(value)))
 
 
-def _pill(text, color="#c9d1d9"):
+def _pill(text, color="#93abc1"):
     return '<span class="pill" style="color:%s">%s</span>' % (color, _esc(text))
 
 
@@ -104,6 +111,25 @@ def status_card(snap, warnings=(), simulated=False):
         "".join(lights), _esc(foot), alert), pill)
 
 
+def viewport_hud(snap, simulated=False):
+    """三维主屏顶上的状态窗。class 决定主屏框的颜色（ui_theme 的 --wb-frame），所以这里写的就是运动授权。
+
+    和 status_card 一样只放随状态变化的内容：跳动的数字每帧都要推给浏览器。
+    """
+    if not snap.connected:
+        level, state = "fault", "未连接"
+    elif snap.motion_armed:
+        level, state = "armed", "运动已解锁"
+    elif snap.motion_armed is False:
+        level, state = "", "运动已锁定"
+    else:
+        level, state = "", "授权未知"
+    busy = snap.busy_label if snap.channel_busy else "待命"
+    return ('<div class="wb-hud %s"><div class="strip"><i class="led"></i><span class="state">%s</span><i class="sep"></i>'
+            '<span class="busy">%s</span><i class="sep"></i><em class="code">%s</em></div></div>'
+            % (level, _esc(state), _esc(busy), "SIM" if simulated else "LIVE"))
+
+
 def joint_card(actual, target):
     rows = []
     for index in range(6):
@@ -117,20 +143,20 @@ def joint_card(actual, target):
         goal = target[index] if target is not None else value
         near = min(value - lower, upper - value) < NEAR_LIMIT_DEG
         delta = goal - value
-        marks = '<div class="zero" style="left:%.1f%%"></div>' % at(min(max(0.0, lower), upper))
-        if abs(delta) > 0.3:
+        moving = abs(delta) > 0.3
+        zero, here = at(min(max(0.0, lower), upper)), at(value)
+        # 分段条从零位点亮到实测；暗格是全行程
+        marks = ('<div class="seg"><div class="fill" style="left:%.1f%%;width:%.1f%%"></div></div>'
+                 '<div class="zero" style="left:%.1f%%"></div>' % (min(zero, here), abs(here - zero), zero))
+        if moving:
             marks += '<div class="tgt" style="left:%.1f%%"></div>' % at(goal)
-        marks += '<div class="act" style="left:%.1f%%;%s"></div>' % (
-            at(value), "background:%s" % YELLOW if near else "")
+        marks += '<div class="act" style="left:%.1f%%"></div>' % here
+        classes = " ".join(name for name, on in (("near", near), ("moving", moving)) if on)
         rows.append(
-            '<tr><td class="j">J%d</td><td><div class="bar" title="%g° … %g°">%s</div></td>'
-            '<td class="v num" style="color:%s">%.2f°</td>'
-            '<td class="d num" style="color:%s">%s</td></tr>' % (
-                index + 1, lower, upper, marks, YELLOW if near else "#eef1f3", value,
-                BLUE if abs(delta) > 0.3 else "#5c646d",
-                ("%+.1f" % delta) if abs(delta) > 0.3 else "—"))
-    legend = ('<span style="font-size:12px;letter-spacing:.05em">'
-              '<span style="color:%s">■</span> 实测 <span style="color:%s">■</span> 目标</span>'
+            '<tr class="%s"><td class="j">J%d</td><td><div class="bar" title="%g° … %g°">%s</div></td>'
+            '<td class="v num">%.2f°</td><td class="d num">%s</td></tr>' % (
+                classes, index + 1, lower, upper, marks, value, ("%+.1f" % delta) if moving else "—"))
+    legend = ('<span class="key"><i style="background:%s"></i>实测<i style="background:%s"></i>目标</span>'
               % (ORANGE, BLUE))
     return _card("关节", "<table>%s</table>" % "".join(rows), legend)
 
@@ -179,11 +205,19 @@ SERVO_RESULTS = {"running": ("闭环中", ORANGE), "converged": ("夹取位收�
                  "error": ("板端异常 · 停在原地", RED), "stopped": ("已停止", RED)}
 
 
+def _scope_frame():
+    """检测框示意图的底：深色画面、四角 HUD 角标、中心十字。"""
+    corners = "".join('<path d="M%d %d h%d M%d %d v%d"/>' % (x, y, dx, x, y, dy)
+                      for x, y, dx, dy in ((1, 1, 18, 18), (399, 1, -18, 18), (1, 239, 18, -18), (399, 239, -18, -18)))
+    return ['<rect x="0" y="0" width="400" height="240" fill="%s" stroke="%s"/>' % (SCOPE_GROUND, SCOPE_FRAME),
+            '<g stroke="%s" stroke-width="2" fill="none" opacity=".8">%s</g>' % (SCOPE_HUD, corners),
+            '<path d="M200 112v16M192 120h16" stroke="%s" stroke-width="1"/>' % SCOPE_FRAME]
+
+
 def _servo_camera_svg(servo):
     """检测框示意（400×240 处理分辨率）：框、实测特征点（框上沿中点）、本帧特征目标。不是实拍画面。"""
-    parts = ['<rect x="0" y="0" width="400" height="240" fill="#101316" stroke="#3a414a"/>',
-             '<rect x="88" y="0" width="200" height="240" fill="none" stroke="#2b3138" '
-             'stroke-dasharray="4 4"/>']
+    parts = _scope_frame() + ['<rect x="88" y="0" width="200" height="240" fill="none" stroke="%s" '
+                              'stroke-dasharray="4 4"/>' % SCOPE_GUIDE]
     if servo.box is not None:
         x, y, w, h = servo.box
         parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" '
@@ -196,8 +230,7 @@ def _servo_camera_svg(servo):
     if servo.box is None:
         parts.append('<text x="200" y="125" fill="%s" font-size="18" text-anchor="middle">本帧未检测到</text>'
                      % RED)
-    return ('<svg viewBox="0 0 400 240" style="width:100%%;max-width:400px;display:block;'
-            'margin:6px 0">%s</svg>' % "".join(parts))
+    return '<svg class="scope" viewBox="0 0 400 240">%s</svg>' % "".join(parts)
 
 
 def servo_card(servo, now=None):
@@ -263,7 +296,7 @@ def track_distance_mm(track):
 
 def _track_camera_svg(track):
     """检测框示意（400×240 处理分辨率）：框、实测特征点（框上沿中点）、本帧目标。不是实拍画面。"""
-    parts = ['<rect x="0" y="0" width="400" height="240" fill="#101316" stroke="#3a414a"/>']
+    parts = _scope_frame()
     if track.box is not None:
         x, y, w, h = track.box[:4]
         parts.append('<rect x="%.1f" y="%.1f" width="%.1f" height="%.1f" fill="none" stroke="%s" '
@@ -276,8 +309,7 @@ def _track_camera_svg(track):
     else:
         parts.append('<text x="200" y="125" fill="%s" font-size="18" text-anchor="middle">本帧未检测到</text>'
                      % RED)
-    return ('<svg viewBox="0 0 400 240" style="width:100%%;max-width:400px;display:block;'
-            'margin:6px 0">%s</svg>' % "".join(parts))
+    return '<svg class="scope" viewBox="0 0 400 240">%s</svg>' % "".join(parts)
 
 
 def track_card(track, now=None):
@@ -319,8 +351,7 @@ def track_card(track, now=None):
         rows.append(("本轮结果", "%s Hz · 收敛 %s ms · 安全限制 %s 次 · 最大领先 %s°" % tuple(
             track.result.get(key, "—") for key in ("hz", "centered_ms", "limits", "max_lead_deg"))))
     body = "".join('<div class="k">%s</div><div class="v num">%s</div>' % (_esc(k), _esc(v)) for k, v in rows)
-    banner = ('<div style="font-size:16px;font-weight:700;color:%s;margin-bottom:6px">%s</div>'
-              % (mode[1], _esc(mode[0])))
+    banner = '<div class="banner" style="color:%s"><i></i><span>%s</span></div>' % (mode[1], _esc(mode[0]))
     note = ('<div class="muted" style="font-size:12.5px">实际距离 = 目标留距 + 方块在接近方向上的误差，由方块边长 25 mm '
             '与相机内参按框宽算深度（物理量，不是像素）。3D 线框方块 = 视觉估计位置；幽灵臂 = 板端已下发的目标。</div>')
     return _card("板端跟踪", '%s<div class="grid">%s</div><div class="kv">%s</div>%s%s' % (
@@ -354,9 +385,8 @@ def task_card(task):
     elapsed = (task.finished_at or time.time()) - task.started_at
     message = "" if task.running else '<div class="muted" style="margin-top:4px">%s</div>' % (
         _esc(task.message))
-    body = ('<div style="font-size:16px;font-weight:700">%s <span style="color:%s;'
-            'font-size:13.5px;margin-left:6px">● %s</span><span class="muted num" '
-            'style="float:right;font-size:13px">%.0f s</span></div><ul class="steps">%s</ul>%s'
+    body = ('<div class="task-head"><span>%s</span><span class="state" style="color:%s">%s</span>'
+            '<span class="time num">%.0f s</span></div><ul class="steps">%s</ul>%s'
             % (_esc(task.title), outcome[1], outcome[0], elapsed, "".join(items), message))
     return _card("任务", body)
 
@@ -366,5 +396,5 @@ def log_view(entries):
     for entry in reversed(entries):
         stamp = time.strftime("%H:%M:%S", time.localtime(entry.time))
         rows.append('<div style="color:%s"><span class="t num">%s</span>%s</div>' % (
-            LEVEL_COLORS.get(entry.level, "#c9d1d9"), stamp, _esc(entry.text)))
+            LEVEL_COLORS.get(entry.level, LEVEL_COLORS["info"]), stamp, _esc(entry.text)))
     return '<div class="wb"><div class="log">%s</div></div>' % "".join(rows)

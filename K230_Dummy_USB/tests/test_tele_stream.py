@@ -94,6 +94,42 @@ class Firmware:
         return self.state()
 
 
+class TightFirmware(Firmware):
+    """跟得最紧的主控（最坏情况）：参考按目标自身的速度贴着目标走，目标突然停下才按加速度上限刹车，多走 v²/2a。
+    默认模型的参考一直落后目标，挡住时不超调；11-05 现场面板 25 mm（板端 39.7）却实测到 32 mm。"""
+
+    def __init__(self, q, p, tau=.08):
+        super().__init__(q, p, tau)
+        self.ff = p["stream_ff"]
+
+    def advance(self, to_s):
+        while self.t + self.DT <= to_s:
+            self.t += self.DT
+            goal = self.q_k + self.v_k * min(self.t - self.t_k, .05)
+            want = np.zeros(6) if self.halted else np.clip(
+                self.v_k / self.ff + 20.0 * (goal - self.ref), -self.max_vel, self.max_vel)
+            self.vel += np.clip(want - self.vel, -self.max_acc * self.DT, self.max_acc * self.DT)
+            self.ref += self.vel * self.DT
+            self.meas += (self.ref - self.meas) * (1.0 - math.exp(-self.DT / self.tau))
+            if not self.halted and self.t - self.t_feed > self.timeout:
+                self.halted, self.fault = True, 1
+
+
+def lowest(p, firmware):
+    """记下主控参考和电机的最低离桌高度（与板端同一口径）。"""
+    height = tl.grip_height_fn(p, NS)
+    lows = {"ref": float("inf"), "meas": float("inf")}
+    advance = firmware.advance
+
+    def watched(to_s):
+        advance(to_s)
+        lows["ref"] = min(lows["ref"], height(firmware.ref))
+        lows["meas"] = min(lows["meas"], height(firmware.meas))
+
+    firmware.advance = watched
+    return lows, height
+
+
 class SimIO:
     """板端循环的 IO：source(t_ms) 给这一时刻到达的帧行，时间按读写开销前进。"""
 
@@ -466,6 +502,34 @@ class LoopTests(unittest.TestCase):
         lower[1] += 1.0
         self.assertEqual(NS["_tk_check"](p, lower, last), "height", "应当一直走到高度下限附近才停")
 
+    def press(self, floor, speed):
+        """夹爪保持朝下（J2 加多少 J5 减多少）往桌面压，压到目标比桌面还低再按住不动；主控跟得最紧。"""
+        settings = tl.TeleSettings(min_height_mm=floor, max_speed_deg_s=speed, duration_s=60.0)
+        p = params(settings=settings)
+        firmware = TightFirmware(p["q0"], p)
+        lows, height = lowest(p, firmware)
+        res = NS["_tl_loop"](p, SimIO(p, stream(lambda t: offset(0.0, min(speed * t, 100.0), 0.0, 0.0,
+                                                                 -min(speed * t, 100.0)),
+                                                stop_ms=14000), firmware=firmware))
+        self.assertEqual((res["rejects"], res["why"]), (0, "stop"))
+        return res, lows, height(firmware.ref)
+
+    def test_brakes_onto_the_floor_even_when_the_firmware_tracks_tightly(self):
+        # 板端按刹车落点停步：主控贴着目标走、目标一停按加速度上限刹车，也不穿过下限，而且贴着下限停。
+        # 11-05 之前是固定余量：面板 60 mm 时真机停在约 75 mm
+        for speed in (15.0, 30.0):
+            res, lows, final = self.press(40.0, speed)
+            self.assertIn("height", res["limits"])
+            self.assertGreaterEqual(min(lows.values()), 39.0, speed)
+            self.assertLess(final, 43.0, speed)
+
+    def test_collision_envelope_still_guards_below_it(self):
+        # 下限拉到最低时，手指包络离桌 10 mm（2 间隙 + 8 几何不确定度）先挡住：夹爪中心停在约 35 mm
+        res, lows, final = self.press(tl.MIN_FLOOR_MM, 30.0)
+        self.assertIn("clearance", res["limits"])
+        self.assertGreaterEqual(min(lows.values()), tl.MIN_FLOOR_MM)
+        self.assertLess(final, 45.0)
+
     def test_other_joints_keep_following_along_the_limit(self):
         p = params()
         res, io = run(stream(lambda t: offset(0.0, 5.0 * t) if t < 12.0 else offset(4.0 * (t - 12.0), 60.0),
@@ -613,13 +677,16 @@ class SettingsTests(unittest.TestCase):
     def test_defaults_pass(self):
         self.assertEqual(tl.TeleSettings().problems(), [])
 
-    def test_floor_leaves_room_to_brake(self):
+    def test_floor_is_the_panel_value(self):
+        # 刹车余量改由板端按刹车落点查（_tl_brake），下限不再随速度抬高：11-05 面板 60 mm 时真机停在约 75 mm
         slow = tl.TeleSettings(max_speed_deg_s=15.0, max_acc_deg_s2=60.0)
         fast = tl.TeleSettings(max_speed_deg_s=45.0, max_acc_deg_s2=60.0)
-        self.assertGreater(slow.floor_mm(), slow.min_height_mm + 10.0)
-        self.assertGreater(fast.floor_mm(), slow.floor_mm())
+        self.assertEqual(slow.floor_mm(), slow.min_height_mm)
+        self.assertEqual(fast.floor_mm(), slow.floor_mm())
         self.assertGreater(slow.lift_mm(), slow.floor_mm())
         self.assertEqual(params(settings=slow)["min_height_mm"], slow.floor_mm())
+        self.assertEqual(tl.TeleSettings(min_height_mm=tl.MIN_FLOOR_MM).problems(), [])
+        self.assertEqual(len(tl.TeleSettings(min_height_mm=tl.MIN_FLOOR_MM - 1.0).problems()), 1)
 
     def test_out_of_range_is_named(self):
         problems = tl.TeleSettings(max_speed_deg_s=100.0, min_height_mm=5.0).problems()
@@ -861,6 +928,10 @@ class WorkbenchTests(unittest.TestCase):
         while len(channel.port.data) < count and time.monotonic() < deadline:
             time.sleep(.01)
         self.assertGreaterEqual(len(channel.port.data), count)
+
+    def test_floor_slider_matches_the_board_settings(self):
+        self.assertEqual(self.app.tele_height.min, tl.MIN_FLOOR_MM)
+        self.assertEqual(self.app.tele_height.value, tl.TeleSettings().min_height_mm)
 
     def test_channel_survives_the_gap_before_the_task_registers(self):
         # 11-05 现场：take_exclusive 的约 0.1 s 里还没有任务，60 fps 循环不能把通道清掉

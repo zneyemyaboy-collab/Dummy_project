@@ -13,6 +13,8 @@
 * 每步限速、限加速度，再钳在实测 ± 领先量（不被主控 5° 拒收），一帧错目标也走不远。
 * 每步过视觉伺服同一套安全检查（track_servo._tk_check：关节、离桌高度、连杆离桌、底座立柱、碰撞包络），
   整步过不了就逐个关节走，贴着边界滑，都不行原地保持。
+* 离桌高度还查刹车落点（_tl_brake）：目标在这一步突然停下，主控按加速度上限刹车还要多走 v²/2a。落点低于下限
+  就不走这一步，所以靠近桌面时目标自己提前减速，贴着下限停住。下限就是面板值，不再另加固定余量。
 * 电脑断线：stale_ms 没新帧就原地保持，link_end_ms 没新帧就减速停下、结束。板端循环卡死时主控看门狗
   （stream_timeout_ms）自己减速停下并锁存。
 
@@ -54,11 +56,13 @@ CHECK_MOD = 9973
 
 # 映射层把夹爪中心抬到板端高度下限之上这么多：平常碰不到板端检查，手再压也只是贴着下限走
 LIFT_MARGIN_MM = 3.0
-# 目标被挡住时主控按加速度上限刹车，关节多走 v²/2a。按这个半径（肩到夹爪中心最远）折成高度，板端检查的下限
-# 抬高这么多，“夹爪中心离桌下限”在刹车之后也守得住
-BRAKE_RADIUS_MM = 450.0
+# 11-05 之前刹车余量是固定的：按最高速度的 v²/2a 乘肩到夹爪中心最远 450 mm 折成高度，加在下限上（15 °/s 时
+# 14.7 mm）。面板 60 mm 时夹爪中心最低约 75 mm，滑块拉到底也只有约 40 mm，用户顶桌时真机下不去。
+# 现在板端按当前速度查刹车落点（_tl_brake），下限就是面板值。
 # 跟随没有上限的需要（够不到天花板）；视觉跟踪的 400 mm 是为了方块留在画面里，11-05 回放里手臂抬高时大量被它挡住
 MAX_HEIGHT_MM = 1000.0
+# 面板离桌下限的最低值：夹爪中心离指尖 15 mm，竖直时指尖刚好贴桌
+MIN_FLOOR_MM = 15.0
 
 STAGES = (("PREPARE", "前置检查"), ("MOVE_START", "移到主观察位"), ("CHECK", "跟随前检查"),
           ("FOLLOW", "真机跟随"), ("RETURN", "回主观察位"))
@@ -136,10 +140,35 @@ def _tl_step(q, vc, goal, vg, cap, acc, dt, meas, lead, line, lead6):
         vel.append(x)
     return out, vel
 
-def _tl_safe(p, q, to):
+def _tl_brake(p, y, v, acc):
+    # 目标在 y 处突然停下时主控参考最远到哪：按加速度上限刹车多走 v²/2a，再加主控按下发速度外推的 50 ms。
+    # acc 取规划用的 0.8 倍上限，比主控真实刹车慢，落点偏保守
+    k = p['stream_ff'] * .05
+    return [y[i] + v[i] * abs(v[i]) / (2.0 * acc) + k * v[i] for i in range(6)]
+
+def _tl_low(p, q):
+    # 夹爪中心离桌高度低于下限（与 _tk_check 的 'height' 同一口径：纸面盒外取保守平面）
+    rs = _tk_rs()
+    r5, o, axes = _tk_fk(q)
+    grip = _tk_add(o, [r5[0][2], r5[1][2], r5[2][2]], p['tool_mm'])
+    b = rs.point_board(p['board'], grip)
+    h = -b[2]
+    box = p['table_box_mm']
+    if b[0] < box[0] or b[0] > box[2] or b[1] < box[1] or b[1] > box[3]:
+        h = min(h, grip[2] - p['table_z_mm'])
+    return h < p['min_height_mm']
+
+def _tl_ok(p, q, y, v, acc):
+    # y 能走：过安全检查，而且从 y 刹车的落点不低于离桌下限。没动的关节不算速度
+    why = _tk_check(p, y, q)
+    if why is None and _tl_low(p, _tl_brake(p, y, [v[i] if y[i] != q[i] else 0.0 for i in range(6)], acc)):
+        why = 'height'
+    return why
+
+def _tl_safe(p, q, to, v, acc):
     # 整步过不了就逐个关节走：贴着边界滑。11-05 用实录回放：整步一挡就原地保持时，臂卡在边界上，
     # 要等手退到“直线走得通”才恢复，120 s 里 78% 的步被挡。J1、J6 这类不改高度的关节先走。返回 (目标, 原因或 None)
-    why = _tk_check(p, to, q)
+    why = _tl_ok(p, q, to, v, acc)
     if why is None:
         return to, None
     x = list(q)
@@ -147,7 +176,7 @@ def _tl_safe(p, q, to):
         if to[i] != x[i]:
             y = list(x)
             y[i] = to[i]
-            if _tk_check(p, y, x) is None:
+            if _tl_ok(p, q, y, v, acc) is None:
                 x = y
     return x, why
 
@@ -229,7 +258,7 @@ def _tl_loop(p, io):
                 nxt, vc = _tl_step(q, vc, goal, zero, p['sync_speed'], acc, dt, st.joints, lead, True, p['j6_lead_deg'])
             else:
                 nxt, vc = _tl_step(q, vc, goal, vg, p['max_speed'], acc, dt, st.joints, lead, False, p['j6_lead_deg'])
-            nxt, lim = _tl_safe(p, q, _tl_clamp(p, nxt))
+            nxt, lim = _tl_safe(p, q, _tl_clamp(p, nxt), vc, acc)
             if lim is not None:
                 vc = [vc[i] if nxt[i] != q[i] else 0.0 for i in range(6)]
                 r['limits'][lim] = r['limits'].get(lim, 0) + 1
@@ -439,7 +468,7 @@ class TeleSettings:
     max_speed_deg_s: float = 15.0
     max_acc_deg_s2: float = 60.0
     sync_speed_deg_s: float = 8.0
-    min_height_mm: float = 60.0        # 夹爪中心离桌下限
+    min_height_mm: float = 30.0        # 夹爪中心离桌下限（板端按刹车落点查）；15 mm 时竖直的指尖约贴桌
     duration_s: float = 300.0
     gripper: bool = True
 
@@ -447,15 +476,14 @@ class TeleSettings:
         checks = (("最大关节速度", self.max_speed_deg_s, 2.0, 45.0, "°/s"),
                   ("加速度上限", self.max_acc_deg_s2, 10.0, 200.0, "°/s²"),
                   ("同步速度", self.sync_speed_deg_s, 2.0, 20.0, "°/s"),
-                  ("夹爪中心离桌下限", self.min_height_mm, 25.0, 200.0, "mm"),
+                  ("夹爪中心离桌下限", self.min_height_mm, MIN_FLOOR_MM, 200.0, "mm"),
                   ("最长时间", self.duration_s, 5.0, 1800.0, "s"))
         return ["%s须在 %g～%g %s" % (name, low, high, unit) for name, value, low, high, unit in checks
                 if not low <= value <= high]
 
     def floor_mm(self):
-        """板端高度检查的下限：刹车多走的距离留在下限之上。"""
-        brake_deg = self.max_speed_deg_s ** 2 / (2.0 * self.max_acc_deg_s2)
-        return self.min_height_mm + BRAKE_RADIUS_MM * math.radians(brake_deg)
+        """板端高度检查的下限。刹车多走的距离由板端按刹车落点查，不再加在这里。"""
+        return self.min_height_mm
 
     def lift_mm(self):
         """映射层把夹爪中心抬到的离桌高度。"""
@@ -802,7 +830,21 @@ def summarize(record):
     lag = follow_lag(record)
     if lag is not None:
         lines.append("跟随滞后约 %d ms（含事件回传约 10 ms），残差 %.2f°（J1～J5）" % lag)
+    low = lowest_grip_mm(record)
+    if low is not None:
+        lines.append("实测夹爪中心最低离桌 %.1f mm（板端下限 %.1f mm，面板 %s mm）" % (
+            low, record["params"]["min_height_mm"], (record.get("settings") or {}).get("min_height_mm")))
     return lines
+
+
+def lowest_grip_mm(record):
+    """记录里实测关节（事件 q，0.1°）对应的夹爪中心最低离桌高度，与板端 _tk_check 同一口径；没有数据返回 None。"""
+    p = record.get("params")
+    joints = [[v / 10.0 for v in e["q"]] for e in record.get("events") or () if e.get("q") and e.get("s") == "F"]
+    if not p or not joints:
+        return None
+    height = grip_height_fn(p)
+    return min(height(q) for q in joints)
 
 
 # ---------------------------------------------------------------- 命令行：空跑与自动台架
@@ -971,10 +1013,15 @@ def main(argv=None):
     parser.add_argument("--speed", type=float, default=TeleSettings.max_speed_deg_s, help="最大关节速度 °/s")
     parser.add_argument("--no-gripper", action="store_true", help="台架不动夹爪")
     parser.add_argument("--path", default=None, help="report：记录文件，默认最近一次")
+    parser.add_argument("--installed", action="store_true", help="report：读安装版（Dummy K230 Studio）的记录")
     parser.add_argument("--execute", default=None, help="会动臂：须为 I_UNDERSTAND_MOTION")
     args = parser.parse_args(argv)
     if args.mode == "report":
-        path = Path(args.path) if args.path else latest_record()
+        folder = OUT
+        if args.installed:
+            import os
+            folder = Path(os.environ.get("LOCALAPPDATA", "")) / "Programs" / "Dummy K230 Studio" / "_internal" /                 "build" / "leader_tele"
+        path = Path(args.path) if args.path else latest_record(folder)
         if path is None:
             print("没有跟随记录")
             return 1

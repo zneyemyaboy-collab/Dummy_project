@@ -113,7 +113,49 @@ class _Runner(ag.GraspRunner):
         pass
 
     def camera_lend_supported(self):
+        self.lend_checked = True
         return True
+
+
+class MoveToStartTests(unittest.TestCase):
+    """伺服切换提速（11-05）：模式 A 到位后不再另读三次关节确认静止。"""
+
+    class Runner:
+        def __init__(self):
+            self.log = mock.Mock()
+
+        def arm(self):
+            pass
+
+        def lock(self):
+            pass
+
+        def value(self, expression, timeout=20):
+            return True
+
+        def move(self, goal, speed, label, **kwargs):
+            return np.asarray(goal, float) + .01        # 到位判定那次读数
+
+    def _start(self, **kwargs):
+        reads = []
+
+        def stable(port):
+            reads.append(port)
+            return np.asarray(ag.RESTING_JOINTS_DEG, float)
+
+        with mock.patch.object(ag, "_stable_joints", stable), \
+                mock.patch.object(ag, "_board_clear_path", lambda *a: 99.0):
+            out = sm.move_to_start(self.Runner(), "port", START, {}, BOARD, **kwargs)
+        return out, len(reads)
+
+    def test_no_settle_returns_the_arrival_reading(self):
+        out, reads = self._start(settle=False)
+        self.assertEqual(reads, 1)                                   # 只有出发前那次
+        np.testing.assert_allclose(out, np.asarray(START) + .01)
+
+    def test_default_still_waits_for_a_still_arm(self):
+        _, reads = self._start()
+        self.assertEqual(reads, 2)
 
 
 class DirectGraspFlowTests(unittest.TestCase):
@@ -145,8 +187,13 @@ class DirectGraspFlowTests(unittest.TestCase):
             calls["source_checks"] += 1
             return source or {"state": "absent", "reason": "测试"}
 
+        def fake_start(*a, **k):
+            calls["start_kwargs"] = k
+            calls["lend_checked_before_move"] = getattr(runner, "lend_checked", False)
+            return np.asarray(START)
+
         board_json = json.dumps({"T_base_board": BOARD.tolist()})
-        with mock.patch.object(sm, "move_to_start", lambda *a, **k: np.asarray(START)), \
+        with mock.patch.object(sm, "move_to_start", fake_start), \
                 mock.patch.object(ts, "session_params", lambda *a, **k: ({"duration_s": 60}, {}, [])), \
                 mock.patch.object(ts, "run_board_tracking", fake_tracking), \
                 mock.patch.object(ts, "return_to_start", fake_return), \
@@ -171,6 +218,9 @@ class DirectGraspFlowTests(unittest.TestCase):
         self.assertIn("带物搬运到 MoveJ 放置位", runner.moves)
         self.assertAlmostEqual(result["grasp_center_board_mm"][2], -28.0, delta=6.0)
         self.assertEqual(calls["returned"], 0)
+        # 到位后直接开始跟踪：不另读三次关节，借相机能力在展开前就查好
+        self.assertIs(calls["start_kwargs"].get("settle"), False)
+        self.assertTrue(calls["lend_checked_before_move"])
 
     def test_not_centered_returns_without_closing(self):
         result, runner, calls = self._run(status="lost")

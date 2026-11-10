@@ -334,6 +334,100 @@ class ExclusiveTaskTests(LinkTests):
         self.skipTest("非模拟标志下不验证该项")
 
 
+class PrewarmTests(unittest.TestCase):
+    """空闲预热板端代码（11-05）：K230 重启后第一次伺服不用再等约 3.5 s 粘代码。"""
+
+    def setUp(self):
+        from types import SimpleNamespace
+
+        from workbench import link as link_module
+
+        self.module = link_module
+        self.frame = lambda result: SimpleNamespace(label=link_module.DEVICE_POLL_LABEL, phase="RETURNED",
+                                                    data={"result": result})
+        self.calls = []
+        patches = [mock.patch.object(link_module, "PREWARM_IDLE_S", 0.3),
+                   mock.patch("tools.servo.track_servo.board_source", lambda: ("src", "T1")),
+                   mock.patch("tools.servo.track_servo.prewarm", self.fake_prewarm)]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def fake_prewarm(self, port):
+        self.calls.append(port)
+        time.sleep(0.4)
+        return "packed"
+
+    def make_link(self, simulated=False):
+        link = RobotLink("SIM", serial_factory=SimulatedK230Serial, simulated=simulated)
+        self.addCleanup(link.close)
+        self.assertTrue(wait_for(lambda: link.snapshot().feedback_fresh), "模拟器遥测未就绪")
+        link._opened_at -= 10.0
+        return link
+
+    def test_device_poll_reports_the_board_code_version(self):
+        link = self.make_link(simulated=True)
+        link._on_rpc(self.frame("('pulse=2000us', 'RUNNING', 'abc')"))
+        self.assertEqual(link._board_tag, "abc")
+        self.assertEqual(link._gripper_pulse, 2000)
+        link._on_rpc(self.frame("('pulse=2000us', 'RUNNING')"))        # 旧格式：版本不变
+        self.assertEqual(link._board_tag, "abc")
+        self.assertIn("globals().get('_TK_SRC_TAG')", self.module.DEVICE_POLL_PAYLOAD)
+
+    def test_pastes_once_when_idle_and_hands_the_port_back(self):
+        link = self.make_link()
+        serial = link.cli.link.serial
+        link._on_rpc(self.frame("('pulse=2000us', 'STOPPED', None)"))  # K230 重启后：板上没有代码
+        self.assertTrue(wait_for(lambda: self.calls and not link._prewarming))
+        self.assertEqual(self.calls, [serial])
+        self.assertEqual(link._board_tag, "T1")
+        self.assertTrue(wait_for(lambda: link.snapshot().feedback_fresh))
+        time.sleep(1.0)
+        self.assertEqual(len(self.calls), 1)                            # 版本对上了就不再预热
+        self.assertTrue(any("预热" in entry.text for entry in link.logs.since(0)))
+
+    def test_board_with_current_code_is_left_alone(self):
+        link = self.make_link()
+        link._on_rpc(self.frame("('pulse=2000us', 'STOPPED', 'T1')"))
+        time.sleep(1.2)
+        self.assertEqual(self.calls, [])
+        self.assertEqual(link._local_tag, "T1")
+
+    def test_commands_wait_for_a_running_prewarm(self):
+        link = self.make_link()
+        link._on_rpc(self.frame("('pulse=2000us', 'STOPPED', None)"))
+        self.assertTrue(wait_for(lambda: link._prewarming, timeout=3))
+        self.assertEqual(link.snapshot().busy_label, "预热板端代码")
+        ok, message = link.submit_and_wait("angles")
+        self.assertTrue(ok, message)                                   # 不是“独占任务运行中”
+        self.assertEqual(len(self.calls), 1)
+
+    def test_no_prewarm_while_moving_or_in_simulation(self):
+        link = self.make_link()
+        with link._lock:
+            link._board_tag = None
+            link._last_activity = link.clock() + 3600                  # 一直在动
+        time.sleep(1.0)
+        busy = self.make_link()
+        busy._on_rpc(self.frame("('pulse=2000us', 'RUNNING', None)"))  # 普通视觉开着：板子忙，不预热
+        time.sleep(1.0)
+        sim = self.make_link(simulated=True)
+        sim._on_rpc(self.frame("('pulse=2000us', 'STOPPED', None)"))
+        time.sleep(1.0)
+        self.assertEqual(self.calls, [])
+
+    def test_failures_stop_after_the_retry_limit(self):
+        link = self.make_link()
+        with mock.patch("tools.servo.track_servo.prewarm", side_effect=RuntimeError("板端中止了粘贴")):
+            link._on_rpc(self.frame("('pulse=2000us', 'STOPPED', None)"))
+            self.assertTrue(wait_for(lambda: link._prewarm_tries >= self.module.PREWARM_RETRIES and
+                                     not link._prewarming))
+            time.sleep(1.0)
+        self.assertEqual(link._prewarm_tries, self.module.PREWARM_RETRIES)
+        self.assertTrue(wait_for(lambda: link.snapshot().feedback_fresh))
+        self.assertTrue(any("预热失败" in entry.text for entry in link.logs.since(0)))
+
+
 @unittest.skipUnless(importlib.util.find_spec("viser") is not None,
                      "需要 viser（工作台虚拟环境）")
 class AppSmokeTests(unittest.TestCase):

@@ -64,7 +64,7 @@ class PackTests(unittest.TestCase):
             ts.call_packed(None, "_tk_run", p, "BLUE", 8.0, timeout_s=10)
             ts.call_packed(None, "_tk_run", dict(p), "BLUE", 8.0, timeout_s=10)
         (call1, params1), (call2, params2) = calls
-        self.assertEqual(call1, "_tk_run(_TK_PV, 'BLUE', 8.0)")
+        self.assertEqual(call1, "_tk_run(_TK_PC[%r], 'BLUE', 8.0)" % params1[0])
         self.assertEqual(params1[0], params2[0])                     # 同一组参数同一个摘要 → 板上命中缓存
         self.assertTrue(params1[1].startswith("_tk_unpack(b'"))
         other = dict(p, q0=[v + 1.0 for v in p["q0"]])
@@ -73,39 +73,98 @@ class PackTests(unittest.TestCase):
         self.assertNotEqual(calls[-1][1][0], params1[0])
 
     def test_board_call_sends_params_only_when_the_cache_misses(self):
-        sent = []
-
-        class FakeRepl:
-            cached = None
-
-            def __init__(self, port):
-                pass
-
-            def enter(self):
-                pass
-
-            def exit(self):
-                pass
-
-            def exec(self, code):
-                sent.append(code)
-                if code.startswith("print('V='"):
-                    return "V=%r" % ts.board_source()[1]
-                if code.startswith("print('K='"):
-                    return "K=%r" % FakeRepl.cached
-                if code.startswith("_TK_PV"):
-                    FakeRepl.cached = code.split("_TK_PK = ")[1].strip().strip("'")
-                    return ""
-                if code.startswith("print('AP='"):
-                    return "AP={'status': 'done'}"
-                return ""
-
-        fake = types.SimpleNamespace(RawRepl=FakeRepl)
+        repl = _BoardRepl()
+        fake = types.SimpleNamespace(RawRepl=lambda port: repl)
         with mock.patch.dict(sys.modules, {"tools.nn.fast_upload": fake}):
-            for _ in range(2):
-                self.assertEqual(ts._board_call(None, "len(_TK_PV)", 5, params=("k1", "_tk_unpack(b'x')", {})),
+            for key in ("k1", "k1", "k2", "k1"):          # 两组参数来回切换：每组只下发一次
+                self.assertEqual(ts._board_call(None, "len(_TK_PC)", 5, params=(key, "_tk_unpack(b'x')", {})),
                                  {"status": "done"})
-        self.assertEqual(sum(1 for code in sent if code.startswith("_TK_PV")), 1)
+        self.assertEqual(repl.stored, ["k1", "k2"])
+        self.assertEqual(repl.pasted, 1)
+        # 每次调用：暂停视觉、查版本和缓存、调用，共 3 次往返（缓存命中时）
+        self.assertEqual(len(repl.sent), 2 * 3 + 2 * 4 + 1)
+
+    def test_new_code_clears_the_param_cache(self):
+        repl = _BoardRepl()
+        fake = types.SimpleNamespace(RawRepl=lambda port: repl)
+        with mock.patch.dict(sys.modules, {"tools.nn.fast_upload": fake}):
+            ts._board_call(None, "1", 5, params=("k1", "_tk_unpack(b'x')", {}))
+            repl.tag = "old"                               # 板上换成了别的版本（例如另一台电脑粘过）
+            ts._board_call(None, "1", 5, params=("k1", "_tk_unpack(b'x')", {}))
+        self.assertEqual((repl.pasted, repl.stored), (2, ["k1", "k1"]))
+
+    def test_prewarm_pastes_once_without_touching_vision(self):
+        repl = _BoardRepl()
+        fake = types.SimpleNamespace(RawRepl=lambda port: repl)
+        with mock.patch.dict(sys.modules, {"tools.nn.fast_upload": fake}):
+            self.assertEqual(ts.prewarm(None), "packed")
+            self.assertEqual(ts.prewarm(None), "cached")
+        self.assertEqual(repl.pasted, 1)
+        self.assertFalse(any("lend_camera" in code for code in repl.sent))
+        self.assertEqual(repl.exits, 2)
+
+    def test_prewarm_does_not_fall_back_to_the_slow_plain_paste(self):
+        repl = _BoardRepl()
+        original = repl.exec
+
+        def corrupt(code):
+            if code.startswith("import deflate"):
+                raise RuntimeError("SyntaxError: invalid syntax")
+            return original(code)
+        repl.exec = corrupt
+        fake = types.SimpleNamespace(RawRepl=lambda port: repl)
+        with mock.patch.dict(sys.modules, {"tools.nn.fast_upload": fake}):
+            with self.assertRaises(RuntimeError):
+                ts.prewarm(None)
+        self.assertEqual((repl.pasted, repl.exits), (0, 1))
+
+    def test_board_calls_use_the_short_repl_settle(self):
+        repl = _BoardRepl()
+        fake = types.SimpleNamespace(RawRepl=lambda port: repl)
+        with mock.patch.dict(sys.modules, {"tools.nn.fast_upload": fake}):
+            ts._board_call(None, "1", 5)
+        self.assertEqual(repl.settle_s, ts.BOARD_SETTLE_S)
+        from tools.nn.fast_upload import RawRepl
+        self.assertEqual(RawRepl.settle_s, 0.2)                    # 上传模型等其他用途不变
+
+    def test_paste_prefers_the_builtin_base64_decoder(self):
+        repl = _BoardRepl()
+        ts.paste_source(repl, "x = 1\n", "t")
+        code = repl.sent[-1]
+        self.assertLess(code.index("import ubinascii as _dba"), code.index("import binascii as _dba"))
+        self.assertIn("_TK_PC = {}", code)
+
+
+class _BoardRepl:
+    """RawRepl 替身：记下板上的代码版本和参数缓存。"""
+
+    def __init__(self):
+        self.sent, self.stored, self.pasted, self.exits = [], [], 0, 0
+        self.tag, self.cache = None, set()
+
+    def enter(self):
+        pass
+
+    def exit(self):
+        self.exits += 1
+
+    def exec(self, code):
+        self.sent.append(code)
+        if code.startswith("print('V='"):
+            key = code.split(" + repr(")[2].split(" in globals()")[0]
+            return "V=%r K=%r" % (self.tag, eval(key) in self.cache)
+        if "_TK_SRC_TAG = " in code:
+            self.pasted += 1
+            self.tag, self.cache = code.rsplit("_TK_SRC_TAG = ", 1)[1].strip().strip("'"), set()
+            return ""
+        if code.startswith("_TK_PC = globals()"):
+            key = code.split("_TK_PC[")[1].split("]")[0].strip("'")
+            self.stored.append(key)
+            self.cache.add(key)
+            return ""
+        if code.startswith("print('AP='"):
+            return "AP={'status': 'done'}"
+        return ""
 
 
 class HoldKeepsVisionTests(unittest.TestCase):

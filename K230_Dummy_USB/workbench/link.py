@@ -38,10 +38,12 @@ DEVICE_POLL_LABEL = "device-poll"
 TELEMETRY_PAYLOAD = (
     "import dummy_controller as dc; "
     "(dc.joint_angles(), dc.get_controller().authorization_status(False)['motion_armed'])")
+# 第三项：板上伺服 / 跟随代码的版本（track_servo.paste_source 写的 _TK_SRC_TAG），None = K230 重启后还没粘过
 DEVICE_POLL_PAYLOAD = (
     "import local_gripper as grip; "
     "(grip.status()['state'], "
-    "__import__('vision_service').get_service().status(False)['state'])")
+    "__import__('vision_service').get_service().status(False)['state'], "
+    "globals().get('_TK_SRC_TAG'))")
 POLL_INTERVAL_S = 0.25        # 运动中或刚发过命令：约 4 Hz
 IDLE_POLL_INTERVAL_S = 0.8    # 静止 3 s 后降频，减少对 K230 Fibre 总线的占用
 MOTION_HOLD_S = 3.0
@@ -52,6 +54,12 @@ STALE_S = 4.0        # 超过即不再显示为“实际”姿态
 CHANNEL_WAIT_S = 2.0
 HANDSHAKE_TIMEOUT_S = 3.0
 HANDSHAKE_RETRIES = 3
+# 空闲预热板端代码（11-05）：K230 重启后第一次视觉伺服 / 主动臂跟随要先经串口粘约 37 KB 代码（约 3.5 s），
+# 挪到连上后的空闲时间做。机械臂静止、没有命令在等这么久才借串口；每次 K230 重启最多试这么多次
+PREWARM_IDLE_S = 5.0
+PREWARM_RETRIES = 2
+PREWARM_WAIT_S = 15.0         # 命令 / 任务赶上预热时最多等它这么久（实测约 4 s）
+_UNSET = object()
 _LEVEL_SYMBOLS = (("✖", "error"), ("[X]", "error"), ("⚠", "warning"),
                   ("[!]", "warning"), ("✓", "success"), ("[OK]", "success"))
 
@@ -355,6 +363,11 @@ class RobotLink:
         self._track_seq = 0
         self._task_port = None                # 独占任务借走的串口（暂停 / 继续写单字节用）
         self._track_io_lock = threading.Lock()
+        self._board_tag = _UNSET              # 设备轮询报告的板上代码版本；_UNSET = 还没收到（或板端不报）
+        self._local_tag = None                # 本机板端代码的版本（预热线程第一次算出后缓存）
+        self._prewarm_thread: Optional[threading.Thread] = None
+        self._prewarm_tries = 0
+        self._prewarming = False              # 预热正借着串口
         self.cli = DummyCli(port, baud, color=False, stream=self.logs,
                             persist_history=False, show_banner=False,
                             serial_factory=serial_factory,
@@ -416,6 +429,8 @@ class RobotLink:
             if self._try_send(DEVICE_POLL_LABEL, DEVICE_POLL_PAYLOAD):
                 self._next_device_poll = now + DEVICE_POLL_INTERVAL_S
             return
+        if self._maybe_prewarm(now):
+            return
         if now >= self._next_poll:
             if self._try_send(TELEMETRY_LABEL, TELEMETRY_PAYLOAD):
                 active = now - self._last_activity < MOTION_HOLD_S
@@ -452,6 +467,84 @@ class RobotLink:
                 return False
             return self.cli._send(label, payload)
 
+    # ------------------------------------------------------------------ 空闲预热板端代码
+    def _maybe_prewarm(self, now) -> bool:
+        """板上没有当前版本的伺服 / 跟随代码、机械臂静止且没有命令在等：起后台线程把代码粘上去。"""
+        if self.simulated:
+            return False
+        with self._lock:
+            thread = self._prewarm_thread
+            if thread is not None and thread.is_alive():
+                return False
+            # 普通视觉开着时不预热：板子忙，大段 raw-paste 偶尔丢字节（11-06 实测，见 track_servo.BOARD_SETTLE_S）
+            if (self._board_tag is _UNSET or self._prewarm_tries >= PREWARM_RETRIES or
+                    (self._local_tag is not None and self._board_tag == self._local_tag) or
+                    self._vision_state in ("RUNNING", "STARTING") or
+                    now - self._last_activity < PREWARM_IDLE_S or now - self._opened_at < PREWARM_IDLE_S):
+                return False
+            self._prewarm_tries += 1
+            self._prewarm_thread = thread = threading.Thread(
+                target=self._prewarm_worker, daemon=True, name="workbench-prewarm")
+        thread.start()
+        return True
+
+    def _prewarm_worker(self):
+        try:
+            from tools.servo import track_servo
+            tag = self._local_tag or track_servo.board_source()[1]
+        except Exception as error:             # 安装包缺板端代码：不预热，用到时照常粘贴
+            self.logs.add("[SYSTEM] ⚠ 板端伺服代码无法生成，跳过预热：%s" % error, "warning")
+            with self._lock:
+                self._prewarm_tries = PREWARM_RETRIES
+            return
+        with self._lock:
+            self._local_tag = tag
+            if self._board_tag == tag:
+                return
+        with self._send_lock:
+            if (self._exclusive or not self.cli.link.connected or self._user_waiting or
+                    self.cli.session.has_active() or self.clock() - self._last_activity < PREWARM_IDLE_S):
+                with self._lock:
+                    self._prewarm_tries -= 1       # 只是没赶上空闲，不算失败
+                return
+            self._exclusive = self._prewarming = True
+            try:
+                port = self.cli.link.take_exclusive()
+            except Exception as error:
+                self._exclusive = self._prewarming = False
+                self._set_error("预热时无法接管串口：%s" % error)
+                return
+        started = time.monotonic()
+        try:
+            how = track_servo.prewarm(port)
+            with self._lock:
+                self._board_tag = tag
+            if how != "cached":
+                self.logs.add("[SYSTEM] ✓ 已在空闲时把视觉伺服 / 主动臂跟随代码预热到 K230（%.1f s），"
+                              "首次进入伺服不用再等" % (time.monotonic() - started), "success")
+        except Exception as error:
+            self.logs.add("[SYSTEM] ⚠ 板端代码预热失败（第一次伺服时照常粘贴）：%s" % error, "warning")
+        finally:
+            with self._send_lock:
+                try:
+                    self.cli.link.release_exclusive()
+                except Exception as error:
+                    self.cli.link.close()
+                    self._next_connect = 0.0
+                    self._set_error("预热结束后串口未能交还：%s；正在重连" % error)
+                self._exclusive = self._prewarming = False
+            with self._lock:
+                self._next_poll = 0.0
+
+    def _hold_prewarm(self):
+        """用户命令 / 任务来了：推迟新的预热（记一次活动），等正在进行的预热做完（约 4 s）。"""
+        with self._lock:
+            self._last_activity = self.clock()
+            thread = self._prewarm_thread
+        if thread is not None and thread is not threading.current_thread() and thread.is_alive():
+            self.logs.add("[SYSTEM] · 正在预热板端代码，命令稍后发送")
+            thread.join(PREWARM_WAIT_S)
+
     # ------------------------------------------------------------------ RPC 回调
     def _on_rpc(self, frame):
         label = frame.label
@@ -461,11 +554,15 @@ class RobotLink:
         if label == DEVICE_POLL_LABEL:
             if frame.phase == "RETURNED":
                 try:
-                    gripper, vision = ast.literal_eval(frame.data.get("result", ""))
+                    values = ast.literal_eval(frame.data.get("result", ""))
+                    gripper, vision = values[:2]
                     with self._lock:
                         self._gripper_state, self._vision_state = str(gripper), str(vision)
                         match = re.search(r"pulse=(\d+)", self._gripper_state)
                         self._gripper_pulse = int(match.group(1)) if match else None
+                        if len(values) > 2 and values[2] != self._board_tag:
+                            # 板上代码版本变了（多半是 K230 重启后变成 None）：重新允许预热
+                            self._board_tag, self._prewarm_tries = values[2], 0
                 except (ValueError, SyntaxError, TypeError):
                     pass
             return
@@ -568,7 +665,9 @@ class RobotLink:
                 span = times[-1] - times[0]
                 rate = (len(times) - 1) / span if span > 0 else None
             busy_label = ""
-            if self._task_running():
+            if self._prewarming:
+                busy_label = "预热板端代码"
+            elif self._task_running():
                 busy_label = self._task.title if self._task else "独占任务"
             else:
                 # 只把用户命令算作“占用”；后台遥测每秒数次，计入会让状态来回跳。
@@ -613,6 +712,7 @@ class RobotLink:
             return True, help_text(parsed.payload)
         if source.lower().startswith("py "):
             return False, "工作台不执行原始 py 代码；需要时关闭工作台后用原 CLI"
+        self._hold_prewarm()
         if self._task_running():
             return False, "独占任务运行中；先等待结束或取消任务"
         if parsed.action == REOPEN:
@@ -1150,6 +1250,7 @@ class RobotLink:
     def _start_task(self, title, stages, operation) -> tuple:
         if self.simulated:
             return False, "模拟模式不支持抓取任务（任务使用原始 REPL 交互）"
+        self._hold_prewarm()
         with self._lock:
             if self._task_running():
                 return False, "已有独占任务在运行"

@@ -23,7 +23,7 @@ import viser
 import viser.transforms as vtf
 
 from canmv.dummy_kinematics import forward_kinematics
-from workbench import gripper_model, robot_model
+from workbench import gripper_model, leader_model, robot_model
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,6 +57,9 @@ GAP_POINTS = ((700.0, 0.0), (1100.0, 25.0), (1300.0, 47.0), (1400.0, 58.0))
 GAP_MAX_MM = 60.0
 # 主动臂（Star Arm 102-LD）读数骨架画在 Dummy 左侧（Base +Y 0.4 m），不与 Dummy 重叠
 LEADER_OFFSET_M = (0.0, 0.40, 0.0)
+# 三维环境（地面网格）的范围，以 Dummy 底座为中心。原来 0.8 × 0.6 m 只够放臂和标定纸，主动臂都在网格外面；
+# 用户 11-06 要求环境扩大、能放更多东西。网格线从底座原点数起，一大格 0.1 m，可以当尺子看
+ENVIRONMENT_SIZE_M = 6.0
 LEADER_RGB = (80, 200, 255)
 
 
@@ -149,7 +152,8 @@ def default_appearance():
 
 
 def _gradient_background(height=256):
-    top, bottom = np.array([40, 46, 54], float), np.array([13, 15, 18], float)
+    # 与面板同一色调（ui_theme）：上方深海蓝，往下沉到蓝黑
+    top, bottom = np.array([18, 34, 52], float), np.array([4, 8, 13], float)
     ramp = np.linspace(0.0, 1.0, height)[:, None]
     column = (top * (1 - ramp) + bottom * ramp).astype(np.uint8)
     return np.repeat(column[:, None, :], 4, axis=1)
@@ -248,6 +252,50 @@ def _pbr_mesh(entry):
         baseColorFactor=rgba, metallicFactor=entry["metallic"],
         roughnessFactor=entry["roughness"]))
     return mesh
+
+
+class LeaderRig:
+    """主动臂 Star Arm 102-LD 的模型：9 个坐标系节点 + 官方网格（leader_model）。
+
+    第一次显示主动臂时创建（加载约 5 MB 网格，0.2 s 左右），之后只改位姿和可见性。本机没有网格时
+    ``create`` 返回 False，工作台照旧只画骨架。"""
+
+    ROOT = "/leader/model"
+
+    def __init__(self, server, offset_m, meshes):
+        self.server = server
+        self.root = server.scene.add_frame(self.ROOT, show_axes=False, position=tuple(float(v) for v in offset_m))
+        self.frames = [server.scene.add_frame("%s/f%d" % (self.ROOT, index), show_axes=False)
+                       for index in range(len(leader_model.MESH_FILES))]
+        look = {"rgba": leader_model.RGBA, "metallic": leader_model.METALLIC, "roughness": leader_model.ROUGHNESS}
+        self.meshes = [server.scene.add_mesh_trimesh("%s/f%d/mesh" % (self.ROOT, index), _pbr_mesh(dict(look, mesh=mesh)),
+                                                     cast_shadow=True, receive_shadow=True)
+                       for index, mesh in meshes]
+
+    @classmethod
+    def create(cls, server, offset_m, mesh_dir=None):
+        try:
+            meshes = leader_model.load_meshes(mesh_dir)
+        except Exception:                      # 网格坏了：不影响骨架和其他显示
+            meshes = []
+        return cls(server, offset_m, meshes) if meshes else False
+
+    def set_joints(self, joints_deg):
+        values = np.asarray(joints_deg, float)
+        if values.shape != (6,) or not np.isfinite(values).all():
+            raise ValueError("主动臂关节角必须是 6 个有限数值：%r" % (joints_deg,))
+        with self.server.atomic():
+            for handle, frame in zip(self.frames, leader_model.frames_m(values)):
+                handle.wxyz = vtf.SO3.from_matrix(frame[:3, :3]).wxyz
+                handle.position = frame[:3, 3]
+
+    @property
+    def visible(self):
+        return self.root.visible
+
+    @visible.setter
+    def visible(self, value):
+        self.root.visible = bool(value)
 
 
 class RobotRig:
@@ -437,6 +485,7 @@ class TwinScene:
                                               position=(0.0, 0.0, -0.03), visible=False)
         self._held_active = False
         self.leader_handles = None       # 主动臂骨架：第一次收到读数时创建
+        self.leader_rig = None           # 主动臂模型（有网格时）：同上，第一次收到读数时加载
         self._target_request = (None, None)
         self.trail = deque()
         self.trail_handle = None
@@ -466,9 +515,10 @@ class TwinScene:
         if self.table is not None:
             self.table.remove()
         self.table = self.server.scene.add_grid(
-            "/table", width=0.8, height=0.6, cell_size=0.02, section_size=0.1,
-            position=(0.18, 0.0, table_z - 0.0005), cell_color=(52, 58, 66),
-            section_color=(86, 94, 104), cell_thickness=0.6, section_thickness=1.0,
+            "/table", width=ENVIRONMENT_SIZE_M, height=ENVIRONMENT_SIZE_M, cell_size=0.02, section_size=0.1,
+            position=(0.0, 0.0, table_z - 0.0005), cell_color=(26, 54, 74),
+            section_color=(46, 104, 138), cell_thickness=0.6, section_thickness=1.0,
+            fade_distance=ENVIRONMENT_SIZE_M / 2.0, fade_strength=1.5, fade_from="origin",
             shadow_opacity=0.35)
 
     # ------------------------------------------------------------------ 静态元素
@@ -598,17 +648,23 @@ class TwinScene:
         """幽灵臂夹爪开口（主动臂手柄）；None 按夹 25 mm 方块画。"""
         self.ghost.set_gripper_gap(gap_mm)
 
-    def show_leader(self, points_mm, label):
+    def show_leader(self, points_mm, label, joints_deg=None, tip_mm=(0.0, 0.0, 0.0)):
         """主动臂读数对应的骨架（画在 Dummy 旁边 LEADER_OFFSET_M 处）：Base → 各关节 → 末端（mm），
-        核对关节方向用；小球在末端（手柄前端）。"""
+        核对关节方向用；小球在末端（手柄前端）。给了 URDF 关节角且本机有官方网格时，同时画主动臂模型
+        （leader_model），骨架改按模型的 LD 链算（与 points_mm 最多差 18 mm）、变细留在模型里。"""
         offset = np.asarray(LEADER_OFFSET_M, float)
+        if joints_deg is not None and self.leader_rig is None:
+            self.leader_rig = LeaderRig.create(self.server, offset)
+        model = joints_deg is not None and bool(self.leader_rig)
+        if model:
+            points_mm = leader_model.points_mm(joints_deg, tip_mm)
         points = [offset + np.asarray(point, float) / 1000.0 for point in points_mm]
         segments = np.stack([points[:-1], points[1:]], axis=1).astype(np.float32)
         if self.leader_handles is None:
             scene = self.server.scene
             self.leader_handles = (
                 scene.add_line_segments("/leader/skeleton", points=segments, colors=LEADER_RGB,
-                                        thickness=4.0, thickness_units="screen"),
+                                        thickness=2.0 if model else 4.0, thickness_units="screen"),
                 scene.add_icosphere("/leader/tip", radius=0.006, color=LEADER_RGB),
                 scene.add_label("/leader/label", label),
             )
@@ -619,10 +675,16 @@ class TwinScene:
         text.text = label
         for handle in self.leader_handles:
             handle.visible = True
+        if self.leader_rig:
+            if model:
+                self.leader_rig.set_joints(joints_deg)
+            self.leader_rig.visible = model
 
     def hide_leader(self):
         for handle in self.leader_handles or ():
             handle.visible = False
+        if self.leader_rig:
+            self.leader_rig.visible = False
 
     def gripper_center_m(self, joints_deg):
         tcp = robot_model.link_frames_mm(finite_joints(joints_deg))[-1]

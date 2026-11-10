@@ -64,7 +64,7 @@ CAMERA_VIEWS = {
     "工作区": ((0.52, -0.22, 0.36), (0.30, 0.03, -0.02)),
 }
 LEFT_PANEL_WIDTH, RIGHT_PANEL_WIDTH = 372, 344
-# 键帽的功能色：viser 的按钮没有自定义类名，ui_theme 靠 color 对应的内联样式变量区分
+# 按键的角色：viser 的按钮没有自定义类名，ui_theme 靠 color 对应的内联样式变量区分
 KEY_COLORS = {"plain": "gray", "move": "orange", "power": "green", "info": "blue", "stop": "pink"}
 # 方块色卡的实物颜色
 SWATCH_RGB = {"BLUE": (58, 124, 232), "GREEN": (52, 176, 96), "RED": (226, 62, 52), "YELLOW": (244, 200, 52),
@@ -83,7 +83,7 @@ def _fmt(values, digits=1):
 
 
 class Key(NamedTuple):
-    """一个键帽。role 见 KEY_COLORS；value 是传给处理函数的动作名，默认同 label。"""
+    """一个按键。role 见 KEY_COLORS；value 是传给处理函数的动作名，默认同 label。"""
     label: str
     icon: Optional[str] = None
     role: str = "plain"
@@ -95,7 +95,7 @@ SAFETY_KEYS = {False: Key("解锁运动 300 s", viser.Icon.LOCK), True: Key("锁
 
 
 class ColorKeys:
-    """一排方块色卡，点谁选谁。``value`` 和下拉框一样是 COLORS 里的标签。"""
+    """一条方块色卡，点谁选谁。``value`` 和下拉框一样是 COLORS 里的标签。"""
 
     def __init__(self, gui, title, choices):
         self.value = choices[0][0]
@@ -190,12 +190,12 @@ class WorkbenchApp:
     # ================================================================== 界面
     def _configure_theme(self):
         self.server.gui.configure_theme(
-            dark_mode=True, brand_color=(237, 158, 51), show_share_button=False,
+            dark_mode=True, brand_color=(74, 163, 255), show_share_button=False,
             control_width="large", show_logo=False)
         self.server.gui.set_panel_label("Dummy V2 · K230 工作台")
 
     def _keys(self, handler, *keys):
-        """一行键帽，点击按按钮组事件交给 handler。三键、四键行是方形按键（见 ui_theme）。"""
+        """一条工具条，点击按按钮组事件交给 handler。"""
         gui = self.server.gui
         gui.add_html(ui_html.row_marker(len(keys)))
         handles = []
@@ -211,6 +211,7 @@ class WorkbenchApp:
         gui.main_panel.set_width(LEFT_PANEL_WIDTH)
         # 全局样式：放大字号、统一字体，并定义按键和卡片的样式。
         gui.add_html(ui_html.STYLE)
+        self.hud_html = gui.add_html(ui_html.viewport_hud(self.link.snapshot(), self.link.simulated))
         # 放在页签外面：切到哪一页都看得到急停
         stop = gui.add_button("失能 / 急停  E-STOP", icon=viser.Icon.ALERT_OCTAGON, color="red",
                               hint="命令通道空闲时立即发送整机失能；通道忙时请用实体急停")
@@ -291,12 +292,15 @@ class WorkbenchApp:
                                              hint="真机关节速度上限")
             self.tele_acc = gui.add_slider("加速度 °/s²", min=20.0, max=200.0, step=5.0, initial_value=60.0,
                                            hint="真机关节加速度上限")
-            self.tele_height = gui.add_slider("离桌下限 mm", min=25.0, max=200.0, step=5.0, initial_value=60.0,
-                                              hint="夹爪中心离桌面的下限，不含刹车余量")
+            # 最低值、默认值同 tele_stream.MIN_FLOOR_MM、TeleSettings.min_height_mm（那边用到时才导入）
+            self.tele_height = gui.add_slider(
+                "离桌下限 mm", min=15.0, max=200.0, step=5.0, initial_value=30.0,
+                hint="夹爪中心离桌面的下限。板端按刹车落点检查，靠近时自动减速贴着它停；15 mm 时竖直的指尖约贴桌")
             self.tele_gripper = gui.add_checkbox("夹爪跟手柄", True, hint="开启后手柄开合驱动真机夹爪，只在同步完成后跟")
             self.leader_skeleton = gui.add_checkbox(
-                "显示主动臂骨架", True,
-                hint="在 Dummy 左侧画出主动臂读数对应的姿态；与手里的主动臂对照，核对每个关节的方向")
+                "显示主动臂", True,
+                hint="在 Dummy 左侧画出主动臂读数对应的模型和骨架；与手里的主动臂对照，核对每个关节的方向。"
+                     "模型用官方网格（workbench/assets/star_arm_102ld），没有时只画骨架")
 
     def _build_grasp_tab(self):
         gui = self.server.gui
@@ -766,8 +770,10 @@ class WorkbenchApp:
             config = self.leader_mapper.config
             opening = config.gripper_open(sample.gripper_deg)
             if self.leader_skeleton.value:
-                self.scene.show_leader(leader_arm.leader_points_mm(config.joints_deg(sample.servo_deg), config.tip_mm),
-                                       "主动臂读数 · 手柄 %.0f%%" % (100.0 * opening))
+                joints = config.joints_deg(sample.servo_deg)
+                self.scene.show_leader(leader_arm.leader_points_mm(joints, config.tip_mm),
+                                       "主动臂读数 · 手柄 %.0f%%" % (100.0 * opening), joints_deg=joints,
+                                       tip_mm=config.tip_mm)
             else:
                 self.scene.hide_leader()
             if self.leader_following:
@@ -1389,6 +1395,7 @@ class WorkbenchApp:
     def _refresh_status(self):
         snap = self.link.snapshot()
         self._set_content(self.status_html, ui_html.status_card(snap, self._check_motion(), self.link.simulated))
+        self._set_content(self.hud_html, ui_html.viewport_hud(snap, self.link.simulated))
         key = SAFETY_KEYS[bool(snap.motion_armed)]
         if self.safety_button.label != key.label:
             self.safety_button.label = key.label
@@ -1447,7 +1454,7 @@ class WorkbenchApp:
                                               else set()))
             self.task_progress.value = 100.0 * min(done, len(task.stages)) / len(task.stages)
         self.task_progress.color = ("red" if task.outcome == "aborted" else
-                                    "green" if task.outcome == "completed" else "orange")
+                                    "green" if task.outcome == "completed" else "blue")
         self.task_progress.animated = task.running
 
     def _refresh_servo(self):

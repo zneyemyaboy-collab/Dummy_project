@@ -1895,6 +1895,7 @@ class GraspRunner:
         profile_name = self.value("__import__('dummy_controller').get_controller().protocol.profile")
         if profile_name != "stream":
             raise GraspPreflightError("主控固件没有流式接口（协议档案 %s），视觉伺服抓取需要流式固件" % profile_name)
+        lend = self.camera_lend_supported()     # 查一次缓存：放在展开前，到位后少一次串口往返
         self.log.stage("PLAN")
         self.phase = "展开到跟踪起点"
         # 跟踪参数按起点算（与展开后的实测差 ≤ 0.3°），在展开途中后台算好，展开一到位就开始跟踪
@@ -1913,8 +1914,9 @@ class GraspRunner:
 
         worker = threading.Thread(target=prepare, name="servo-params", daemon=True)
         worker.start()
+        # 到位判定本身已连续 3 次确认（settle=False 不再另读三次）：跟踪按起点算参数，板端从实测关节起步
         sm.move_to_start(self, self.port, start, profile, board, label="展开到跟踪起点（主观察位）",
-                         speed=TRANSIT_MOTION_SPEED_DEG_S)
+                         speed=TRANSIT_MOTION_SPEED_DEG_S, settle=False)
         worker.join()
         if "error" in prepared:
             raise prepared["error"]
@@ -1922,7 +1924,7 @@ class GraspRunner:
         p, _, problems = prepared["out"]
         if problems:
             raise GraspPreflightError("跟踪前检查未通过，未动臂：" + "；".join(problems))
-        if not self.camera_lend_supported():
+        if not lend:
             self.stop_vision()
         self.log.stage("APPROACH")
         self.phase = "视觉伺服收到夹取位"

@@ -149,8 +149,12 @@ def resume(port):
     port.write(RESUME)
 
 
-def move_to_start(runner, port, start, profile, board, label="移到主观察位（跟踪起点）", speed=None):
-    """当前不在起点就沿抓取同一套净空检查的路径移过去（10°/s 观察段速度），返回到位后的关节。"""
+def move_to_start(runner, port, start, profile, board, label="移到主观察位（跟踪起点）", speed=None, settle=True):
+    """当前不在起点就沿抓取同一套净空检查的路径移过去（10°/s 观察段速度），返回到位后的关节。
+
+    settle=False：不再额外读三次确认静止，直接返回到位判定（连续 3 次反馈在容差内）的那次读数。
+    给跟踪参数按起点算、不用这里返回值的调用方（模式 A）：普通视觉开着时每次读关节约 0.3～0.45 s，
+    11-05 实测这三次读数是“到位 → 开始跟踪”约 1 s 空等的大头。"""
     from tools.grasp import auto_grasp as ag
 
     current = np.asarray(ag._stable_joints(port), float)
@@ -162,10 +166,12 @@ def move_to_start(runner, port, start, profile, board, label="移到主观察位
     runner.arm()
     try:
         runner.value("__import__('dummy_controller').robot_enable(True)")
-        runner.move(start, speed or ag.OBSERVATION_MOTION_SPEED_DEG_S, label, max_joint_delta_deg=110.0,
-                    max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
+        arrived = runner.move(start, speed or ag.OBSERVATION_MOTION_SPEED_DEG_S, label, max_joint_delta_deg=110.0,
+                              max_j2_delta_deg=140.0, max_j3_delta_deg=140.0)
     finally:
         runner.lock()
+    if not settle and arrived is not None:
+        return np.asarray(arrived, float)
     return np.asarray(ag._stable_joints(port), float)
 
 

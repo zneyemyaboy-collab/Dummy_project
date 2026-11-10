@@ -28,6 +28,10 @@ BLOCK = 8192
 
 
 class RawRepl:
+    # 进出 raw REPL 后等板子把提示 / 横幅吐完再清输入缓冲。进入时找横幅、读结果时找结束符，残留输出本身不会被
+    # 误读；视觉伺服的板端调用每次进出一回，用更短的值（track_servo.BOARD_SETTLE_S）
+    settle_s = 0.2
+
     def __init__(self, port):
         self.port = port
         self.paste = None
@@ -58,7 +62,7 @@ class RawRepl:
 
     def enter(self):
         self.port.write(b"\r\x03\x03")
-        time.sleep(0.2)
+        time.sleep(self.settle_s)
         self.port.reset_input_buffer()
         self.buffer.clear()
         self.port.write(b"\x01")
@@ -66,7 +70,7 @@ class RawRepl:
 
     def exit(self):
         self.port.write(b"\x02")
-        time.sleep(0.2)
+        time.sleep(self.settle_s)
         self.port.reset_input_buffer()
         self.buffer.clear()
 
