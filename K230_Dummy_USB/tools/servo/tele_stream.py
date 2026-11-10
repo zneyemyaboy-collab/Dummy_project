@@ -829,7 +829,10 @@ def summarize(record):
                       result["ev_us_max"], result["tick_us_max"]))
     lag = follow_lag(record)
     if lag is not None:
-        lines.append("跟随滞后约 %d ms（含事件回传约 10 ms），残差 %.2f°（J1～J5）" % lag)
+        lines.append("跟随滞后约 %d ms（含事件回传约 10 ms），时间对齐后残差 %.2f° RMS（J1～J5）" % lag)
+        lines.append("  ↑ 残差是扫 0～600 ms 最有利时间差后的 RMS，包含手比限速快时的落后，"
+                     "不要当成瞬时跟踪误差；板端瞬时的跟踪偏差看记录的 e（0.1°）")
+
     low = lowest_grip_mm(record)
     if low is not None:
         lines.append("实测夹爪中心最低离桌 %.1f mm（板端下限 %.1f mm，面板 %s mm）" % (
