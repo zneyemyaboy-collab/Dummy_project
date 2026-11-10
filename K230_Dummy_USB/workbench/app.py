@@ -294,8 +294,10 @@ class WorkbenchApp:
                                            hint="真机关节加速度上限")
             # 最低值、默认值同 tele_stream.MIN_FLOOR_MM、TeleSettings.min_height_mm（那边用到时才导入）
             self.tele_height = gui.add_slider(
-                "离桌下限 mm", min=15.0, max=200.0, step=5.0, initial_value=30.0,
-                hint="夹爪中心离桌面的下限。板端按刹车落点检查，靠近时自动减速贴着它停；15 mm 时竖直的指尖约贴桌")
+                "离桌下限 mm", min=5.0, max=200.0, step=1.0, initial_value=30.0,
+                hint="夹爪中心离桌面的下限。板端按刹车落点检查，靠近时自动减速贴着它停。"
+                     "夹爪中心离指尖 15 mm，所以 5 mm 时竖直的指尖已在桌面下 10 mm，"
+                     "实际最低由碰撞包络（手指离桌 10 mm）挡住，竖直时约 25 mm")
             self.tele_gripper = gui.add_checkbox("夹爪跟手柄", True, hint="开启后手柄开合驱动真机夹爪，只在同步完成后跟")
             self.leader_skeleton = gui.add_checkbox(
                 "显示主动臂", True,

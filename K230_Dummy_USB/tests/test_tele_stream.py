@@ -689,7 +689,8 @@ class SettingsTests(unittest.TestCase):
         self.assertEqual(len(tl.TeleSettings(min_height_mm=tl.MIN_FLOOR_MM - 1.0).problems()), 1)
 
     def test_out_of_range_is_named(self):
-        problems = tl.TeleSettings(max_speed_deg_s=100.0, min_height_mm=5.0).problems()
+        problems = tl.TeleSettings(max_speed_deg_s=100.0,
+                                   min_height_mm=tl.MIN_FLOOR_MM - 1.0).problems()
         self.assertEqual(len(problems), 2)
         self.assertIn("最大关节速度", problems[0])
 
