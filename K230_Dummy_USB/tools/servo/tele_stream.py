@@ -642,18 +642,44 @@ GRIPPER_PROBE = ("(lambda m:(m._default_gripper is not None,m.create_i2c(m.I2C_I
 GRIPPER_REINIT = ("(lambda m:m._default_gripper.pca._init() if m._default_gripper else "
                   "setattr(m,'_default_gripper',m.Gripper(scan=False)))(__import__('gripper'))")
 PCA9685_SLEEP = 0x10
+# I2C0 总线解锁（11-10 实机）：夹爪板挂死时会把 SDA 持续拉低，主机侧每次传输立即 EPERM，
+# 而且重启 K230 也解不开——从设备仍在拉线。做法与 STM32 那次一致：SDA 放开为输入，
+# SCL 打 16 个脉冲让从设备逐位释放，再恢复 IIC0。实测解锁前 SCL=1/SDA=0，之后 SDA=1、读 MODE1 正常。
+# 只碰 GPIO32(SCL)/GPIO33(SDA)，不涉及臂和夹爪动作。
+GRIPPER_UNLOCK = (
+    "(lambda f, m, t: (f.set_function(32, f.GPIO32), f.set_function(33, f.GPIO33), "
+    "(lambda scl, sda: ("
+    "[(scl.value(1), t.sleep_us(10), scl.value(0), t.sleep_us(10)) for _ in range(16)], "
+    "scl.value(1), t.sleep_us(10), sda.value())[3])("
+    "m.Pin(32, m.Pin.OUT), m.Pin(33, m.Pin.IN)))[2])"
+    "(__import__('machine').FPIOA(), __import__('machine'), __import__('time'))")
+GRIPPER_RESTORE_I2C = (
+    "(lambda f: (f.set_function(32, f.IIC0_SCL, pu=1), "
+    "f.set_function(33, f.IIC0_SDA, pu=1), 'restored'))(__import__('machine').FPIOA())")
+
+
+def _gripper_probe_once(runner):
+    """读一次 MODE1 判断板子是否在线；睡着的重新初始化。True = PWM 刚被关掉、要重新写脉宽。"""
+    ready, mode = runner.value(GRIPPER_PROBE)
+    if ready and not mode & PCA9685_SLEEP:
+        return False
+    runner.value(GRIPPER_REINIT)
+    return True
 
 
 def _gripper_online(runner, ag):
-    """确认夹爪板真的在线；断过电的重新初始化。返回 True 表示 PWM 刚被关掉、要重新写脉宽。"""
+    """确认夹爪板真的在线；断了总线就先解锁再重试，仍不行才报错。返回 True 表示要重新写脉宽。"""
     try:
-        ready, mode = runner.value(GRIPPER_PROBE)
-        if ready and not mode & PCA9685_SLEEP:
-            return False
-        runner.value(GRIPPER_REINIT)
-        return True
-    except Exception as error:
-        raise ag.GraspPreflightError("夹爪板没有回应（I2C 不通）：查夹爪供电和接线，或取消勾选“夹爪跟随”") from error
+        return _gripper_probe_once(runner)
+    except Exception:
+        try:
+            runner.value(GRIPPER_UNLOCK)
+            runner.value(GRIPPER_RESTORE_I2C)
+            return _gripper_probe_once(runner)
+        except Exception as error:
+            raise ag.GraspPreflightError(
+                "夹爪板没有回应（I2C 不通，已尝试总线解锁）：查夹爪供电和接线，"
+                "或取消勾选“夹爪跟随”") from error
 
 
 def _preflight(port, runner, *, ag, enter_friendly_repl, prepare_hot_deploy, gripper):

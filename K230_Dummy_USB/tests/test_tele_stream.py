@@ -744,6 +744,7 @@ class MapperClearanceTests(unittest.TestCase):
 class FakeRunner:
     motion_count, timeline_s = 0, {}
     mode1 = 0x20                       # PCA9685 MODE1：在线且已唤醒
+    unlock_heals = False               # 收到总线解锁表达式后，mode1 是否恢复成“在线”
     last = None                        # 最近一个实例，测试看它收到了什么
 
     def __new__(cls, *_, **__):
@@ -759,6 +760,12 @@ class FakeRunner:
             if self.mode1 is OSError:
                 raise OSError("I2C")
             return self.mode1 is not None, self.mode1 or 0
+        if expression == tl.GRIPPER_UNLOCK:
+            if self.unlock_heals:
+                type(self).mode1 = 0x20        # 打完脉冲从设备放开 SDA，总线恢复
+            return 1
+        if expression == tl.GRIPPER_RESTORE_I2C:
+            return "restored"
         if "controller().state" in expression:
             return "READY"
         if "protocol.profile" in expression:
@@ -866,6 +873,27 @@ class SessionTests(unittest.TestCase):
         with self.assertRaises(ag.GraspPreflightError) as caught:
             self.gripper_session(OSError)
         self.assertIn("夹爪板没有回应", str(caught.exception))
+        self.board.assert_not_called()
+
+    def test_dead_i2c_bus_is_unlocked_then_retried(self):
+        """11-10 实机：PCA9685 挂死把 SDA 拉低，主机侧每次传输立即 EPERM，重启 K230 也解不开
+        （从设备还在拉线）。预检现在先打 16 个 SCL 脉冲解锁、恢复 IIC0，再重试一次。"""
+        with mock.patch.object(FakeRunner, "mode1", OSError):
+            FakeRunner.unlock_heals = True
+            try:
+                record, _, _ = self.run_session({"status": "done", "why": "stop", "frames": 10})
+            finally:
+                FakeRunner.unlock_heals = False
+        self.assertIn(tl.GRIPPER_UNLOCK, FakeRunner.last.calls)
+        self.assertIn(tl.GRIPPER_RESTORE_I2C, FakeRunner.last.calls)
+        self.assertEqual(record["status"], "completed")
+
+    def test_unlock_that_does_not_help_still_reports_the_dead_board(self):
+        with mock.patch.object(FakeRunner, "mode1", OSError):
+            with self.assertRaises(ag.GraspPreflightError) as caught:
+                self.run_session({"status": "done", "why": "stop", "frames": 10})
+        self.assertIn("夹爪板没有回应", str(caught.exception))
+        self.assertIn(tl.GRIPPER_UNLOCK, FakeRunner.last.calls)   # 试过解锁才放弃
         self.board.assert_not_called()
 
     def test_gripper_board_awake_needs_no_write(self):
