@@ -288,10 +288,11 @@ class WorkbenchApp:
                               hint="减速停下并回主观察位")
         stop.on_click(_pressed(self._on_tele, "停止真机"))
         with gui.add_folder("参数", expand_by_default=False):
-            self.tele_speed = gui.add_slider("最大速度 °/s", min=5.0, max=45.0, step=1.0, initial_value=15.0,
-                                             hint="真机关节速度上限")
-            self.tele_acc = gui.add_slider("加速度 °/s²", min=20.0, max=200.0, step=5.0, initial_value=60.0,
-                                           hint="真机关节加速度上限")
+            self.tele_speed = gui.add_slider("最大速度 °/s", min=5.0, max=45.0, step=1.0, initial_value=30.0,
+                                             hint="真机关节速度上限；11-05 回放 30 °/s、120 °/s² 被拒 0 次，"
+                                                  "45 °/s 会每 2 分钟被拒几次")
+            self.tele_acc = gui.add_slider("加速度 °/s²", min=20.0, max=200.0, step=5.0, initial_value=120.0,
+                                           hint="真机关节加速度上限；与 30 °/s 搭配，回放被拒 0 次")
             # 最低值、默认值同 tele_stream.MIN_FLOOR_MM、TeleSettings.min_height_mm（那边用到时才导入）
             self.tele_height = gui.add_slider(
                 "离桌下限 mm", min=5.0, max=200.0, step=1.0, initial_value=30.0,

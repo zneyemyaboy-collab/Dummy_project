@@ -467,8 +467,8 @@ def encode_frame(seq, joints, grip=-1):
 
 @dataclass
 class TeleSettings:
-    max_speed_deg_s: float = 15.0
-    max_acc_deg_s2: float = 60.0
+    max_speed_deg_s: float = 30.0
+    max_acc_deg_s2: float = 120.0
     sync_speed_deg_s: float = 8.0
     min_height_mm: float = 30.0        # 夹爪中心离桌下限（板端按刹车落点查）；15 mm 时竖直的指尖约贴桌
     duration_s: float = 300.0
@@ -823,7 +823,7 @@ def describe_result(result):
 
 
 def follow_lag(record, joints=range(5)):
-    """实测跟目标差多少：扫 0～600 ms 的时间差，取残差最小处。返回 (滞后 ms, 残差 RMS °)；数据不够返回 None。"""
+    """实测跟目标差多少：扫 0～1200 ms 的时间差，取残差最小处。返回 (滞后 ms, 残差 RMS °)；数据不够返回 None。"""
     frames = record.get("frames") or []
     rows = [e for e in record.get("events") or [] if e.get("s") == "F" and e.get("q")]
     if len(frames) < 20 or len(rows) < 20:
@@ -834,7 +834,7 @@ def follow_lag(record, joints=range(5)):
     eq = np.array([e["q"] for e in rows]) / 10.0
     index = list(joints)
     best = None
-    for lag in range(0, 605, 5):
+    for lag in range(0, 1205, 5):
         target = np.stack([np.interp(et - lag / 1000.0, ft, fq[:, j]) for j in index], 1)
         rms = float(np.sqrt(np.mean((target - eq[:, index]) ** 2)))
         if best is None or rms < best[1]:
@@ -858,7 +858,7 @@ def summarize(record):
     lag = follow_lag(record)
     if lag is not None:
         lines.append("跟随滞后约 %d ms（含事件回传约 10 ms），时间对齐后残差 %.2f° RMS（J1～J5）" % lag)
-        lines.append("  ↑ 残差是扫 0～600 ms 最有利时间差后的 RMS，包含手比限速快时的落后，"
+        lines.append("  ↑ 残差是扫 0～1200 ms 最有利时间差后的 RMS，包含手比限速快时的落后，"
                      "不要当成瞬时跟踪误差；板端瞬时的跟踪偏差看记录的 e（0.1°）")
 
     low = lowest_grip_mm(record)
