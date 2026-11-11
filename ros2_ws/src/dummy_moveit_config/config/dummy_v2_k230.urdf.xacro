@@ -1,0 +1,6 @@
+<?xml version="1.0"?>
+<!-- MoveIt 只吃一个 URDF；真正的模型仍以 dummy_description 里的导出文件为准，
+     这里只做 include，避免维护第二份。 -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="dummy_v2_k230">
+  <xacro:include filename="$(find dummy_description)/urdf/dummy_v2_k230.urdf" />
+</robot>

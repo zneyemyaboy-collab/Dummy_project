@@ -1,0 +1,33 @@
+# 速度/加速度取主动臂跟随的现场默认值：30 deg/s、120 deg/s^2，
+# 比 URDF 里标称的 3 rad/s 保守，先保证 MoveIt 规划出来的轨迹真机跟得上。
+joint_limits:
+  j1:
+    has_velocity_limits: true
+    max_velocity: 0.5236
+    has_acceleration_limits: true
+    max_acceleration: 2.0944
+  j2:
+    has_velocity_limits: true
+    max_velocity: 0.5236
+    has_acceleration_limits: true
+    max_acceleration: 2.0944
+  j3:
+    has_velocity_limits: true
+    max_velocity: 0.5236
+    has_acceleration_limits: true
+    max_acceleration: 2.0944
+  j4:
+    has_velocity_limits: true
+    max_velocity: 0.5236
+    has_acceleration_limits: true
+    max_acceleration: 2.0944
+  j5:
+    has_velocity_limits: true
+    max_velocity: 0.5236
+    has_acceleration_limits: true
+    max_acceleration: 2.0944
+  j6:
+    has_velocity_limits: true
+    max_velocity: 0.5236
+    has_acceleration_limits: true
+    max_acceleration: 2.0944

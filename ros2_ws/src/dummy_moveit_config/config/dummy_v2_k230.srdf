@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dummy V2 + K230 的 MoveIt 语义配置。规划组 dummy_arm 为 base → link6 的链，
+     tip 取 link6（tcp/gripper_center 只是记录用的固定坐标系）。 -->
+<robot name="dummy_v2_k230">
+  <group name="dummy_arm">
+    <chain base_link="base" tip_link="link6"/>
+  </group>
+
+  <!-- 观察位：j3 取限位中点，其他关节回零 -->
+  <group_state name="home" group="dummy_arm">
+    <joint name="j1" value="0"/>
+    <joint name="j2" value="0"/>
+    <joint name="j3" value="1.876228946"/>
+    <joint name="j4" value="0"/>
+    <joint name="j5" value="0"/>
+    <joint name="j6" value="0"/>
+  </group_state>
+
+  <!-- resting：参考固件 dummy_robot 的休息姿态（仅用于规划预览） -->
+  <group_state name="resting" group="dummy_arm">
+    <joint name="j1" value="0"/>
+    <joint name="j2" value="-1.1276"/>
+    <joint name="j3" value="1.4052"/>
+    <joint name="j4" value="0"/>
+    <joint name="j5" value="0"/>
+    <joint name="j6" value="0"/>
+  </group_state>
+
+  <!-- world 是 RViz/MoveIt 的固定参考系；base 由虚拟关节挂上去 -->
+  <virtual_joint name="virtual_joint" type="fixed" parent_frame="world" child_link="base"/>
+
+  <!-- 相邻连杆：直接由关节连接的组合跳过碰撞检查 -->
+  <disable_collisions link1="base" link2="link1" reason="Adjacent"/>
+  <disable_collisions link1="link1" link2="link2" reason="Adjacent"/>
+  <disable_collisions link1="link2" link2="link3" reason="Adjacent"/>
+  <disable_collisions link1="link3" link2="link4" reason="Adjacent"/>
+  <disable_collisions link1="link4" link2="link5" reason="Adjacent"/>
+  <disable_collisions link1="link5" link2="link6" reason="Adjacent"/>
+  <disable_collisions link1="link5" link2="wrist_before_j6" reason="Adjacent"/>
+  <disable_collisions link1="wrist_before_j6" link2="k230_camera_optical" reason="Adjacent"/>
+  <disable_collisions link1="link6" link2="tcp" reason="Adjacent"/>
+  <disable_collisions link1="tcp" link2="gripper_center" reason="Adjacent"/>
+  <disable_collisions link1="tcp" link2="gripper_center_measured" reason="Adjacent"/>
+  <disable_collisions link1="tcp" link2="finger_pad_minus_y" reason="Adjacent"/>
+  <disable_collisions link1="tcp" link2="finger_pad_plus_y" reason="Adjacent"/>
+
+  <!-- 同一刚体组内不会自碰撞的配对 -->
+  <disable_collisions link1="link6" link2="gripper_center" reason="Never"/>
+  <disable_collisions link1="link6" link2="gripper_center_measured" reason="Never"/>
+  <disable_collisions link1="link6" link2="finger_pad_minus_y" reason="Never"/>
+  <disable_collisions link1="link6" link2="finger_pad_plus_y" reason="Never"/>
+  <disable_collisions link1="gripper_center" link2="gripper_center_measured" reason="Never"/>
+  <disable_collisions link1="gripper_center" link2="finger_pad_minus_y" reason="Never"/>
+  <disable_collisions link1="gripper_center" link2="finger_pad_plus_y" reason="Never"/>
+  <disable_collisions link1="gripper_center_measured" link2="finger_pad_minus_y" reason="Never"/>
+  <disable_collisions link1="gripper_center_measured" link2="finger_pad_plus_y" reason="Never"/>
+  <disable_collisions link1="finger_pad_minus_y" link2="finger_pad_plus_y" reason="Never"/>
+
+  <!-- 隔着一节的连杆在实际工作空间里碰不到 -->
+  <disable_collisions link1="base" link2="link2" reason="Never"/>
+  <disable_collisions link1="base" link2="link3" reason="Never"/>
+  <disable_collisions link1="link1" link2="link3" reason="Never"/>
+  <disable_collisions link1="link2" link2="link4" reason="Never"/>
+  <disable_collisions link1="link3" link2="link5" reason="Never"/>
+  <disable_collisions link1="link4" link2="link6" reason="Never"/>
+  <disable_collisions link1="link4" link2="wrist_before_j6" reason="Never"/>
+  <disable_collisions link1="link5" link2="k230_camera_optical" reason="Never"/>
+  <disable_collisions link1="link6" link2="k230_camera_optical" reason="Never"/>
+</robot>

@@ -1,0 +1,16 @@
+# 轨迹执行走 FollowJointTrajectory：dummy_driver 后续会实现同名动作服务器，
+# 把轨迹拆成 move_j 航点下发到 K230。
+moveit_simple_controller_manager:
+  controller_names:
+    - dummy_arm_controller
+  dummy_arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints:
+      - j1
+      - j2
+      - j3
+      - j4
+      - j5
+      - j6

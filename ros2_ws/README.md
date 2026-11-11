@@ -1,0 +1,120 @@
+# Dummy V2 + K230 的 ROS 2 移植
+
+Ubuntu 22.04 + ROS 2 Humble（VirtualBox 虚拟机 `SwitchPi_dummy`）上的移植工作区。
+真机和板端固件保持原样，ROS 2 只替换上位机。
+
+状态：**已跑通「MoveIt 规划 → 真机执行」闭环**（2026-11-11，方案 A）。
+
+## 架构
+
+```
+MoveIt2 (move_group)
+   │  FollowJointTrajectory action
+   ▼
+dummy_driver/trajectory_bridge        ← PC 侧控制循环（12 Hz）
+   │  REPL over USB CDC 115200
+   ▼
+K230 (CanMV MicroPython)  ──USB──▶  主控 STM32
+   │  流式接口 200 Hz 外推、限速限加速度、300 ms 看门狗
+   └─ 关节角（度）回读 ──▶ /joint_states
+```
+
+安全层没有搬到 ROS 2：关节限位、碰撞包络、看门狗减速停车仍在 K230 与主控里。
+ROS 2 侧只做「把 MoveIt 的航点按时钟喂进去」。
+
+## 三个包
+
+### dummy_description
+
+- `urdf/dummy_v2_k230.urdf`：与 `K230_Dummy_USB/urdf/dummy_v2_k230.urdf` 同源
+  （由 `python -m workbench.urdf_export` 生成，**不要手改**），mesh 路径改为
+  `package://dummy_description/meshes/`。
+- `meshes/`：arm 7 个、camera 9 个、gripper 4 个 STL。
+- `launch/display.launch.py`：`rviz:=true`（默认）、`joint_states:=true`。
+
+### dummy_driver
+
+| 文件 | 作用 |
+| --- | --- |
+| `board.py` | REPL 客户端 `BoardLink`：进友好 REPL（`\x03\x03\x02\r\n`）、带标记的 `eval`/`exec_source`、分块慢写 |
+| `joint_state_node.py` | `board_bridge`：只读轮询 → `/joint_states`（10 Hz 目标，实测 2.5 Hz） |
+| `trajectory_bridge.py` | `FollowJointTrajectory` 动作服务器，方案 A 的核心 |
+| `fake_joint_states.py` | 无硬件时的假状态发布 |
+
+`trajectory_bridge` 参数：
+
+| 参数 | 默认 | 说明 |
+| --- | --- | --- |
+| `port` | `/dev/ttyACM1` | K230 主控通道 |
+| `action_name` | `dummy_arm_controller/follow_joint_trajectory` | |
+| `control_hz` | `12.0` | 一次 REPL 往返约 70 ms，20 Hz 跟不上 |
+| `max_vel_deg_s` / `max_acc_deg_s2` | `20` / `80` | 板端流式限速 |
+| `stream_timeout_ms` | `300` | 主控看门狗 |
+| `limits_margin_deg` | `1` | 目标统一夹到「限位 ± 1°」 |
+| `enable_settle_s` | `0.8` | 使能后等主控真正切态再 `begin()` |
+| `begin_retries` | `4` | `begin()` 被拒时重试 |
+| `dry_run` / `allow_motion` | `true` / `false` | 真动臂必须两个都放开 |
+
+要点：
+
+- 每条下发的语句必须用 `\r\n` 结尾——MicroPython 友好 REPL 会把裸 `\n` 当无效字符丢掉。
+- `StreamSession.begin()` 要求「已使能、静止、点位模式」；使能 ACK 回来时主控还没切态，
+  所以要隔 0.8 s 再 begin，失败重试。
+- `StreamSession.exchange(q)` 的 `q` 超出 `JOINT_LIMITS_DEG` 会直接抛 `ValueError`。
+- 轨迹结束后再固定喂 2 s 同一目标：会话一关主控就按限速减速，还在追赶就会停在半路。
+
+### dummy_moveit_config
+
+- `config/dummy_v2_k230.srdf`：group `dummy_arm`（chain base→link6）、`home`/`resting` 命名位姿。
+- `config/kinematics.yaml`：KDL，search 0.005 s、timeout 0.05 s。
+- `config/joint_limits.yaml`：0.5236 rad/s、2.0944 rad/s²（沿用主动臂跟随默认 30°/s、120°/s²）。
+- `launch/demo.launch.py`：`rviz`、`fake_joints`、`board`、`allow_motion` 四个开关；
+  `board:=true` 时同时起 `trajectory_bridge`。
+
+## 运行
+
+```bash
+# 终端 1：MoveIt + 真机桥（真动臂要 allow_motion:=true）
+ros2 launch dummy_moveit_config demo.launch.py board:=true allow_motion:=true rviz:=false
+
+# 终端 2：看状态
+ros2 topic hz /joint_states
+ros2 action list
+
+# 只规划不执行 / 无硬件
+ros2 launch dummy_moveit_config demo.launch.py fake_joints:=true rviz:=false
+```
+
+```bash
+# 编译
+cd ~/ros2_ws && colcon build --packages-select dummy_description dummy_driver dummy_moveit_config
+source install/setup.bash
+```
+
+## 实测数据（2026-11-11）
+
+| 项目 | 结果 |
+| --- | --- |
+| URDF 与固件正解 | 固件 `(86.107, 0.000, 142.796) mm` vs tf `base→tcp (0.086, 0.000, 0.143) m` → 差 <1 mm |
+| MoveIt 规划 | 98–101 点 / 9.6–10 s（速度缩放 0.1） |
+| 轨迹桥 12 Hz | 118–120 个周期、被拒 0 次、最大滞后 **67–104 ms** |
+| 20 Hz 对照组 | 129 个周期、最大滞后 **3203 ms**（每 tick ~70 ms > 50 ms 周期） |
+| 双向试动 J1 | −20° → 实测 −19.82°；+10° → 实测 9.38°（差值来自 MoveIt 关节目标容差 ±1°，非执行误差） |
+| `/joint_states` | 空闲约 2.5 Hz（每次读约 70 ms）；执行中每周期发布 |
+
+## 已知限制 / 下一步
+
+1. **方案 B：板端回放**。把轨迹点 paste 到 K230，由板端 50 Hz 本地喂主控，
+   去掉 PC 串口往返抖动（与 `tools/servo/tele_stream.py` 同款做法）。
+2. `/joint_states` 空闲只有 2.5 Hz，MoveIt 取 start state 会比较慢；可再优化读取路径。
+3. 观察 RViz 需要真实 X 会话——虚拟机是 headless 起的，SSH 里没有显示器。
+4. MoveIt 的关节目标容差 ±1° 会让末态与目标差个零点几度，属正常。
+
+## 虚拟机环境
+
+- VirtualBox 7.1.18，`SwitchPi_dummy`（Ubuntu 22.04.2，ROS 2 Humble）
+- **2 vCPU / 2 GB**：8 vCPU 在 NEM（主机开 Hyper-V）下会挂死在启动画面
+- SSH：`ssh -p 6022 -i ~/.ssh/dummy_vm liyq@127.0.0.1`
+- USB 直通 CH342 `1a86:55d2` → `/dev/ttyACM0`（A 口）、`/dev/ttyACM1`（B 口 = K230 主控）
+- 共享目录 `/media/sf_DummyShare` ↔ Windows `DummyShare`
+- ttyACM1 被虚拟机占用期间，Windows 工作台连不上 COM11
