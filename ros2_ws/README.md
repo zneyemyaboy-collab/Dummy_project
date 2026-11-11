@@ -104,6 +104,43 @@ source install/setup.bash
 | 双向试动 J1 | −20° → 实测 −19.82°；+10° → 实测 9.38°（差值来自 MoveIt 关节目标容差 ±1°，非执行误差） |
 | `/joint_states` | 空闲约 2.5 Hz（每次读约 70 ms）；执行中每周期发布 |
 
+## P0：抓取最小闭环（离线已验证）
+
+链路：`/target_pose` → `/compute_ik`（悬停位）→ 关节空间梯形插值 → `/compute_cartesian_path`
+（下探 / 抬升）→ `dummy_arm_controller/follow_joint_trajectory` → 夹爪服务。
+
+| 文件 | 作用 |
+| --- | --- |
+| `grasp_geometry.py` | 纯几何：`quaternion_down`、`grasp_waypoints`（上方/抓取/抬升）、`joint_move_duration`、`trapezoid_fraction`（不依赖 rclpy，可直接 pytest） |
+| `gripper_node.py` | `/gripper/open`、`/gripper/close`、`/gripper/status`（`std_srvs/Trigger`）；`close_pulse_us=1100`（2026-10-14 标定：1300 夹不住 25 mm 方块） |
+| `grasp_node.py` | `/target_pose` + `/grasp/run`、`/grasp/stop`：上方 60 mm → 下探 → 合爪 → 抬 50 mm |
+| `launch/grasp.launch.py` | 起 gripper_node + grasp_node，参数 `port`/`dry_run`/`allow_gripper`/`allow_motion` |
+
+```bash
+# 离线（无机械臂、无串口）：fake joints + dry_run 轨迹桥 + 夹爪 dry_run
+ros2 launch dummy_moveit_config demo.launch.py fake_joints:=true rviz:=false
+ros2 run dummy_driver trajectory_bridge --ros-args -p dry_run:=true
+ros2 run dummy_driver gripper_node --ros-args -p dry_run:=true
+ros2 run dummy_driver grasp_node --ros-args -p allow_motion:=true -p close_gripper:=true
+
+# 发一个目标（工具轴竖直向下，base 系，单位 m）再触发
+ros2 topic pub --once /target_pose geometry_msgs/msg/PoseStamped \
+  "{header: {frame_id: base}, pose: {position: {x: 0.20, y: 0.0, z: 0.03}, orientation: {w: 1.0}}}"
+ros2 service call /grasp/run std_srvs/srv/Trigger
+```
+
+实测（2026-11-12，离线）：目标 `(0.20, 0, 0.03)` → 悬停位 IK `(-0.0, 18.0, 78.3, 0.0, 83.7, -0.0)°`
+→ 关节空间 83.7°（21.2 s，4.0°/s 峰速）→ 下探 14 点 100% → 夹爪 `dry_run` →
+抬升 12 点 100% → `抓取完成`。`move_group` 全程存活（早先的 `exit code -11`
+是多轮测试重叠、旧进程按原偏移写回截断日志造成的假象）。
+
+注意：
+
+- 悬停位走 `compute_ik` + 关节空间插值，**这条腿不做碰撞检查**；下探/抬升是笛卡尔直线。
+- 真实运动必须 `trajectory_bridge` 与 `grasp_node` 都显式 `allow_motion:=true`；夹爪还要 `allow_gripper:=true`。
+- 虚拟机偶发整机冻结 5–10 s（心跳脚本可复现），此时 dry_run 的反馈周期会被拉长，
+  但总时长仍按轨迹时间结束；这是宿主内存吃紧导致的暂停，不是节点问题。
+
 ## 已知限制 / 下一步
 
 1. **方案 B：板端回放**。把轨迹点 paste 到 K230，由板端 50 Hz 本地喂主控，

@@ -203,6 +203,7 @@ class TrajectoryBridge(Node):
     def _run_dry(self, goal_handle, trajectory, result):
         started = time.monotonic()
         ticks = 0
+        worst = 0.0
         while True:
             elapsed = time.monotonic() - started
             if elapsed >= trajectory.duration:
@@ -211,13 +212,21 @@ class TrajectoryBridge(Node):
                 goal_handle.canceled()
                 result.error_code = FollowJointTrajectory.Result.SUCCESSFUL
                 return result
+            mark = time.monotonic()
             self._publish_feedback(goal_handle, trajectory.at(elapsed))
+            spent = time.monotonic() - mark
+            worst = max(worst, spent)
+            if spent > 0.2:
+                self.get_logger().info(
+                    "反馈发布慢：%.2f s（第 %d 个周期）" % (spent, ticks))
             ticks += 1
             time.sleep(1.0 / self._control_hz)
 
         self._publish_feedback(goal_handle, trajectory.at(trajectory.duration))
         self.get_logger().info(
-            "dry_run 完成：%d 个周期，未下发任何指令" % ticks)
+            "dry_run 完成：%d 个周期，未下发任何指令（最慢一次发布 %.2f s，"
+            "实际用时 %.1f s / 轨迹 %.1f s）" % (
+                ticks, worst, time.monotonic() - started, trajectory.duration))
         goal_handle.succeed()
         result.error_code = FollowJointTrajectory.Result.SUCCESSFUL
         return result

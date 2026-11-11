@@ -10,7 +10,8 @@ setup(
         ('share/ament_index/resource_index/packages',
          ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
-        ('share/' + package_name + '/launch', ['launch/board.launch.py']),
+        ('share/' + package_name + '/launch',
+         ['launch/board.launch.py', 'launch/grasp.launch.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
@@ -23,6 +24,8 @@ setup(
             'board_bridge = dummy_driver.joint_state_node:main',
             'fake_joint_states = dummy_driver.fake_joint_states:main',
             'trajectory_bridge = dummy_driver.trajectory_bridge:main',
+            'gripper_node = dummy_driver.gripper_node:main',
+            'grasp_node = dummy_driver.grasp_node:main',
         ],
     },
 )
