@@ -28,7 +28,9 @@ ROS 2 侧只做「把 MoveIt 的航点按时钟喂进去」。
 
 - `urdf/dummy_v2b_k230.urdf`：默认模型，外观与上位机工作台一致（V2 视频款）。
   网格来自 `workbench/assets/dummy_v2b`（`cad_build` 从 Dummy-B v2 装配体 STEP 切出的
-  28 个分连杆网格），由 `python -m workbench.urdf_export_v2b` 导出并减面到 12 万面。
+  28 个分连杆网格），由 `python -m workbench.urdf_export_v2b` 导出，按 60 万面预算减面。
+  焊接前必须丢掉 PLY 里的顶点法线再用 `merge_vertices(merge_norm=False)`：否则折边两侧
+  法线不同、接缝顶点合不上，减面会把接缝拉开成麻点和破洞（2026-11-11 修复）。
 - `urdf/dummy_v2_k230.urdf`：外壳件版本（ROS 描述包里的 STL），只作对照。
 - `launch/display.launch.py`：`urdf`（默认 `dummy_v2b_k230.urdf`）、`rviz`、`joint_states`。
 
@@ -107,13 +109,28 @@ source install/setup.bash
 1. **方案 B：板端回放**。把轨迹点 paste 到 K230，由板端 50 Hz 本地喂主控，
    去掉 PC 串口往返抖动（与 `tools/servo/tele_stream.py` 同款做法）。
 2. `/joint_states` 空闲只有 2.5 Hz，MoveIt 取 start state 会比较慢；可再优化读取路径。
-3. 观察 RViz 需要真实 X 会话——虚拟机是 headless 起的，SSH 里没有显示器。
+3. 观察 RViz 需要真实 X 会话（虚拟机以 GUI 方式启动，`DISPLAY=:1`）。
 4. MoveIt 的关节目标容差 ±1° 会让末态与目标差个零点几度，属正常。
+
+## 显示性能（2026-11-11 实测）
+
+RViz 帧率随「面数预算 / 渲染后端」变化（`display.rviz` 默认视角，状态栏读数）：
+
+| 面数 | 软件 GL（llvmpipe） | 硬件 GL（vmwgfx） |
+| --- | --- | --- |
+| 15 万 | 12 fps | 31 fps |
+| 60 万 | 6 fps | 24 fps 静置 / 21 fps 连续刷新 |
+
+软件渲染时约 55 ms/帧是固定开销，降到 15 万面也只有 12 fps——**瓶颈不只是三角形数量**。
+打开虚拟机 3D 加速后 60 万面即可稳定 20 fps 以上，因此最终选 60 万面（细节优先）。
+`LIBGL_ALWAYS_SOFTWARE=1` 只是没有 3D 加速时的兜底，不要默认打开。
 
 ## 虚拟机环境
 
 - VirtualBox 7.1.18，`SwitchPi_dummy`（Ubuntu 22.04.2，ROS 2 Humble）
 - **2 vCPU / 2 GB**：8 vCPU 在 NEM（主机开 Hyper-V）下会挂死在启动画面
+- 显卡 VMSVGA + **3D 加速开启**（Guest Additions 7.1.18，GL 4.1 / `vmwgfx_dri.so`）；
+  关闭 3D 加速会退回 llvmpipe，RViz 帧率掉到 1/4（见上一节）
 - SSH：`ssh -p 6022 -i ~/.ssh/dummy_vm liyq@127.0.0.1`
 - USB 直通 CH342 `1a86:55d2` → `/dev/ttyACM0`（A 口）、`/dev/ttyACM1`（B 口 = K230 主控）
 - 共享目录 `/media/sf_DummyShare` ↔ Windows `DummyShare`

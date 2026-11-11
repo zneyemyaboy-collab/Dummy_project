@@ -8,8 +8,12 @@
 几个坑：
 
 * 网格已经处在「工作台连杆坐标系」（米），视觉件不需要 origin。
-* 网格是按面拼接的三角形汤，顶点重复；减面前必须先 ``merge_vertices()``，否则
-  相邻面片各自塌陷，模型会变成一堆薄片和毛刺。
+* 网格是按面拼接的三角形汤，顶点重复；减面前必须先焊接顶点，否则相邻面片各自
+  塌陷，模型会变成一堆薄片和毛刺。
+* 焊接时必须丢掉 PLY 里的顶点法线：``merge_vertices()`` 默认按法线分组
+  （``merge_norm``），折边处同位置的两条法线不同就拒绝合并，接缝上的顶点仍然
+  是分开的；减面把这些接缝拉开，RViz 里就是「千疮百孔」的小洞。STL 本来也不存
+  法线，RViz 按环绕方向自己算，所以直接重建一个不带法线的 ``Trimesh`` 再焊接。
 * manifest 的颜色是 sRGB，RViz 没有金属度/粗糙度也没有环境光，直出会暗成一团；
   这里用「亮银/浅灰」调色板重映射（见 ``_display_color``）。
 
@@ -80,10 +84,14 @@ def _load_visuals(scale: float):
     manifest = json.loads((ASSET_DIR / "manifest.json").read_text(encoding="utf-8"))
     loaded = []
     for item in manifest["visuals"]:
-        mesh = trimesh.load(ASSET_DIR / item["file"], process=False)
+        raw = trimesh.load(ASSET_DIR / item["file"], process=False)
         # cad_build 切出来的网格是「按面拼接」的三角形汤，顶点大量重复；直接减面会把
-        # 相邻但不共享顶点的面片各自塌陷，模型就变成一堆薄片/毛刺。先焊接顶点再减面。
-        mesh.merge_vertices()
+        # 相邻但不共享顶点的面片各自塌陷，模型就变成一堆薄片/毛刺。
+        # 这里重建一个不带顶点法线的网格再焊接：PLY 里折边两侧的法线不同，trimesh
+        # 默认按法线分组合并，接缝顶点会留下来，减面后接缝被拉开成一个个小洞。
+        mesh = trimesh.Trimesh(np.asarray(raw.vertices), np.asarray(raw.faces),
+                               process=False)
+        mesh.merge_vertices(merge_tex=False, merge_norm=False)
         if scale < 1.0:
             target = int(max(MIN_FACES, round(len(mesh.faces) * scale)))
             if target < len(mesh.faces):
