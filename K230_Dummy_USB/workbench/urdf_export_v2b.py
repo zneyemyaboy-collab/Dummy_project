@@ -56,9 +56,19 @@ def _stl_bytes(mesh):
 
 
 def _display_color(rgba):
-    """manifest 里的颜色是 sRGB，URDF/Ogre 当线性值直接显示，不抬亮整体发黑。"""
+    """把 CAD 原色抬成「亮银/浅灰」调色板。
 
-    return tuple(round(c ** (1.0 / 2.2), 3) for c in rgba[:3]) + (rgba[3],)
+    manifest 里是 sRGB 原色（主体黑 0.0、深灰 0.31、红 0.63/0/0），RViz/Ogre 没有
+    金属度、环境光和色调映射，直出会暗成一团黑；工作台用的是 viser 的 PBR，看起来
+    是亮金属。这里按「灰度 0.80～1.00、彩色保留色相拉满」重映射，观感接近上位机。
+    """
+
+    r, g, b, a = rgba
+    if max(r, g, b) - min(r, g, b) < 0.02:      # 中性灰：整体提亮
+        value = 0.80 + 0.20 * max(r, g, b)
+        return (round(value, 3), round(value, 3), round(value, 3), a)
+    scale = 0.95 / max(r, g, b)                 # 彩色：保留色相，最亮通道到 0.95
+    return (round(r * scale, 3), round(g * scale, 3), round(b * scale, 3), a)
 
 
 def _load_visuals(scale: float):
