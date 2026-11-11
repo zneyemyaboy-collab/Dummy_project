@@ -26,11 +26,11 @@ ROS 2 侧只做「把 MoveIt 的航点按时钟喂进去」。
 
 ### dummy_description
 
-- `urdf/dummy_v2_k230.urdf`：与 `K230_Dummy_USB/urdf/dummy_v2_k230.urdf` 同源
-  （由 `python -m workbench.urdf_export` 生成，**不要手改**），mesh 路径改为
-  `package://dummy_description/meshes/`。
-- `meshes/`：arm 7 个、camera 9 个、gripper 4 个 STL。
-- `launch/display.launch.py`：`rviz:=true`（默认）、`joint_states:=true`。
+- `urdf/dummy_v2b_k230.urdf`：默认模型，外观与上位机工作台一致（V2 视频款）。
+  网格来自 `workbench/assets/dummy_v2b`（`cad_build` 从 Dummy-B v2 装配体 STEP 切出的
+  28 个分连杆网格），由 `python -m workbench.urdf_export_v2b` 导出并减面到 12 万面。
+- `urdf/dummy_v2_k230.urdf`：外壳件版本（ROS 描述包里的 STL），只作对照。
+- `launch/display.launch.py`：`urdf`（默认 `dummy_v2b_k230.urdf`）、`rviz`、`joint_states`。
 
 ### dummy_driver
 
