@@ -22,6 +22,19 @@ void OnCanMessage(CAN_context* canCtx, CAN_RxHeaderTypeDef* rxHeader, uint8_t* d
         uint8_t id = rxHeader->StdId >> 7; // 4Bits ID & 7Bits Msg
         uint8_t cmd = rxHeader->StdId & 0x7F; // 4Bits ID & 7Bits Msg
 
+        // motorJ[] 只有 0～6 号。夹爪（7 号）的回包单独处理，其余节点一律丢掉：
+        // 原来直接拿 id 当下标，7 号一回包就越界写到 motorJ 后面的 hand 指针指向的对象上
+        switch (handv3::RouteReply(id, dummy.hand->nodeID))
+        {
+            case handv3::ROUTE_HAND:
+                dummy.hand->OnCanReply(cmd, data);
+                return;
+            case handv3::ROUTE_DROP:
+                return;
+            case handv3::ROUTE_JOINT:
+                break;
+        }
+
         /*----------------------- ↓ Add Your CAN1 Packet Protocol Here ↓ ------------------------*/
         switch (cmd)
         {

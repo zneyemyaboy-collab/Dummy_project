@@ -53,6 +53,10 @@ void ThreadControlLoopFixUpdate(void* argument)
             dummy.UpdateJointAngles();
             dummy.UpdateJointPose6D();
         }
+
+        // 夹爪：每 4 拍问一次位置、一次电流（各 50 Hz）。
+        // 夹爪没接时这些帧照样由关节在总线上确认（ACK），关节只处理节点 0 和自己的帧，不会误动作
+        dummy.hand->Tick();
     }
 }
 

@@ -220,6 +220,7 @@ void DummyRobot::CalibrateHomeOffset()
 
     // Disable FixUpdate, but not disable motors
     isEnabled = false;
+    hand->OnArmEnable(true);
     motorJ[ALL]->SetEnable(true);
 
     // 1.Manually move joints to L-Pose [precisely]
@@ -229,7 +230,9 @@ void DummyRobot::CalibrateHomeOffset()
     osDelay(500);
 
     // 2.Apply Home-Offset the first time
-    motorJ[ALL]->ApplyPositionAsHome();
+    // 设零点必须逐个关节发：广播（节点 0）夹爪也会收到，它的零点会被改成手指当时的位置
+    for (int j = 1; j <= 6; j++)
+        motorJ[j]->ApplyPositionAsHome();
     osDelay(500);
 
     // 3.Go to Resting-Pose
@@ -239,7 +242,8 @@ void DummyRobot::CalibrateHomeOffset()
     osDelay(500);
 
     // 4.Apply Home-Offset the second time
-    motorJ[ALL]->ApplyPositionAsHome();
+    for (int j = 1; j <= 6; j++)
+        motorJ[j]->ApplyPositionAsHome();
     osDelay(500);
     motorJ[2]->SetCurrentLimit(1);
     motorJ[3]->SetCurrentLimit(1);
@@ -296,6 +300,7 @@ void DummyRobot::SetEnable(bool _enable)
         commandMode = DEFAULT_COMMAND_MODE;
         SetCommandMode(DEFAULT_COMMAND_MODE);
     }
+    hand->OnArmEnable(_enable);     // 广播使能夹爪也会收到：先给它限流、关堵转保护
     motorJ[ALL]->SetEnable(_enable);
     isEnabled = _enable;
 }
@@ -369,62 +374,123 @@ void DummyRobot::SetCommandMode(uint32_t _mode)
 }
 
 
-DummyHand::DummyHand(CAN_HandleTypeDef* _hcan, uint8_t
-_id) :
+/* 夹爪 V3 -------------------------------------------------------------------*/
+// 原来的 DummyHand 是稚晖君原版夹爪板的协议（0x01 = 最大电流、0x02 = 角度），
+// 发到 Motor-42 驱动板上分别是“使能”和“编码器校准”，所以整段重写。
+// 发帧用局部缓冲：USB 线程（Fibre、文本指令）和控制线程都会调到这里，
+// CanSendMessage 用一个计数为 1 的信号量把 HAL_CAN_AddTxMessage 串起来，数据当场拷进邮箱。
+
+DummyHand::DummyHand(CAN_HandleTypeDef* _hcan, uint8_t _id) :
     nodeID(_id), hcan(_hcan)
 {
-    txHeader =
+}
+
+
+void DummyHand::Send(const handv3::Frame &_frame)
+{
+    CAN_TxHeaderTypeDef header =
         {
-            .StdId = 0,
+            .StdId = handv3::StdId(nodeID, _frame.cmd),
             .ExtId = 0,
             .IDE = CAN_ID_STD,
             .RTR = CAN_RTR_DATA,
             .DLC = 8,
             .TransmitGlobalTime = DISABLE
         };
+    uint8_t data[8];
+    memcpy(data, _frame.data, sizeof(data));
+    CanSendMessage(get_can_ctx(hcan), data, &header);
+}
+
+
+void DummyHand::Configure()
+{
+    handv3::Frame frames[handv3::kConfigFrames];
+    int n = link.ConfigFrames(frames);
+    for (int i = 0; i < n; i++)
+        Send(frames[i]);
+    configured = true;
+}
+
+
+bool DummyHand::SetOpening(float _mm)
+{
+    handv3::Frame frame;
+    if (!link.MoveTo(_mm, &frame))
+        return false;
+    // 驱动板失能时收到位置指令会直接进位置模式，所以第一次动之前先把电流上限、堵转保护设好
+    if (!configured)
+        Configure();
+    Send(frame);
+    enabled = true;
+    return true;
+}
+
+
+bool DummyHand::SetSpeed(float _mmPerS)
+{
+    return link.SetSpeed(_mmPerS);
 }
 
 
 void DummyHand::SetAngle(float _angle)
 {
-    if (_angle > 30)_angle = 30;
-    if (_angle < 0)_angle = 0;
-
-    uint8_t mode = 0x02;
-    txHeader.StdId = 7 << 7 | mode;
-
-    // Float to Bytes
-    auto* b = (unsigned char*) &_angle;
-    for (int i = 0; i < 4; i++)
-        canBuf[i] = *(b + i);
-
-    CanSendMessage(get_can_ctx(hcan), canBuf, &txHeader);
+    SetOpening(handv3::Link::AngleToOpening(_angle));
 }
 
 
 void DummyHand::SetMaxCurrent(float _val)
 {
-    if (_val > 1)_val = 1;
-    if (_val < 0)_val = 0;
-
-    uint8_t mode = 0x01;
-    txHeader.StdId = 7 << 7 | mode;
-
-    // Float to Bytes
-    auto* b = (unsigned char*) &_val;
-    for (int i = 0; i < 4; i++)
-        canBuf[i] = *(b + i);
-
-    CanSendMessage(get_can_ctx(hcan), canBuf, &txHeader);
+    handv3::Frame frame;
+    if (link.CurrentLimit(_val, &frame))
+        Send(frame);
 }
 
 
 void DummyHand::SetEnable(bool _enable)
 {
     if (_enable)
-        SetMaxCurrent(maxCurrent);
-    else
-        SetMaxCurrent(0);
+        Configure();    // 先限流、关堵转保护，再使能
+    handv3::Frame frame;
+    handv3::Link::Enable(_enable, &frame);
+    Send(frame);
+    enabled = _enable;
+}
+
+
+bool DummyHand::ApplyHome()
+{
+    // 零点要在手指卡着 33 mm 量块、电机没出力的时候设；使能状态下设，驱动板的位置目标会跟着跳
+    if (enabled)
+        return false;
+    handv3::Frame frame;
+    handv3::Link::ApplyHome(&frame);
+    Send(frame);
+    link.target = SG_OPEN_MID_MM;
+    return true;
+}
+
+
+void DummyHand::OnArmEnable(bool _enable)
+{
+    // 在整臂广播使能之前调用：夹爪也会收到那一帧，先把它的电流上限和堵转保护设好
+    if (_enable)
+        Configure();
+    enabled = _enable;
+}
+
+
+void DummyHand::Tick()
+{
+    handv3::Frame frame;
+    if (link.Tick(&frame))
+        Send(frame);
+}
+
+
+void DummyHand::OnCanReply(uint8_t _cmd, const uint8_t* _data)
+{
+    link.OnReply(_cmd, _data);
 }
 
 

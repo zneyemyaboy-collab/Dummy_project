@@ -5,6 +5,7 @@
 #include "actuators/ctrl_step/ctrl_step.hpp"
 #include "instances/stream_controller.h"
 #include "instances/stream_endpoint.hpp"
+#include "instances/hand_v3_link.h"
 #include "string"
 #define ALL 0
 
@@ -20,19 +21,33 @@
  */
 
 
+// 夹爪 V3：42 步进 + Motor-42 闭环驱动板（和 J1～J3 同一块板、同一份固件），7 号节点。
+// 协议、换算和轮询都在 hand_v3_link.h（电脑端有单元测试），这里只管发帧。
+// 设计资料：gripper_v3_design/（README.md、firmware/MAIN_CONTROLLER_CHANGES.md）。
 class DummyHand
 {
 public:
     uint8_t nodeID = 7;
-    float maxCurrent = 0.7;
+    handv3::Link link;
 
 
     DummyHand(CAN_HandleTypeDef* _hcan, uint8_t _id);
 
 
-    void SetAngle(float _angle);
-    void SetMaxCurrent(float _val);
+    // Fibre 接口：名字、参数类型、顺序都不能改。K230 按协议描述的长度和 CRC 认固件，
+    // 这里一变，所有端点号和 CRC 都跟着变，K230 就连不上了（见 docs/FIRMWARE_STREAMING_SERVO_DESIGN.md §3.1）。
+    void SetAngle(float _angle);        // 兼容旧接口：0～30 按比例对应开口 0～66 mm
+    void SetMaxCurrent(float _val);     // 电流上限 0～1.8 A = 夹持力上限，不写 EEPROM
     void SetEnable(bool _enable);
+
+    // 以下只在固件内部和 USB 文本指令（#HAND_…）里用，不进 Fibre 协议描述
+    bool SetOpening(float _mm);         // 0～66 mm；夹东西时给比物体小的开口，电流顶到上限就是夹住
+    bool SetSpeed(float _mmPerS);       // 5～300 mm/s，下一条开口指令起生效
+    bool ApplyHome();                   // 当前位置存成零点（33 mm），夹爪失能时才允许
+    void OnArmEnable(bool _enable);     // 整臂广播使能 / 失能之后调用（夹爪也收到了那一帧）
+    void Tick();                        // 控制线程每拍调用：轮询位置和电流
+    void OnCanReply(uint8_t _cmd, const uint8_t* _data);
+    bool IsEnabled() const { return enabled; }
 
 
     // Communication protocol definitions
@@ -48,10 +63,11 @@ public:
 
 private:
     CAN_HandleTypeDef* hcan;
-    uint8_t canBuf[8];
-    CAN_TxHeaderTypeDef txHeader;
-    float minAngle = 0;
-    float maxAngle = 45;
+    volatile bool enabled = false;
+    volatile bool configured = false;   // 这次上电后发过配置帧没有
+
+    void Send(const handv3::Frame &_frame);
+    void Configure();
 };
 
 
