@@ -1,10 +1,34 @@
-# Python 缓存
+# Python 缓存与本地虚拟环境/pip 临时目录
 __pycache__/
 *.pyc
 .pytest_cache/
+.venv*/
+pip-build-tracker-*/
+pip-ephem-wheel-cache-*/
+pip-unpack-*/
 
-# 本地 Claude 配置
-.claude/settings.local.json
+# 本地 Agent / IDE 工作树与附件
+.claude/
+.codex-attachments/
+
+# 虚拟机共享目录与调试日志/转储
+DummyShare/
+K230_Dummy_USB/gmodel_dump_dir/
+K230_Dummy_USB/workbench_sim.err
+
+# 外部参考仓库临时克隆
+Dummy_project_PincOpen_tmp/
+
+# 弃用的 Astra 相机脚本与抓帧（本地保留不入库）
+_astra_frames/
+astra_start.ps1
+astra_rviz.ps1
+astra_rviz.bat
+
+# 暂缓实装的硬件改版设计目录（本地保留不入库，避免大体积 CAD/venv 污染主仓）
+gripper_v2_design/
+gripper_v3_*/
+motor_driver_redesign/
 
 # K230 固件镜像（单文件 >100MB，超出 GitHub 限制；见 firmware/README.md）
 K230_Dummy_USB/firmware/*.img
