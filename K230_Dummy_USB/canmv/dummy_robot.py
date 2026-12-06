@@ -55,6 +55,8 @@ KINEMATIC_REST_OFFSETS_DEG = (0.0, -75.0, 180.0, 0.0, 0.0, 0.0)
 # −7.2 补偿下 78.8 px，J5 +1 圈 → 2.38 px（次好 J2+1/J3+1/J5−1 9.40 px），J4 不变 → J5 回到电机原零点，补偿归 0。
 # 电机上电只认离标定零位最近的那一圈（±3.6°）：务必在休息位上电。
 JOINT_ZERO_OFFSETS_DEG = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+# 与固件 DummyRobot::DEFAULT_JOINT_ACCELERATION_BASES 一致（电机 r/s²），用于逐关节错峰写加速度
+DEFAULT_JOINT_ACC_BASES = (150.0, 100.0, 200.0, 200.0, 200.0, 200.0)
 
 
 def _sleep_ms(delay_ms):
@@ -268,6 +270,31 @@ class DummyRobotAPI:
         raw = self.motor_angles(refresh, wait_ms)
         return tuple(raw[index] + KINEMATIC_REST_OFFSETS_DEG[index] +
                      JOINT_ZERO_OFFSETS_DEG[index] for index in range(6))
+
+    def set_joint_acc_staggered(self, acceleration, passes=2, gap_ms=7):
+        """逐关节错峰写电机加速度（0～100%）。
+
+        主控 SetJointAcceleration 连发 6 帧 CAN 0x14 时，电机 CAN 滤镜全通 + 3 槽 RX FIFO +
+        20 kHz TIM4 抢占会导致 J4/J5（偶尔 J2）丢帧而停在 5% 低档（~72 °/s²）。
+        逐关节单帧错峰发送（gap_ms 与主控 5 ms StreamTick 互质）可彻底避免 FIFO 溢出。
+        """
+        acceleration = require_finite(
+            "acc(百分比)", acceleration, 0.0, 100.0)
+        if (not isinstance(passes, int) or isinstance(passes, bool) or
+                passes < 1 or passes > 5):
+            raise ValueError("passes 必须是 1～5 的整数")
+        if (not isinstance(gap_ms, int) or isinstance(gap_ms, bool) or
+                gap_ms < 1 or gap_ms > 50):
+            raise ValueError("gap_ms 必须是 1～50 的整数")
+        ratio = acceleration / 100.0
+        for _ in range(passes):
+            for index, base in enumerate(DEFAULT_JOINT_ACC_BASES, 1):
+                spec = joint_function_spec(index, "set_acceleration")
+                value = ratio * base
+                self._run(
+                    RISK_MOTION, "ACCELERATION_J%d" % index,
+                    lambda s=spec, v=value: self._invoke_spec(s, (v,)))
+                _sleep_ms(gap_ms)
 
 
 class DummyJointAPI:

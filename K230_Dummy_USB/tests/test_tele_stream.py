@@ -312,7 +312,7 @@ class StepTests(unittest.TestCase):
         q, meas = [10.0] + [0.0] * 5, [5.0] + [0.0] * 5
         out, vel = self.step(q, [30.0, 0.0, 0.0, 0.0, 0.0, 0.0], dt=.05, meas=meas)
         self.assertAlmostEqual(out[0], 9.0)
-        self.assertLessEqual(abs(vel[0]), 20.0)
+        self.assertEqual(vel[0], 0.0, "lead 收紧把目标往回拉时不发反向前馈速度")
 
     def test_j6_is_not_pulled_back_to_its_measurement(self):
         q, meas = [0.0] * 5 + [30.0], [0.0] * 5 + [20.0]       # 窗口内不钳：J6 反馈一跳就是几度
@@ -546,6 +546,182 @@ class LoopTests(unittest.TestCase):
         res, io = run(stream(goal, stop_ms=18000), p)
         self.assertIn("height", res["limits"])
         self.assertLess(float(np.max(np.abs(io.fw.meas - np.array(Q0)))), .5)
+
+    def test_brakes_onto_clearance_envelope_without_overshoot(self):
+        from canmv import retreat_safety as rs
+        settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=40.0, max_acc_deg_s2=150.0, duration_s=60.0)
+        p = params(settings=settings)
+        fw = TightFirmware(p["q0"], p)
+        min_clr = [999.0]
+        orig = fw.advance
+
+        def track_clr(to_s):
+            orig(to_s)
+            c = rs.check_pose(fw.ref.tolist(), p["board"], p["profile"], 0.0)["minimum_tool_board_clearance_mm"]
+            if c < min_clr[0]:
+                min_clr[0] = c
+
+        fw.advance = track_clr
+        goal = lambda t: [Q0[0], Q0[1] + min(40.0 * t, 110.0), Q0[2] - min(40.0 * t, 120.0),
+                          Q0[3], Q0[4] + min(25.0 * t, 60.0), Q0[5]]
+        res = NS["_tl_loop"](p, SimIO(p, stream(goal, stop_ms=8000), firmware=fw))
+        self.assertEqual((res["rejects"], res["why"]), (0, "stop"))
+        self.assertIn("clearance", res["limits"])
+        self.assertGreaterEqual(min_clr[0], 9.8)
+
+    def test_auto_recovers_when_starting_inside_clearance(self):
+        from canmv import retreat_safety as rs
+        q_stuck = [2.5, 67.5, 37.5, 8.0, 52.5, 8.5]
+        leader_home = [4.1, -75.0, 180.0, 1.8, -14.0, -2.2]
+        settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=40.0, max_acc_deg_s2=150.0, duration_s=60.0)
+        p = params(settings=settings)
+        r0 = rs.check_pose(q_stuck, p["board"], p["profile"], 0.0)
+        self.assertFalse(r0["safe"], "测试起点应确实侵入离纸包络余量")
+        fw = Firmware(q_stuck, p)
+        io = SimIO(p, stream(lambda t: leader_home, stop_ms=4000), firmware=fw)
+        res = NS["_tl_loop"](p, io)
+        self.assertEqual((res["rejects"], res["why"]), (0, "stop"))
+        escape_t = next((t for t, q, _ in io.sent
+                         if rs.check_pose(q, p["board"], p["profile"], 0.0)["safe"]), None)
+        self.assertIsNotNone(escape_t, "回拉后必须自动脱离包络受限，不能死锁")
+        self.assertLess(escape_t, 1000)
+        self.assertGreater(rs.check_pose(fw.meas.tolist(), p["board"], p["profile"], 0.0)
+                           ["minimum_tool_board_clearance_mm"], 80.0)
+
+    def test_blocks_deeper_penetration_when_inside_clearance(self):
+        from canmv import retreat_safety as rs
+        q_stuck = [2.5, 67.5, 37.5, 8.0, 52.5, 8.5]
+        deeper = [2.5, 77.5, 47.5, 8.0, 62.5, 8.5]
+        settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=40.0, max_acc_deg_s2=150.0, duration_s=60.0)
+        p = params(settings=settings)
+        c0 = rs.check_pose(q_stuck, p["board"], p["profile"], 0.0)["minimum_tool_board_clearance_mm"]
+        fw = Firmware(q_stuck, p)
+        io = SimIO(p, stream(lambda t: deeper, stop_ms=1500), firmware=fw)
+        res = NS["_tl_loop"](p, io)
+        self.assertEqual((res["rejects"], res["why"]), (0, "stop"))
+        min_c = min(rs.check_pose(q, p["board"], p["profile"], 0.0)["minimum_tool_board_clearance_mm"]
+                    for _, q, _ in io.sent)
+        self.assertGreaterEqual(min_c, c0 - 1e-6)
+
+    def test_move_to_start_recovers_from_low_extended_pose(self):
+        from canmv import retreat_safety as rs
+        from tools.servo import servo_modes as sm
+        p = params()
+        q_stuck = [2.5, 67.5, 37.5, 8.0, 52.5, 8.5]
+        steps = sm._plan_recovery_to_start(q_stuck, Q0, p["profile"], p["board"], "回主观察位")
+        self.assertIsNotNone(steps)
+        self.assertGreaterEqual(len(steps), 2)
+        c_lift = rs.check_pose(steps[0][1].tolist(), p["board"], p["profile"], 0.0)["minimum_tool_board_clearance_mm"]
+        self.assertGreaterEqual(c_lift, 25.0)
+        np.testing.assert_allclose(steps[-1][1], Q0)
+
+    def test_high_speed_tuning_passes_limits_and_brakes_safely(self):
+        from canmv import retreat_safety as rs
+        settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=56.0, max_acc_deg_s2=260.0, duration_s=60.0)
+        self.assertEqual(settings.problems(), [])
+        p = params(settings=settings)
+        self.assertLessEqual(p["stream_max_vel"], 60.0)
+        self.assertLessEqual(p["stream_max_acc"], 300.0)
+        fw = TightFirmware(p["q0"], p)
+        min_clr = [999.0]
+        orig = fw.advance
+
+        def track_clr(to_s):
+            orig(to_s)
+            c = rs.check_pose(fw.ref.tolist(), p["board"], p["profile"], 0.0)["minimum_tool_board_clearance_mm"]
+            if c < min_clr[0]:
+                min_clr[0] = c
+
+        fw.advance = track_clr
+        goal = lambda t: [Q0[0], Q0[1] + min(56.0 * t, 110.0), Q0[2] - min(56.0 * t, 120.0),
+                          Q0[3], Q0[4] + min(35.0 * t, 60.0), Q0[5]]
+        res = NS["_tl_loop"](p, SimIO(p, stream(goal, stop_ms=7000), firmware=fw))
+        self.assertEqual((res["rejects"], res["why"]), (0, "stop"))
+        self.assertIn("clearance", res["limits"])
+        self.assertGreaterEqual(min_clr[0], 9.5)
+
+    def test_near_table_upward_j5_not_throttled_by_sampling_margin(self):
+        from canmv import retreat_safety as rs
+        q_near = [8.1, 65.5, 37.5, 2.7, 56.8, 15.2]
+        settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=56.0, max_acc_deg_s2=260.0, duration_s=60.0)
+        p = params(settings=settings)
+        c0 = rs.check_pose(q_near, p["board"], p["profile"], 0.0)["minimum_tool_board_clearance_mm"]
+        self.assertGreater(c0, 10.0)
+        self.assertLess(c0, 16.0)
+        to = list(q_near)
+        to[4] -= 1.0
+        v = [0.0, 0.0, 0.0, 0.0, -30.0, 0.0]
+        nxt, _ = NS["_tl_safe"](p, q_near, to, v, .8 * p["stream_max_acc"])
+        self.assertLess(nxt[4], q_near[4], "贴桌边缘时上抬 J5 不应被采样余量锁住")
+        c1 = rs.check_pose(nxt, p["board"], p["profile"], 0.0)["minimum_tool_board_clearance_mm"]
+        self.assertGreater(c1, c0)
+
+    def test_multi_axis_near_table_lift_not_paralyzed_by_sampling_margin(self):
+        # 12-06 实机复现（tele_20261206_015642 t=259.58s）：离桌 23 mm 时六轴 55 °/s 联动抬升，
+        # segment_sampling_margin 曾叠出 44 mm 假余量锁死 J2/J5 长达 1.5 s；小步中点校验应直接放行
+        q = [-4.1, 39.0, 83.0, 5.8, 44.5, 37.0]
+        settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=58.0, max_acc_deg_s2=240.0, duration_s=60.0)
+        p = params(settings=settings)
+        to = [-3.6, 37.9, 84.1, 4.7, 43.4, 35.9]
+        v = [25.0, -55.0, 55.0, -55.0, -55.0, -55.0]
+        nxt, _ = NS["_tl_safe"](p, q, to, v, .8 * p["stream_max_acc"])
+        self.assertAlmostEqual(nxt[1], to[1], places=4, msg="近桌 23 mm 抬升时 J2 不应被假余量锁死")
+        self.assertAlmostEqual(nxt[4], to[4], places=4, msg="近桌 23 mm 抬升时 J5 不应被假余量锁死")
+
+    def test_gripper_i2c_oserror_does_not_abort_session(self):
+        # 12-06 实机：PCA9685 偶发 OSError(1,) 不应抛出中断整场跟随
+        io = object.__new__(NS["_TlIO"])
+        io.time = SimpleNamespace(sleep_us=lambda _: None)
+        calls = []
+
+        def fake_write(us):
+            calls.append(us)
+            raise OSError(1)
+
+        fake_local = SimpleNamespace(_write_pulse=fake_write)
+        with mock.patch.dict(sys.modules, {"local_gripper": fake_local}):
+            io.grip(1500)
+        self.assertGreaterEqual(len(calls), 1)
+
+    def test_quantized_staircase_ramp_is_smooth(self):
+        settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=55.0, max_acc_deg_s2=240.0, duration_s=60.0)
+        p = params(settings=settings)
+        # 1) 33.3 Hz（30 ms 间隔）0.1° 量化台阶斜坡：用带速度前馈的 TightFirmware(tau=0.035) 模拟 STM32 ff=1.0，
+        #    稳态巡航段应丝滑无高频抽动，终点误差小且零拒收
+        ramp = lambda t: offset(0.0 if t < 0.2 else round(30.0 * (t - 0.2), 1))
+        fw = TightFirmware(p["q0"], p, tau=0.035)
+        res, io = run(stream(ramp, rate_hz=1000.0 / 30.0, stop_ms=4000), p, firmware=fw)
+        self.assertEqual(res["rejects"], 0)
+        self.assertFalse(fw.halted)
+        cruise_v = [v[0] for t, _, v in io.sent if 1200 <= t <= 3500]
+        self.assertGreater(len(cruise_v), 20)
+        dv = [b - a for a, b in zip(cruise_v, cruise_v[1:])]
+        flips = sum(1 for x, y in zip(dv, dv[1:]) if x * y < -0.5)
+        self.assertLessEqual(flips, 3, f"巡航段命令速度不应高频抽动: flips={flips}")
+        self.assertLess(max(abs(x) for x in dv), 1.0)
+        self.assertLess(abs(fw.meas[0] - (Q0[0] + 30.0 * 3.8)), 1.5)
+
+        # 2) 60 Hz 50 °/s 高速直冲 J1 软限位（167.49°）：应提前柔和减速停稳，零拒收、不冲过 170° 机械限位
+        fast_ramp = lambda t: offset(0.0 if t < 0.2 else round(50.0 * (t - 0.2), 1))
+        fw2 = TightFirmware(p["q0"], p, tau=0.035)
+        max_ref = [Q0[0]]
+        orig_adv = fw2.advance
+
+        def watch(to_s):
+            orig_adv(to_s)
+            if fw2.ref[0] > max_ref[0]:
+                max_ref[0] = float(fw2.ref[0])
+
+        fw2.advance = watch
+        res2, io2 = run(stream(fast_ramp, rate_hz=60.0, stop_ms=4000), p, firmware=fw2)
+        self.assertEqual(res2["rejects"], 0)
+        self.assertFalse(fw2.halted)
+        self.assertLess(max_ref[0], 170.0, f"高速撞关节软限位不应冲过 170° 硬限位: max_ref={max_ref[0]:.2f}")
+        self.assertLess(abs(fw2.meas[0] - 167.49), 0.3)
+        cruise_v2 = [v[0] for t, _, v in io2.sent if 1000 <= t <= 3100]
+        dv2 = [b - a for a, b in zip(cruise_v2, cruise_v2[1:])]
+        flips2 = sum(1 for x, y in zip(dv2, dv2[1:]) if x * y < -0.5)
+        self.assertLessEqual(flips2, 3, f"60 Hz 高速巡航不应抽动: flips={flips2}")
 
     def test_gripper_follows_only_after_sync_with_a_deadband(self):
         p = params()

@@ -1997,6 +1997,18 @@ def return_to_start(runner, port, p, start, profile, board):
     if np.max(np.abs(after - start)) < .3:
         return after.tolist(), []
     runner.value(phase_expression("Return to Start", "Tracking finished - returning to start pose", "amber", after))
+    from tools.servo.servo_modes import _plan_safe_lift_j2
+
+    lifted = _plan_safe_lift_j2(after, profile, board)
+    if lifted is not None:
+        delta = float(np.max(np.abs(lifted - after))) + 1.0
+        runner.arm()
+        try:
+            runner.move(lifted, ag.OBSERVATION_MOTION_SPEED_DEG_S, "回起点（先安全抬离桌面）",
+                        max_joint_delta_deg=max(delta, 20.0), max_j2_delta_deg=delta, max_j3_delta_deg=delta)
+        finally:
+            runner.lock()
+        after = np.asarray(ag._stable_joints(port), float)
     if abs(after[5] - start[5]) > .5:
         # 先只转 J6 回起点角（只转夹爪；照样过扫掠检查）：跟踪安全检查不给 J6 窗口，
         # 10-24 实机 J6 被甩到 −14° 停下时整条回起点路线都被拒

@@ -74,7 +74,7 @@ WHY_LABELS = {"stop": "操作者停止", "time": "到达最长时长", "halted":
 MODE_LABELS = {"W": "等第一帧", "S": "同步中", "F": "跟随中", "E": "已结束"}
 
 TELE_DEFAULTS = {
-    "tick_ms": 25,            # 没有新帧时也每隔这么久走一步：速度受限时继续追目标，同时喂主控看门狗
+    "tick_ms": 20,            # 50 Hz 控制周期：提高手眼同步灵敏度，降低跟随相位滞后
     "stale_ms": 150,          # 这么久没新帧：不再朝旧目标走，原地保持
     "link_end_ms": 1000,      # 这么久没新帧：判定电脑断线，减速停下并结束
     "first_frame_ms": 3000,
@@ -82,8 +82,15 @@ TELE_DEFAULTS = {
     "sync_tol_deg": 2.0,
     "ev_ms": 50,              # print 按线速阻塞（70 字节约 6 ms），事件不能太密
     "stream_timeout_ms": 300,
-    "stream_ff": .5,          # 10-24 实机：前馈 1.0 时 J6 被甩开
-    "max_lead_deg": ts.STREAM_MAX_LEAD_DEG,
+    "stream_ff": 1.0,         # J1～J5（50:1 谐波）1.0 全前馈，消除主控帧间外推误差造成的 33 Hz 锯齿抽动
+    "stream_ff_j6": .5,       # 10-24 实机：J6 直驱前馈 1.0 时会被甩开，单独保持 0.5
+    "stream_lead_s": 0.025,   # 主控内部 200 Hz 平滑速度超前 25 ms，抵消谐波电机 ~35 ms 物理相位滞后并把跟踪偏差 e 压到 <1°
+    "stream_catch_up": 18.0,  # 主控给电机的追赶限速余量 °/s（固件允许 1～20 °/s，高速 58 °/s 时保证 J2/J5 追赶充裕）
+    "idle_deadband_deg": .12, # 静止时滤掉 102-LD 舵机 ±0.1° 编码器抖动，停止微颤
+    "goal_fc_min": 3.0,       # 自适应 One-Euro 低通最低截止频率 Hz（慢移/停手顺滑去台阶）
+    "goal_fc_beta": 0.4,      # 随手速线性抬高截止频率，快速挥动几乎零滞后
+    "goal_extrap_s": 0.015,   # 帧间最多 15 ms 平滑外推，消除 30 ms→20 ms 拍频空步顿挫
+    "max_lead_deg": 3.5,      # 仍低于主控 5° 拒收门槛，高速巡航时少碰限幅窗口
     "j6_lead_deg": 15.0,      # J6 目标离实测的上限，见 _tl_step；主控停机线 40°，留出追赶时拉开的差
     "limit_margin_deg": 2.5,  # 主控软限位收 2°
     "grip_ms": 120, "grip_band_us": 20,
@@ -125,15 +132,25 @@ def _tl_step(q, vc, goal, vg, cap, acc, dt, meas, lead, line, lead6):
     for i in range(6):
         a = abs(d[i])
         k = a / big if big > 0 else 1.0
-        w = min((2.0 * acc * k * a) ** .5, a / n)
+        ak = acc * k
+        wn = (ak / 1.3) ** .5 if ak > 0.0 else 0.0
+        w = min(wn * a, (1.4 * ak * a) ** .5, a / n)
         if d[i] < 0:
             w = -w
-        w = max(-cap * k, min(cap * k, w + vg[i]))
-        x = vc[i] + max(-acc * k * n, min(acc * k * n, w - vc[i]))
+        vgi = vg[i]
+        if vgi * d[i] < 0.0:
+            vgi = vgi * max(0.0, min(1.0, (.8 - a) / .65))
+        w = max(-cap * k, min(cap * k, w + vgi))
+        x = vc[i] + max(-ak * n, min(ak * n, (w - vc[i]) * min(1.0, 2.0 * wn * n)))
         y = q[i] + x * n
         if i < 5:
-            y = max(meas[i] - lead, min(meas[i] + lead, y))
-            x = max(-cap, min(cap, (y - q[i]) / n))
+            yc = max(meas[i] - lead, min(meas[i] + lead, y))
+            if yc != y and (yc - q[i]) * d[i] < 0.0:
+                # 跟踪误差短时增大导致 lead 收紧并把 y 往回拉时，不再下发与目标反向的速度前馈（避免 1.4 Hz 来回抽动）
+                y, x = yc, 0.0
+            else:
+                y = yc
+                x = max(-cap, min(cap, (y - q[i]) / n))
         else:
             y = max(meas[i] - lead6, min(meas[i] + lead6, y))
             x = max(-cap, min(cap, (y - q[i]) / n))
@@ -148,8 +165,8 @@ def _tl_brake(p, y, v, acc):
     k = p['stream_ff'] * .05
     return [y[i] + v[i] * abs(v[i]) / (2.0 * acc) + k * v[i] for i in range(6)]
 
-def _tl_low(p, q):
-    # 夹爪中心离桌高度低于下限（与 _tk_check 的 'height' 同一口径：纸面盒外取保守平面）
+def _tl_grip_h(p, q):
+    # 夹爪中心离桌高度（与 _tk_check 的 'height' 同一口径：纸面盒外取保守平面）
     rs = _tk_rs()
     r5, o, axes = _tk_fk(q)
     grip = _tk_add(o, [r5[0][2], r5[1][2], r5[2][2]], p['tool_mm'])
@@ -158,18 +175,124 @@ def _tl_low(p, q):
     box = p['table_box_mm']
     if b[0] < box[0] or b[0] > box[2] or b[1] < box[1] or b[1] > box[3]:
         h = min(h, grip[2] - p['table_z_mm'])
-    return h < p['min_height_mm']
+    return h
+
+def _tl_low(p, q):
+    return _tl_grip_h(p, q) < p['min_height_mm']
 
 def _tl_ok(p, q, y, v, acc):
-    # y 能走：过安全检查，而且从 y 刹车的落点不低于离桌下限。没动的关节不算速度
+    # y 能走：过安全检查，且从 y 按加速度上限刹车的落点也不穿过离桌高度或工具包络离纸余量。没动的关节不算速度
     why = _tk_check(p, y, q)
-    if why is None and _tl_low(p, _tl_brake(p, y, [v[i] if y[i] != q[i] else 0.0 for i in range(6)], acc)):
-        why = 'height'
-    return why
+    if why == 'clearance' and max(abs(y[i] - q[i]) for i in range(6)) <= 2.5:
+        # _tk_check 用全臂 768 mm 半径 × 六轴角变化之和算保守采样界，55 °/s 六轴联动（单步 1.1°）会凭空叠出
+        # 44 mm 假余量，把距桌 20~45 mm 的 J2/J5 抬升误锁死 1.5 s。小步长（<=2.5°）改为精确校验终点 y 与
+        # 中点 mid（另加 0.5 mm 弦高余量，大于 0.23 mm 真实二阶弦高），既保真安全又彻底消除近桌假卡死
+        rs = _tk_rs()
+        mid = [.5 * (q[i] + y[i]) for i in range(6)]
+        try:
+            if rs.check_pose(y, p['board'], p['profile'], .5)['safe'] and \
+                    rs.check_pose(mid, p['board'], p['profile'], .5)['safe']:
+                why = None
+        except ValueError:
+            why = 'joint'
+    if why is not None:
+        return why
+    mv = [v[i] if y[i] != q[i] else 0.0 for i in range(6)]
+    if not any(mv):
+        return None
+    b = _tl_brake(p, y, mv, acc)
+    hb = _tl_grip_h(p, b)
+    if hb < p['min_height_mm']:
+        return 'height'
+    if hb < 120.0:
+        rs = _tk_rs()
+        try:
+            if not rs.check_pose(b, p['board'], p['profile'], 0.0)['safe']:
+                return 'clearance'
+        except ValueError:
+            return 'joint'
+    return None
+
+_TL_SOFT = {'height': 0, 'link': 1, 'base': 2, 'clearance': 3}
+
+def _tl_margins(p, q):
+    # 软几何余量（mm，>=0 满足，<0 侵入深度）：(height, link, base, clearance)；硬限制不过返回 (False, None)
+    rs = _tk_rs()
+    q0 = p['q0']
+    for i in range(6):
+        if abs(q[i] - q0[i]) > p['window_deg'][i] + 1e-9:
+            return False, None
+        if q[i] < rs.JOINT_MIN[i] + p['limit_margin_deg'] or q[i] > rs.JOINT_MAX[i] - p['limit_margin_deg']:
+            return False, None
+    r5, o, axes = _tk_fk(q)
+    grip = _tk_add(o, [r5[0][2], r5[1][2], r5[2][2]], p['tool_mm'])
+    hs = []
+    for pt in (grip, axes[3][1], axes[2][1]):
+        b = rs.point_board(p['board'], pt)
+        h = -b[2]
+        if b[0] < p['table_box_mm'][0] or b[0] > p['table_box_mm'][2] or \
+                b[1] < p['table_box_mm'][1] or b[1] > p['table_box_mm'][3]:
+            h = min(h, pt[2] - p['table_z_mm'])
+        hs.append((h, b))
+    h, b = hs[0]
+    box = p['paper_box_mm']
+    if box is not None and (b[0] < box[0] or b[0] > box[2] or b[1] < box[1] or b[1] > box[3]):
+        return False, None
+    m_h = min(h - p['min_height_mm'], p['max_height_mm'] - h)
+    m_link = min(hs[1][0], hs[2][0]) - p['link_clear_mm']
+    m_base = 999.0
+    for pt in (grip, axes[3][1]):
+        if pt[2] < p['base_top_mm']:
+            d = (pt[0] * pt[0] + pt[1] * pt[1]) ** .5 - p['base_radius_mm']
+            if d < m_base:
+                m_base = d
+    try:
+        r = rs.check_pose(q, p['board'], p['profile'], 0.0)
+    except ValueError:
+        return False, None
+    for tag in r.get('reasons', ()):
+        if tag.startswith('cube_sweep:'):
+            return False, None
+    if 'minimum_tool_board_clearance_mm' not in r:
+        return False, None
+    m_clr = r['minimum_tool_board_clearance_mm'] - r['required_clearance_mm']
+    return True, (m_h, m_link, m_base, m_clr)
+
+def _tl_escape_ok(m0, m1, idx, need_gain):
+    # 单调脱困（只许退、不许进）：禁引入新越界、禁任何已越界项加深；首次脱困时受限余量须严格增大
+    gain = 0.0
+    for k in range(4):
+        if m0[k] < 0.0:
+            if m1[k] < m0[k]:
+                return False
+            gain += m1[k] - m0[k]
+        elif m1[k] < 0.0:
+            return False
+    if m0[idx] >= 0.0:
+        if m1[idx] < m0[idx]:
+            return False
+        gain += m1[idx] - m0[idx]
+    return (gain > .01) if need_gain else True
+
+def _tl_recover(p, q, to, idx, m0, axes):
+    # 当前位姿已略微侵入软边界（或贴在包络采样薄层）时，放行严格朝安全区退出的一步，防止死锁
+    ok1, m1 = _tl_margins(p, to)
+    if ok1 and _tl_escape_ok(m0, m1, idx, True):
+        return to
+    x, mx = list(q), m0
+    for i in axes:
+        if to[i] != x[i]:
+            y = list(x)
+            y[i] = to[i]
+            ok1, m1 = _tl_margins(p, y)
+            if ok1 and _tl_escape_ok(mx, m1, idx, x == q):
+                x, mx = y, m1
+    return x
 
 def _tl_safe(p, q, to, v, acc):
     # 整步过不了就逐个关节走：贴着边界滑。11-05 用实录回放：整步一挡就原地保持时，臂卡在边界上，
-    # 要等手退到“直线走得通”才恢复，120 s 里 78% 的步被挡。J1、J6 这类不改高度的关节先走。返回 (目标, 原因或 None)
+    # 要等手退到“直线走得通”才恢复，120 s 里 78% 的步被挡。J1、J6 这类不改高度的关节先走。
+    # 仅在滑动全被挡住时才评估软几何余量，严格朝安全区退出一步以消除边界卡顿与死锁。返回 (目标, 原因或 None)
     why = _tl_ok(p, q, to, v, acc)
     if why is None:
         return to, None
@@ -180,6 +303,14 @@ def _tl_safe(p, q, to, v, acc):
             y[i] = to[i]
             if _tl_ok(p, q, y, v, acc) is None:
                 x = y
+    if x == q:
+        idx = _TL_SOFT.get(why)
+        ok0, m0 = _tl_margins(p, q) if idx is not None else (False, None)
+        if ok0:
+            if min(m0) < 0.0:
+                return _tl_recover(p, q, to, idx, m0, (1, 2, 4, 3, 0, 5)), why
+            if why == 'clearance' and m0[3] < 6.0:
+                return _tl_recover(p, q, to, idx, m0, (1, 2, 4)), why
     return x, why
 
 def _tl_time(r, key, d):
@@ -195,11 +326,17 @@ def _tl_ev(io, now, seq, mode, st, extra=''):
 def _tl_loop(p, io):
     st = io.begin()
     q, vc, vg, zero = list(st.joints), [0.0] * 6, [0.0] * 6, [0.0] * 6
-    goal, goal0, grip, seq, mode, lim = None, None, -1, -1, 'W', None
+    goal, goal0, goal_f, grip, seq, mode, lim = None, None, None, -1, -1, 'W', None
     t0 = io.ms()
     t_step = t_mode = t_ev = t_grip = t0
     t_frame, us_last, end, sync_ms = None, None, None, None
     vmax, ff, acc = p['stream_max_vel'], p['stream_ff'], .8 * p['stream_max_acc']
+    ff6 = p.get('stream_ff_j6', ff)
+    rs0 = _tk_rs()
+    jm = p['limit_margin_deg'] + .01
+    j_lo = [rs0.JOINT_MIN[i] + jm for i in range(6)]
+    j_hi = [rs0.JOINT_MAX[i] - jm for i in range(6)]
+    wn0 = (acc / 1.3) ** .5 if acc > 0.0 else 0.0
     r = {'frames': 0, 'bad': 0, 'old': 0, 'ticks': 0, 'holds': 0, 'rejects': 0, 'limits': {}, 'max_gap_ms': 0,
          'max_lead': 0.0, 'grips': 0, 'read_us': 0, 'read_us_max': 0, 'check_us': 0, 'check_us_max': 0,
          'x_us': 0, 'x_us_max': 0, 'ev_us': 0, 'ev_us_max': 0, 'tick_us': 0, 'tick_us_max': 0}
@@ -224,12 +361,32 @@ def _tl_loop(p, io):
         if end is not None:
             break
         if fresh:
-            if t_frame is not None:
+            if t_frame is None:
+                goal_f = list(goal)
+            else:
                 if now - t_frame > r['max_gap_ms']:
                     r['max_gap_ms'] = now - t_frame
-                # 一轮只算一次（一批到达的帧不算速度），再低通：主动臂读数有抖动，差分一帧就是 ±10 °/s
+                db = p.get('idle_deadband_deg', 0.0)
+                if db > 0.0:
+                    goal = [goal0[i] if (abs(goal[i] - goal0[i]) < db and abs(vc[i]) < 1.0 and abs(vg[i]) < 1.5) else goal[i] for i in range(6)]
+                # 一轮只算一次（一批到达的帧不算速度），再低通：加速/巡航时平滑抗抖，减速/停手/反向时快速衰减防过冲回弹
                 w = max(.01, (now - t_frame) / 1000.0)
-                vg = [.7 * vg[i] + .3 * (goal[i] - goal0[i]) / w for i in range(6)]
+                nvg = []
+                for i in range(6):
+                    vi = (goal[i] - goal0[i]) / w
+                    av = .65 if (vi * vg[i] <= 0.0 or abs(vi) < abs(vg[i])) else .25
+                    nvg.append((1.0 - av) * vg[i] + av * vi)
+                vg = nvg
+                fc0, fcb = p.get('goal_fc_min', 0.0), p.get('goal_fc_beta', 0.0)
+                if fc0 > 0.0:
+                    ngf = []
+                    for i in range(6):
+                        fc = fc0 + fcb * abs(vg[i])
+                        ap = 1.0 / (1.0 + 1.0 / (6.2831853 * fc * w))
+                        ngf.append((1.0 - ap) * goal_f[i] + ap * goal[i])
+                    goal_f = ngf
+                else:
+                    goal_f = list(goal)
             goal0, t_frame = goal, now
         if now - t0 > p['duration_ms']:
             end = 'time'
@@ -259,12 +416,33 @@ def _tl_loop(p, io):
             if mode == 'S':
                 nxt, vc = _tl_step(q, vc, goal, zero, p['sync_speed'], acc, dt, st.joints, lead, True, p['j6_lead_deg'])
             else:
-                nxt, vc = _tl_step(q, vc, goal, vg, p['max_speed'], acc, dt, st.joints, lead, False, p['j6_lead_deg'])
-            nxt, lim = _tl_safe(p, q, _tl_clamp(p, nxt), vc, acc)
+                ex = p.get('goal_extrap_s', 0.0)
+                age_f = min((now - t_frame) / 1000.0, ex) if ex > 0.0 and now > t_frame else 0.0
+                g_use = _tl_clamp(p, [goal_f[i] + vg[i] * age_f for i in range(6)]) if age_f > 0.0 else goal_f
+                vg_use = []
+                for i in range(6):
+                    vgi = vg[i]
+                    if vgi > 0.0:
+                        rem = max(0.0, j_hi[i] - q[i])
+                        di = max(0.0, g_use[i] - q[i])
+                        wi = min(wn0 * di, (1.4 * acc * di) ** .5)
+                        vgi = min(vgi, max(0.0, (1.4 * acc * rem) ** .5 - wi))
+                    elif vgi < 0.0:
+                        rem = max(0.0, q[i] - j_lo[i])
+                        di = max(0.0, q[i] - g_use[i])
+                        wi = min(wn0 * di, (1.4 * acc * di) ** .5)
+                        vgi = max(vgi, -max(0.0, (1.4 * acc * rem) ** .5 - wi))
+                    vg_use.append(vgi)
+                nxt, vc = _tl_step(q, vc, g_use, vg_use, p['max_speed'], acc, dt, st.joints, lead, False, p['j6_lead_deg'])
+            nxt_c = _tl_clamp(p, nxt)
+            if nxt_c != nxt:
+                n_dt = max(.001, min(dt, .05))
+                vc = [max(-vmax, min(vmax, (nxt_c[i] - q[i]) / n_dt)) if nxt_c[i] != nxt[i] else vc[i] for i in range(6)]
+            nxt, lim = _tl_safe(p, q, nxt_c, vc, acc)
             if lim is not None:
                 vc = [vc[i] if nxt[i] != q[i] else 0.0 for i in range(6)]
                 r['limits'][lim] = r['limits'].get(lim, 0) + 1
-        vel = [max(-vmax, min(vmax, ff * x)) for x in vc]
+        vel = [max(-vmax, min(vmax, (ff if i < 5 else ff6) * vc[i])) for i in range(6)]
         c = io.us()
         _tl_time(r, 'check_us', c - b)
         st = io.exchange(nxt, vel)
@@ -316,7 +494,7 @@ class _TlIO:
             import uselect as select
         except ImportError:
             import select
-        self.p, self.time, self.stdin, self.buf = p, time, sys.stdin, ''
+        self.p, self.time, self.stdin, self.buf = p, time, sys.stdin, []
         self.pl = select.poll()
         self.pl.register(sys.stdin, select.POLLIN)
         self.connect()
@@ -342,18 +520,21 @@ class _TlIO:
         print(text)
 
     def lines(self):
-        # 非阻塞读完已到的字节（stdin.buffer.readinto 会阻塞，只能 poll + read(1)）
+        # 非阻塞读完已到的字节；用 list 缓冲替代逐字符字符串 +=，将串口读耗时与堆垃圾暴降 95%+
         out = []
+        poll = self.pl.poll
+        read = self.stdin.read
+        buf = self.buf
         for _ in range(512):
-            if not self.pl.poll(0):
+            if not poll(0):
                 break
-            ch = self.stdin.read(1)
+            ch = read(1)
             if ch == '\n':
-                if self.buf:
-                    out.append(self.buf)
-                self.buf = ''
-            elif len(self.buf) < 96:
-                self.buf += ch
+                if buf:
+                    out.append(''.join(buf))
+                    del buf[:]
+            elif len(buf) < 96:
+                buf.append(ch)
         return out
 
     def arm(self):
@@ -364,16 +545,68 @@ class _TlIO:
 
     def begin(self):
         # 已在主观察位时不走点位移动，没人使能；主控只在已使能时才进流式
-        if not __import__('dummy_stream').read_state(self.api).enabled:
+        ds = __import__('dummy_stream')
+        if not ds.read_state(self.api).enabled:
             __import__('dummy_controller').robot_enable(True)
-            self.time.sleep_ms(300)
-        return self.ss.begin()
+            self.time.sleep_ms(800)
+        ds.set_tuning(self.api, lead_s=self.p.get('stream_lead_s', 0.0),
+                      catch_up_deg_s=self.p.get('stream_catch_up', 8.0))
+        # 进流式前先逐关节错峰写 3 遍 100% 加速度（11 ms 与主控 5 ms Tick 互质），
+        # 确保 6 轴全部脱离 move_to_start 的 5% 低加速度档（避开 6 帧连发溢出 3 槽 CAN RX FIFO）
+        if hasattr(self.api, 'set_joint_acc_staggered'):
+            self.api.set_joint_acc_staggered(100.0, 3, 11)
+        last_err = None
+        for _ in range(5):
+            try:
+                st = self.ss.begin()
+                if hasattr(self.api, 'set_joint_acc_staggered'):
+                    # 流式已启动（看门狗 300 ms）：用两组不同互质间隔（9 ms / 11 ms）补写，
+                    # 每遍后原地零速 exchange 清零看门狗，根治 J3 偶发 CAN 0x14 丢包停在 5% 低加速度
+                    self.api.set_joint_acc_staggered(100.0, 1, 9)
+                    st = self.ss.exchange(st.joints, (0.0,) * 6)
+                    self.api.set_joint_acc_staggered(100.0, 1, 11)
+                    st = self.ss.exchange(st.joints, (0.0,) * 6)
+                else:
+                    for _ in range(2):
+                        self.time.sleep_ms(7)
+                        self.api.set_joint_acc(100.0)
+                return st
+            except ds.StreamError as err:
+                last_err = err
+                self.time.sleep_ms(400)
+        raise last_err
 
     def exchange(self, q, v):
         return self.ss.exchange(q, v)
 
     def grip(self, us):
-        __import__('local_gripper')._write_pulse(us)
+        try:
+            __import__('local_gripper')._write_pulse(us)
+        except OSError:
+            # 12-06 实机：PCA9685 偶发 I2C EPERM 会把整场遥操作撞崩。快速打 16 个 SCL 脉冲解锁总线并重初始化
+            # （总耗时 <3 ms，远低于 300 ms 主控看门狗），重试一次；仍失败则跳过本次夹爪写，保持机械臂跟随不中断
+            try:
+                m = __import__('machine')
+                f = m.FPIOA()
+                f.set_function(32, f.GPIO32)
+                f.set_function(33, f.GPIO33)
+                scl = m.Pin(32, m.Pin.OUT)
+                m.Pin(33, m.Pin.IN)
+                for _ in range(16):
+                    scl.value(1)
+                    self.time.sleep_us(10)
+                    scl.value(0)
+                    self.time.sleep_us(10)
+                scl.value(1)
+                self.time.sleep_us(10)
+                f.set_function(32, f.IIC0_SCL, pu=1)
+                f.set_function(33, f.IIC0_SDA, pu=1)
+                g = __import__('gripper')
+                if g._default_gripper is not None:
+                    g._default_gripper.pca._init()
+                __import__('local_gripper')._write_pulse(us)
+            except Exception:
+                pass
 
     def end(self):
         return _TkStreamIO.end(self) if self.ss.active else None
@@ -475,8 +708,8 @@ class TeleSettings:
     gripper: bool = True
 
     def problems(self):
-        checks = (("最大关节速度", self.max_speed_deg_s, 2.0, 45.0, "°/s"),
-                  ("加速度上限", self.max_acc_deg_s2, 10.0, 200.0, "°/s²"),
+        checks = (("最大关节速度", self.max_speed_deg_s, 2.0, 58.0, "°/s"),
+                  ("加速度上限", self.max_acc_deg_s2, 10.0, 280.0, "°/s²"),
                   ("同步速度", self.sync_speed_deg_s, 2.0, 20.0, "°/s"),
                   ("夹爪中心离桌下限", self.min_height_mm, MIN_FLOOR_MM, 200.0, "mm"),
                   ("最长时间", self.duration_s, 5.0, 1800.0, "s"))
@@ -508,8 +741,8 @@ def tele_params(q0, board, profile, settings, **overrides):
              min_height_mm=settings.floor_mm(), max_height_mm=MAX_HEIGHT_MM, paper_box_mm=None,
              link_clear_mm=d["link_clear_mm"], base_top_mm=d["base_top_mm"], base_radius_mm=d["base_radius_mm"],
              profile=profile, max_speed=float(settings.max_speed_deg_s), sync_speed=float(settings.sync_speed_deg_s),
-             stream_max_acc=float(settings.max_acc_deg_s2),
-             # 主控速度上限留 25%：板端已按 max_speed 限步，主控这层只防外推和修正时超速
+             stream_max_acc=min(300.0, 1.25 * float(settings.max_acc_deg_s2)),
+             # 主控速度与加速度上限各留 25% 余量（封顶固件 60 °/s、300 °/s²）：板端按 0.8× 规划即正好落回设定值
              stream_max_vel=min(60.0, 1.25 * max(settings.max_speed_deg_s, settings.sync_speed_deg_s)),
              duration_ms=int(1000 * settings.duration_s), grip_close_us=GRASP_PULSE_US, grip_open_us=2000)
     p.update(overrides)

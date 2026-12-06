@@ -149,6 +149,83 @@ def resume(port):
     port.write(RESUME)
 
 
+def _plan_safe_lift_j2(current, profile, board, target_clear_mm=25.0, max_lift_deg=15.0):
+    """当前姿态贴近或略微侵入离纸余量时，规划一段纯 J2 向上单调抬离路径（逐 0.1° 校验不下降、不越限）。"""
+    if not isinstance(profile, dict) or not profile.get("components"):
+        return None
+    from canmv import retreat_safety as rs
+
+    q0 = [float(v) for v in current]
+    try:
+        r0 = rs.check_pose(q0, board, profile, 0.0)
+    except ValueError:
+        return None
+    if any(tag.startswith("cube_sweep:") for tag in r0.get("reasons", ())):
+        return None
+    c0 = r0.get("minimum_tool_board_clearance_mm")
+    if c0 is None or c0 < 0.0:
+        return None
+    if r0["safe"] and c0 >= target_clear_mm:
+        return None
+    j2_floor = rs.JOINT_MIN[1] + 2.5
+    for step in range(1, int(max_lift_deg) + 1):
+        cand = list(q0)
+        cand[1] = q0[1] - float(step)
+        if cand[1] < j2_floor:
+            break
+        n = max(1, int(round(step / 0.1)))
+        prev_c, ok = c0, True
+        for k in range(1, n + 1):
+            q = list(q0)
+            q[1] = q0[1] - float(step) * k / n
+            try:
+                rk = rs.check_pose(q, board, profile, 0.0)
+            except ValueError:
+                ok = False
+                break
+            ck = rk.get("minimum_tool_board_clearance_mm")
+            if ck is None or ck < prev_c - 0.01 or any(
+                    tag.startswith("cube_sweep:") for tag in rk.get("reasons", ())):
+                ok = False
+                break
+            prev_c = ck
+        if ok and rk["safe"] and prev_c >= target_clear_mm:
+            return np.asarray(cand, float)
+    return None
+
+
+def _plan_recovery_to_start(current, start, profile, board, label):
+    """直达检查未通过（如前次异常中止停在伸出/低位）时，规划严格单调抬离 + 全程扫掠校验的回起点路线。"""
+    if not isinstance(profile, dict) or not profile.get("components"):
+        return None
+    from tools.grasp import auto_grasp as ag
+
+    pos = np.asarray(current, float)
+    start = np.asarray(start, float)
+    steps = []
+    lifted = _plan_safe_lift_j2(pos, profile, board)
+    if lifted is not None:
+        steps.append(("安全抬离桌面（恢复）", lifted))
+        pos = lifted
+    mid_a = np.asarray([pos[0]] + start[1:].tolist(), float)
+    mid_b = np.asarray([start[0]] + pos[1:].tolist(), float)
+    for route in ([start], [mid_a, start], [mid_b, start]):
+        prev, ok = pos, True
+        for goal in route:
+            try:
+                ag._validate_swept_path(prev, goal, profile, board, label)
+            except ag.GraspPreflightError:
+                ok = False
+                break
+            prev = goal
+        if ok:
+            for k, goal in enumerate(route):
+                seg_label = label if k == len(route) - 1 else (label + "（第一段）")
+                steps.append((seg_label, goal))
+            return steps
+    return None
+
+
 def move_to_start(runner, port, start, profile, board, label="移到主观察位（跟踪起点）", speed=None, settle=True):
     """当前不在起点就沿抓取同一套净空检查的路径移过去（10°/s 观察段速度），返回到位后的关节。
 
@@ -161,7 +238,32 @@ def move_to_start(runner, port, start, profile, board, label="移到主观察位
     start = np.asarray(start, float)
     if np.max(np.abs(current - start)) < .3:
         return current
-    clearance = ag._board_clear_path(current, start, profile, board, 50)
+    try:
+        clearance = ag._board_clear_path(current, start, profile, board, 50)
+    except ag.GraspPreflightError as direct_err:
+        if not (isinstance(profile, dict) and profile.get("components")):
+            raise
+        runner.arm()
+        try:
+            runner.value("__import__('dummy_controller').robot_enable(True)")
+            # 先使能再读实测角：直驱 J6 未使能或刚张爪时可能漂移数度，按使能后实测规划纯 J2 抬离
+            current = np.asarray(ag._stable_joints(port), float)
+            recovery = _plan_recovery_to_start(current, start, profile, board, label)
+            if not recovery:
+                raise direct_err
+            runner.log.check("%s：当前在伸出/低位，已通过 %d 段安全抬离与扫掠校验，缓慢回主观察位" % (label, len(recovery)))
+            prev = current
+            arrived = None
+            for seg_label, goal in recovery:
+                delta = float(np.max(np.abs(goal - prev))) + 1.0
+                arrived = runner.move(goal, speed or ag.OBSERVATION_MOTION_SPEED_DEG_S, seg_label,
+                                      max_joint_delta_deg=max(delta, 20.0), max_j2_delta_deg=delta, max_j3_delta_deg=delta)
+                prev = goal
+        finally:
+            runner.lock()
+        if not settle and arrived is not None:
+            return np.asarray(arrived, float)
+        return np.asarray(ag._stable_joints(port), float)
     runner.log.check("%s，预测净空 %.1f mm" % (label, clearance))
     runner.arm()
     try:

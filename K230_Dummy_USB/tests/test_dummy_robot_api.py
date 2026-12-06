@@ -168,6 +168,14 @@ def test_motion_guard_and_high_level_packets():
     robot.hand.set_angle(12.5)
     assert endpoints(protocol) == [297, 296]
 
+    protocol.calls.clear()
+    robot.set_joint_acc_staggered(100.0, passes=2, gap_ms=1)
+    assert len(protocol.calls) == 24   # 2 passes × 6 joints × (arg + trigger)
+    assert endpoints(protocol)[:4] == [34, 33, 75, 74]
+    assert unpack_value("float", protocol.calls[0]["payload"]) == 150.0
+    assert unpack_value("float", protocol.calls[2]["payload"]) == 100.0
+    assert unpack_value("float", protocol.calls[8]["payload"]) == 200.0
+
 
 def test_maintenance_guard_and_complete_joint_surface():
     protocol = FakeProtocol()
