@@ -6,14 +6,18 @@
 | 目录 | 职责 |
 |---|---|
 | `cli` | Windows/Linux 电脑端彩色交互终端、命令解析和串口会话 |
-| `canmv` | 上传到 K230 `/sdcard` 的长期控制器和视觉桥 |
-| `tests` | 不访问真实硬件的协议、状态机、CLI、视觉和安全测试 |
-| `tools` | 文件上传、固件准备和烧录辅助工具 |
-| `firmware` | 已构建的 K230 镜像；不是日常 Python 修改入口 |
+| `canmv` | 上传到 K230 `/sdcard` 的长期控制器、安全包络与视觉桥 |
+| `workbench` | 网页版数字孪生上位机、3D 视图与 Star Arm 102-LD 主动臂驱动 |
+| `tools/servo` | 50 Hz 流式遥操作（`tele_stream.py`）、视觉伺服与模式切换 |
+| `tools/imitation` | 双视角模仿学习（ACT V1/V2 采集、模型、云端训练与真机闭环部署） |
+| `tools/calibration` | 相机内参、手眼标定与零点巡检脚本 |
+| `tests` | 不访问真实硬件的协议、状态机、遥操作、模仿学习与安全扫描测试 |
+| `urdf` | 导出自机械臂 CAD 的带惯量 URDF / 网格（供 ROS2 / 仿真使用） |
+| `firmware` | 已构建的 K230 镜像与 STM32 REF 固件源码；不是日常 Python 修改入口 |
 | `rt-smart` | CherryUSB Host 驱动及固件补丁 |
 | `src` | 早期 C 版 RGB-only 协议工具，保留用于协议交叉验证 |
-| `docs` | 工程结构、操作与后续标定文档 |
-| `calibration_data` | 标定板、现场图片和求解结果；与运行源码分离 |
+| `docs` | 工程结构、视觉伺服、具身路线与模仿学习实战文档 |
+| `calibration_data` | 标定板、主手标定参数（`leader/`）与标定求解结果；私有配置不入库 |
 
 具身智能、Eye-in-Hand 标定和自主抓取的分阶段路线见
 [`EMBODIED_ROBOT_ROADMAP.md`](EMBODIED_ROBOT_ROADMAP.md)。
