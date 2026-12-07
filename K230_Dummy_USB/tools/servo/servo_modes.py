@@ -226,6 +226,23 @@ def _plan_recovery_to_start(current, start, profile, board, label):
     return None
 
 
+def _is_backstop_sag(joints_deg, joint_min, joint_max):
+    """判定是否为断电/未使能时受重力轻靠后方机械限位块的下垂姿态（仅 J2 轻越下限 <=8° 或 J3 轻越上限 <=6°，其余轴全在限位内）。"""
+    if joints_deg is None:
+        return False
+    q = np.asarray(joints_deg, float)
+    if q.shape != (6,) or not np.all(np.isfinite(q)):
+        return False
+    for idx in (0, 3, 4, 5):
+        if q[idx] < joint_min[idx] or q[idx] > joint_max[idx]:
+            return False
+    if q[1] > joint_max[1] or q[2] < joint_min[2]:
+        return False
+    j2_sag = joint_min[1] - 8.0 <= q[1] < joint_min[1]
+    j3_sag = joint_max[2] < q[2] <= joint_max[2] + 6.0
+    return bool(j2_sag or j3_sag)
+
+
 def move_to_start(runner, port, start, profile, board, label="移到主观察位（跟踪起点）", speed=None, settle=True):
     """当前不在起点就沿抓取同一套净空检查的路径移过去（10°/s 观察段速度），返回到位后的关节。
 
@@ -234,7 +251,26 @@ def move_to_start(runner, port, start, profile, board, label="移到主观察位
     11-05 实测这三次读数是“到位 → 开始跟踪”约 1 s 空等的大头。"""
     from tools.grasp import auto_grasp as ag
 
-    current = np.asarray(ag._stable_joints(port), float)
+    try:
+        current = np.asarray(ag._stable_joints(port), float)
+    except ag.GraspPreflightError as sag_err:
+        joints = getattr(sag_err, "joints_deg", None)
+        if not (isinstance(sag_err, ag.JointSagError) or _is_backstop_sag(joints, ag.JOINT_MIN, ag.JOINT_MAX)):
+            raise
+        # 仅当电机当前确实未使能（断电/失能靠后限位块下垂）时，先温和使能使各轴自动回弹归入限位内；
+        # 若原本已使能仍超限，或使能后重读仍超限，则严格原样抛出（绝不绕过关节限位保护）
+        was_enabled = bool(runner.value(
+            "__import__('dummy_stream').read_state(__import__('dummy_controller').get_controller().robot_api()).enabled"))
+        if was_enabled:
+            raise
+        runner.log.check("%s：检测到未使能下垂靠限位块，先自动使能使关节归入限位内..." % label)
+        runner.arm()
+        try:
+            runner.value("__import__('dummy_controller').robot_enable(True)")
+        finally:
+            runner.lock()
+        time.sleep(1.0)
+        current = np.asarray(ag._stable_joints(port), float)
     start = np.asarray(start, float)
     if np.max(np.abs(current - start)) < .3:
         return current

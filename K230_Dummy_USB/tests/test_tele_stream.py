@@ -680,8 +680,216 @@ class LoopTests(unittest.TestCase):
 
         fake_local = SimpleNamespace(_write_pulse=fake_write)
         with mock.patch.dict(sys.modules, {"local_gripper": fake_local}):
-            io.grip(1500)
-        self.assertGreaterEqual(len(calls), 1)
+            self.assertFalse(io.grip(1500))
+        self.assertEqual(len(calls), 1, "遇 OSError 只能尝试一次，严禁同步二次重试拖垮看门狗")
+
+    def test_fast_4byte_ai_bitbang_gripper_normal_nack_stuck_and_brownout(self):
+        # 12-07 终极修复验证：4 字节 Auto-Increment 突发写（~3.8ms）、NACK(<1ms)、SDA 拉死解锁、欠压 SLEEP 自愈
+        class FakePCA9685AI:
+            def __init__(self, *, present=True, stuck_pulses=0, mode1=0x00):
+                self.present = present
+                self.stuck_pulses = stuck_pulses
+                self.regs = {0x00: mode1, 0x01: 0x04, 0xFE: 121, 0xFD: 0x00, 0x06: 0, 0x07: 0, 0x08: 0, 0x09: 0}
+                self.scl = 1
+                self.sda_master_low = False
+                self.sda_slave_low = stuck_pulses > 0
+                self.fpioa_state = {}
+                self.state = "IDLE"
+                self.bit_idx = 0
+                self.cur_byte = 0
+                self.rw = 0
+                self.reg_ptr = 0
+                self.tx_byte = 0
+                self.scl_edges = 0
+
+            def sda_line(self):
+                return 0 if (self.sda_master_low or self.sda_slave_low) else 1
+
+            def _on_sda_change(self, old_sda, new_sda):
+                if self.scl == 1:
+                    if old_sda == 1 and new_sda == 0:
+                        self.state = "ADDR"
+                        self.bit_idx = 0
+                        self.cur_byte = 0
+                        self.sda_slave_low = False
+                    elif old_sda == 0 and new_sda == 1:
+                        self.state = "IDLE"
+                        self.sda_slave_low = False
+
+            def set_master_sda(self, low):
+                old = self.sda_line()
+                self.sda_master_low = low
+                new = self.sda_line()
+                if old != new:
+                    self._on_sda_change(old, new)
+
+            def set_scl(self, val):
+                val = 1 if val else 0
+                if val == self.scl:
+                    return
+                self.scl = val
+                if val == 1:
+                    self.scl_edges += 1
+                    if self.stuck_pulses > 0:
+                        self.stuck_pulses -= 1
+                        if self.stuck_pulses == 0:
+                            self.sda_slave_low = False
+                        return
+                    if self.state in ("ADDR", "REG", "DATA_W"):
+                        self.cur_byte = (self.cur_byte << 1) | self.sda_line()
+                        self.bit_idx += 1
+                    elif self.state == "DATA_R":
+                        self.bit_idx += 1
+                else:
+                    if self.stuck_pulses > 0:
+                        return
+                    if self.state == "ADDR" and self.bit_idx == 8:
+                        addr = self.cur_byte >> 1
+                        self.rw = self.cur_byte & 1
+                        if self.present and addr == 0x40:
+                            self.sda_slave_low = True
+                            self.state = "ACK_ADDR"
+                        else:
+                            self.sda_slave_low = False
+                            self.state = "IDLE"
+                    elif self.state == "ACK_ADDR":
+                        self.sda_slave_low = False
+                        self.bit_idx = 0
+                        self.cur_byte = 0
+                        if self.rw == 0:
+                            self.state = "REG"
+                        else:
+                            self.tx_byte = self.regs.get(self.reg_ptr, 0)
+                            self.state = "DATA_R"
+                            self.sda_slave_low = ((self.tx_byte & 0x80) == 0)
+                    elif self.state == "REG" and self.bit_idx == 8:
+                        self.reg_ptr = self.cur_byte
+                        self.sda_slave_low = True
+                        self.state = "ACK_REG"
+                    elif self.state == "ACK_REG":
+                        self.sda_slave_low = False
+                        self.bit_idx = 0
+                        self.cur_byte = 0
+                        self.state = "DATA_W"
+                    elif self.state == "DATA_W" and self.bit_idx == 8:
+                        val_w = self.cur_byte
+                        if self.reg_ptr == 0x00 and (val_w & 0x80):
+                            val_w &= ~0x80
+                        self.regs[self.reg_ptr] = val_w
+                        if self.regs.get(0x00, 0) & 0x20:
+                            self.reg_ptr = (self.reg_ptr + 1) & 0xFF
+                        self.sda_slave_low = True
+                        self.state = "ACK_DATA"
+                    elif self.state == "ACK_DATA":
+                        self.sda_slave_low = False
+                        self.bit_idx = 0
+                        self.cur_byte = 0
+                        self.state = "DATA_W"
+                    elif self.state == "DATA_R":
+                        if self.bit_idx < 8:
+                            bit = (self.tx_byte >> (7 - self.bit_idx)) & 1
+                            self.sda_slave_low = (bit == 0)
+                        elif self.bit_idx == 8:
+                            self.sda_slave_low = False
+                            self.state = "WAIT_MACK"
+                    elif self.state == "WAIT_MACK":
+                        self.state = "IDLE"
+
+            def make_machine(self):
+                bus = self
+                bus.pin_inits = 0
+                bus.fpioa_inits = 0
+
+                class FakeFPIOA:
+                    GPIO32 = "GPIO32"
+                    GPIO33 = "GPIO33"
+                    IIC0_SCL = "IIC0_SCL"
+                    IIC0_SDA = "IIC0_SDA"
+
+                    def __init__(self):
+                        bus.fpioa_inits += 1
+
+                    def set_function(self, pin, fn, pu=0):
+                        bus.fpioa_state[pin] = (fn, pu)
+
+                class FakePin:
+                    IN = 0
+                    OUT = 1
+
+                    def __init__(self, pin, mode):
+                        bus.pin_inits += 1
+                        self.pin = pin
+                        self._mode = mode
+                        if pin == 33 and mode == FakePin.IN:
+                            bus.set_master_sda(False)
+
+                    def mode(self, m=None):
+                        if m is None:
+                            return self._mode
+                        self._mode = m
+                        if self.pin == 33 and m == FakePin.IN:
+                            bus.set_master_sda(False)
+
+                    def value(self, v=None):
+                        if v is None:
+                            return bus.scl if self.pin == 32 else bus.sda_line()
+                        if self.pin == 32:
+                            bus.set_scl(v)
+                        elif self.pin == 33:
+                            bus.set_master_sda(v == 0)
+
+                return SimpleNamespace(FPIOA=FakeFPIOA, Pin=FakePin)
+
+        us_tick = [0]
+
+        def _ticks_us():
+            us_tick[0] += 5
+            return us_tick[0]
+
+        def _forbid_sleep_us(_):
+            raise AssertionError("禁止在存在 ticks_us 时调用 sleep_us")
+
+        fake_time = SimpleNamespace(
+            sleep_us=_forbid_sleep_us,
+            sleep_ms=lambda _: None,
+            ticks_ms=lambda: 1000,
+            ticks_us=_ticks_us,
+            ticks_diff=lambda a, b: a - b,
+        )
+
+        # 1) 首次 full_check=True：自动开启 AI(0x20) 并单帧写 0x06..0x09 (1500us -> 307)
+        bus = FakePCA9685AI(present=True, mode1=0x00)
+        bb = NS["_TlBBGrip"](bus.make_machine(), fake_time)
+        self.assertTrue(bb.write(1500, True))
+        self.assertEqual(bus.regs[0x00] & 0x20, 0x20)
+        self.assertEqual(bus.regs[0x08] | (bus.regs[0x09] << 8), 307)
+        self.assertEqual(bus.fpioa_state[32], ("IIC0_SCL", 1))
+
+        # 2) 稳态 full_check=False：仅 4 字节突发写 (700us -> 143)，且零新构造 Pin/FPIOA（杜绝 GC 抖动）
+        bus.scl_edges = 0
+        pins_before, fpioa_before = bus.pin_inits, bus.fpioa_inits
+        self.assertTrue(bb.write(700, False))
+        self.assertEqual(bus.regs[0x08] | (bus.regs[0x09] << 8), 143)
+        self.assertLessEqual(bus.scl_edges, 45)
+        self.assertEqual(bus.pin_inits, pins_before, "稳态写夹爪不得重复 new Pin 触发 GC 卡顿")
+        self.assertEqual(bus.fpioa_inits, fpioa_before, "稳态写夹爪不得重复 new FPIOA")
+
+        # 3) 掉线 NACK：总时钟边沿 < 15（< 1ms），绝不阻塞
+        bus_dead = FakePCA9685AI(present=False)
+        bb_dead = NS["_TlBBGrip"](bus_dead.make_machine(), fake_time)
+        self.assertFalse(bb_dead.write(700, False))
+        self.assertLess(bus_dead.scl_edges, 15)
+
+        # 4) 欠压 SLEEP(0x11)：自动唤醒 50Hz + 开启 AI + 写入 2000us (410)
+        bus_por = FakePCA9685AI(present=True, mode1=0x11)
+        bus_por.regs[0xFE] = 30
+        bus_por.regs[0xFD] = 0x10
+        bb_por = NS["_TlBBGrip"](bus_por.make_machine(), fake_time)
+        self.assertTrue(bb_por.write(2000, True))
+        self.assertEqual(bus_por.regs[0xFE], 121)
+        self.assertEqual(bus_por.regs[0xFD], 0x00)
+        self.assertEqual(bus_por.regs[0x00] & 0x30, 0x20)
+        self.assertEqual(bus_por.regs[0x08] | (bus_por.regs[0x09] << 8), 410)
 
     def test_quantized_staircase_ramp_is_smooth(self):
         settings = tl.TeleSettings(min_height_mm=10.0, max_speed_deg_s=55.0, max_acc_deg_s2=240.0, duration_s=60.0)
@@ -932,6 +1140,8 @@ class FakeRunner:
 
     def value(self, expression):
         self.calls.append(expression)
+        if expression == tl.PREFLIGHT_CHECK:
+            return ("READY", [], "stream")
         if expression == tl.GRIPPER_PROBE:
             if self.mode1 is OSError:
                 raise OSError("I2C")

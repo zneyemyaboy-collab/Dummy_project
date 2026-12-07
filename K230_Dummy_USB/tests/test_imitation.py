@@ -341,14 +341,46 @@ def test_eval_policy_gripper_shaping_and_defaults():
 def test_act_v2_dual_camera_layer3_2dpe_tray_aug_and_e2e_train(tmp_path):
     from tools.imitation import cameras as cam_mod, dataset_io as dio, train_act as tr_mod
 
-    # 1. 验证 cam_wrist 板端已改用 640×480 (10FPS skip=3) + 128KB 零分配复用缓冲 + 全非阻塞 send，且 _worker 绝不调 gc.collect()
+    # 1. 验证 cam_wrist 保持昨晚 20.8 分钟 58.3Hz 零故障的非阻塞 TCP + 零分配模式，且 _worker 绝不调 gc.collect()
     from tools.imitation import config as cfg_mod
     assert cfg_mod.DEFAULT_WRIST_IMG_WIDTH == 640 and cfg_mod.DEFAULT_WRIST_IMG_HEIGHT == 480
     assert cfg_mod.DEFAULT_WRIST_SKIP == 3
     worker_body = cam_mod.CAM_WRIST_START_SCRIPT.split("def _worker():", 1)[1]
-    assert "bytearray(131072)" in worker_body and "memoryview(pkt)" in worker_body
-    assert "conn.setblocking(False)" in worker_body and "conn.sendall" not in worker_body
+    assert "SOCK_STREAM" in cam_mod.CAM_WRIST_START_SCRIPT and "SOCK_DGRAM" not in cam_mod.CAM_WRIST_START_SCRIPT
+    assert "bytearray(131072)" in worker_body and "conn.setblocking(False)" in worker_body
+    assert "conn.send(mv[sent:end_len])" in worker_body and "conn.sendall" not in worker_body
     assert "time.sleep_ms(4)" in worker_body and "gc.collect()" not in worker_body
+
+    # 1b. 验证 CamWristWifiClient 本地 TCP 端到端正常收帧
+    import socket as _sock, struct as _struct, threading as _thr
+    srv_tcp = _sock.socket(_sock.AF_INET, _sock.SOCK_STREAM)
+    srv_tcp.bind(("127.0.0.1", 0))
+    srv_tcp.listen(1)
+    tcp_port = srv_tcp.getsockname()[1]
+    srv_tcp.settimeout(2.0)
+    big_jpg = _dummy_jpeg((200, 40, 40), size=(320, 240))
+
+    def _fake_k230_tcp():
+        try:
+            conn, _ = srv_tcp.accept()
+            with conn:
+                hdr = b"JPEG" + _struct.pack(">II", len(big_jpg), 12345)
+                conn.sendall(hdr + big_jpg)
+                time.sleep(0.2)
+        finally:
+            srv_tcp.close()
+
+    import time
+    t_srv = _thr.Thread(target=_fake_k230_tcp, daemon=True)
+    t_srv.start()
+    wc = cam_mod.CamWristWifiClient("127.0.0.1", tcp_port, log=lambda _: None)
+    wc.start(wait_ready_s=3.0)
+    try:
+        wf = wc.latest()
+        assert wf is not None and wf.jpeg == big_jpg and wf.board_ms == 12345 and wf.seq == 1
+    finally:
+        wc.stop()
+        t_srv.join(timeout=1.0)
 
     # 2. 验证 build_target_actions obs_next 模式：6 轴取前瞻实测轨迹，第 7 维保留夹爪原始命令
     obs = np.array([[float(t), 0, 0, 0, 0, 0, 0.0] for t in range(6)], dtype=np.float32)
@@ -421,3 +453,46 @@ def test_act_v2_dual_camera_layer3_2dpe_tray_aug_and_e2e_train(tmp_path):
             torch.randn(1, 7),
         )["pred_actions"]
     assert pred.shape == (1, 8, 7) and torch.isfinite(pred).all()
+
+
+def test_startup_optimizations_parallel_hub_warm_probe_and_gripper_slew(monkeypatch):
+    import ast
+    import time
+    from tools.imitation import cameras as cam_mod, record as rec_mod
+
+    # 1. 板端脚本均保持纯 ASCII 与合法 Python 语法（防 UART 丢字节/编码错误）
+    top_src = (
+        cam_mod.CAM_TOP_BOARD_SCRIPT
+        .replace("__W__", "640").replace("__H__", "480").replace("__SKIP__", "2")
+    )
+    wrist_src = (
+        cam_mod.CAM_WRIST_START_SCRIPT
+        .replace("__PORT__", "8088").replace("__W__", "640").replace("__H__", "480")
+        .replace("__SKIP__", "3").replace("__SSID__", "'test'").replace("__PWD__", "'12345678'")
+    )
+    assert top_src.isascii() and wrist_src.isascii()
+    ast.parse(top_src)
+    ast.parse(wrist_src)
+
+    # 2. DualCameraHub.start() 在双相机都启用时必须并行启动（总耗时 < 两者串行之和）
+    hub = cam_mod.DualCameraHub(
+        top_data_port="COM15", top_ctrl_port="COM10",
+        wrist_repl_port="COM11", wrist_ip="192.168.3.14",
+        enable_top=True, enable_wrist=True, log=lambda _: None,
+    )
+
+    def _fake_wrist(info):
+        time.sleep(0.15)
+        info["cam_wrist"] = "192.168.3.14:8088"
+
+    def _fake_top(info):
+        time.sleep(0.15)
+        info["cam_top"] = "COM15"
+
+    monkeypatch.setattr(hub, "_start_wrist", _fake_wrist)
+    monkeypatch.setattr(hub, "_start_top", _fake_top)
+    t0 = time.monotonic()
+    info = hub.start()
+    dt = time.monotonic() - t0
+    assert info == {"cam_wrist": "192.168.3.14:8088", "cam_top": "COM15"}
+    assert dt < 0.27, f"双相机应当并行启动而非串行（实际耗时 {dt:.3f}s）"

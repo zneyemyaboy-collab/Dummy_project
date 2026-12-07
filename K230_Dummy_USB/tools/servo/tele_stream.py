@@ -339,7 +339,8 @@ def _tl_loop(p, io):
     wn0 = (acc / 1.3) ** .5 if acc > 0.0 else 0.0
     r = {'frames': 0, 'bad': 0, 'old': 0, 'ticks': 0, 'holds': 0, 'rejects': 0, 'limits': {}, 'max_gap_ms': 0,
          'max_lead': 0.0, 'grips': 0, 'read_us': 0, 'read_us_max': 0, 'check_us': 0, 'check_us_max': 0,
-         'x_us': 0, 'x_us_max': 0, 'ev_us': 0, 'ev_us_max': 0, 'tick_us': 0, 'tick_us_max': 0}
+         'x_us': 0, 'x_us_max': 0, 'grip_us': 0, 'grip_us_max': 0, 'ev_us': 0, 'ev_us_max': 0,
+         'tick_us': 0, 'tick_us_max': 0}
     _tl_ev(io, 0, seq, mode, st)
     while end is None:
         a = io.us()
@@ -467,9 +468,16 @@ def _tl_loop(p, io):
         if mode == 'F' and grip >= 0 and now - t_grip >= p['grip_ms']:
             pulse = p['grip_close_us'] + (p['grip_open_us'] - p['grip_close_us']) * min(grip, 1000) // 1000
             if us_last is None or abs(pulse - us_last) >= p['grip_band_us']:
-                io.grip(pulse)
-                us_last, t_grip = pulse, now
-                r['grips'] += 1
+                g0 = io.us()
+                ok_g = io.grip(pulse)
+                g_dt = io.us() - g0
+                _tl_time(r, 'grip_us', g_dt)
+                t_grip = now
+                if ok_g is not False:
+                    us_last = pulse
+                    r['grips'] += 1
+                if g_dt > 60000:
+                    st = io.exchange(q, zero)
         if now - t_ev >= p['ev_ms']:
             t_ev = now
             e = io.us()
@@ -485,6 +493,185 @@ def _tl_loop(p, io):
     r.update(why=end, status={'stop': 'done', 'time': 'done', 'halted': 'halted'}.get(end, 'aborted'), seq=seq,
              sync_ms=sync_ms, elapsed_ms=now - t0)
     return r
+
+class _TlBBGrip:
+    # 12-07 零分配软 I2C 夹爪驱动（GPIO32/33 + PCA9685 Auto-Increment 4 字节突发写）：
+    # 1. 绝不调用硬件 I2C0（避免松线/欠压时内核死锁 1006 ms 撞穿 300 ms 看门狗）；
+    # 2. 缓存 FPIOA 与 Pin(32)/Pin(33) 并用 pin.mode(IN/OUT) 原地切方向，稳态写入零堆分配（0 闭包 / 0 构造 Pin），
+    #    彻底消除此前因每帧 new Pin/闭包触发 MicroPython 130~380 ms GC 卡顿的问题（实测 99.3% 卡顿由此引起）。
+    def __init__(self, m, t):
+        self.m = m
+        self.t = t
+        self.f = m.FPIOA()
+        self.Pin = m.Pin
+        self.tu = getattr(t, 'ticks_us', None)
+        self.td = getattr(t, 'ticks_diff', None)
+        self.scl = None
+        self.sda = None
+        self.sda_dir = 1
+        self._has_mode = False
+
+    def _su(self, n):
+        tu = self.tu
+        if tu is not None:
+            td = self.td
+            u = tu()
+            while td(tu(), u) < n:
+                pass
+        else:
+            self.t.sleep_us(n)
+
+    def _sda_hi(self):
+        if self.sda_dir != 1:
+            if self._has_mode:
+                self.sda.mode(self.Pin.IN)
+            else:
+                self.sda = self.Pin(33, self.Pin.IN)
+            self.sda_dir = 1
+
+    def _sda_lo(self):
+        if self.sda_dir != 0:
+            if self._has_mode:
+                self.sda.mode(self.Pin.OUT)
+            else:
+                self.sda = self.Pin(33, self.Pin.OUT)
+            self.sda.value(0)
+            self.sda_dir = 0
+
+    def _stop(self):
+        self._sda_lo()
+        self._su(3)
+        self.scl.value(1)
+        self._su(3)
+        self._sda_hi()
+        self._su(3)
+
+    def _start(self):
+        self._sda_hi()
+        self._su(3)
+        self.scl.value(1)
+        self._su(3)
+        self._sda_lo()
+        self._su(3)
+        self.scl.value(0)
+        self._su(3)
+
+    def _tx(self, byte):
+        scl = self.scl
+        bit = 128
+        while bit:
+            if byte & bit:
+                self._sda_hi()
+            else:
+                self._sda_lo()
+            self._su(3)
+            scl.value(1)
+            self._su(3)
+            scl.value(0)
+            bit >>= 1
+        self._sda_hi()
+        self._su(3)
+        scl.value(1)
+        self._su(3)
+        ack = self.sda.value()
+        scl.value(0)
+        return ack == 0
+
+    def _wr1(self, reg, v0):
+        self._start()
+        ok = self._tx(0x80) and self._tx(reg) and self._tx(v0)
+        self._stop()
+        return ok
+
+    def _wr2(self, reg, v0, v1):
+        self._start()
+        ok = self._tx(0x80) and self._tx(reg) and self._tx(v0) and self._tx(v1)
+        self._stop()
+        return ok
+
+    def _wr4(self, reg, v0, v1, v2, v3):
+        self._start()
+        ok = (self._tx(0x80) and self._tx(reg) and self._tx(v0)
+              and self._tx(v1) and self._tx(v2) and self._tx(v3))
+        self._stop()
+        return ok
+
+    def _rd(self, reg):
+        self._start()
+        if not (self._tx(0x80) and self._tx(reg)):
+            self._stop()
+            return -1
+        self._start()
+        if not self._tx(0x81):
+            self._stop()
+            return -1
+        self._sda_hi()
+        scl = self.scl
+        sda = self.sda
+        val = 0
+        for _ in range(8):
+            self._su(3)
+            scl.value(1)
+            self._su(3)
+            val = (val << 1) | (1 if sda.value() else 0)
+            scl.value(0)
+        self._sda_hi()
+        self._su(3)
+        scl.value(1)
+        self._su(3)
+        scl.value(0)
+        self._stop()
+        return val
+
+    def write(self, us, full_check):
+        f = self.f
+        f.set_function(32, f.GPIO32, pu=1)
+        f.set_function(33, f.GPIO33, pu=1)
+        try:
+            if self.sda is None:
+                self.sda = self.Pin(33, self.Pin.IN)
+                self._has_mode = hasattr(self.sda, 'mode')
+                self.scl = self.Pin(32, self.Pin.OUT)
+            elif self._has_mode:
+                self.sda.mode(self.Pin.IN)
+            else:
+                self.sda = self.Pin(33, self.Pin.IN)
+            self.sda_dir = 1
+            self.scl.value(1)
+            self._su(3)
+            if self.sda.value() == 0:
+                for _ in range(16):
+                    self.scl.value(0)
+                    self._su(5)
+                    self.scl.value(1)
+                    self._su(5)
+                    if self.sda.value():
+                        break
+                self._su(3)
+                if self.sda.value() == 0:
+                    return False
+            us = max(700, min(2000, int(us)))
+            off = int(round(us / 20000.0 * 4096.0))
+            off_l, off_h = off & 0xFF, (off >> 8) & 0x0F
+            if not full_check:
+                return self._wr2(0x08, off_l, off_h)
+            mode1 = self._rd(0x00)
+            if mode1 < 0:
+                return False
+            if mode1 & 0x10:
+                if not (self._wr1(0xFD, 0x10) and self._wr1(0x00, 0x10)
+                        and self._wr1(0xFE, 121) and self._wr1(0x00, 0x20)):
+                    return False
+                self.t.sleep_ms(1)
+                if not (self._wr1(0x00, 0xA0) and self._wr1(0x01, 0x04) and self._wr1(0xFD, 0x00)):
+                    return False
+            elif not (mode1 & 0x20):
+                if not self._wr1(0x00, (mode1 & 0x7F) | 0x20):
+                    return False
+            return self._wr4(0x06, 0, 0, off_l, off_h)
+        finally:
+            f.set_function(32, f.IIC0_SCL, pu=1)
+            f.set_function(33, f.IIC0_SDA, pu=1)
 
 class _TlIO:
     def __init__(self, p):
@@ -580,33 +767,50 @@ class _TlIO:
         return self.ss.exchange(q, v)
 
     def grip(self, us):
+        now = self.ms() if hasattr(self, 'm0') and hasattr(self, 'time') and hasattr(self.time, 'ticks_ms') else 0
+        if now and now < getattr(self, '_grip_mute_until', 0):
+            return False
+        try:
+            m = __import__('machine')
+        except ImportError:
+            m = None
+        if m is not None and hasattr(m, 'FPIOA') and hasattr(m, 'Pin'):
+            bb = getattr(self, '_grip_bb', None)
+            if bb is None:
+                bb = _TlBBGrip(m, self.time)
+                self._grip_bb = bb
+            cnt = getattr(self, '_grip_bb_cnt', 0)
+            full_check = (not getattr(self, '_grip_ai_ready', False)) or (cnt % 25 == 0)
+            try:
+                ok = bb.write(us, full_check)
+            except Exception:
+                ok = False
+            if ok:
+                self._grip_ai_ready = True
+                self._grip_bb_cnt = cnt + 1
+                self._grip_mute_until = 0
+                try:
+                    lg = __import__('local_gripper')
+                    lg._last_pulse_us = int(us)
+                    lg._last_angle_deg = (float(us) - 700.0) * 30.0 / 1300.0
+                    g = __import__('gripper')
+                    if g._default_gripper is not None:
+                        g._default_gripper._state = 'pulse=%dus' % int(us)
+                        if g._default_gripper.pca is not None:
+                            g._default_gripper.pca._all_off = False
+                except Exception:
+                    pass
+                return True
+            self._grip_ai_ready = False
+            self._grip_mute_until = now + 500
+            return False
         try:
             __import__('local_gripper')._write_pulse(us)
+            self._grip_mute_until = 0
+            return True
         except OSError:
-            # 12-06 实机：PCA9685 偶发 I2C EPERM 会把整场遥操作撞崩。快速打 16 个 SCL 脉冲解锁总线并重初始化
-            # （总耗时 <3 ms，远低于 300 ms 主控看门狗），重试一次；仍失败则跳过本次夹爪写，保持机械臂跟随不中断
-            try:
-                m = __import__('machine')
-                f = m.FPIOA()
-                f.set_function(32, f.GPIO32)
-                f.set_function(33, f.GPIO33)
-                scl = m.Pin(32, m.Pin.OUT)
-                m.Pin(33, m.Pin.IN)
-                for _ in range(16):
-                    scl.value(1)
-                    self.time.sleep_us(10)
-                    scl.value(0)
-                    self.time.sleep_us(10)
-                scl.value(1)
-                self.time.sleep_us(10)
-                f.set_function(32, f.IIC0_SCL, pu=1)
-                f.set_function(33, f.IIC0_SDA, pu=1)
-                g = __import__('gripper')
-                if g._default_gripper is not None:
-                    g._default_gripper.pca._init()
-                __import__('local_gripper')._write_pulse(us)
-            except Exception:
-                pass
+            self._grip_mute_until = now + 1500
+            return False
 
     def end(self):
         return _TkStreamIO.end(self) if self.ss.active else None
@@ -869,8 +1073,18 @@ class TeleChannel:
 # 读 PCA9685 的 MODE1：板端只记着上次写的脉宽，夹爪板掉线它也不知道，必须真读一次寄存器。返回 (已初始化, MODE1)。
 # 不用 i2c.scan()：总线没设备时要 85 s 以上；单次读 1 s 就报错。用新建的 I2C 对象：11-05 重新接上夹爪板后，
 # 旧对象读失败，新建一个就通了（旧对象随后也恢复）
-GRIPPER_PROBE = ("(lambda m:(m._default_gripper is not None,m.create_i2c(m.I2C_ID,m.I2C_SCL_PIN,m.I2C_SDA_PIN,m.I2C_FREQ)"
-                 ".readfrom_mem(m.PCA9685_ADDR,0,1)[0]))(__import__('gripper'))")
+GRIPPER_PROBE = (
+    "(lambda m:(lambda i2c:("
+    "setattr(m._default_gripper,'i2c',i2c) or setattr(m._default_gripper.pca,'i2c',i2c) "
+    "if m._default_gripper and m._default_gripper.pca else None,"
+    "(m._default_gripper is not None,i2c.readfrom_mem(m.PCA9685_ADDR,0,1)[0]))[1])"
+    "(m.create_i2c(m.I2C_ID,m.I2C_SCL_PIN,m.I2C_SDA_PIN,m.I2C_FREQ)))(__import__('gripper'))"
+)
+PREFLIGHT_CHECK = (
+    "(lambda c,os:(c.state,[x for x in os.listdir('/sdcard') if x in "
+    "('offline_motion_test.running','offline_motion_test.enable')],c.protocol.profile))"
+    "(__import__('dummy_controller').get_controller(),__import__('os'))"
+)
 # 夹爪板重新上电后在睡眠态、没有 PWM：重新初始化（只关通道，不发脉冲；scan=False 同样是为了不卡）
 GRIPPER_REINIT = ("(lambda m:m._default_gripper.pca._init() if m._default_gripper else "
                   "setattr(m,'_default_gripper',m.Gripper(scan=False)))(__import__('gripper'))")
@@ -915,17 +1129,15 @@ def _gripper_online(runner, ag):
                 "或取消勾选“夹爪跟随”") from error
 
 
-def _preflight(port, runner, *, ag, enter_friendly_repl, prepare_hot_deploy, gripper):
-    """串口与板端状态检查；gripper=True 时确认夹爪板在线、夹爪张开（PWM 打开后才能按周期写脉宽）。"""
+def _preflight(port, runner, *, ag, enter_friendly_repl, prepare_hot_deploy=None, gripper=True):
+    """串口与板端状态检查（合并为单次 RPC 提速）；gripper=True 时确认夹爪板在线、夹爪张开。"""
     enter_friendly_repl(port)
-    if runner.value("__import__('dummy_controller').get_controller().state") != "READY":
+    state, flags, proto = runner.value(PREFLIGHT_CHECK)
+    if state != "READY":
         raise ag.GraspPreflightError("Dummy 未就绪")
-    flags = runner.value("[x for x in __import__('os').listdir('/sdcard') if x in "
-                         "('offline_motion_test.running','offline_motion_test.enable')]")
     if flags:
         raise ag.GraspPreflightError("脱机动作标志存在，禁止并发使用")
-    prepare_hot_deploy(port, stop_vision=False)
-    if runner.value("__import__('dummy_controller').get_controller().protocol.profile") != "stream":
+    if proto != "stream":
         raise ag.GraspPreflightError("主控固件没有流式接口，不能实时跟随")
     if not gripper:
         return 0
@@ -971,7 +1183,7 @@ def run_session(port, settings, channel, *, emit=print, on_stage=None, on_event=
         record["gripper_commands"] = _preflight(port, runner, ag=ag, enter_friendly_repl=enter_friendly_repl,
                                                 prepare_hot_deploy=prepare_hot_deploy, gripper=settings.gripper)
         stage("MOVE_START")
-        current = servo_modes.move_to_start(runner, port, start, profile, board)
+        current = servo_modes.move_to_start(runner, port, start, profile, board, speed=25.0, settle=False)
         stage("CHECK")
         p = tele_params(current.tolist(), board, profile, settings)
         record["params"] = {k: v for k, v in p.items() if k != "profile"}

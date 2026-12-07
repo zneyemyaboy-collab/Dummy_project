@@ -267,12 +267,9 @@ class ImitationRecorder:
 
         print(f"=== 模仿学习录制台启动 | 任务: {self.task} | 模式: {'安全演练' if self.dry_run else '真机遥操作'} ===")
         print(f"检测到串口：{self.ports}")
+        t_boot = time.monotonic()
 
-        # 1. 先启动双相机（cam_wrist 后台 Wi-Fi 推流就绪后会立刻释放 COM11 给 tele_stream）
-        cam_info = self.hub.start()
-        print("双相机就绪：", cam_info)
-
-        # 2. 启动 102-LD 主动臂读取
+        # 1. 先异步启动 102-LD 主动臂（COM17），使其与双相机（COM11/Wi-Fi + COM15/USB OTG）三路完全并行初始化
         if self.args.sim_leader:
             self._leader = ld.SimulatedLeader()
             print("主动臂：使用模拟主动臂 (--sim-leader)")
@@ -283,9 +280,14 @@ class ImitationRecorder:
             self._leader = ld.LeaderReader(leader_port)
             print(f"主动臂：连接 102-LD ({leader_port})")
         self._leader.start()
+
+        # 2. 双相机并行启动（热复用时 cam_wrist ~0.15s + cam_top ~1.2s，COM11 启动完立即释放给 tele_stream）
+        cam_info = self.hub.start()
+        print(f"双相机就绪：{cam_info}（耗时 {time.monotonic() - t_boot:.2f}s）")
+
         t_w = time.monotonic()
         while self._leader.latest() is None and time.monotonic() - t_w < 3.0:
-            time.sleep(0.05)
+            time.sleep(0.02)
         sample0 = self._leader.latest()
         if sample0 is None:
             raise RuntimeError(f"102-LD 主动臂无读数：{self._leader.error}")
@@ -318,6 +320,7 @@ class ImitationRecorder:
             settings = tl.TeleSettings(
                 max_speed_deg_s=float(self.args.max_speed),
                 max_acc_deg_s2=float(self.args.max_acc),
+                sync_speed_deg_s=18.0,
                 min_height_mm=float(self.args.min_height_mm),
                 duration_s=float(self.args.duration_s),
                 gripper=True,
@@ -343,13 +346,33 @@ class ImitationRecorder:
                         self._latest_obs[6] = float(self._latest_grip_cmd)
 
             def _tele_worker() -> None:
-                try:
-                    tl.run_session(self._tele_port, settings, self._channel, emit=print, on_event=_on_ev)
-                except Exception as exc:
-                    self._tele_status = f"跟随异常：{exc}"
-                    print(f"[TELE] 异常：{exc}")
-                finally:
-                    self._tele_mode = "E"
+                recoveries = 0
+                while not self._stop.is_set():
+                    try:
+                        tl.run_session(self._tele_port, settings, self._channel, emit=print, on_event=_on_ev)
+                        break
+                    except Exception as exc:
+                        msg = str(exc)
+                        # 仅对“故障码 1（指令超时）”做安全自动续连（主控已安全减速停稳，零碰撞/零越界）；
+                        # 其他任何故障码（碰撞、超限、断电等）一律立即中止绝不自动重试
+                        if ("故障码 1" in msg) and not self._stop.is_set() and recoveries < 10:
+                            recoveries += 1
+                            with self._lock:
+                                was_rec = self._recording
+                                self._recording = False
+                                self._steps = []
+                            note = "（已自动丢弃中断中的未完成录制）" if was_rec else ""
+                            self._tele_mode = "R"
+                            self._tele_status = f"偶发指令超时，正在自动恢复跟随 ({recoveries}/10)..."
+                            print(f"[TELE] 检测到偶发指令超时（故障码 1）{note}，1.5s 后自动恢复跟随 ({recoveries}/10)...")
+                            if self._stop.wait(1.5):
+                                break
+                            self._channel = tl.TeleChannel()
+                            continue
+                        self._tele_status = f"跟随异常：{exc}"
+                        print(f"[TELE] 异常：{exc}")
+                        break
+                self._tele_mode = "E"
 
             self._tele_thread = threading.Thread(target=_tele_worker, daemon=True, name="tele_session")
             self._tele_thread.start()
@@ -364,7 +387,7 @@ class ImitationRecorder:
         print("快捷键（网页内）：R=开始录制 | S=结束保存 | D=丢弃本条 | 或点右上角按钮安全退出")
 
     def _tele_send_loop(self) -> None:
-        """与 DummyK230Studio 一致的高频跟随线程：每来一帧 102-LD 新读数立刻映射并下发。"""
+        """与 DummyK230Studio 一致的高频跟随线程：每来一帧 102-LD 新读数立刻映射并 1:1 直通下发。"""
         seen = None
         while not self._stop.is_set():
             sample = self._leader.latest() if self._leader else None
@@ -534,8 +557,8 @@ class ImitationRecorder:
                 pass
         if self._leader is not None:
             self._leader.stop()
-        # tele_stream 已释放 COM11，可安全停掉 cam_wrist 后台推流
-        self.hub.stop(stop_wrist_board=True)
+        # 保留 cam_wrist 后台无状态 UDP 服务与 cam_top REPL 常驻，无 PING 5s 后自动零发包且 COM11 全程空闲，下次秒启
+        self.hub.stop(stop_wrist_board=False)
         print("录制台已安全退出并释放全部串口与相机。")
 
     def _make_handler(self):

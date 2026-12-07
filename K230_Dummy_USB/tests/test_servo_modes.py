@@ -423,5 +423,70 @@ class WorkbenchTests(unittest.TestCase):
         self.assertIn(ui_html.RED, stale)
 
 
+class MoveToStartAutoEnableTests(unittest.TestCase):
+    def _make_runner(self, enabled_initial):
+        calls = []
+
+        class FakeLog:
+            def check(self, msg):
+                calls.append(("log", msg))
+
+        class FakeRunner:
+            log = FakeLog()
+
+            def arm(self):
+                calls.append(("arm",))
+
+            def lock(self):
+                calls.append(("lock",))
+
+            def value(self, expr):
+                calls.append(("value", expr))
+                if ".enabled" in expr:
+                    return enabled_initial
+                return True
+
+        return FakeRunner(), calls
+
+    def test_unpowered_backstop_sag_auto_enables_and_retries(self):
+        runner, calls = self._make_runner(enabled_initial=False)
+        sag = ag.JointSagError("关节反馈超限：J2=-77.809° < 下限 -75.000°；J3=180.685° > 上限 180.000°")
+        sag.joints_deg = [0.0, -77.809, 180.685, 2.7, 2.1, -5.5]
+        reads = [sag, np.asarray(Q0)]
+
+        def fake_stable(_port):
+            item = reads.pop(0)
+            if isinstance(item, BaseException):
+                raise item
+            return item
+
+        with mock.patch.object(ag, "_stable_joints", fake_stable), mock.patch("time.sleep", lambda _s: None):
+            out = sm.move_to_start(runner, object(), Q0, {}, {})
+        self.assertTrue(np.allclose(out, Q0))
+        self.assertIn(("arm",), calls)
+        self.assertIn(("lock",), calls)
+        self.assertTrue(any("robot_enable(True)" in c[1] for c in calls if c[0] == "value"))
+
+    def test_already_enabled_sag_still_fails_closed(self):
+        runner, calls = self._make_runner(enabled_initial=True)
+        sag = ag.JointSagError("关节反馈超限：J2=-77.809° < 下限 -75.000°")
+        sag.joints_deg = [0.0, -77.809, 180.685, 0.0, 0.0, 0.0]
+
+        with mock.patch.object(ag, "_stable_joints", side_effect=sag):
+            with self.assertRaises(ag.JointSagError):
+                sm.move_to_start(runner, object(), Q0, {}, {})
+        self.assertNotIn(("arm",), calls)
+
+    def test_non_backstop_joint_violation_never_auto_enables(self):
+        runner, calls = self._make_runner(enabled_initial=False)
+        err = ag.GraspPreflightError("关节反馈超限：J1=175.0° > 上限 170.0°")
+        err.joints_deg = [175.0, -70.0, 170.0, 0.0, 0.0, 0.0]
+
+        with mock.patch.object(ag, "_stable_joints", side_effect=err):
+            with self.assertRaises(ag.GraspPreflightError):
+                sm.move_to_start(runner, object(), Q0, {}, {})
+        self.assertEqual(calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()

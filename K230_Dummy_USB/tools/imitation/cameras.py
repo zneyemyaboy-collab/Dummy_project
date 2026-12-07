@@ -91,6 +91,13 @@ s = None
 enc = None
 link = None
 use_hw = False
+_pl = None
+try:
+    import uselect as _sel
+    _pl = _sel.poll()
+    _pl.register(sys.stdin, _sel.POLLIN)
+except Exception:
+    _pl = None
 try:
     from media.vencoder import Encoder, ChnAttrStr, StreamData
     from media.media import VIDEO_ENCODE_MOD_ID, VENC_DEV_ID, VENC_CHN_ID_0
@@ -126,7 +133,7 @@ try:
         enc.Start(VENC_CHN_ID_0)
         s.run()
         sd = StreamData()
-        for _ in range(15):
+        for _ in range(3):
             enc.GetStream(VENC_CHN_ID_0, sd)
             enc.ReleaseStream(VENC_CHN_ID_0, sd)
         w = sys.stdout.buffer.write if hasattr(sys.stdout, 'buffer') else sys.stdout.write
@@ -134,6 +141,10 @@ try:
         idx = 0
         sent = 0
         while True:
+            if _pl is not None and _pl.poll(0):
+                ch = sys.stdin.read(1)
+                if ch in ('Q', b'Q', '\x03', b'\x03'):
+                    break
             enc.GetStream(VENC_CHN_ID_0, sd)
             idx += 1
             if SKIP > 1 and (idx % SKIP) != 0:
@@ -158,12 +169,16 @@ try:
         s.set_pixformat(Sensor.RGB565, chn=CAM_CHN_ID_0)
         MediaManager.init()
         s.run()
-        for _ in range(12):
+        for _ in range(3):
             s.snapshot(chn=CAM_CHN_ID_0)
         w = sys.stdout.buffer.write if hasattr(sys.stdout, 'buffer') else sys.stdout.write
         w(b'@@TOP_READY\n')
         sent = 0
         while True:
+            if _pl is not None and _pl.poll(0):
+                ch = sys.stdin.read(1)
+                if ch in ('Q', b'Q', '\x03', b'\x03'):
+                    break
             img = s.snapshot(chn=CAM_CHN_ID_0)
             jpg = img.compress(quality=QUALITY)
             b64 = ubinascii.b2a_base64(memoryview(jpg), False)
@@ -219,7 +234,7 @@ def _reset_cam_top_via_ctrl(ctrl_port: str, log: Callable[[str], None]) -> None:
         s.write(b"/sdcard/micropython\r\n")
         s.flush()
         _read_until(s, b"[mpy] enter repl", timeout=6.0)
-        time.sleep(0.5)
+        time.sleep(0.2)
         s.read(s.in_waiting or 1024)
         log(f"[cam_top] 已通过 {ctrl_port} 重启 /sdcard/micropython 并进入 REPL")
     finally:
@@ -266,7 +281,7 @@ class CamTopClient:
         with self._lock:
             return self._frame
 
-    def start(self, wait_ready_s: float = 12.0) -> None:
+    def start(self, wait_ready_s: float = 16.0) -> None:
         self._stop.clear()
         self._ready.clear()
         self._error = None
@@ -277,34 +292,27 @@ class CamTopClient:
 
     def stop(self) -> None:
         self._stop.set()
-        if self.ctrl_port:
-            try:
-                s = serial.Serial(port=None, baudrate=115200, timeout=0.2)
-                s.dtr, s.rts, s.port = False, False, self.ctrl_port
-                s.open()
-                s.write(b"\x03\r\n")
-                s.flush()
-                time.sleep(0.5)
-                s.close()
-            except Exception:
-                pass
         if self._thread is not None:
-            self._thread.join(timeout=2.5)
+            self._thread.join(timeout=2.0)
             self._thread = None
 
     def _open_repl(self) -> serial.Serial:
         for attempt in range(2):
-            ser = serial.Serial(self.data_port, 115200, timeout=0.05, write_timeout=2.0)
+            ser = serial.Serial(self.data_port, 115200, timeout=0.05, write_timeout=0.8)
             try:
-                # CanMV v1.2.2 USB OTG REPL: 先发 \r\n（不要盲发 \x03 以免触发 [mpy] exit）
+                # CanMV v1.2.2 USB OTG REPL: 先发 \r\n（避免误触发 [mpy] exit）；若上次推流仍在进行，发 Q 优雅退回 REPL
                 ser.write(b"\r\n")
                 ser.flush()
-                _, ok = _read_until(ser, b">>> ", timeout=1.5)
+                _, ok = _read_until(ser, b">>> ", timeout=0.5)
                 if not ok:
+                    ser.write(b"Q\n")
+                    ser.flush()
+                    _read_until(ser, b"\x04>", timeout=0.6)
                     ser.write(b"\x02\r\n")
                     ser.flush()
-                    _, ok = _read_until(ser, b">>> ", timeout=1.5)
+                    _, ok = _read_until(ser, b">>> ", timeout=0.6)
                 if ok:
+                    time.sleep(0.05)
                     if ser.in_waiting:
                         ser.read(ser.in_waiting)
                     return ser
@@ -318,13 +326,16 @@ class CamTopClient:
     def _run(self) -> None:
         seq = 0
         need_reset = False
-        script_bytes = (
+        script_text = (
             CAM_TOP_BOARD_SCRIPT
             .replace("__W__", str(self.width))
             .replace("__H__", str(self.height))
             .replace("__SKIP__", str(self.skip))
-            .encode("utf-8")
         )
+        script_bytes = ("\n".join(
+            ln for ln in script_text.splitlines()
+            if ln.strip() and not ln.lstrip().startswith("#")
+        ) + "\n").encode("utf-8")
         while not self._stop.is_set():
             ser = None
             try:
@@ -334,18 +345,49 @@ class CamTopClient:
                     except Exception as rst_exc:
                         self.log(f"[cam_top] 控制口重启失败：{rst_exc}")
                 ser = self._open_repl()
-                ser.write(b"\x01")
-                ser.flush()
-                out, ok = _read_until(ser, b"raw REPL; CTRL-B to exit\r\n>", timeout=3.0)
-                if not ok:
-                    raise RuntimeError(f"cam_top Raw REPL 失败：{out[-120:]!r}")
+                out2, ok2 = b"", False
+                for up_try in range(2):
+                    if ser.in_waiting:
+                        ser.read(ser.in_waiting)
+                    ser.write(b"\x01")
+                    ser.flush()
+                    out, ok = _read_until(ser, b"raw REPL; CTRL-B to exit\r\n>", timeout=2.5)
+                    if not ok:
+                        raise RuntimeError(f"cam_top Raw REPL 失败：{out[-120:]!r}")
+                    if ser.in_waiting:
+                        ser.read(ser.in_waiting)
 
-                ser.write(script_bytes)
-                ser.write(b"\x04")
-                ser.flush()
-                out2, ok2 = _read_until(ser, b"@@TOP_READY", timeout=9.0)
+                    # USB OTG 同样按 128B/2ms 分块写入（总耗时 <50ms），彻底杜绝 CanMV v1.2.2 Raw REPL RX 溢出错位
+                    _write_paced(ser, script_bytes, chunk=128, delay_s=0.002)
+                    ser.write(b"\x04")
+                    ser.flush()
+
+                    # 边等 @@TOP_READY 边监测 \x04> 异常退出，报错 0.1s 内立判而不再死等 9 秒
+                    deadline = time.monotonic() + 8.0
+                    buf_r = bytearray()
+                    ok2 = False
+                    while time.monotonic() < deadline and not self._stop.is_set():
+                        n = ser.in_waiting
+                        if n:
+                            buf_r.extend(ser.read(n))
+                            if b"@@TOP_READY" in buf_r:
+                                ok2 = True
+                                break
+                            if b"\x04>" in buf_r:
+                                break
+                        else:
+                            time.sleep(0.01)
+                    out2 = bytes(buf_r)
+                    if ok2:
+                        break
+                    if up_try == 0 and (b"SyntaxError" in out2 or b"IndentationError" in out2):
+                        ser.write(b"\x02\r\n")
+                        ser.flush()
+                        _read_until(ser, b">>> ", timeout=1.0)
+                        continue
+                    break
                 if not ok2:
-                    raise RuntimeError(f"cam_top 相机启动超时：{out2[-180:]!r}")
+                    raise RuntimeError(f"cam_top 相机启动失败：{out2[-180:]!r}")
 
                 buf = bytearray()
                 fps_t = time.monotonic()
@@ -417,6 +459,17 @@ class CamTopClient:
                     need_reset = True
             finally:
                 if ser is not None:
+                    if self._stop.is_set() and not need_reset:
+                        # 优雅发送 Q 让板端脚本安全释放编码器并退回 >>>，保留 /sdcard/micropython 常驻，下次秒启
+                        try:
+                            ser.write(b"Q\n")
+                            ser.flush()
+                            _read_until(ser, b"\x04>", timeout=0.6)
+                            ser.write(b"\x02\r\n")
+                            ser.flush()
+                            _read_until(ser, b">>> ", timeout=0.3)
+                        except Exception:
+                            pass
                     try:
                         ser.close()
                     except Exception:
@@ -473,8 +526,8 @@ def _cw_stop():
 def _cw_start(ssid, pwd, port=__PORT__, w=__W__, h=__H__, skip=__SKIP__):
     cur = globals().get('_CW_STATE')
     if (cur is not None and cur.get('alive') and not cur.get('stop')
-            and cur.get('ip') and cur.get('port') == port
-            and cur.get('w') == w and cur.get('h') == h and cur.get('skip') == skip and cur.get('ver') == 4):
+            and cur.get('ip') and cur.get('ip') != '0.0.0.0' and cur.get('port') == port
+            and cur.get('w') == w and cur.get('h') == h and cur.get('skip') == skip and cur.get('ver') == 7):
         return (cur['ip'], cur['port'])
     _cw_stop()
     try:
@@ -484,14 +537,45 @@ def _cw_start(ssid, pwd, port=__PORT__, w=__W__, h=__H__, skip=__SKIP__):
         pass
     sta = network.WLAN(network.STA_IF)
     sta.active(True)
-    if not sta.isconnected():
-        sta.connect(ssid, pwd)
+    ip = '0.0.0.0'
+    if sta.isconnected():
+        ip = sta.ifconfig()[0]
+    if not ip or ip == '0.0.0.0':
+        time.sleep_ms(200)
+    for retry in range(3):
+        if sta.isconnected():
+            ip = sta.ifconfig()[0]
+            if ip and ip != '0.0.0.0':
+                break
+        if retry == 2:
+            try:
+                sta.active(False)
+                time.sleep_ms(500)
+                sta.active(True)
+                time.sleep_ms(400)
+            except Exception:
+                pass
+        else:
+            try:
+                sta.disconnect()
+                time.sleep_ms(300)
+            except Exception:
+                pass
+        try:
+            sta.connect(ssid, pwd)
+        except Exception:
+            pass
         t0 = time.ticks_ms()
-        while not sta.isconnected() and time.ticks_diff(time.ticks_ms(), t0) < 15000:
+        while time.ticks_diff(time.ticks_ms(), t0) < 7500:
+            if sta.isconnected():
+                ip = sta.ifconfig()[0]
+                if ip and ip != '0.0.0.0':
+                    break
             time.sleep_ms(200)
-    if not sta.isconnected():
+        if sta.isconnected() and ip and ip != '0.0.0.0':
+            break
+    if not sta.isconnected() or not ip or ip == '0.0.0.0':
         raise RuntimeError('Wi-Fi connect failed: ' + repr(sta.ifconfig()))
-    ip = sta.ifconfig()[0]
 
     s = Sensor()
     s.reset()
@@ -517,7 +601,7 @@ def _cw_start(ssid, pwd, port=__PORT__, w=__W__, h=__H__, skip=__SKIP__):
     enc.Start(VENC_CHN_ID_0)
     s.run()
     sd0 = StreamData()
-    for _ in range(10):
+    for _ in range(3):
         enc.GetStream(VENC_CHN_ID_0, sd0)
         enc.ReleaseStream(VENC_CHN_ID_0, sd0)
 
@@ -528,13 +612,13 @@ def _cw_start(ssid, pwd, port=__PORT__, w=__W__, h=__H__, skip=__SKIP__):
     srv.setblocking(False)
 
     st = {
-        'stop': False, 'alive': True, 'ip': ip, 'port': port, 'w': w, 'h': h, 'skip': skip, 'ver': 4,
+        'stop': False, 'alive': True, 'ip': ip, 'port': port, 'w': w, 'h': h, 'skip': skip, 'ver': 7,
         'sensor': s, 'enc': enc, 'link': link, 'srv': srv, 'conn': None, 'sent': 0, 'drops': 0,
     }
     globals()['_CW_STATE'] = st
 
     def _worker():
-        # Non-blocking socket + zero-alloc ring buffer + GIL yield for tele_stream
+        # Proven non-blocking TCP + zero-alloc buffer + GIL yield for tele_stream
         sd = StreamData()
         pkt = bytearray(131072)
         mv = memoryview(pkt)
@@ -586,7 +670,6 @@ def _cw_start(ssid, pwd, port=__PORT__, w=__W__, h=__H__, skip=__SKIP__):
                         ts = time.ticks_ms() & 0xFFFFFFFF
                         pkt[4:8] = total.to_bytes(4, 'big')
                         pkt[8:12] = ts.to_bytes(4, 'big')
-                        # Non-blocking chunk send with 30ms cap; drop socket on stall
                         sent = 0
                         end_len = 12 + total
                         t_s0 = time.ticks_ms()
@@ -648,7 +731,17 @@ def start_cam_wrist_wifi_server(
     """通过 COM11 在 cam_wrist 后台线程拉起 Wi-Fi 硬件 JPEG 服务，完成后立即释放 COM11。"""
     ser = serial.Serial(port=None, baudrate=115200, timeout=0.2, write_timeout=5.0)
     ser.dtr, ser.rts, ser.port = False, False, repl_port
-    ser.open()
+    last_open_err: Optional[Exception] = None
+    for open_try in range(3):
+        try:
+            ser.open()
+            last_open_err = None
+            break
+        except Exception as exc:
+            last_open_err = exc
+            time.sleep(0.5)
+    if last_open_err is not None:
+        raise last_open_err
     try:
         script = (
             CAM_WRIST_START_SCRIPT
@@ -667,41 +760,62 @@ def start_cam_wrist_wifi_server(
         payload = ("\n".join(compact_lines) + "\n").encode("utf-8")
 
         text = ""
+        probe_cmd = (
+            f"_s=globals().get('_CW_STATE');"
+            f"print('__CW_OK__='+repr((_s['ip'],_s['port'])) "
+            f"if (_s and _s.get('alive') and not _s.get('stop') and _s.get('ver')==7 "
+            f"and _s.get('port')=={int(tcp_port)} and _s.get('w')=={int(width)} "
+            f"and _s.get('h')=={int(height)} and _s.get('skip')=={int(skip)} "
+            f"and _s.get('ip') and _s.get('ip')!='0.0.0.0') else '__CW_COLD__')\r\n"
+        ).encode("ascii")
         for attempt in range(2):
             ser.write(b"\x03\x03\x02\r\n")
             ser.flush()
-            _, ok = _read_until(ser, b">>> ", timeout=4.0)
+            _, ok = _read_until(ser, b">>> ", timeout=2.5)
             if not ok:
                 raise RuntimeError(f"无法进入 cam_wrist REPL ({repl_port})")
+            if ser.in_waiting:
+                ser.read(ser.in_waiting)
             if attempt == 0:
-                # 先停掉可能残留的旧后台推流线程，让 UART RX 100% 安静后再传脚本
+                # 极速热复用探测（~0.15s）：若板端 ver=7 非阻塞 TCP 服务已在运行，直接复用并立即释放 COM11
+                ser.write(probe_cmd)
+                ser.flush()
+                p_resp, _ = _read_until(ser, b">>> ", timeout=1.5)
+                p_text = p_resp.decode("utf-8", "replace")
+                mp = re.search(r"__CW_OK__=\('([^']+)',\s*(\d+)\)", p_text)
+                if mp:
+                    ip, port = mp.group(1), int(mp.group(2))
+                    fps_est = max(1, 30 // max(1, int(skip)))
+                    log(f"[cam_wrist] 热复用 Wi-Fi 硬件 JPEG 服务：{ip}:{port} ({width}×{height} ~{fps_est}FPS 非阻塞 TCP 零分配模式，已释放 {repl_port})")
+                    return ip, port
+                # 冷启动或版本切换：先停掉旧推流让 UART RX 100% 安静后再传脚本
                 ser.write(b"globals().get('_cw_stop', lambda: None)()\r\n")
                 ser.flush()
-                _read_until(ser, b">>> ", timeout=3.5)
+                _read_until(ser, b">>> ", timeout=3.0)
             if ser.in_waiting:
                 ser.read(ser.in_waiting)
             ser.write(b"\x01")
             ser.flush()
-            _, ok_raw = _read_until(ser, b"raw REPL; CTRL-B to exit\r\n>", timeout=3.0)
+            _, ok_raw = _read_until(ser, b"raw REPL; CTRL-B to exit\r\n>", timeout=2.5)
             if not ok_raw:
                 raise RuntimeError(f"无法进入 cam_wrist Raw REPL ({repl_port})")
 
-            # 32B / 8ms 限流写入（~4 KB/s < 115200 baud ~11 KB/s），留足 3× UART RX FIFO 余量
-            _write_paced(ser, payload, chunk=32, delay_s=0.008)
+            # 48B / 5ms 限流写入（~6 KB/s < 115200 baud ~11.5 KB/s），兼顾极速冷启与零丢字节
+            _write_paced(ser, payload, chunk=48, delay_s=0.005)
             ser.write(b"\x04")
             ser.flush()
-            resp, ok_exec = _read_until(ser, b"\x04>", timeout=22.0)
+            resp, ok_exec = _read_until(ser, b"\x04>", timeout=34.0)
             text = resp.decode("utf-8", "replace")
             ser.write(b"\x02\r\n")
             ser.flush()
-            _read_until(ser, b">>> ", timeout=2.0)
+            _read_until(ser, b">>> ", timeout=1.5)
             if not ok_exec:
                 raise RuntimeError(f"cam_wrist Wi-Fi 服务启动超时：{text[-300:]}")
             m = re.search(r"__CW_OK__=\('([^']+)',\s*(\d+)\)", text)
             if m:
                 ip, port = m.group(1), int(m.group(2))
                 fps_est = max(1, 30 // max(1, int(skip)))
-                log(f"[cam_wrist] Wi-Fi 硬件 JPEG 服务已就绪：{ip}:{port} ({width}×{height} ~{fps_est}FPS 非阻塞零分配模式，已释放 {repl_port} 给遥操作)")
+                log(f"[cam_wrist] Wi-Fi 硬件 JPEG 服务已就绪：{ip}:{port} ({width}×{height} ~{fps_est}FPS 非阻塞 TCP 零分配模式，已释放 {repl_port} 给遥操作)")
                 return ip, port
             if "SyntaxError" in text and attempt == 0:
                 log("[cam_wrist] 串口上传出现偶发丢字节，正在自动重试一次...")
@@ -825,11 +939,10 @@ class CamWristWifiClient:
                         self._ready.set()
                         self.log(f"[cam_wrist] Wi-Fi 收流就绪 ({self.host}:{self.port}, 首帧 {len(jpg)}B)")
             except Exception as exc:
+                self._fps = 0.0
                 self._error = repr(exc)
-                if was_connected and not self._stop.is_set():
-                    self.log(f"[cam_wrist] Wi-Fi 断流（将自动重连）：{exc}")
                 if not self._stop.is_set():
-                    time.sleep(0.08 if was_connected else 0.35)
+                    self._stop.wait(0.3)
             finally:
                 try:
                     sock.close()
@@ -850,12 +963,16 @@ class DualCameraHub:
                  wifi_ssid: Optional[str] = None, wifi_password: Optional[str] = None,
                  enable_top: bool = True, enable_wrist: bool = True,
                  skip: int = 2, wrist_skip: int = DEFAULT_WRIST_SKIP, log: Callable[[str], None] = print):
-        ports = detect_hardware_ports()
+        need_scan = (
+            (enable_top and (not top_data_port or not top_ctrl_port))
+            or (enable_wrist and not wrist_ip and not wrist_repl_port)
+        )
+        ports = detect_hardware_ports() if need_scan else None
         wifi = load_wifi_config()
 
-        self.top_data_port = top_data_port or ports.cam_top_otg
-        self.top_ctrl_port = top_ctrl_port or ports.cam_top_ctrl
-        self.wrist_repl_port = wrist_repl_port or ports.cam_wrist_repl
+        self.top_data_port = top_data_port or (ports.cam_top_otg if ports else None)
+        self.top_ctrl_port = top_ctrl_port or (ports.cam_top_ctrl if ports else None)
+        self.wrist_repl_port = wrist_repl_port or (ports.cam_wrist_repl if ports else None)
         self.wrist_ip = wrist_ip
         self.wrist_tcp_port = int(wifi.get("wrist_tcp_port", wrist_tcp_port))
         self.wifi_ssid = wifi_ssid or wifi.get("ssid")
@@ -870,35 +987,63 @@ class DualCameraHub:
         self.wrist_client: Optional[CamWristWifiClient] = None
         self._started_wrist_board = False
 
-    def start(self) -> dict:
-        info = {}
-        # 1. Start cam_wrist Wi-Fi server first so COM11 is released before tele_stream opens it
-        if self.enable_wrist:
-            if not self.wrist_ip:
-                if not self.wrist_repl_port:
-                    raise RuntimeError("未检测到 cam_wrist REPL 串口（CH342 SER=5C38089142）")
-                if not self.wifi_ssid or not self.wifi_password:
-                    raise RuntimeError("缺少 Wi-Fi 配置：请先运行 config 初始化 local_wifi.json 或传入 --wifi-ssid/--wifi-pass")
-                ip, port = start_cam_wrist_wifi_server(
-                    self.wrist_repl_port, self.wifi_ssid, self.wifi_password,
-                    tcp_port=self.wrist_tcp_port, skip=self.wrist_skip, log=self.log,
-                )
-                self.wrist_ip = ip
-                self.wrist_tcp_port = port
-                self._started_wrist_board = True
-            self.wrist_client = CamWristWifiClient(self.wrist_ip, self.wrist_tcp_port, log=self.log)
-            self.wrist_client.start()
-            info["cam_wrist"] = f"{self.wrist_ip}:{self.wrist_tcp_port}"
-
-        # 2. Start cam_top USB OTG stream
-        if self.enable_top:
-            if not self.top_data_port:
-                raise RuntimeError("未检测到 cam_top USB OTG 串口（VID:1209 PID:ABD1）")
-            self.top_client = CamTopClient(
-                self.top_data_port, self.top_ctrl_port, skip=self.skip, log=self.log
+    def _start_wrist(self, info: dict) -> None:
+        if not self.wrist_ip:
+            if not self.wrist_repl_port:
+                raise RuntimeError("未检测到 cam_wrist REPL 串口（CH342 SER=5C38089142）")
+            if not self.wifi_ssid or not self.wifi_password:
+                raise RuntimeError("缺少 Wi-Fi 配置：请先运行 config 初始化 local_wifi.json 或传入 --wifi-ssid/--wifi-pass")
+            ip, port = start_cam_wrist_wifi_server(
+                self.wrist_repl_port, self.wifi_ssid, self.wifi_password,
+                tcp_port=self.wrist_tcp_port, skip=self.wrist_skip, log=self.log,
             )
-            self.top_client.start()
-            info["cam_top"] = self.top_data_port
+            self.wrist_ip = ip
+            self.wrist_tcp_port = port
+            self._started_wrist_board = True
+        self.wrist_client = CamWristWifiClient(self.wrist_ip, self.wrist_tcp_port, log=self.log)
+        self.wrist_client.start()
+        info["cam_wrist"] = f"{self.wrist_ip}:{self.wrist_tcp_port}"
+
+    def _start_top(self, info: dict) -> None:
+        if not self.top_data_port:
+            raise RuntimeError("未检测到 cam_top USB OTG 串口（VID:1209 PID:ABD1）")
+        self.top_client = CamTopClient(
+            self.top_data_port, self.top_ctrl_port, skip=self.skip, log=self.log
+        )
+        self.top_client.start()
+        info["cam_top"] = self.top_data_port
+
+    def start(self) -> dict:
+        info: dict = {}
+        if self.enable_wrist and self.enable_top:
+            # 双相机走完全独立的硬件通道（COM11/Wi-Fi vs COM15/USB OTG），并行启动耗时取最大值而非之和
+            errors: list[Exception] = []
+            lock = threading.Lock()
+
+            def _run_task(fn):
+                try:
+                    local: dict = {}
+                    fn(local)
+                    with lock:
+                        info.update(local)
+                except Exception as exc:
+                    with lock:
+                        errors.append(exc)
+
+            t_w = threading.Thread(target=_run_task, args=(self._start_wrist,), daemon=True, name="init_wrist")
+            t_t = threading.Thread(target=_run_task, args=(self._start_top,), daemon=True, name="init_top")
+            t_w.start()
+            t_t.start()
+            t_w.join()
+            t_t.join()
+            if errors:
+                self.stop(stop_wrist_board=False)
+                raise errors[0]
+            return info
+        if self.enable_wrist:
+            self._start_wrist(info)
+        if self.enable_top:
+            self._start_top(info)
         return info
 
     def snapshot_pair(self) -> tuple[Optional[CameraFrame], Optional[CameraFrame]]:
@@ -931,7 +1076,7 @@ class DualCameraHub:
             },
         }
 
-    def stop(self, *, stop_wrist_board: bool = True) -> None:
+    def stop(self, *, stop_wrist_board: bool = False) -> None:
         if self.top_client is not None:
             self.top_client.stop()
             self.top_client = None
