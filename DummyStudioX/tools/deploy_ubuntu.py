@@ -17,7 +17,7 @@ def guest(code, payload=None, timeout=90, check=True):
         raise RuntimeError(result.stderr.decode("utf8","replace")[-1800:]+result.stdout.decode("utf8","replace")[-450:])
     return result
 
-def deploy():
+def payload_files():
     picked=[]
     for pattern in ["dummy_studio/*.py","dummy_studio/static/*","dummy_studio/assets/*","examples/*.py",
                     "examples/*.json","tests/test_offline.py","tests/test_observation.py","tests/test_trial.py",
@@ -30,13 +30,17 @@ def deploy():
            "selfcheck.json","bench_tests.json","trial_ui.json","act_metrics.json","grasp_metrics.json","physics_grid.json",
            "ros_trial.json","portable_ros.json","native_trial.json"]
     picked.extend(ROOT/"review"/name for name in guide if (ROOT/"review"/name).is_file())
-    chunks=[]
-    manifest=[]
     for f in picked:
         raw=f.read_bytes()
         if f.suffix in (".sh",".py",".md"):
             raw=raw.replace(b"\r\n",b"\n")
-        manifest.append((f.relative_to(ROOT).as_posix(),len(raw),hashlib.sha256(raw).hexdigest()))
+        yield f.relative_to(ROOT).as_posix(),raw
+
+def deploy():
+    chunks=[]
+    manifest=[]
+    for name,raw in payload_files():
+        manifest.append((name,len(raw),hashlib.sha256(raw).hexdigest()))
         chunks.append(raw)
     header=(json.dumps(manifest)+"\n").encode()
     result=guest(DEPLOY,header+b"".join(chunks),timeout=250)
@@ -48,7 +52,7 @@ from pathlib import Path
 import os,hashlib,sys,json,tempfile,subprocess
 root=Path.home()/"DummyStudioX"
 owner=root/".studio-files.json"
-if root.is_symlink() or (root.exists() and not owner.is_file()):
+if root.is_symlink() or owner.is_symlink() or (root.exists() and not owner.is_file()):
     raise RuntimeError("发现未受管理的同名目录，未改动")
 prior=json.loads(owner.read_text("utf-8")) if owner.exists() else {}
 items=json.loads(sys.stdin.buffer.readline())
@@ -58,7 +62,7 @@ for name,size,sha in items:
     if Path(name).is_absolute() or ".." in Path(name).parts or root.resolve() not in target.resolve().parents or target.is_symlink():
         raise ValueError("非法路径")
     block=sys.stdin.buffer.read(size)
-    assert len(block)==size and hashlib.sha256(block).hexdigest()==sha
+    if len(block)!=size or hashlib.sha256(block).hexdigest()!=sha:raise ValueError("校验失败 "+name)
     if target.exists():
         existing=hashlib.sha256(target.read_bytes()).hexdigest()
         if existing!=sha and existing!=prior.get(name):
@@ -90,10 +94,12 @@ for name,(block,sha) in files.items():
     with tempfile.NamedTemporaryFile(dir=target.parent,prefix=".studio-",delete=False) as out:
         out.write(block)
     os.replace(out.name,target)
-    assert hashlib.sha256(target.read_bytes()).hexdigest()==sha
+    if hashlib.sha256(target.read_bytes()).hexdigest()!=sha:raise ValueError("写入核对失败 "+name)
 (root/"start-linux.sh").chmod(0o755)
 owned={name:v[1] for name,v in files.items()}
-owner.write_text(json.dumps(owned,indent=2),"utf-8")
+with tempfile.NamedTemporaryFile(dir=root,prefix=".manifest-",delete=False) as out:
+    out.write(json.dumps(owned,indent=2).encode("utf-8"))
+os.replace(out.name,owner)
 print(json.dumps(dict(installed=str(root),files=len(owned),size=sum(len(v[0]) for v in files.values()),ref=compiled.stdout.decode().strip())))
 '''
 
