@@ -1,0 +1,9 @@
+{
+  "scope": "isolated bench build only; no deployment",
+  "baseline_sha256": "82ae6112bb042584eaf81c32e05bd25705a90613c729671adfda1f0be7ae3a96",
+  "candidate_sha256": "0171f0663a7b301f288a082c18ecc9f8783a48658ffa54691f12de7210716931",
+  "bytes": 336088,
+  "overlay": "9b43b50e8f6aecfc9f7eed272d25f100afe0176200ead966007e74f5fbfae42e",
+  "cpp": "aca7a7fa4e431fccb38afa8e3a8a63f584d43dbe319d2b35850feab14fb2531b",
+  "installed_source_unchanged": true
+}

@@ -1,0 +1,37 @@
+{
+  "patch_sha256": "ca4f2e82eb1886dcfcb77bc5870830a3b1aab072d2c3bbe0ff8030514b75863e",
+  "source_candidate_sha256": "e6a4588d56909e6f78342815b9340673b7a99ded4e75edc3aed34db813fd28a6",
+  "profile_source_age_ms": 0,
+  "live_hardware": false,
+  "motion_image": false,
+  "arm": "arm-none-eabi-g++.exe (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626 object only",
+  "hold": "offline hold scenarios=50320 checks=2319615",
+  "load_faults": "replays=4320 checks=621637",
+  "extra_tick_after_stop": {
+    "contact_state_ms": 216,
+    "fault_seen_ms": 288,
+    "mock_disable_ms": 288
+  },
+  "admission": "PASS protocol cases=56 checks=1793",
+  "ambiguous_40H": "DLC 6 kept as bytes only, no identity validation or write permission",
+  "explicit_regression": "PASS checks=17515",
+  "age_bound": "age sweep allowed=140 rejected=1864 deadline from initial stop ACK checks=314596",
+  "sustained": {
+    "phases": 25160,
+    "contact": 974,
+    "locked": 186,
+    "advanced": 0,
+    "unfinished": 0,
+    "age_denied": 24000,
+    "before_contact": 18508
+  },
+  "temporary_15ms": {
+    "phases": 25160,
+    "contact": 0,
+    "locked": 0,
+    "advanced": 1160,
+    "unfinished": 0,
+    "age_denied": 24000,
+    "before_contact": 104
+  }
+}

@@ -218,7 +218,7 @@ def upload(port: serial.Serial, source_path: Path, remote_path: str,
              'vision_pipeline', 'npu_detector', 'color_detect', 'config') if vision_only else
              ('rgb_test', 'dummy_interface', 'protocol_cache', 'dummy_robot', 'dummy_fibre',
              'dummy_controller', 'status_logger', 'cli_rpc', 'calibration_teach',
-             'tcp_calibration', 'dummy_stream',
+             'tcp_calibration', 'dummy_stream', 'idle_rest', 'standby_power',
              'local_gripper', 'vision_bridge', 'vision_geometry', 'vision_service',
              'grasp_observer', 'cube_pose_runtime', 'cube_pose_app',
              'cube_pose_config', 'marker_pose',
@@ -268,6 +268,8 @@ def main() -> None:
                         help="仅热更新六个视觉模块；不覆盖boot/脱机程序/通信模块，不重启")
     parser.add_argument("--gripper-only", action="store_true",
                         help="仅热更新CLI夹爪适配模块；不停止控制器、不停止视觉、不动作")
+    parser.add_argument("--idle-rest-only", action="store_true",
+                        help="仅更新待机回位模块，不加载模块、不启动动作")
     offline_group = parser.add_mutually_exclusive_group()
     offline_group.add_argument(
         "--arm-offline-test", action="store_true",
@@ -276,9 +278,11 @@ def main() -> None:
         "--disable-offline-test", action="store_true",
         help="删除持久脱机动作启用文件；后续上电不再自动运动")
     arguments = parser.parse_args()
-    if arguments.vision_only and arguments.gripper_only:
-        parser.error("--vision-only 与 --gripper-only 不能同时使用")
-    if ((arguments.vision_only or arguments.gripper_only) and
+    if sum((arguments.vision_only, arguments.gripper_only, arguments.idle_rest_only)) > 1:
+        parser.error("一次只能选择一种局部热更新")
+    single_module = ("idle_rest" if arguments.idle_rest_only else
+                     "local_gripper" if arguments.gripper_only else None)
+    if ((arguments.vision_only or single_module) and
             (arguments.arm_offline_test or arguments.disable_offline_test)):
         parser.error("局部热更新不允许改变脱机动作启用状态")
 
@@ -293,6 +297,8 @@ def main() -> None:
         (project_root / "canmv" / "dummy_robot.py", "/sdcard/dummy_robot.py"),
         (project_root / "canmv" / "dummy_controller.py", "/sdcard/dummy_controller.py"),
         (project_root / "canmv" / "dummy_stream.py", "/sdcard/dummy_stream.py"),
+        (project_root / "canmv" / "idle_rest.py", "/sdcard/idle_rest.py"),
+        (project_root / "canmv" / "standby_power.py", "/sdcard/standby_power.py"),
         (project_root / "canmv" / "dummy_kinematics.py", "/sdcard/dummy_kinematics.py"),
         (project_root / "canmv" / "pivot_motion.py", "/sdcard/pivot_motion.py"),
         (project_root / "canmv" / "calibration_teach.py", "/sdcard/calibration_teach.py"),
@@ -331,9 +337,9 @@ def main() -> None:
                         "marker_pose.py", "cube_pose_config.py", "cube_pose_app.py",
                         "cube_pose_runtime.py")
         files = tuple(item for item in files if item[1].rsplit("/", 1)[-1] in vision_names)
-    elif arguments.gripper_only:
+    elif single_module:
         files = tuple(item for item in files
-                      if item[1].rsplit("/", 1)[-1] == "local_gripper.py")
+                      if item[1].rsplit("/", 1)[-1] == single_module + ".py")
 
     port_name = find_k230_port(arguments.port)
     serial_port = serial.Serial(
@@ -348,11 +354,11 @@ def main() -> None:
     serial_port.port = port_name
     with serial_port as port:
         enter_friendly_repl(port)
-        prepare_hot_deploy(port, stop_vision=not arguments.gripper_only)
+        prepare_hot_deploy(port, stop_vision=not single_module)
         for source_path, remote_path in files:
-            if arguments.gripper_only:
+            if single_module:
                 upload(port, source_path, remote_path,
-                       module_names=("local_gripper",),
+                       module_names=(single_module,),
                        stop_controller=False)
             else:
                 upload(port, source_path, remote_path,
@@ -378,7 +384,7 @@ def main() -> None:
         # Hot deployment stops the old worker before rotating modules. Restore
         # the read-only connection monitor after every successful deployment;
         # controller startup never enables or moves the robot.
-        if not arguments.gripper_only:
+        if not single_module:
             command(
                 port,
                 "import dummy_controller as dc; print('CONTROLLER_STARTED=',dc.start())",

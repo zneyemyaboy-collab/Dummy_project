@@ -1,0 +1,48 @@
+{
+  "scope": "offline only, never tested on the installed board",
+  "pcb_file": "1.Dummy V2任同学整理\\1.Dummy V2任同学整理\\1.Hardware\\motor35\\PCB源文件\\Motor-35.PcbDoc",
+  "pcb_sha256": "1d79b1d4b3802d650076a54dee4b6a3022d0069c4402b7a6f0a242a931dc84d3",
+  "p3": [
+    "GND",
+    "SWCLK",
+    "SWDIO",
+    "GND",
+    "UART1_TX",
+    "UART1_RX"
+  ],
+  "net_endpoints": {
+    "UART1_TX": [
+      "P3.5",
+      "U3.42"
+    ],
+    "UART1_RX": [
+      "P3.6",
+      "U3.43"
+    ]
+  },
+  "HSE_Hz": 12000000,
+  "psc": 71,
+  "arr": 49,
+  "TIM4_counter_Hz": 1000000,
+  "TIM4_update_Hz": 20000,
+  "dma1_configured_channels": [
+    1,
+    4,
+    5
+  ],
+  "candidate_only": "TIM4_UP / DMA1 channel 7 to TIM4_CCR2, PB7",
+  "servo_frame_us": 20000,
+  "slots_per_frame": 400,
+  "ideal_pulses_tested": 1301,
+  "zero_case": true,
+  "frame_sequences": 4,
+  "not_verified": [
+    "physical P3 access",
+    "existing cable compatibility",
+    "firmware version of each driver",
+    "PWM startup behavior",
+    "DMA contention",
+    "actual clock",
+    "load or axis safety"
+  ]
+}

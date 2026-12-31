@@ -1,0 +1,17 @@
+[
+  {
+    "step": "GV5-hand-33.step",
+    "count": 180,
+    "delta_mm3": 0.034003
+  },
+  {
+    "step": "GV5-A-envelope.step",
+    "count": 97,
+    "delta_mm3": 0.0
+  },
+  {
+    "step": "GV5-B-envelope.step",
+    "count": 7,
+    "delta_mm3": 0.0
+  }
+]

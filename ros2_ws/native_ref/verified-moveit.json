@@ -1,0 +1,17 @@
+{
+  "mode": "simulate",
+  "demo": "moveit",
+  "status": "fault",
+  "detail": "RefError: 上位机未及时确认，停止发送",
+  "transmitted": 16,
+  "stopped_and_confirmed": true,
+  "ros_result": {
+    "kind": "verified",
+    "status": 6,
+    "code": -4,
+    "detail": "RefError: 上位机未及时确认，停止发送",
+    "feedback": 17,
+    "max_error_deg": 0.2137438000446185
+  },
+  "test_passed": false
+}

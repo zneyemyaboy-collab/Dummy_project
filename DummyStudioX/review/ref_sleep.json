@@ -1,0 +1,204 @@
+{
+  "first": {
+    "event": "sample",
+    "q": [
+      -2.0077,
+      -77.6841,
+      182.8097,
+      1.0439,
+      0.1669,
+      -8.5641
+    ],
+    "tick": 752532302,
+    "seq": 0,
+    "age_ms": 9,
+    "rtt_ms": 0.3235,
+    "received_ns": 284926081890800,
+    "flags": 0,
+    "enabled": false,
+    "fault": 0,
+    "state": 0,
+    "power": 1,
+    "at": "2026-12-31T04:40:26.520-08:00",
+    "arrived": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "number": 1,
+    "dropped": 0,
+    "temperature_c": 37.97,
+    "temperature_at": "2026-12-31T04:40:26.518-08:00",
+    "pose": {
+      "tcp": {
+        "xyz": [
+          86.34233,
+          -3.02294,
+          141.34318
+        ],
+        "rpy": [
+          -154.42442,
+          72.99853,
+          -155.41807
+        ]
+      },
+      "gripper_center": {
+        "xyz": [
+          206.84256,
+          -7.24047,
+          108.37489
+        ],
+        "rpy": [
+          -154.42442,
+          72.99853,
+          -155.41807
+        ]
+      }
+    },
+    "rest_delta": [
+      -2.0077,
+      -2.6841,
+      2.8097,
+      1.0439,
+      0.1669,
+      -8.5641
+    ],
+    "limit_axes": [
+      2,
+      3
+    ],
+    "start_axes": [
+      1,
+      4,
+      5,
+      6
+    ],
+    "host_age_ms": 54.4,
+    "hz": 0.0,
+    "source": "ref_sleep",
+    "grip_mm": null,
+    "motor_temp_c": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "last": {
+    "event": "sample",
+    "q": [
+      -2.0077,
+      -77.6841,
+      182.8097,
+      1.0439,
+      0.1669,
+      -8.5641
+    ],
+    "tick": 753742358,
+    "seq": 0,
+    "age_ms": 9,
+    "rtt_ms": 1.562,
+    "received_ns": 284927292871400,
+    "flags": 0,
+    "enabled": false,
+    "fault": 0,
+    "state": 0,
+    "power": 1,
+    "at": "2026-12-31T04:40:27.730-08:00",
+    "arrived": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "number": 13,
+    "dropped": 0,
+    "temperature_c": 37.97,
+    "temperature_at": "2026-12-31T04:40:26.518-08:00",
+    "pose": {
+      "tcp": {
+        "xyz": [
+          86.34233,
+          -3.02294,
+          141.34318
+        ],
+        "rpy": [
+          -154.42442,
+          72.99853,
+          -155.41807
+        ]
+      },
+      "gripper_center": {
+        "xyz": [
+          206.84256,
+          -7.24047,
+          108.37489
+        ],
+        "rpy": [
+          -154.42442,
+          72.99853,
+          -155.41807
+        ]
+      }
+    },
+    "rest_delta": [
+      -2.0077,
+      -2.6841,
+      2.8097,
+      1.0439,
+      0.1669,
+      -8.5641
+    ],
+    "limit_axes": [
+      2,
+      3
+    ],
+    "start_axes": [
+      1,
+      4,
+      5,
+      6
+    ],
+    "host_age_ms": 43.4,
+    "hz": 9.9,
+    "source": "ref_sleep",
+    "grip_mm": null,
+    "motor_temp_c": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "shutdown": {
+    "connected": false,
+    "released": {
+      "event": "released",
+      "stats": {
+        "ref": 15,
+        "dropped": 0,
+        "pairs": 0
+      },
+      "reads": {
+        "0": 787,
+        "1": 1,
+        "351": 18,
+        "349": 3,
+        "350": 3,
+        "343": 16,
+        "2": 2,
+        "3": 2
+      }
+    },
+    "message": ""
+  }
+}

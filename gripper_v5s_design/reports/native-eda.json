@@ -1,0 +1,47 @@
+[
+  {
+    "assembly": "A",
+    "pcb_strict": true,
+    "sch_messages": [],
+    "component_count": 97,
+    "pads": 292,
+    "max_pin_delta_mm": 2e-06,
+    "through_vias": 162,
+    "through_pins": 15,
+    "default_paste": 277,
+    "paste_reference": 238,
+    "DNP": [
+      "C28",
+      "D5",
+      "JP1",
+      "R38",
+      "R40",
+      "R5",
+      "U7"
+    ],
+    "sha256_native": "ba83ca88d65495fcc3aadbebba0712ea031ef317db64bb370eebd5b18f8ff03b"
+  },
+  {
+    "assembly": "B",
+    "pcb_strict": true,
+    "sch_messages": [],
+    "component_count": 97,
+    "pads": 292,
+    "max_pin_delta_mm": 2e-06,
+    "through_vias": 162,
+    "through_pins": 15,
+    "default_paste": 277,
+    "paste_reference": 240,
+    "DNP": [
+      "C29",
+      "JP1",
+      "R32",
+      "R33",
+      "R40",
+      "R41",
+      "R5",
+      "U8"
+    ],
+    "sha256_native": "ba83ca88d65495fcc3aadbebba0712ea031ef317db64bb370eebd5b18f8ff03b"
+  }
+]

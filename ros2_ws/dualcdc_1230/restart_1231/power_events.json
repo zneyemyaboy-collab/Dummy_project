@@ -1,0 +1,141 @@
+[
+  {
+    "time": "2026-12-30 23:13:53",
+    "level": "info",
+    "event": "timer_reset",
+    "message": "收到外部控制信号，已重置空闲计时"
+  },
+  {
+    "time": "2026-12-30 23:14:02",
+    "level": "info",
+    "event": "manual_wake_ok",
+    "message": "手动唤醒三设备成功",
+    "detail": {
+      "result": {
+        "main": 0,
+        "top": {
+          "board": "top",
+          "port": "COM15",
+          "op": "status",
+          "time": "2026-12-30T23:14:01-08:00",
+          "low": false,
+          "cpu_hz": 1600000000,
+          "kpu_hz": 800000000,
+          "clocks": [
+            [
+              0,
+              0,
+              1600000000
+            ],
+            [
+              0,
+              0,
+              800000000
+            ]
+          ],
+          "auth": "cold_top_readonly",
+          "camera_only": false,
+          "camera_closed": null,
+          "cold_top_readonly": true
+        },
+        "wrist": {
+          "board": "wrist",
+          "port": "COM19",
+          "op": "status",
+          "time": "2026-12-30T23:14:02-08:00",
+          "low": false,
+          "cpu_hz": 1600000000,
+          "kpu_hz": 800000000,
+          "clocks": [
+            [
+              0,
+              0,
+              1600000000
+            ],
+            [
+              0,
+              0,
+              800000000
+            ]
+          ],
+          "auth": "camera_only",
+          "camera_only": true,
+          "camera_closed": true,
+          "cold_top_readonly": false
+        }
+      }
+    }
+  },
+  {
+    "time": "2026-12-30 23:21:04",
+    "level": "info",
+    "event": "idle_threshold",
+    "message": "连续空闲已达 302 秒，触发自动休眠检查(USB_CDC=2)",
+    "detail": {
+      "idle_seconds": 302.1,
+      "usb_cdc_count": 2,
+      "usb_mode": "dual_cdc"
+    }
+  },
+  {
+    "time": "2026-12-30 23:21:21",
+    "level": "info",
+    "event": "auto_sleep_ok",
+    "message": "三设备已自动进入低功耗休眠",
+    "detail": {
+      "result": {
+        "main": 1,
+        "top": {
+          "board": "top",
+          "port": "COM15",
+          "op": "status",
+          "time": "2026-12-30T23:21:20-08:00",
+          "low": true,
+          "cpu_hz": 200000000,
+          "kpu_hz": 100000000,
+          "clocks": [
+            [
+              5,
+              0,
+              200000000
+            ],
+            [
+              3,
+              0,
+              100000000
+            ]
+          ],
+          "auth": null,
+          "camera_only": false,
+          "camera_closed": true,
+          "cold_top_readonly": false
+        },
+        "wrist": {
+          "board": "wrist",
+          "port": "COM19",
+          "op": "status",
+          "time": "2026-12-30T23:21:21-08:00",
+          "low": true,
+          "cpu_hz": 200000000,
+          "kpu_hz": 100000000,
+          "clocks": [
+            [
+              5,
+              0,
+              200000000
+            ],
+            [
+              3,
+              0,
+              100000000
+            ]
+          ],
+          "auth": "camera_only",
+          "camera_only": true,
+          "camera_closed": true,
+          "cold_top_readonly": false
+        }
+      }
+    }
+  }
+]

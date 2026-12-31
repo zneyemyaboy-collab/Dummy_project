@@ -1,0 +1,150 @@
+{
+  "nominal_pitch_deg": {
+    "A": 47.0,
+    "B": 44.0
+  },
+  "axis_home_deg": 47.0,
+  "pivot_mm": [
+    0.0,
+    -45.306,
+    -2.5038
+  ],
+  "optical_centers": {
+    "A": [
+      0.0,
+      -80.0,
+      13.0
+    ],
+    "B": [
+      0.0,
+      -80.7639,
+      11.163
+    ]
+  },
+  "U20_clearance_mm": 1.179000000000002,
+  "parts": {
+    "K01-Saddle": {
+      "bounds": [
+        -25.649,
+        27.651,
+        5.761,
+        44.161,
+        6.08,
+        19.78
+      ],
+      "mm3": 3560.413,
+      "step_readback": true,
+      "delta_mm3": -0.0,
+      "mesh": {
+        "triangles": 7068,
+        "bad_directed_edges": 0,
+        "mm3": 3560.4081
+      }
+    },
+    "K02-A-Yoke": {
+      "bounds": [
+        -19.57,
+        19.57,
+        -57.362,
+        -20.7,
+        -5.6938,
+        10.1938
+      ],
+      "mm3": 3221.1041,
+      "step_readback": true,
+      "delta_mm3": 0.0,
+      "mesh": {
+        "triangles": 6592,
+        "bad_directed_edges": 0,
+        "mm3": 3221.1006
+      }
+    },
+    "K02-B-Yoke": {
+      "bounds": [
+        -14.2,
+        14.2,
+        -57.362,
+        -15.8,
+        -5.6938,
+        10.1938
+      ],
+      "mm3": 3304.5322,
+      "step_readback": true,
+      "delta_mm3": -0.0,
+      "mesh": {
+        "triangles": 7036,
+        "bad_directed_edges": 0,
+        "mm3": 3304.565
+      }
+    }
+  },
+  "A": {
+    "poses": {
+      "47.0": {
+        "AABB_candidates": 137,
+        "overlap": []
+      },
+      "40.0": {
+        "AABB_candidates": 26,
+        "overlap": []
+      },
+      "54.0": {
+        "AABB_candidates": 20,
+        "overlap": []
+      }
+    },
+    "remove": [
+      "HW-Tie-F1",
+      "HW-Tie-F-1"
+    ],
+    "kit": {
+      "file": "K230-A-47deg.step",
+      "count": 58,
+      "delta_mm3": 7e-06,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    "hand": {
+      "file": "GV5S-A-K230.step",
+      "count": 155,
+      "delta_mm3": 0.045007,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    }
+  },
+  "B": {
+    "poses": {
+      "44.0": {
+        "AABB_candidates": 134,
+        "overlap": []
+      },
+      "40.0": {
+        "AABB_candidates": 26,
+        "overlap": []
+      },
+      "54.0": {
+        "AABB_candidates": 20,
+        "overlap": []
+      }
+    },
+    "remove": [],
+    "kit": {
+      "file": "K230-B-44deg.step",
+      "count": 58,
+      "delta_mm3": 7e-06,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    "hand": {
+      "file": "GV5S-B-K230.step",
+      "count": 146,
+      "delta_mm3": 0.066045,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    }
+  }
+}

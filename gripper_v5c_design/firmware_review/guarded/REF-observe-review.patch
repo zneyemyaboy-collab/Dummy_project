@@ -1,0 +1,338 @@
+--- a/firmware/bcan_controller.hpp
++++ b/firmware/bcan_controller.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "bcan_wire.hpp"
++#include "grasp_budget.hpp"
+ // A supervised axis, not a safety controller. The actuator's fast loops run on the 28D.
+ namespace bcan {
+ enum class Mode:uint8_t{Cold,Scan,Idle,Enabling,Ready,Moving,Touch,Contact,Stopping,Locked};
+@@ -14,6 +15,9 @@
+  uint32_t version=0;
+  uint8_t model_dlc=0;
+  Knot pts[7]{};
++ // Largest validated age of fields at receipt, including internal filtering and transmission.
++ // Unknown by default. No value inferred from a fast CAN round trip.
++ uint16_t sourceAgeMs=0;
+  bool valid() const{
+   if(!approved||motor_ma<100||motor_ma>1500||contact_ma<30||cut_ma<=contact_ma||cut_ma>motor_ma||
+      heartbeat<120||heartbeat>250||maxrpm==0||maxrpm>12||minmv<12000||maxmv>24000||maxmv<=minmv||
+@@ -80,6 +84,40 @@
+  uint32_t issued=0,lastCmd=0,txn=0,lastTx=0,lastPoll=0,started=0,segment=0,contactAt=0,lastTick=0;
+  bool tokenValid=false,armed=false,grasp=false,needAck=false,queued=false,hasTick=false;
+  bool waitingProgress=false;
++ // Cross-check observations only. Do not estimate a force or extend the hold deadline.
++ bool hasClosingStep=false,qualifiedPair=false,needFirstPower=false;
++ bool awaitStopScan=false;
++ uint8_t postStopMask=0;
++ int32_t stopPosition=0;
++ uint32_t previousAngleStamp=0;
++ int32_t previousContactPosition=0;
++ void checkContact(uint32_t now){
++  if(mode!=Mode::Moving||!grasp)return;
++  if(needFirstPower){
++   // Ignore a pre-existing transaction, even when the USB command shares its tick.
++   if(txn==started || uint32_t(txn-started)>grasp_budget::DeadlineMs)return;
++   needFirstPower=false;
++   if(stat.ma>=p.contact_ma && stat.ma<p.cut_ma){abortMotion(Fault::Unexpected);return;}
++  }
++  if(stat.ma<p.contact_ma||stat.ma>=p.cut_ma){
++   contactSamples=0;qualifiedPair=false;return;
++  }
++  const uint32_t stamp=stat.seen[0];
++  // Require recent position data from a different response for each current observation.
++  const bool paired=(now-stamp<=ReplyMs)&&(!contactSamples||stamp!=previousAngleStamp);
++  const int advance=stat.count-mark;
++  const bool directed=hasClosingStep&&((need<0&&advance<=-4)||(need>0&&advance>=4))
++                        &&mag(advance)<=mag(need)+38;
++  if(contactSamples==0)qualifiedPair=paired;
++  else qualifiedPair=qualifiedPair&&paired&&mag(stat.count-previousContactPosition)<=2;
++  previousContactPosition=stat.count;previousAngleStamp=stamp;
++  if(++contactSamples<3)return;
++  // Three current readings alone cannot establish contact. Contradictions fail closed.
++  if(!qualifiedPair||!directed||mag(stat.rpm)>2||stat.state!=1||!stat.recent(now)){
++   abortMotion(Fault::Unexpected);return;
++  }
++  mode=Mode::Touch;awaitStopScan=false;
++ }
+  int32_t mark=0;int32_t need=0;
+  uint8_t configuration=0,sample=0,contactSamples=0,settled=0,stopStage=0;
+  Code pending=Code::None;
+@@ -131,8 +169,8 @@
+   if(stat.ma>=p.cut_ma){abortMotion(Fault::Overcurrent);return;}
+   if(p.map(stat.raw)==Unknown){abortMotion(Fault::Position);return;}
+   if(armed&&(!stat.active||stat.state==0||stat.state>4)){abortMotion(Fault::Unexpected);return;}
+-  if(mode==Mode::Moving&&now-started>14000){abortMotion(Fault::Timeout);return;}
+-  if(mode==Mode::Contact&&now-contactAt>=1500){abortMotion(Fault::ContactTime);return;}
++  if(mode==Mode::Moving&&now-started>grasp_budget::DeadlineMs){abortMotion(Fault::Timeout);return;}
++  if((mode==Mode::Contact||(mode==Mode::Touch&&awaitStopScan))&&now-contactAt>=1500){abortMotion(Fault::ContactTime);return;}
+  }
+  Frame nextRead(){Code k=sampleList[sample];sample=uint8_t((sample+1u)%6u);return query(k);}
+  Frame plan(uint32_t now){
+@@ -141,7 +179,7 @@
+    if(stopStage==1)return enable(false);
+    return query(Code::Enabled);
+   }
+-  if(mode==Mode::Touch)return stop();
++  if(mode==Mode::Touch)return awaitStopScan?nextRead():stop();
+   if(mode==Mode::Enabling)return needAck?query(Code::Enabled):enable(true);
+   if(mode==Mode::Scan){
+    if(configuration<9)return query(configList[configuration++]);
+@@ -151,7 +189,7 @@
+    return {};
+   }
+   if(!armed)return {};
+-  if(mode!=Mode::Moving||sample!=0)return nextRead();
++  if(mode!=Mode::Moving||sample!=0||(grasp&&needFirstPower))return nextRead();
+   if(!stat.recent(now)){abortMotion(Fault::Stale);return {};}
+   if(waitingProgress){
+    const int32_t done=stat.count-mark;
+@@ -163,7 +201,7 @@
+    waitingProgress=false;
+   }
+   const int32_t delta=int(p.map(goal,true))-int(stat.raw);
+-  if(mag(delta)<=38){
++  if(mag(delta)<=int(grasp_budget::Tolerance)){
+    if(++settled>=2){mode=Mode::Ready;grasp=false;goal=Unknown;}
+    return nextRead();
+   }
+@@ -171,16 +209,16 @@
+   settled=0;
+   // Last ~2.2 mm of a supervised grip: cap each advance to ~0.295 mm
+   // of aperture. This is a step bound, not an accuracy claim.
+-  const bool finish=grasp&&mag(delta)<=480;
+-  int span=finish?64:(grasp?240:896);
++  const bool finish=grasp&&mag(delta)<=int(grasp_budget::FineAt);
++  int span=finish?int(grasp_budget::FinePitch):(grasp?int(grasp_budget::Pitch):896);
+   if(grasp&&stat.ma>=p.contact_ma)return nextRead();
+   int32_t step=delta>span?span:(delta< -span?-span:delta);
+   mark=stat.count;need=step;segment=now;
+-  const uint16_t speedCap=finish?2u:(grasp?5u:12u);
++  const uint16_t speedCap=finish?grasp_budget::FineRpm:(grasp?grasp_budget::CloseRpm:12u);
+   return relative(step,p.maxrpm>speedCap?speedCap:p.maxrpm,2);
+  }
+ public:
+- explicit Axis(const Profile& c=Profile{},bool writes=false):p(c),drive(c.valid()&&writes){}
++ explicit Axis(const Profile& c=Profile{},bool writes=false):p(c),drive(c.valid()&&writes&&c.model_dlc==7&&c.sourceAgeMs>0&&c.sourceAgeMs<=MaxAge){}
+  const Status& status()const{return stat;}
+  Mode state()const{return mode;}
+  Fault error()const{return fault;}
+@@ -217,9 +255,18 @@
+       position<100||position>6500||p.map(position,true)==Unknown)return Result::Denied;
+    if(mode!=Mode::Ready&&mode!=Mode::Contact)return Result::Denied;
+    if(mode==Mode::Contact&&(op!=Op::Move||int(position)<int(p.map(stat.raw))+100))return Result::Denied;
+-   if(op==Op::Grasp&&position>=p.map(stat.raw))return Result::Denied;
++   if(op==Op::Grasp){
++    const uint16_t current=p.map(stat.raw),dest=p.map(position,true);
++    if(current==Unknown||dest==Unknown||position>=current||
++       stat.ma>=p.contact_ma||stat.state!=1||mag(stat.rpm)>1)return Result::Denied;
++    // Refuse this command before any step. A shorter command always needs a new explicit request.
++    if(!grasp_budget::fits(unsigned(mag(int(dest)-int(stat.raw))),p.maxrpm)){
++     invalidate();
++     return Result::Denied;
++    }
++   }
+    goal=position;started=now;grasp=op==Op::Grasp;mode=Mode::Moving;
+-   waitingProgress=false;settled=contactSamples=0;
++   waitingProgress=hasClosingStep=qualifiedPair=false;needFirstPower=grasp;settled=contactSamples=0;
+   }else return Result::Invalid;
+   lastCmd=now;invalidate();return Result::Accepted;
+  }
+@@ -273,8 +320,13 @@
+   }
+   if(q.code==Code::Relative){
+    if(q.value!=1&&q.value!=2){abortMotion(Fault::Limit);return false;}
+-   if(mode==Mode::Touch){mode=Mode::Contact;contactAt=now;waitingProgress=false;sample=0;}
+-   else if(mode==Mode::Moving){waitingProgress=true;sample=0;}
++   if(mode==Mode::Touch){
++    // F4=1 means "stopping started", not "stopped". Even F4=2 must be cross-checked.
++    // Keep the round-robin index so the oldest observation is refreshed first.
++    awaitStopScan=true;postStopMask=0;stopPosition=stat.count;
++    contactAt=now;waitingProgress=false;
++   }
++   else if(mode==Mode::Moving){waitingProgress=true;hasClosingStep=grasp;sample=0;}
+    else{abortMotion(Fault::Unexpected);return false;}
+    return true;
+   }
+@@ -284,7 +336,9 @@
+    case Code::Model:
+     stat.model=uint16_t(q.value);stat.version=uint32_t(q.aux);stat.verfmt=q.fmt;
+     if((q.value&15)!=6){abortMotion(Fault::Identity);return false;}
+-    accept=q.value==0x16 && (q.fmt&255)==0x20 && (!drive||(stat.version==p.version&&(q.fmt>>8)==p.model_dlc));break;
++    // Six-byte 40H can mean three version bytes without a boot byte. Keep the
++    // original bytes for inspection; require explicit firmware AND boot fields.
++    accept=q.value==0x16 && q.fmt==0x0720u && (!drive||(stat.version==p.version&&(q.fmt>>8)==p.model_dlc));break;
+    case Code::Mode:stat.profileMode=uint8_t(q.value);accept=q.value==5;break;
+    case Code::Current:stat.configured=uint16_t(q.value);accept=q.value>0&&q.value<=3000&&(!drive||q.value==p.motor_ma);break;
+    case Code::Protect:stat.protect=uint8_t(q.value);accept=q.value==1;break;
+@@ -299,9 +353,7 @@
+    case Code::Speed:stat.rpm=int16_t(q.value);break;
+    case Code::Power:
+     stat.mv=uint16_t(q.value);stat.ma=uint16_t(q.aux);
+-    if(mode==Mode::Moving&&grasp){
+-     if(stat.ma>=p.contact_ma&&mag(stat.rpm)<=2){if(++contactSamples>=3)mode=Mode::Touch;}else contactSamples=0;
+-    }
++    checkContact(now);
+     break;
+    case Code::Enabled:
+     stat.active=q.value!=0;
+@@ -319,6 +371,18 @@
+   if(accept)stat.ok|=uint16_t(1u<<k);else stat.ok&=uint16_t(~(1u<<k));
+   if(k>=9)stat.seen[k-9]=now;
+   assess(now);
++  // Count only poll transactions begun strictly past the tested delay bound.
++  // The stop ACK starts the same 1500 ms deadline, including this verification.
++  if(mode==Mode::Touch&&awaitStopScan&&k>=9&&uint32_t(txn-contactAt)>p.sourceAgeMs){
++   postStopMask|=uint8_t(1u<<(k-9));
++   if(postStopMask==0x3fu){
++    if(!stat.recent(now)||!stat.active||stat.stall||mag(stat.count-stopPosition)>2||
++       mag(stat.rpm)>1||stat.state!=1||stat.ma<p.contact_ma||stat.ma>=p.cut_ma){
++     abortMotion(Fault::Unexpected);return true;
++    }
++    awaitStopScan=false;mode=Mode::Contact;
++   }
++  }
+   return true;
+  }
+  size_t details(uint8_t*o,size_t room)const{
+--- /dev/null
++++ b/firmware/grasp_budget.hpp
+@@ -0,0 +1,40 @@
++#pragma once
++// Offline integration candidate. This function cannot emit frames, arm, retry, or advance a segment.
++// Its argument is the remaining angular distance from the measured raw angle to the calibrated target.
++#include <stdint.h>
++namespace bcan {
++namespace grasp_budget {
++constexpr uint32_t DeadlineMs=14000;
++constexpr unsigned Pitch=240, FinePitch=64, FineAt=480, CloseRpm=5, FineRpm=2;
++constexpr unsigned Tolerance=38;
++constexpr unsigned TickBoundMs=10;  // Evaluation envelope: 5..10 ms; one valid reply before the next service.
++constexpr unsigned PollLen=6;
++constexpr unsigned FeedbackMs=2*PollLen*TickBoundMs;
++constexpr unsigned StartAndSettleMs=3*PollLen*TickBoundMs;
++inline uint32_t ceilRatio(uint32_t x,uint32_t y){return x/y+(x%y!=0);}
++inline uint32_t leg(unsigned counts,unsigned rpm) {
++ // Trapezoidal upper estimate under acc=2: d/v + v/a. Also bounds a shorter triangular move.
++ // One incomplete polling cycle and one full feedback scan after each step.
++ return ceilRatio(60000u*counts,16384u*rpm)+ceilRatio(127u*rpm,10u)+FeedbackMs;
++}
++inline uint32_t estimate(unsigned distance,unsigned allowedRpm) {
++ if(!allowedRpm||allowedRpm>12||distance>=16384)return UINT32_MAX;
++ const unsigned fast=allowedRpm<CloseRpm?allowedRpm:CloseRpm;
++ const unsigned slow=allowedRpm<FineRpm?allowedRpm:FineRpm;
++ const unsigned full=distance>FineAt?ceilRatio(distance-FineAt,Pitch):0u;
++ // Reserve the longest fine approach when there is any coarse travel. A transition
++ // from 480 to 481 counts must not make the admission budget smaller.
++ const unsigned rem=full?FineAt:distance;
++ const unsigned fine=rem>Tolerance?ceilRatio(rem-Tolerance,FinePitch):0u;
++ uint32_t ms=StartAndSettleMs+full*leg(Pitch,fast);
++ if(fine) {
++   const unsigned last=rem-(fine-1u)*FinePitch;
++   ms+=(fine-1u)*leg(FinePitch,slow)+leg(last>FinePitch?FinePitch:last,slow);
++ }
++ return ms;
++}
++inline bool fits(unsigned distance,unsigned allowedRpm) {
++ return estimate(distance,allowedRpm)<=DeadlineMs;
++}
++} // namespace grasp_budget
++} // namespace bcan
+--- a/ref/prepare.py
++++ b/ref/prepare.py
+@@ -126,12 +126,13 @@
+  return once(s,k,k+guard.replace('@WRITE@',write if mode!='observe' else '').replace('@OTHER@',
+   'bc_id==0u || (bc_id>>7)>6u' if mode=='arm' else '(bc_id>>7)<1u || (bc_id>>7)>6u || (bc_id&127u)!=0x23u').replace('@CAN2@','' if mode=='arm' else ' else return HAL_ERROR;'))
+ def prepare(mode='observe',cfg=None):
++ if mode!='observe' or cfg is not None:raise ValueError('This review is observation-only')
+  if mode!='observe' and not cfg:raise ValueError('required measured profile')
+  files=['Robot/instances/dummy_robot.h','Robot/instances/dummy_robot.cpp','UserApp/protocols/can_protocol.cpp','Bsp/communication/interface_can.cpp','UserApp/main.cpp','UserApp/protocols/ascii_protocol.cpp','STM32F405RGTx_FLASH.ld','Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_can.c']
+  generated=validate(cfg,mode=='arm') if mode!='observe' else (R/'ref/bcan_profile.hpp').read_text('utf8')
+  assert mode!='observe' or 'bool writes=false' in generated
+  hashes={x:sha((ORIGINAL/x).read_bytes())for x in files}
+- for n in ('bcan_ref.hpp','bcan_ref.cpp','bcan_controller.hpp','bcan_wire.hpp','bcan_profile.hpp'):
++ for n in ('bcan_ref.hpp','bcan_ref.cpp','bcan_controller.hpp','bcan_wire.hpp','grasp_budget.hpp','bcan_profile.hpp'):
+   if (ORIGINAL/'Robot/instances'/n).exists():raise ValueError('this base has already been modified')
+  SRC.mkdir(parents=True,exist_ok=True)
+  def omit(d,names):return {v for v in names if v in {'build','.git','__pycache__','host_tests','.idea','.cache'} or v.startswith('cmake-build')}
+@@ -146,7 +147,7 @@
+   patch+=''.join(difflib.unified_diff(old.splitlines(True),s.splitlines(True),'a/'+f if old else '/dev/null','b/'+f))
+  for fn,op in zip(files,[header,lambda s:robot(s,cfg if mode=='arm' else None),rx,tx,tick,ascii_handler,linker,lambda s:hal_guard(s,mode)]):
+   update(fn,op((SRC/fn).read_text('utf8')))
+- for x in ('ref/bcan_ref.hpp','ref/bcan_ref.cpp','firmware/bcan_controller.hpp','firmware/bcan_wire.hpp'):
++ for x in ('ref/bcan_ref.hpp','ref/bcan_ref.cpp','firmware/bcan_controller.hpp','firmware/bcan_wire.hpp','firmware/grasp_budget.hpp'):
+   update('Robot/instances/'+Path(x).name,(R/x).read_text('utf8'))
+  update('Robot/instances/bcan_profile.hpp',generated)
+  DEST.mkdir(exist_ok=True,parents=True)
+@@ -155,6 +156,7 @@
+  (R/'reports/ref-inputs.json').write_text(json.dumps(hashes,indent=2),encoding='utf8')
+  print('Isolated build:',mode,flush=True)
+ def build(mode='observe'):
++ if mode!='observe':raise ValueError('This review is observation-only')
+  env=os.environ.copy()
+  tool=Path(env.get('ARM_GCC_BIN',str(Path.home()/'AppData/Local/Programs/arm-gnu-toolchain/12.3/bin')))
+  env['PATH']=str(tool)+os.pathsep+env['PATH']
+--- a/ref/host.py
++++ b/ref/host.py
+@@ -67,9 +67,13 @@
+  if d[1]!=0x88 or int.from_bytes(d[26:28],'little')!=NODE:raise ValueError('驱动详情与版本不符')
+  group,hb,limit,response=struct.unpack_from('<4H',d,8)
+  devtime,devcount,ok=struct.unpack_from('<3H',d,20)
+- return dict(node=NODE,hw=d[2]&15,cal=d[2]>>4,model_dlc=d[3],fw=int.from_bytes(d[4:7],'little'),boot=d[7],group=group,
++ result=dict(node=NODE,hw=d[2]&15,cal=d[2]>>4,model_dlc=d[3],fw=int.from_bytes(d[4:7],'little'),boot=d[7],group=group,
+   heartbeat_ms=hb,motor_ma=limit,response=response,mode=d[16],protect=d[17],rate=d[18],error_protect=d[19],
+   deviation_time=devtime,deviation_count=devcount,failed_or_missing=missing(ok),motion_build=bool(d[28]))
++ if d[3]==6:
++  # Keep the three octets unassigned on older replies that may omit bootVer.
++  result.update(raw_version_block=bytes((d[5],d[4],d[7])).hex(' ').upper(),fw=None,boot=None)
++ return result
+ class BCANLink:
+  def __init__(self,exchange,clock=time.monotonic_ns):
+   self.transport=exchange;self.seq=0;self.verified=False;self.clock=clock;self.previous=None;self.current=None
+--- a/firmware/test/run.py
++++ b/firmware/test/run.py
+@@ -5,7 +5,7 @@
+ W.mkdir(exist_ok=True);sys.path.insert(0,str(R/'ref'))
+ import host,prepare
+ def sha(p):return hashlib.sha256(p.read_bytes()).hexdigest()
+-for n in ('bcan_ref.hpp','bcan_ref.cpp','bcan_profile.hpp','bcan_wire.hpp','bcan_controller.hpp'):
++for n in ('bcan_ref.hpp','bcan_ref.cpp','bcan_profile.hpp','bcan_wire.hpp','bcan_controller.hpp','grasp_budget.hpp'):
+  assert sha(I/n)==sha(R/('ref' if n.startswith(('bcan_ref','bcan_profile'))else 'firmware')/n)
+ for n in ['can.h','common_inc.h','communication.hpp','dummy_robot.h','instances/idle_can_poll.h']:
+  v=W/n;v.parent.mkdir(exist_ok=True);v.write_text('// PC stub\n',encoding='utf8')
+--- a/firmware/test/control_test.cpp
++++ b/firmware/test/control_test.cpp
+@@ -9,7 +9,8 @@
+ #define T(t) do{++ntest;if(!(t)){std::printf("FAIL %d: %s\n",__LINE__,#t);std::fflush(stdout);std::abort();}}while(0)
+ Profile profile(bool inverse=false){
+  Profile p;p.approved=true;p.motor_ma=600;p.contact_ma=350;p.cut_ma=520;p.heartbeat=180;p.maxrpm=10;
+- p.minmv=15000;p.maxmv=24000;p.model_dlc=7;p.version=0x010009;
++ p.minmv=15000;p.maxmv=24000;p.model_dlc=7;p.sourceAgeMs=5; // Covers injected delays of zero to four ms.
++ p.version=0x010009;
+  for(int j=0;j<7;j++)p.pts[j]={uint16_t(1100*j),uint16_t(8192+(inverse?-1:1)*(j-3)*2390)};
+  return p;
+ }
+@@ -127,7 +128,7 @@
+   T(a.a.command(a.now,Op::Move,a.tag(),0)==Result::Denied);
+   a.move(4600);a.run(64);T(a.a.state()==Mode::Ready&&a.hw.moved>0);
+   T(mag(int(profile(rev).map(a.hw.angle))-4600)<30);
+-  a.move(1200,Op::Grasp);a.run(6);a.hw.ma=386;a.run(30);
++  int movedBefore=a.hw.moved;a.move(1200,Op::Grasp);for(int i=0;i<14&&a.hw.moved==movedBefore;++i)a.run(1);T(a.hw.moved>movedBefore);a.hw.ma=386;a.run(30);
+   T(a.a.state()==Mode::Contact&&a.hw.stopped==1&&a.hw.on);
+   T(a.a.command(a.now,Op::Grasp,a.tag(),100)==Result::Denied);
+   a.hw.ma=130;a.move(5500);a.run(110);T(a.a.state()==Mode::Ready);
+@@ -147,7 +148,13 @@
+  {Fixture a;a.arm();a.run(2,false,false);T(a.a.error()==Fault::Bus);a.run(5);T(!a.hw.on);}
+  {Fixture a;a.arm();a.run(8,false,true,false);T(!a.hw.on&&a.a.state()==Mode::Locked);}
+  {Fixture a;a.arm();a.hw.angle=100;a.run(12);T(a.a.error()==Fault::Position&&!a.hw.on);}
+- {Fixture a;a.arm();a.move(2000,Op::Grasp);a.hw.ma=380;a.run(360);T(a.a.error()==Fault::ContactTime&&!a.hw.on);}
++ {Fixture a;a.arm();a.move(2000,Op::Grasp);a.hw.ma=380;a.run(360);
++    T(a.a.error()==Fault::Unexpected&&!a.hw.on&&a.hw.moved==0);}
++ {Fixture a;a.arm();a.move(2000,Op::Grasp);
++    for(int i=0;i<12&&a.hw.moved==0;i++)a.run(1);
++    T(a.hw.moved==1);
++    a.hw.ma=380;a.run(24);T(a.a.state()==Mode::Contact&&a.hw.stopped==1);
++    a.run(360);T(a.a.error()==Fault::ContactTime&&!a.hw.on);}
+  {Fixture a;a.arm();a.move(3800);for(int j=0;j<9;j++){a.now+=5;auto f=a.a.service(a.now);if(f.dlc&&f.d[0]==0xf4){a.a.notSent(a.now);break;}if(f.dlc)a.message(f);}a.run(6);T(!a.hw.on&&a.a.error()==Fault::Bus);}
+  std::printf("PASS checks=%u\n",ntest);return 0;
+ }

@@ -1,0 +1,12 @@
+[
+ {
+  "id": "c020235d-a49a-453a-a195-b3194f0fcd63",
+  "job": "publisher",
+  "status": "SUCCESS"
+ },
+ {
+  "id": "1f603d39-1a13-42ca-85b1-8e8bdadf6359",
+  "job": "pairing",
+  "status": "SUCCESS"
+ }
+]

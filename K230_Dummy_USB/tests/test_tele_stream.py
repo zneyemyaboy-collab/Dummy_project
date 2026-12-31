@@ -668,6 +668,39 @@ class LoopTests(unittest.TestCase):
         self.assertAlmostEqual(nxt[1], to[1], places=4, msg="近桌 23 mm 抬升时 J2 不应被假余量锁死")
         self.assertAlmostEqual(nxt[4], to[4], places=4, msg="近桌 23 mm 抬升时 J5 不应被假余量锁死")
 
+    def test_clearance_boundary_fallback_feeds_watchdog_keepalive(self):
+        # 12-08 实机复现（tele_20261208_015331）：低空擦过 clearance 边界时 _tl_safe 多轴试探累计耗时 472 ms，
+        # 超过主控 300 ms 看门狗误触发故障码 1；keepalive 回调必须在多轴试探期间按 80 ms 间隔原地零速喂狗
+        p = params(settings=tl.TeleSettings(min_height_mm=15.0, max_speed_deg_s=25.0, max_acc_deg_s2=100.0))
+        q = [-4.0, 31.8, 78.6, -0.9, 24.2, 7.4]
+        to = [-4.5, 32.5, 79.0, -1.0, 24.5, 7.0]
+        v = [-10.0, 10.0, 10.0, -2.0, 5.0, -5.0]
+        clock_us = [0]
+        last_feed = [0]
+        max_gap_us = [0]
+        feeds = [0]
+        orig_ok = NS["_tl_ok"]
+
+        def slow_ok(*a, **kw):
+            clock_us[0] += 55000  # 模拟板端一次 3D 包络检测耗时 55 ms
+            return "clearance"
+
+        def ka():
+            gap = clock_us[0] - last_feed[0]
+            if gap >= 80000:
+                if gap > max_gap_us[0]:
+                    max_gap_us[0] = gap
+                last_feed[0] = clock_us[0]
+                feeds[0] += 1
+
+        NS["_tl_ok"] = slow_ok
+        try:
+            NS["_tl_safe"](p, q, to, v, 80.0, ka)
+        finally:
+            NS["_tl_ok"] = orig_ok
+        self.assertGreaterEqual(feeds[0], 3, "多轴试探超过 300 ms 时必须多次触发零速喂狗")
+        self.assertLess(max_gap_us[0], 200000, f"喂狗间隔必须远低于 300 ms 看门狗：{max_gap_us[0]/1000:.1f} ms")
+
     def test_gripper_i2c_oserror_does_not_abort_session(self):
         # 12-06 实机：PCA9685 偶发 OSError(1,) 不应抛出中断整场跟随
         io = object.__new__(NS["_TlIO"])

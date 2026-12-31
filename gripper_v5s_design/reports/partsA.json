@@ -1,0 +1,254 @@
+{
+  "A01-Shoe": {
+    "bounds": [
+      -0.0,
+      43.2,
+      0.0,
+      23.04,
+      -0.0,
+      11.7
+    ],
+    "mm3": 5505.1344,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 10312,
+      "bad_directed_edges": 0,
+      "mm3": 5505.2788
+    }
+  },
+  "A02-Cheek-front": {
+    "bounds": [
+      0.0,
+      58.3,
+      0.0,
+      27.25,
+      -0.0,
+      2.5
+    ],
+    "mm3": 2729.1464,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 9148,
+      "bad_directed_edges": 0,
+      "mm3": 2729.4098
+    }
+  },
+  "A03-Cheek-back": {
+    "bounds": [
+      0.0,
+      58.3,
+      0.0,
+      27.25,
+      -0.0,
+      2.5
+    ],
+    "mm3": 2711.2099,
+    "step_readback": true,
+    "delta_mm3": -1e-07,
+    "mesh": {
+      "triangles": 10286,
+      "bad_directed_edges": 0,
+      "mm3": 2711.5075
+    }
+  },
+  "A04-Guard": {
+    "bounds": [
+      0.0,
+      39.1,
+      0.0,
+      26.7527,
+      0.0,
+      6.7
+    ],
+    "mm3": 1056.1508,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 6156,
+      "bad_directed_edges": 0,
+      "mm3": 1056.173
+    }
+  },
+  "A05-Inlay": {
+    "bounds": [
+      0.0,
+      7.95,
+      0.0,
+      2.45,
+      0.0,
+      0.54
+    ],
+    "mm3": 9.8223,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 508,
+      "bad_directed_edges": 0,
+      "mm3": 9.8212
+    }
+  },
+  "A06-Axle": {
+    "bounds": [
+      -0.0,
+      6.88,
+      0.0,
+      6.88,
+      -0.0,
+      23.0
+    ],
+    "mm3": 805.8764,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 1008,
+      "bad_directed_edges": 0,
+      "mm3": 805.5424
+    }
+  },
+  "A07-Post-R": {
+    "bounds": [
+      -0.0,
+      4.84,
+      0.0,
+      6.88,
+      0.0,
+      23.0
+    ],
+    "mm3": 593.6071,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 828,
+      "bad_directed_edges": 0,
+      "mm3": 593.4041
+    }
+  },
+  "A08-Drive-R": {
+    "bounds": [
+      -0.0,
+      23.75,
+      0.0,
+      60.4672,
+      0.0,
+      3.0
+    ],
+    "mm3": 1499.115,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 4844,
+      "bad_directed_edges": 0,
+      "mm3": 1499.0014
+    }
+  },
+  "A09-Mate-L": {
+    "bounds": [
+      0.0,
+      23.7135,
+      0.0,
+      61.2555,
+      -0.0,
+      3.0
+    ],
+    "mm3": 1422.6989,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 5480,
+      "bad_directed_edges": 0,
+      "mm3": 1422.6161
+    }
+  },
+  "A10-Back-R": {
+    "bounds": [
+      0.0,
+      17.1,
+      0.0,
+      57.2,
+      0.0,
+      3.0
+    ],
+    "mm3": 1156.9795,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 4256,
+      "bad_directed_edges": 0,
+      "mm3": 1156.7866
+    }
+  },
+  "A11-Back-L": {
+    "bounds": [
+      0.0,
+      17.1,
+      0.0,
+      57.2,
+      0.0,
+      3.0
+    ],
+    "mm3": 1150.2615,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 4256,
+      "bad_directed_edges": 0,
+      "mm3": 1150.0714
+    }
+  },
+  "A12-Rod-1-R": {
+    "bounds": [
+      -0.0,
+      6.36,
+      -0.0,
+      51.36,
+      -0.0,
+      3.0
+    ],
+    "mm3": 587.8702,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 2208,
+      "bad_directed_edges": 0,
+      "mm3": 587.8403
+    }
+  },
+  "A13-Blade-R": {
+    "bounds": [
+      0.0,
+      18.1703,
+      -0.0,
+      41.7717,
+      0.0,
+      28.4
+    ],
+    "mm3": 5745.0699,
+    "step_readback": true,
+    "delta_mm3": 1.2e-06,
+    "mesh": {
+      "triangles": 4084,
+      "bad_directed_edges": 0,
+      "mm3": 5747.0222
+    }
+  },
+  "A14-Pad-R": {
+    "bounds": [
+      -0.0,
+      1.25,
+      -0.0,
+      28.0,
+      0.0,
+      15.1
+    ],
+    "mm3": 492.503,
+    "step_readback": true,
+    "delta_mm3": 9.16e-05,
+    "mesh": {
+      "triangles": 6852,
+      "bad_directed_edges": 0,
+      "mm3": 492.5058
+    }
+  }
+}

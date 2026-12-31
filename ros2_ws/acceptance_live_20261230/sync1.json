@@ -1,0 +1,34 @@
+{
+  "mode": "simulate",
+  "demo": "moveit",
+  "link": "ssh",
+  "status": "ok",
+  "detail": "经反馈确认到位并退出流式",
+  "commands": 45,
+  "final_deg": [
+    1.4995,
+    -73.9959,
+    178.9977,
+    0.5028,
+    -0.4947,
+    0.4989
+  ],
+  "peak_error_deg": 0.25965,
+  "max_gap_ms": 34.021,
+  "max_rtt_ms": 0.153,
+  "watchdog_ms": 250,
+  "stream_idle": true,
+  "transmitted": 45,
+  "stopped_and_confirmed": true,
+  "ack_median_ms": 7.813,
+  "ack_max_ms": 25.425,
+  "ros_result": {
+    "kind": "verified",
+    "status": 4,
+    "code": 0,
+    "detail": "经反馈确认到位并退出流式",
+    "feedback": 46,
+    "max_error_deg": 0.25965050003658996
+  },
+  "test_passed": true
+}

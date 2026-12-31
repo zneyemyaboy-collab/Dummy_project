@@ -1,0 +1,165 @@
+{
+ "B": {
+  "bare": {
+   "post_tare_g": 234.4,
+   "total_g": 247.3,
+   "cg_mm": [
+    -0.0,
+    0.35,
+    40.13
+   ],
+   "yaw_static_peak_Nm": 0.00084,
+   "j5_horizontal_Nm": 0.3292,
+   "j6_rotating_inertia_box_kgm2": 8.13e-05,
+   "sweep": {
+    "0": {
+     "post_tare_g": 234.4,
+     "total_g": 247.3,
+     "cg_mm": [
+      -0.0,
+      0.35,
+      40.13
+     ],
+     "yaw_static_peak_Nm": 0.00084,
+     "j5_horizontal_Nm": 0.3292,
+     "j6_rotating_inertia_box_kgm2": 6.09e-05
+    },
+    "66": {
+     "post_tare_g": 234.4,
+     "total_g": 247.3,
+     "cg_mm": [
+      0.0,
+      0.35,
+      40.13
+     ],
+     "yaw_static_peak_Nm": 0.00084,
+     "j5_horizontal_Nm": 0.3292,
+     "j6_rotating_inertia_box_kgm2": 0.000124
+    }
+   },
+   "mass_sensitivity": {
+    "70": {
+     "post_tare_g": 234.4,
+     "total_g": 317.3,
+     "cg_mm": [
+      -0.0,
+      0.27,
+      28.08
+     ],
+     "yaw_static_peak_Nm": 0.00084,
+     "j5_horizontal_Nm": 0.3848,
+     "j6_rotating_inertia_box_kgm2": 8.13e-05
+    },
+    "100": {
+     "post_tare_g": 234.4,
+     "total_g": 347.3,
+     "cg_mm": [
+      -0.0,
+      0.25,
+      24.4
+     ],
+     "yaw_static_peak_Nm": 0.00084,
+     "j5_horizontal_Nm": 0.4087,
+     "j6_rotating_inertia_box_kgm2": 8.13e-05
+    },
+    "130": {
+     "post_tare_g": 234.4,
+     "total_g": 377.3,
+     "cg_mm": [
+      -0.0,
+      0.23,
+      21.31
+     ],
+     "yaw_static_peak_Nm": 0.00084,
+     "j5_horizontal_Nm": 0.4326,
+     "j6_rotating_inertia_box_kgm2": 8.13e-05
+    }
+   },
+   "range": [
+    216.4,
+    252.4
+   ]
+  },
+  "camera": {
+   "post_tare_g": 308.1,
+   "total_g": 321.0,
+   "cg_mm": [
+    0.31,
+    -13.28,
+    29.16
+   ],
+   "yaw_static_peak_Nm": 0.04182,
+   "j5_horizontal_Nm": 0.3927,
+   "j6_rotating_inertia_box_kgm2": 0.0003981,
+   "sweep": {
+    "0": {
+     "post_tare_g": 308.1,
+     "total_g": 321.0,
+     "cg_mm": [
+      0.31,
+      -13.28,
+      29.16
+     ],
+     "yaw_static_peak_Nm": 0.04182,
+     "j5_horizontal_Nm": 0.3927,
+     "j6_rotating_inertia_box_kgm2": 0.0003777
+    },
+    "66": {
+     "post_tare_g": 308.1,
+     "total_g": 321.0,
+     "cg_mm": [
+      0.31,
+      -13.28,
+      29.16
+     ],
+     "yaw_static_peak_Nm": 0.04182,
+     "j5_horizontal_Nm": 0.3927,
+     "j6_rotating_inertia_box_kgm2": 0.0004408
+    }
+   },
+   "mass_sensitivity": {
+    "70": {
+     "post_tare_g": 308.1,
+     "total_g": 391.0,
+     "cg_mm": [
+      0.26,
+      -10.91,
+      21.34
+     ],
+     "yaw_static_peak_Nm": 0.04182,
+     "j5_horizontal_Nm": 0.4484,
+     "j6_rotating_inertia_box_kgm2": 0.0003981
+    },
+    "100": {
+     "post_tare_g": 308.1,
+     "total_g": 421.0,
+     "cg_mm": [
+      0.24,
+      -10.13,
+      18.79
+     ],
+     "yaw_static_peak_Nm": 0.04182,
+     "j5_horizontal_Nm": 0.4722,
+     "j6_rotating_inertia_box_kgm2": 0.0003981
+    },
+    "130": {
+     "post_tare_g": 308.1,
+     "total_g": 451.0,
+     "cg_mm": [
+      0.22,
+      -9.45,
+      16.57
+     ],
+     "yaw_static_peak_Nm": 0.04182,
+     "j5_horizontal_Nm": 0.4961,
+     "j6_rotating_inertia_box_kgm2": 0.0003981
+    }
+   },
+   "range": [
+    275.1,
+    341.1
+   ]
+  }
+ },
+ "basis": "33 mm, wrist hardware + spacer included in total, Mini8 omitted unless sensitivity explicitly set, camera 50 g placeholder, no object, no forearm board. Axial inertia via local AABBs plus parallel axis, comparison only."
+}

@@ -1,0 +1,31 @@
+﻿场景号,注入情况,组合数,原控制逻辑,带读数延迟限制的候选,原逻辑起步组数,新逻辑起步组数,候选状态码
+true_contact,稳定受阻,144,接触候选 144,接触候选 144,144,144,OK 144
+moving_rpm_frozen_zero,转速回报冻结为零且位置在动,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+moving_truthful_speed,高速移动且电流偏高,144,发出下一步 144,故障锁定 144,144,144,Unexpected 144
+quiet_no_progress,没有进展且电流正常,144,故障锁定 144,故障锁定 144,144,144,NoMove 144
+contact_rpm_frozen_high,受阻但转速冻结在高值,144,故障锁定 144,故障锁定 144,144,144,Unexpected 144
+fully_frozen_after_progress,已有位移后各路读数同时冻结,144,接触候选 144,接触候选 144,144,144,OK 144
+normal_finish,正常完成首个小步,144,发出下一步 144,发出下一步 144,144,144,OK 144
+false_high_at_start,首步发出后无位移而电流偏高,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+shock_one_sample,孤立的电流尖峰,144,发出下一步 144,发出下一步 144,144,144,OK 144
+over_current,过流回报,144,故障锁定 144,故障锁定 144,144,144,Overcurrent 144
+stall_bit,堵转标记,144,故障锁定 144,故障锁定 144,144,132,Stall 144
+out_of_range_voltage,电压越界,144,故障锁定 144,故障锁定 144,144,144,Supply 144
+power_reply_lost,电压电流回包丢失,144,故障锁定 144,故障锁定 144,144,144,Missing 76 / Stale 68
+encoder_reply_lost,位置回包丢失,144,故障锁定 144,故障锁定 144,144,144,Missing 80 / Stale 64
+bus_lost,总线失联,144,总线中断，未确认失能 144,总线中断，未确认失能 144,144,90,Bus 144
+status_wrong,运行状态异常,144,故障锁定 144,故障锁定 144,144,108,Unexpected 144
+stale_current_before_step,启动前电流已升高,144,接触候选 144,故障锁定 144,120,0,Unexpected 144
+low_rpm_moving,缓慢移动且电流偏高,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+power_unsupported,不支持电流回读,144,故障锁定 144,故障锁定 144,144,144,Protocol 144
+encoder_motion_then_stuck,移动后静止且电流正常,144,故障锁定 144,故障锁定 144,144,144,NoMove 144
+post_ack_travel,停车后位置仍变,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+post_ack_speed,停车后转速仍高,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+post_ack_state,停车后状态仍是运动,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+post_ack_lost_position,停车后位置回包丢失,144,接触候选 144,故障锁定 144,144,144,Missing 72 / Stale 72
+post_ack_drop_current,停车后电流回落,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+post_ack_cutcurrent,停车后过流,144,接触候选 144,故障锁定 144,144,144,Overcurrent 144
+post_ack_stall,停车后堵转,144,接触候选 144,故障锁定 144,144,144,Stall 144
+post_ack_disabled,停车后意外失能,144,接触候选 144,故障锁定 144,144,144,Unexpected 144
+post_ack_bus_loss,停车后总线失联,144,接触候选 144,总线中断，未确认失能 144,144,144,Bus 144
+ack_completed,停车完成应答且后续正常,144,接触候选 144,接触候选 144,144,144,OK 144

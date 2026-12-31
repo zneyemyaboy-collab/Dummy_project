@@ -1,33 +1,32 @@
-# 速度/加速度取主动臂跟随的现场默认值：30 deg/s、120 deg/s^2，
-# 比 URDF 里标称的 3 rad/s 保守，先保证 MoveIt 规划出来的轨迹真机跟得上。
+# 不超过 K230 轨迹桥的默认上限，单位 rad/s 和 rad/s²，20°/s、80°/s²。
 joint_limits:
   j1:
     has_velocity_limits: true
-    max_velocity: 0.5236
+    max_velocity: 0.34906585
     has_acceleration_limits: true
-    max_acceleration: 2.0944
+    max_acceleration: 1.39626340
   j2:
     has_velocity_limits: true
-    max_velocity: 0.5236
+    max_velocity: 0.34906585
     has_acceleration_limits: true
-    max_acceleration: 2.0944
+    max_acceleration: 1.39626340
   j3:
     has_velocity_limits: true
-    max_velocity: 0.5236
+    max_velocity: 0.34906585
     has_acceleration_limits: true
-    max_acceleration: 2.0944
+    max_acceleration: 1.39626340
   j4:
     has_velocity_limits: true
-    max_velocity: 0.5236
+    max_velocity: 0.34906585
     has_acceleration_limits: true
-    max_acceleration: 2.0944
+    max_acceleration: 1.39626340
   j5:
     has_velocity_limits: true
-    max_velocity: 0.5236
+    max_velocity: 0.34906585
     has_acceleration_limits: true
-    max_acceleration: 2.0944
+    max_acceleration: 1.39626340
   j6:
     has_velocity_limits: true
-    max_velocity: 0.5236
+    max_velocity: 0.34906585
     has_acceleration_limits: true
-    max_acceleration: 2.0944
+    max_acceleration: 1.39626340

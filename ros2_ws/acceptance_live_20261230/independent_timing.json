@@ -1,0 +1,70 @@
+{
+  "cancel": {
+    "fault": "cancel",
+    "stopped": true,
+    "after_fault": []
+  },
+  "wrong-index": {
+    "fault": "wrong-index",
+    "stopped": true,
+    "after_fault": []
+  },
+  "disconnect": {
+    "fault": "disconnect",
+    "stopped": true,
+    "after_fault": []
+  },
+  "bool": {
+    "fault": "bool",
+    "stopped": true,
+    "after_fault": []
+  },
+  "sync_35ms": {
+    "commands": 28,
+    "final_deg": [
+      1.5,
+      -73.9956,
+      178.9974,
+      0.503,
+      -0.4949,
+      0.4991
+    ],
+    "peak_error_deg": 0.30236,
+    "max_gap_ms": 48.315,
+    "max_rtt_ms": 0.251,
+    "watchdog_ms": 250,
+    "stream_idle": true
+  },
+  "paced_35ms": {
+    "commands": 46,
+    "final_deg": [
+      1.4993,
+      -73.996,
+      178.9978,
+      0.5027,
+      -0.4946,
+      0.4988
+    ],
+    "peak_error_deg": 0.25831,
+    "max_gap_ms": 26.626,
+    "max_rtt_ms": 0.167,
+    "watchdog_ms": 250,
+    "stream_idle": true,
+    "paced": true,
+    "period_ms": 20.0,
+    "feedback_period_ms": 40.0,
+    "max_gap_limit_ms": 120.0,
+    "control_steps": 46,
+    "feedbacks_sent": 25,
+    "feedbacks_acked": 25,
+    "coalesced_steps": 22,
+    "last_sent_step": 46,
+    "last_acked_step": 46,
+    "max_ack_silence_ms": 75.314,
+    "step_gap_median_ms": 20.638,
+    "step_gap_p95_ms": 22.808,
+    "step_gap_max_ms": 26.465,
+    "ack_median_ms": 35.626,
+    "ack_max_ms": 37.39
+  }
+}

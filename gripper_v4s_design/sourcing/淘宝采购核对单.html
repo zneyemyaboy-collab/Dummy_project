@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none';form-action 'none'">
+<title>GV4S｜淘宝采购核对单</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f0f3f6;color:#192e40;font:16px/1.65 "Microsoft YaHei UI",sans-serif}main{max-width:960px;margin:auto;padding:24px 16px}h1{font-size:clamp(23px,4vw,32px);margin:0}h2{font-size:19px;margin:0}i{color:#aa2433;font-weight:700;font-style:normal}small{color:#476375;font-size:14px}section,article{border-radius:13px;background:white;border:1px solid #d8e0e7;margin:13px 0;padding:16px}button,a{display:inline-block;border:1px solid #c8d5dd;padding:8px 12px;border-radius:7px;cursor:pointer;background:white;color:#1d455e;font-size:14px;font-weight:bold;text-decoration:none}a:hover,button:hover{border-color:#aa2433}.primary{background:#192e40;color:white}.row{display:flex;flex-wrap:wrap;align-items:center;gap:7px}.space{justify-content:space-between}p{margin:9px 0}textarea{width:100%;font:inherit;line-height:1.5;border:1px solid #ccd7df;border-radius:8px;margin-top:10px;padding:9px;color:#223a4b;display:block}summary{font-weight:600;cursor:pointer;color:#385466;padding:7px 0}details{margin-top:6px}#msg{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#193248;color:white;padding:7px 13px;border-radius:8px;max-width:95%;text-align:center}#msg:empty{display:none}.quote{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}input{width:100%;font:inherit;padding:5px;border-radius:5px;border:1px solid #c8d5dd}label{color:#486476;font-size:14px}section{border-left:4px solid #aa2433}#table article:first-child{border-top:3px solid #aa2433}@media(max-width:510px){main{padding:14px 10px}article,section{padding:12px}.quote{grid-template-columns:1fr}}@media print{button,#msg{display:none}article{break-inside:avoid}}
+</style><main>
+<h1><i>GV4S</i>　淘宝采购核对单</h1>
+<small>一套样机用量　·　询价草稿　·　无实时报价</small>
+<section><div class="row space"><h2>给 Skydive 的首轮任务</h2><button class="primary" id="copy">复制查价指令</button></div>
+<p>先查 Mini8、降压模块和双滑块导轨。把任务粘到 Skydive 的输入框。此页不会自动控制电脑或发消息。</p>
+<details id="pdet"><summary>展开指令全文</summary><textarea id="prompt" rows="12" readonly></textarea></details>
+<p><small>店铺报价只记录在当前页面，刷新前请导出。商品链接取自任同学版原物料表，未确认在售。搜索链接仅在点击后打开淘宝。</small></p>
+<div class="row"><button id="csv">导出询价记录 CSV</button><button id="extra">复制后续小件清单</button><span id="count"></span></div>
+</section>
+<div id="table"></div><div id="msg" role="status"></div></main><script>
+const data=[["Mini8-50 谐波减速器","1 套","普盈 MINIF-8-50 法兰输出 35 步进 5mm","整套 50∶1 法兰输出，35-20 电机 Ø5 D 轴，轴伸 13 mm。查输入套孔深、紧定位置、Ø26 止口、安装 PCD37.5、法兰到输出面 27.5、输出 Ø9 / 3×M3 PCD13。排除波发生器单件、转接板、Mini11 和轴输出款。","你好，想买一套 Mini8 50 比法兰输出的完整谐波减速器，配 35 步进电机，D 轴直径 5 mm、轴伸 13 mm。请问选哪个规格？能发这款带输入孔深、锁紧位置和输出法兰尺寸的图纸吗？整套含哪些件，单套多少钱，多久发货？","680325492406"],["金升阳电源模块","1 只","金升阳 K78X6-3AR3 6.5V 3A","K78X6-3AR3 带壳 SIP、额定 6.5 V、3 A。确认 Trim 下调至 6.0 V 的条件。K7805、K78LX6 不直接替换。仅作选型，禁止原压直供舵机。","你好，请问有金升阳 K78X6-3AR3 带壳 SIP 原装现货吗？用于 24 V 输入，想通过 Trim 把额定 6.5 V 调到 6.0 V。能发这一版本的规格书和 24 V 输入下的持续输出、散热条件吗？请报一只价格和交期。",""],["MGN7 导轨与两只滑块","1 轨＋2 块","MGN7 120mm 一轨双滑块 MGN7C","轨长 120 mm、两端孔中心距端面 7.5、节距 15。两只 C 短滑块，长 22.5、宽 17、总高 8、M2 孔距 8×12。确认双块配轨有无预压，排除 H 长块和单滑块价格。","你好，我要 120 mm 的 MGN7 导轨一根，配两个 MGN7C 短滑块。能确认端孔距边 7.5、孔距 15、滑块安装孔距 8×12 mm 吗？麻烦发尺寸图，报一轨两块的总价和发货时间。",""],["舵盘","1 个","MG996R 25T 金属圆舵盘 20mm 4孔 M3","按 25T 预选，盘径 20、四个 M3 螺孔分布圆 Ø14，需复核盘厚、花键和舵机轴。孔距 14 不自动等于 PCD14。","你好，想确认这款 25T 舵盘外径、实际厚度、中心锁紧孔和四个 M3 螺纹孔的分布圆直径。需要外径 20、分布圆 14 mm，能发标尺寸的图吗？",""],["滚轮与轴肩件","2 组","MR83ZZ 3x8x3 轴承 轴肩螺丝 M3","每组 3×8×3 mm 轴承、1 mm 内圈垫圈和光轴承载段。轴肩螺钉需另核光段直径与长度、内圈受压范围和防松。轴承价不能当整组价。","你好，MR83ZZ 是否为内径 3、外径 8、厚度 3 mm？要 2 只，是否有匹配的光轴肩销及 1 mm 内圈垫圈？麻烦分开报单价和最小包装。",""],["PWM 隔离与稳压","各 1 只","ISO7710F SOIC-8 德州仪器","ISO7710F，默认低，D-8 封装。另查 TLV76033DBZR，3.3 V，DBZ 三脚。分别记录最小包装及含税价格。","你好，想各买一只 ISO7710F 窄体 8 脚、TLV76033DBZR 三脚，能确认完整订货号、封装、最小购买数量和价格吗？请把两种分别报价。",""],["调压与滤波小料","1 套","732K 10.2K 0.1% 精密贴片电阻","732 kΩ、10.2 kΩ 各 1，0.1%。10 µF/50 V 陶瓷、22 µF/50 V 电解、22 µF/10 V 陶瓷、100 µF/16 V 低 ESR 各 1，1 µF/16 V 与 100 nF/16 V 陶瓷各 2，10 kΩ 2 只、220 Ω 1 只。按最小包装计。","你好，请确认 732 kΩ 和 10.2 kΩ 有哪些 0.1% 规格可选？各自最小包装和单价是多少？",""],["低压柔性线与端子","仅查规格","机器人 高柔 铜线 拖链 定制 线束","新电源支路优先另走独立正负线。原物料表第 12、13 行的 ZH1.5 六针只作为旧件核对。长度、接头额定电流和弯折半径未测，暂不定型号。","你好，请问可以提供导体截面积、每米电阻、最小动态弯曲半径，以及接插件和压接触点额定电流的资料吗？先了解规格，不用安排定制。","642559605753"],["铝件加工","3 件各 1","6061 CNC 单件打样 小件 沉孔 攻丝","01 定位件、02 输出板、06 摇臂，均为设计评审件。只查最低消费、材料、精度、去毛刺、合单规则。最终报价需图纸，未获授权不得上传。","你好，想了解三个 6061 小零件各做一件的起步费、是否可合单，以及沉头孔、攻丝和止口精加工怎么收费。暂时只问计费方式，先不用安排加工。",""],["反馈选配","1 套","AS5600 磁编码器 径向充磁 6x2.5","仅选配。16×16 mm 板、12×12 孔距和 Ø6×2.5 mm 径向磁铁为预留条件。常规模块未必装得下，单列，不计必选合计。","你好，能发 AS5600 模块外形、孔距、芯片中心位置图吗？配的磁铁是否直径 6、厚 2.5 mm、径向两极充磁？",""]],task="请操作我电脑上的淘宝网页版，做一套机械臂夹爪的采购比价。只查价和整理，不联系商家、不在聊天框输入、不上传文件、不加购、不下单。登录或验证交给我。\n先查三项，每项尝试找两家不同店铺。\n1. 先打开 https://item.taobao.com/item.htm?id=680325492406 ，再搜“普盈 MINIF-8-50 法兰输出 35步进”。要一套完整 Mini8 谐波减速器，50 比、法兰输出、Ø5 D轴，轴伸 13 mm。核对图纸里的可插深度、锁紧位置及安装面至输出面 27.5 mm。排除 Mini11、波发生器、单独法兰和轴输出的价格。\n2. 金升阳 K78X6-3AR3 带壳 SIP 一只，额定 6.5 V、3 A，核实 Trim 下调至 6.0 V 的资料。另列 24 V 输入、固定 6 V 持续 3 A 的成品降压方案作备选，不混算。\n3. MGN7 长 120 mm 一根配两个 MGN7C 短滑块。核两端孔距边 7.5 mm、孔距 15 mm、滑块孔距 8×12 mm。必须确认一轨双块总价。\n按实际选中规格列出店名、商品链接、套餐原文、所需数量、最低起购量、商品小计、运费、到手价、预计发货时间和规格证据。不要沿用首页起价，不抄收货地址或账号信息。看不到的数据写“待确认”。同店运费不重复计。把不确定项整理成每店一条简短客服问句，先给我看。", e=id=>document.getElementById(id);e('prompt').value=task;
+const say=s=>{e('msg').textContent=s;clearTimeout(window.cleart);window.cleart=setTimeout(()=>e('msg').textContent='',3500)};
+async function copy(s,target){try{await navigator.clipboard.writeText(s);say('已复制，尚未发送')}catch(err){if(!target){e('pdet').open=true;target=e('prompt');target.value=s}target.closest('details').open=true;target.focus();target.select();say('已选中文本，请按 Ctrl+C 或长按复制')}}
+e('copy').onclick=()=>{e('prompt').value=task;copy(task,e('prompt'))};
+e('extra').onclick=()=>copy('继续按第一轮要求只查价、不发消息、不上传图纸。按实际选中型号、数量和运费逐项报告，配套和不确定项单列。\n'+data.slice(3).map(t=>t[0]+' '+t[1]+'，搜“'+t[2]+'”。'+t[3]).join('\n'));
+const fields=['店铺','具体规格或套餐原文','商品链接','最小起购量','商品小计（元）','运费（元）','到手金额（元）','库存与交期','尺寸或型号依据','待确认项与客服回复'];
+const rows=[];
+function num(){e('count').textContent=rows.filter(r=>r.list.some(a=>a.value.trim())).length+' 条已填'}
+function row(i,div){let b=document.createElement('div');let r={i,list:[]};rows.push(r);b.className='quote';for(let f of fields){let label=document.createElement('label');label.textContent=f;let a=document.createElement('input');a.oninput=num;label.append(a);b.append(label);r.list.push(a)}div.append(b,document.createElement('hr'))}
+data.forEach(([name,n,q,rule,draft,id],i)=>{
+let card=document.createElement('article');card.innerHTML='<div class="row space"><h2><i>'+String(i+1).padStart(2,'0')+'</i>　'+name+'</h2><small>'+n+'</small></div><p>'+rule+'</p><div class="row actions"></div><details><summary>客服问句 · 待你确认</summary><textarea rows="4" readonly></textarea><button>复制问句</button></details><details class="records"><summary>记录候选店铺</summary><div></div><button>再记一家</button></details>';
+const group=card.querySelector('.actions');
+function link(label,url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;group.append(a)}
+if(id)link('原表商品链接','https://item.taobao.com/item.htm?id='+id);
+const search=q=>'https://s.taobao.com/search?q='+encodeURIComponent(q);
+link('淘宝搜同款',search(q));
+if(i===1)link('固定 6 V 备选',search('24V 转 6V 3A 稳压 DC-DC 持续输出'));
+if(i===5)link('另查 TLV76033DBZR',search('TLV76033DBZR'));
+let bt=document.createElement('button');bt.textContent='复制搜索词';bt.onclick=()=>copy(q);group.append(bt);
+let txt=card.querySelector('textarea');txt.value=draft;card.querySelector('details button').onclick=()=>copy(txt.value,txt);
+let div=card.querySelector('.records div');row(i,div);card.querySelector('.records button').onclick=()=>row(i,div);
+e('table').append(card)
+});num();
+e('csv').onclick=()=>{
+const cell=s=>{let v=String(s);if(/^[\s]*[=+@-]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+let all=[['物料','需要','查询关键字','核对条件',...fields,'客服草稿（未发送）']];
+for(let r of [...rows].sort((a,b)=>a.i-b.i)){let t=data[r.i];all.push([...t.slice(0,4),...r.list.map(x=>x.value),t[4]])}
+let s=all.map(r=>r.map(cell).join(',')).join('\r\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+s],{type:'text/csv;charset=utf-8'}));a.download='GV4S-淘宝询价记录.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)
+}
+</script></html>

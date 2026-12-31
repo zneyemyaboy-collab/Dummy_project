@@ -56,7 +56,35 @@ STREAM_FINGERPRINT_SHA256 = (
 
 PROFILE_BASELINE = "baseline"   # 原版 inverse3_v3 与基线版：336 个端点
 PROFILE_STREAM = "stream"       # 流式伺服版：351 个端点
+PROFILE_POWER = "stream_power"  # 可选休眠固件，原 0～350 不变
+EP_STANDBY_POWER = 351
+PROFILE_RING = "stream_power_rgb"
+POWER_PROFILES = (PROFILE_POWER, PROFILE_RING)
+EP_RGB_BRIGHTNESS = 352
 DESCRIPTOR_PROFILES = {
+    PROFILE_RING: {
+        "json_length": 23574,
+        "json_crc": 0x4C7E,
+        "endpoint_count": 353,
+        "fingerprint_offsets": (
+            0, 1570, 3139, 4709, 6278, 7848, 9418, 10987,
+            12557, 14126, 15696, 17266, 18835, 20405, 21974, 23544,
+        ),
+        "fingerprint_sha256": "674c291c5aa164f5a8118295c7fbb2955a8b4d26317574a73cfd674d8ce0485e",
+    },
+    PROFILE_POWER: {
+        "json_length": 23512,
+        "json_crc": 0xA514,
+        "endpoint_count": 352,
+        "fingerprint_offsets": (
+            0, 1565, 3131, 4696, 6262, 7827, 9393, 10958,
+            12524, 14089, 15655, 17220, 18786, 20351, 21917, 23482,
+        ),
+        "fingerprint_sha256": (
+            "553502efc6c08ff59573d339aadcbb50"
+            "2d2635133716bb782649527a45dfee70"
+        ),
+    },
     PROFILE_BASELINE: {
         "json_length": REFERENCE_JSON_LENGTH,
         "json_crc": REFERENCE_JSON_CRC,
@@ -390,13 +418,17 @@ def expected_endpoint_entries(profile=PROFILE_BASELINE):
         _add_function(entries, "robot.tuning." + name,
                       TUNING_FUNCTIONS[name])
 
-    if profile == PROFILE_STREAM:
+    if profile in (PROFILE_STREAM, PROFILE_POWER, PROFILE_RING):
         for name in ("stream_begin", "stream_end"):
             _add_function(entries, "robot." + name, STREAM_FUNCTIONS[name])
         for name, endpoint in STREAM_RAW_ENDPOINTS:
             entries.append(("robot." + name, endpoint, "raw", "rw"))
         for name, endpoint, value_type, access in STREAM_PROPERTIES:
             entries.append(("robot." + name, endpoint, value_type, access))
+        if profile in POWER_PROFILES:
+            entries.append(("robot.standby_power", EP_STANDBY_POWER, "raw", "rw"))
+        if profile == PROFILE_RING:
+            entries.append(("robot.rgb_brightness", EP_RGB_BRIGHTNESS, "raw", "rw"))
 
     # 参数的真实名字由 descriptor 校验器单独读取；这里先以端点 ID 排序，
     # 再在 verify_descriptor_tree 中用真实路径替换 argN 做完整比较。
@@ -453,7 +485,7 @@ def _normalise_expected_paths(entries):
 
 
 def verify_descriptor_tree(root, profile=PROFILE_BASELINE):
-    """校验全部端点（原版 336 个、流式版 351 个）的路径、ID、类型和访问属性。"""
+    """校验完整目录（原版 336、流式 351、可选休眠版 352）的路径、ID、类型和访问属性。"""
     endpoint_count = descriptor_profile(profile)["endpoint_count"]
     if not isinstance(root, list):
         raise ValueError("JSON 根节点必须是列表")

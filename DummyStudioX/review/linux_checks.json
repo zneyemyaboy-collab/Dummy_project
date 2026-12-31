@@ -1,0 +1,85 @@
+{
+  "os": "linux",
+  "python": "3.10.12",
+  "initial": {
+    "phase": "idle",
+    "note": "",
+    "backend": "ubuntu",
+    "owned": false
+  },
+  "status": {
+    "phase": "ready",
+    "note": "",
+    "backend": "ubuntu",
+    "owned": false
+  },
+  "simulated_ref": {
+    "name": "当前示教 · MoveIt",
+    "status": "success",
+    "reason": "连续到位且已退出流式",
+    "confirmed": true,
+    "commands": 41,
+    "stop_requests": 1,
+    "peak": 0.367308,
+    "final": [
+      1.5002,
+      -73.9984,
+      178.9959,
+      0.4972,
+      -0.4952,
+      0.494
+    ],
+    "summary": {
+      "commands": 41,
+      "final_deg": [
+        1.5002,
+        -73.9984,
+        178.9959,
+        0.4972,
+        -0.4952,
+        0.494
+      ],
+      "peak_error_deg": 0.36731,
+      "max_gap_ms": 20.0,
+      "max_rtt_ms": 0.3,
+      "watchdog_ms": 250,
+      "stream_idle": true
+    },
+    "counters": [
+      0,
+      0
+    ],
+    "scenario": "none",
+    "injected": false,
+    "duration": 0.8,
+    "simulated": true,
+    "execution_allowed": false
+  },
+  "retime": 1.0,
+  "checked": 8,
+  "samples": 8,
+  "ui_served": true,
+  "local": {
+    "revision": 1,
+    "simulation": true,
+    "points": 2,
+    "duration": 3.75,
+    "source": "local"
+  },
+  "planned": {
+    "revision": 2,
+    "simulation": true,
+    "points": 2,
+    "duration": 2.250081221,
+    "source": "moveit"
+  },
+  "tests": "..........s...s.....................................\n----------------------------------------------------------------------\nRan 52 tests in 16.286s\n\nOK (skipped=2)",
+  "available": {
+    "firefox": true,
+    "chromium": false,
+    "xvfb-run": false,
+    "gnome-screenshot": false,
+    "xwd": true,
+    "import": false
+  }
+}

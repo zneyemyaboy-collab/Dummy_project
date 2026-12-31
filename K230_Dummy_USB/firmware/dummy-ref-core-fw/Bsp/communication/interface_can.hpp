@@ -40,6 +40,9 @@ struct CAN_context
 
 struct CAN_context* get_can_ctx(CAN_HandleTypeDef* hcan);
 bool StartCanServer(CAN_TypeDef* hcan);
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+bool TrySendIdleAngle(uint8_t node);
+#endif
 void CanSendMessage(CAN_context* canCtx, uint8_t* txData, CAN_TxHeaderTypeDef* txHeader);
 void OnCanMessage(CAN_context* canCtx, CAN_RxHeaderTypeDef* rxHeader, uint8_t* data);
 

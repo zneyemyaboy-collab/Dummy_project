@@ -27,6 +27,8 @@ DEFAULT_IMG_HEIGHT = 480
 DEFAULT_WRIST_IMG_WIDTH = 640
 DEFAULT_WRIST_IMG_HEIGHT = 480
 DEFAULT_WRIST_SKIP = 3
+# 纯双路采集走两块板的全帧硬编。上面的值留给共享板的旧遥操作配置。
+DUAL_WRIST_SKIP = 1
 DEFAULT_FPS = 15
 DEFAULT_WRIST_TCP_PORT = 8088
 
@@ -59,7 +61,8 @@ def detect_hardware_ports(comports=None) -> HardwarePorts:
         from serial.tools import list_ports
         comports = list(list_ports.comports())
 
-    wrist_repl = wrist_ctrl = top_otg = top_ctrl = leader = None
+    wrist_repl = wrist_ctrl = top_ctrl = leader = None
+    otg_candidates = []
     for info in comports:
         vid_pid = (info.vid, info.pid)
         hwid = (info.hwid or "").upper()
@@ -67,7 +70,7 @@ def detect_hardware_ports(comports=None) -> HardwarePorts:
         dev = info.device
 
         if vid_pid == CAM_TOP_OTG_VID_PID:
-            top_otg = dev
+            otg_candidates.append(dev)
         elif vid_pid == LEADER_CH340_VID_PID:
             leader = dev
         elif vid_pid == CH342_VID_PID:
@@ -84,7 +87,8 @@ def detect_hardware_ports(comports=None) -> HardwarePorts:
     return HardwarePorts(
         cam_wrist_repl=wrist_repl,
         cam_wrist_ctrl=wrist_ctrl,
-        cam_top_otg=top_otg,
+        # 两块同 VID/PID 的 CanMV 同时出现时，不按枚举顺序猜哪块是俯视板。
+        cam_top_otg=otg_candidates[0] if len(otg_candidates) == 1 else None,
         cam_top_ctrl=top_ctrl,
         leader_arm=leader,
     )

@@ -16,7 +16,7 @@ import json
 import re
 import time
 import zipfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterable, Optional
 
@@ -41,6 +41,8 @@ class RecordedStep:
     action: np.ndarray             # (7,) float32: [j1..j6_deg, grip_0_1]
     images: dict[str, bytes]       # {"cam_top": jpg, "cam_wrist": jpg}
     ages_ms: dict[str, float]      # {"cam_top": age_ms, "cam_wrist": age_ms}
+    sequences: dict[str, int] = field(default_factory=dict)
+    sent_ns: dict[str, int] = field(default_factory=dict)
 
 
 def list_episodes(dataset_dir: Path) -> list[Path]:
@@ -89,7 +91,14 @@ def save_episode(
         "action": action,
     }
     max_age = {}
+    repeated = {}
     for cam in cameras:
+        if all(cam in s.sequences for s in steps):
+            seq = np.asarray([s.sequences[cam] for s in steps], dtype=np.int64)
+            npz_kwargs[f"{cam}_seq"] = seq
+            repeated[cam] = int((np.diff(seq) == 0).sum())
+        if all(cam in s.sent_ns for s in steps):
+            npz_kwargs[f"{cam}_sent_ns"] = np.asarray([s.sent_ns[cam] for s in steps], dtype=np.int64)
         ages = np.array([float(s.ages_ms.get(cam, -1.0)) for s in steps], dtype=np.float32)
         npz_kwargs[f"{cam}_age_ms"] = ages
         valid = ages[ages >= 0]
@@ -101,6 +110,9 @@ def save_episode(
                 raise ValueError(f"第 {t} 帧缺少相机 {cam} 图像")
             (cam_dir / f"{t:06d}.jpg").write_bytes(jpg)
 
+    if "cam_top_sent_ns" in npz_kwargs and "cam_wrist_sent_ns" in npz_kwargs:
+        diff = npz_kwargs["cam_top_sent_ns"] - npz_kwargs["cam_wrist_sent_ns"]
+        npz_kwargs["pair_skew_ms"] = np.abs(diff) / 1e6
     np.savez_compressed(ep_dir / "data.npz", **npz_kwargs)
 
     duration_s = float(timestamps[-1] - timestamps[0]) if len(timestamps) > 1 else 0.0
@@ -116,6 +128,11 @@ def save_episode(
         "max_camera_age_ms": max_age,
         "created_at": time.strftime("%Y-%m-%d %H:%M:%S"),
     }
+    if repeated:
+        info["repeated_steps"] = repeated
+    if "pair_skew_ms" in npz_kwargs:
+        info["pair_skew_p95_ms"] = float(np.percentile(npz_kwargs["pair_skew_ms"],95))
+        info["camera_age_basis"] = "estimated_board_send"
     (ep_dir / "info.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Update dataset meta.json

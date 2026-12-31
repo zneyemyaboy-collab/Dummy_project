@@ -23,6 +23,8 @@ from dummy_interface import (
     EP_STREAM_STATE,
     JOINT_LIMITS_DEG,
     PROFILE_STREAM,
+    PROFILE_POWER,
+    PROFILE_RING,
     RISK_MOTION,
     RISK_READ,
     STREAM_COMMAND_BYTES,
@@ -364,7 +366,7 @@ class JointHistory:
 
 def _require_stream_profile(robot):
     profile = getattr(robot.protocol, "profile", None)
-    if profile != PROFILE_STREAM:
+    if profile not in (PROFILE_STREAM, PROFILE_POWER, PROFILE_RING):
         raise StreamUnavailable(
             "主控固件没有流式接口（当前协议档案=%s），需要刷流式伺服版固件" % profile)
 

@@ -1,0 +1,7 @@
+{
+  "cam_top_otg": "COM15",
+  "cam_wrist_otg": "COM18",
+  "cam_top_ctrl": "COM10",
+  "cam_wrist_ctrl": "COM9",
+  "cam_wrist_repl": "COM11"
+}

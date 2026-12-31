@@ -1,0 +1,23 @@
+{
+  "updated_at": "2026-12-30 05:44:46",
+  "state": "切换异常",
+  "summary": "CDC探测失败(COM15, timeout)，冷却至 2026-12-30 05:45:46 后重新计时",
+  "paused": false,
+  "auto_slept": false,
+  "idle_seconds": 0.0,
+  "idle_threshold_seconds": 300.0,
+  "devices": {
+    "all_present": true,
+    "ref": true,
+    "ch342_5C38089142": true,
+    "ch342_5C78108979": true,
+    "aux_abd1_count": 2,
+    "aux_abd1_unique": false,
+    "aux_abd1_valid": true,
+    "usb_cdc_count": 2,
+    "usb_mode": "dual_cdc"
+  },
+  "pid": 26952,
+  "last_error": "CDC探测失败(COM15, timeout)",
+  "next_retry_time": "2026-12-30 05:45:46"
+}

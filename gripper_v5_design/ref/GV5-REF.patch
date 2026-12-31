@@ -1,0 +1,390 @@
+--- a/Robot/instances/dummy_robot.h
++++ b/Robot/instances/dummy_robot.h
+@@ -145,6 +145,7 @@
+     uint32_t GetRGBMode();
+ #ifdef DUMMY_RGB_RING
+     uint32_t GetRGBBrightness() const { return rgbBrightness; }
++    size_t GV5Exchange(const uint8_t* in, size_t length, uint8_t* out, size_t capacity);
+     size_t RGBBrightness(const uint8_t* in, size_t length, uint8_t* out, size_t capacity);
+ #endif
+     void CalibrateHomeOffset();
+@@ -209,6 +210,7 @@
+ #endif
+ #ifdef DUMMY_RGB_RING
+             , make_raw_endpoint("rgb_brightness", *this, &DummyRobot::RGBBrightness)
++            , make_raw_endpoint("gv5_exchange", *this, &DummyRobot::GV5Exchange)
+ #endif
+         );
+     }
+--- a/Robot/instances/dummy_robot.cpp
++++ b/Robot/instances/dummy_robot.cpp
+@@ -1,3 +1,4 @@
++#include "instances/gv5_ref.hpp"
+ #include "communication.hpp"
+ #include "dummy_robot.h"
+ #include "instances/stream_clock.h"
+@@ -68,6 +69,7 @@
+ 
+ void DummyRobot::Reboot()
+ {
++    gv5ref::disable();
+     motorJ[ALL]->Reboot();
+     osDelay(500); // waiting for all joints done
+     HAL_NVIC_SystemReset();
+@@ -305,6 +307,7 @@
+ 
+ void DummyRobot::SetEnable(bool _enable)
+ {
++    if (!_enable) gv5ref::disable();
+ #ifdef DUMMY_STANDBY_POWER
+     if (_enable && standbyPower.status() != StandbyPower::Awake)
+         return;
+@@ -442,48 +445,10 @@
+ }
+ 
+ 
+-void DummyHand::SetAngle(float _angle)
+-{
+-    if (_angle > 30)_angle = 30;
+-    if (_angle < 0)_angle = 0;
+-
+-    uint8_t mode = 0x02;
+-    txHeader.StdId = 7 << 7 | mode;
+-
+-    // Float to Bytes
+-    auto* b = (unsigned char*) &_angle;
+-    for (int i = 0; i < 4; i++)
+-        canBuf[i] = *(b + i);
+-
+-    CanSendMessage(get_can_ctx(hcan), canBuf, &txHeader);
+-}
+-
+-
+-void DummyHand::SetMaxCurrent(float _val)
+-{
+-    if (_val > 1)_val = 1;
+-    if (_val < 0)_val = 0;
+-
+-    uint8_t mode = 0x01;
+-    txHeader.StdId = 7 << 7 | mode;
+-
+-    // Float to Bytes
+-    auto* b = (unsigned char*) &_val;
+-    for (int i = 0; i < 4; i++)
+-        canBuf[i] = *(b + i);
+-
+-    CanSendMessage(get_can_ctx(hcan), canBuf, &txHeader);
+-}
+-
+-
+-void DummyHand::SetEnable(bool _enable)
+-{
+-    if (_enable)
+-        SetMaxCurrent(maxCurrent);
+-    else
+-        SetMaxCurrent(0);
+-}
+-
++// Legacy endpoints retained to keep the Fibre table stable. No angle or calibration frames.
++void DummyHand::SetAngle(float) {}
++void DummyHand::SetMaxCurrent(float v) { if(v==0.0f) gv5ref::disable(); }
++void DummyHand::SetEnable(bool enable) { if(!enable) gv5ref::disable(); }
+ 
+ uint32_t DummyRobot::CommandHandler::Push(const std::string &_cmd)
+ {
+@@ -497,6 +462,7 @@
+ 
+ void DummyRobot::CommandHandler::EmergencyStop()
+ {
++    gv5ref::disable();
+     if (context->commandMode == COMMAND_STREAM)
+     {
+         taskENTER_CRITICAL();
+--- a/UserApp/protocols/can_protocol.cpp
++++ b/UserApp/protocols/can_protocol.cpp
+@@ -1,3 +1,4 @@
++#include "instances/gv5_ref.hpp"
+ #include "common_inc.h"
+ #ifdef DUMMY_DIRECTED_IDLE_CAN
+ #include "instances/idle_can_poll.h"
+@@ -23,6 +24,20 @@
+     // Common CAN message callback, uses ID 32~0x7FF.
+     if (canCtx->handle->Instance == CAN1)
+     {
++        if (rxHeader->IDE != CAN_ID_STD || rxHeader->RTR != CAN_RTR_DATA ||
++            rxHeader->StdId > 0x7ff || rxHeader->DLC > 8) {
++            ++idle_can::diag.invalidRx;
++            return;
++        }
++        if ((rxHeader->StdId >> 7) == 7u) {
++            if (!gv5ref::inbox.ingest(HAL_GetTick(),rxHeader->StdId,false,false,rxHeader->DLC,data))
++                ++idle_can::diag.invalidRx;
++            return;
++        }
++        if ((rxHeader->StdId >> 7) < 1u || (rxHeader->StdId >> 7) > idle_can::kJoints) {
++            ++idle_can::diag.invalidRx;
++            return;
++        }
+         uint8_t id = rxHeader->StdId >> 7; // 4Bits ID & 7Bits Msg
+         uint8_t cmd = rxHeader->StdId & 0x7F; // 4Bits ID & 7Bits Msg
+ #ifdef DUMMY_DIRECTED_IDLE_CAN
+--- a/Bsp/communication/interface_can.cpp
++++ b/Bsp/communication/interface_can.cpp
+@@ -1,3 +1,4 @@
++#include "instances/gv5_ref.hpp"
+ /*
+ *
+ * Zero-config node ID negotiation
+@@ -301,3 +302,16 @@
+ #endif
+ }
+ 
++
++// Use the same semaphore and completion paths as directed idle requests. Never block the motion loop.
++bool gv5ref::try_send(const uint8_t* bytes){
++    if(!bytes || can1Ctx.handle!=&hcan1 || !sem_can1_tx ||
++       (HAL_CAN_GetError(&hcan1)&HAL_CAN_ERROR_BOF) || osSemaphoreAcquire(sem_can1_tx,0)!=osOK)return false;
++    CAN_TxHeaderTypeDef h{};
++    h.StdId=gv5::RX;h.IDE=CAN_ID_STD;h.RTR=CAN_RTR_DATA;h.DLC=8;
++    uint8_t payload[8];for(int j=0;j<8;j++)payload[j]=bytes[j];
++    uint32_t mailbox;
++    if(HAL_CAN_AddTxMessage(&hcan1,&h,payload,&mailbox)==HAL_OK)return true;
++    osSemaphoreRelease(sem_can1_tx);
++    return false;
++}
+--- a/UserApp/main.cpp
++++ b/UserApp/main.cpp
+@@ -1,3 +1,4 @@
++#include "instances/gv5_ref.hpp"
+ #include "common_inc.h"
+ #include "instances/stream_clock.h"
+ #ifdef DUMMY_DIRECTED_IDLE_CAN
+@@ -58,6 +59,7 @@
+         taskEXIT_CRITICAL();
+         poller.service(tick, enabled, now, idle_can::diag, TrySendIdleAngle);
+         if (!tick) continue;  // never run motion/FK on a timeout
++        gv5ref::age();
+ #else
+         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+         // 流式时钟靠 DWT 计数累加（约 25 s 回绕）：每拍喂一次，电机没回包时也不会丢时间
+--- a/UserApp/protocols/ascii_protocol.cpp
++++ b/UserApp/protocols/ascii_protocol.cpp
+@@ -35,12 +35,12 @@
+             Respond(_responseChannel, "Disabled ok");
+         } else if (s.find("OPEN") != std::string::npos)
+         {
+-            dummy.hand->SetAngle(30);
+-            Respond(_responseChannel, "30 ok");
++            // Legacy OPEN has no actuator on this profile.
++            Respond(_responseChannel, "use gv5_exchange");
+         } else if (s.find("CLOSE") != std::string::npos)
+         {
+-            dummy.hand->SetAngle(0);
+-            Respond(_responseChannel, "0 ok");
++            // Legacy CLOSE has no actuator on this profile.
++            Respond(_responseChannel, "use gv5_exchange");
+         }
+     } else if (_cmd[0] == '#')
+     {
+--- a/STM32F405RGTx_FLASH.ld
++++ b/STM32F405RGTx_FLASH.ld
+@@ -110,20 +110,20 @@
+     __exidx_end = .;
+   } >FLASH
+ 
+-  .preinit_array     :
++  .preinit_array (READONLY) :
+   {
+     PROVIDE_HIDDEN (__preinit_array_start = .);
+     KEEP (*(.preinit_array*))
+     PROVIDE_HIDDEN (__preinit_array_end = .);
+   } >FLASH
+-  .init_array :
++  .init_array (READONLY) :
+   {
+     PROVIDE_HIDDEN (__init_array_start = .);
+     KEEP (*(SORT(.init_array.*)))
+     KEEP (*(.init_array*))
+     PROVIDE_HIDDEN (__init_array_end = .);
+   } >FLASH
+-  .fini_array :
++  .fini_array (READONLY) :
+   {
+     PROVIDE_HIDDEN (__fini_array_start = .);
+     KEEP (*(SORT(.fini_array.*)))
+--- /dev/null
++++ b/Robot/instances/gv5_ref.hpp
+@@ -0,0 +1,9 @@
++#pragma once
++#include "gv5_wire.hpp"
++namespace gv5ref {
++// RX in CAN1 callback, reads under short interrupt mask. No GPIO, no automatic arm heartbeat.
++extern gv5::Receive inbox;
++bool try_send(const uint8_t *bytes);
++void disable();
++void age();
++}
+--- /dev/null
++++ b/Robot/instances/gv5_ref.cpp
+@@ -0,0 +1,51 @@
++#include "communication.hpp"
++#include "dummy_robot.h"
++#include "instances/gv5_ref.hpp"
++#if !defined(DUMMY_DIRECTED_IDLE_CAN) || !defined(DUMMY_STANDBY_POWER) || !defined(DUMMY_RGB_RING)
++#error GV5 requires the combined profile to preserve endpoint numbering
++#endif
++namespace gv5ref {
++gv5::Receive inbox;
++void age(){
++    const uint32_t before=__get_PRIMASK();
++    __disable_irq();
++    inbox.expire(HAL_GetTick());
++    __set_PRIMASK(before);
++}
++static gv5::Snapshot snap(uint32_t& now){
++    const uint32_t before=__get_PRIMASK();
++    __disable_irq();
++    now=HAL_GetTick();
++    inbox.expire(now);
++    auto s=inbox.ready;
++    __set_PRIMASK(before);
++    return s;
++}
++void disable(){
++    auto f=gv5::Cmd{gv5::Op::Off,0,0,0}.encode();
++    (void)try_send(f.data);
++}
++}
++size_t DummyRobot::GV5Exchange(const uint8_t *in,size_t len,uint8_t *out,size_t cap){
++    if(!out||cap<30)return 0;
++    using namespace gv5;
++    uint32_t now=0;
++    const Snapshot s=gv5ref::snap(now);
++    Reply result=Reply::Read;
++    if(len){
++        Cmd c;
++        if(len!=8||!Cmd::parse(RX,false,false,len,in,c))result=Reply::Rejected;
++        else if(c.op!=Op::Off&&c.op!=Op::Query&&
++                (!s.valid||s.age(now)>=NewCmdAge||u16(s.data[0]+4)!=c.ticket))result=Reply::Stale;
++        else if(c.op==Op::LoadPrepare||c.op==Op::LoadOn||c.op==Op::LoadHold){
++            if(standbyPower.status()!=StandbyPower::Awake||(s.data[0][2]&(DriveBuild|Calibrated)))
++                result=Reply::Rejected;
++            else result=gv5ref::try_send(in)?Reply::Queued:Reply::Busy;
++        }
++        else if(c.op!=Op::Off&&c.op!=Op::Query&&c.op!=Op::Clear&&
++                (standbyPower.status()!=StandbyPower::Awake||
++                 (s.data[0][2]&(DriveBuild|Calibrated))!=(DriveBuild|Calibrated)))result=Reply::Rejected;
++        else result=gv5ref::try_send(in)?Reply::Queued:Reply::Busy;
++    }
++    return s.pack(now,result,out,cap);
++}
+--- /dev/null
++++ b/Robot/instances/gv5_wire.hpp
+@@ -0,0 +1,107 @@
++#pragma once
++// GV5 v1, classical CAN, fixed 8-byte standard data frames, little endian.
++// This file is shared verbatim by the F103, F405 and host-only tests.
++#include <stdint.h>
++#include <stddef.h>
++namespace gv5 {
++constexpr uint16_t RX=0x3d0, S0=0x3d1;
++constexpr uint8_t Tag=0xd5, Wire=0x51;
++constexpr uint16_t Invalid=0xffff;
++constexpr uint16_t SyncWindow=10, NewCmdAge=52, Lease=150;
++enum class Op:uint8_t { None=0,Off=0x10,Prepare=0x21,Arm=0x32,Move=0x43,Clear=0x54,Keep=0x65,Query=0x76,LoadPrepare=0x87,LoadOn=0x98,LoadHold=0xa9 };
++enum class State:uint8_t { Off, Prepared, Starting, On, Lockout };
++enum class Fault:uint8_t { None, Sensor, SampleADC, RawSupply, DriverFault, NoPower, Overcurrent,
++                           Expired, Travel, Stalled, Scheduler, Bus, Jumper, SupplyStuck, Measure };
++enum Bits:uint8_t { EncoderOK=1,AnalogOK=2,Calibrated=4,RailOK=8,PowerCommand=16,
++                    PWMActive=32,DriveBuild=64,NearTarget=128 };
++struct Frame {uint16_t id=0;uint8_t data[8]={};};
++inline uint16_t u16(const uint8_t* p){return uint16_t(p[0])|(uint16_t(p[1])<<8);}
++inline void put(uint8_t* p,uint16_t v){p[0]=uint8_t(v);p[1]=uint8_t(v>>8);}
++inline uint8_t crc8(const uint8_t* d, unsigned len=7){
++ uint8_t c=0;for(unsigned i=0;i<len;++i){c^=d[i];for(unsigned k=0;k<8;k++)c=(c&128)?uint8_t((c<<1)^7):uint8_t(c<<1);}return c;
++}
++struct Cmd {
++ Op op=Op::None;uint16_t ticket=0;uint16_t gap=0;uint8_t lim=0;
++ // gap: 0.01 mm at the pads. lim: 10 mA per count.
++ bool valid()const{
++  if(op==Op::Off||op==Op::Query)return !ticket&&!gap&&!lim;
++  if(!ticket)return false;
++  if(op==Op::LoadPrepare||op==Op::LoadOn||op==Op::LoadHold)return gap==0x4c44&&lim==0xb1;
++  if(op==Op::Clear||op==Op::Keep)return !gap&&!lim;
++  if(op==Op::Prepare||op==Op::Arm||op==Op::Move)return gap<=6600 && lim>=10 && lim<=180;
++  return false;
++ }
++ Frame encode()const{
++  Frame f;f.id=RX;auto d=f.data;d[0]=Tag;d[1]=uint8_t(op);put(d+2,ticket);put(d+4,gap);d[6]=lim;d[7]=crc8(d);return f;
++ }
++ static bool parse(uint32_t id,bool ext,bool rtr,unsigned dlc,const uint8_t* d,Cmd& out){
++  if(!d||id!=RX||ext||rtr||dlc!=8||d[0]!=Tag||d[7]!=crc8(d))return false;
++  const Cmd c{Op(d[1]),u16(d+2),u16(d+4),d[6]};
++  if(!c.valid())return false;
++  out=c;return true;
++ }
++};
++struct Sample {
++ uint8_t seq=0,bits=0;
++ State state=State::Off;Fault fault=Fault::None;
++ Op ack=Op::None;
++ uint16_t ticket=0,angle=Invalid,gap=Invalid;
++ int16_t ma=0;
++ uint16_t peak=0,rail=0,adc=Invalid,imon=0,raw=0,pwm=0;
++ Frame part(unsigned n)const{
++  Frame f; if(n>=4)return f;
++  f.id=uint16_t(S0+n);auto d=f.data;d[0]=seq;d[1]=uint8_t(Wire+n);
++  if(n==0){d[2]=bits;d[3]=uint8_t(fault);put(d+4,ticket);d[6]=uint8_t(state);d[7]=uint8_t(ack);}
++  if(n==1){put(d+2,angle);put(d+4,gap);put(d+6,uint16_t(ma));}
++  if(n==2){put(d+2,peak);put(d+4,rail);put(d+6,adc);}
++  if(n==3){put(d+2,imon);put(d+4,raw);put(d+6,pwm);}
++  return f;
++ }
++};
++enum class Reply:uint8_t { Read=0,Queued=1,Rejected=2,Stale=3,Busy=4 };
++struct Snapshot {
++ uint8_t data[4][8]={};
++ uint32_t at=0;bool valid=false;
++ uint16_t age(uint32_t now)const{
++  if(!valid)return Invalid;
++  return now-at>=65534 ? 65534:uint16_t(now-at);
++ }
++ size_t pack(uint32_t now,Reply r,uint8_t* d,size_t cap)const{
++  if(d==nullptr||cap<30)return 0;
++  d[0]=Wire;d[1]=uint8_t(r);put(d+2,age(now));
++  d[4]=data[0][0];d[5]=data[0][2];d[6]=data[0][3];
++  d[7]=data[0][6];d[8]=data[0][4];d[9]=data[0][5];
++  d[10]=data[0][7];d[11]=0;
++  for(int i=1;i<4;i++)for(int j=0;j<6;j++)d[12+6*(i-1)+j]=data[i][2+j];
++  return 30;
++ }
++};
++struct Receive {
++ Snapshot ready{},building{};
++ uint8_t mask=0;
++ void expire(uint32_t now){
++  if(ready.valid && now-ready.at>1000)ready.valid=false;
++  if(mask && now-building.at>SyncWindow)mask=0;
++ }
++ // Called in CAN RX context. Do not combine old frames across counter wrap.
++ bool ingest(uint32_t now,uint32_t id,bool ext,bool rtr,unsigned dlc,const uint8_t* d){
++  expire(now);
++  if(!d||id<S0||id>=S0+4||ext||rtr||dlc!=8)return false;
++  unsigned n=id-S0;
++  if(d[1]!=Wire+n)return false;
++  if(!n){
++   if(d[6]>uint8_t(State::Lockout)||d[3]>uint8_t(Fault::Measure)||!u16(d+4))return false;
++   if(ready.valid&&ready.data[0][0]==d[0]&&u16(d+4)==u16(ready.data[0]+4))return false;
++   building.at=now;mask=0;
++  }else if(!(mask&1)||d[0]!=building.data[0][0]||(mask&(1u<<n)))return false;
++  for(int j=0;j<8;j++)building.data[n][j]=d[j];
++  mask|=uint8_t(1u<<n);
++  if(mask==15){
++   mask=0;
++   if(ready.valid && d[0]==ready.data[0][0] && u16(ready.data[0]+4)==u16(building.data[0]+4))return false;
++   building.valid=true;ready=building;
++  }
++  return true;
++ }
++};
++}

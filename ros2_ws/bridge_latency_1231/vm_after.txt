@@ -1,0 +1,7 @@
+﻿name="SwitchPi_dummy"
+cpus=2
+VMState="poweroff"
+nictype2="virtio"
+Forwarding(0)="SSH,tcp,127.0.0.1,6022,,22"
+USBFilterActive1="off"
+USBFilterActive2="off"

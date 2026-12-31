@@ -1,0 +1,35 @@
+{
+  "scope": "offline candidate only",
+  "firmware_flashed": false,
+  "linked_motion_binary": false,
+  "physical_verification": false,
+  "input_sha256": {
+    "firmware/bcan_controller.hpp": "fe6b5258c0ee4872af192ec6209eac0240d02d2a364d9ddd871b94efc375991d",
+    "firmware/bcan_wire.hpp": "fa4db6b0e5d7f01a87828a374c03ec148a437015b309a02f702e9a4c0a706245",
+    "simulation/loop_test.cpp": "5b84c572dcc87215bdf0f2fc1a42582be0dc6116fb4eac76fabd87e790e7ca88",
+    "firmware/test/control_test.cpp": "a2288bbd020886cdd81fb51ea3de538f7a69645c97ef2d1ad91341e569bbd2ea",
+    "output/firmware/BCAN-REF-observe.bin": "b1605e8e268a85f0a92ebe7be74fb2d959498fd582bde1e35610039849f52f7d",
+    "output/calibration/28D-blank.json": "dabeafa32a1f0e7e5fbdc60811f5f6b544606961598febda3e5134ab518e1a04"
+  },
+  "tests": {
+    "control": "PASS checks=17369",
+    "replay": "offline time-domain tests complete. checks 181544",
+    "timing": "6500 -> 3300: 11748 ms budget, 6952 counts\n6500 -> 100: 22188 ms budget, 13905 counts\n3300 -> 100: 11748 ms budget, 6953 counts",
+    "ARM": "arm-none-eabi-g++.exe (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626"
+  },
+  "total": 144,
+  "original_timeout": 5,
+  "completed": 136,
+  "denied_before_motion": 8,
+  "extra_denials": 3,
+  "confirmed_segments": 48,
+  "fault_comparisons": 60,
+  "stress": {
+    "tested": 9744,
+    "completed": 6096,
+    "denied": 3648,
+    "faults": 0,
+    "moved_on_denial": 0
+  },
+  "patch_sha256": "7f9b0d03cca21e9d91501f358589907147aff841bd7b19c7f09b0b0f52f6a616"
+}

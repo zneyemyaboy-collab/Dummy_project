@@ -1,0 +1,46 @@
+{
+  "A": {
+    "下置": {
+      "camera_low": 79.15,
+      "camera_part": "K-REF-PCB",
+      "hand_low": 130.69,
+      "hand_part": "HW-Blade-1_1-L",
+      "PCB_low": 79.15,
+      "lowest_hand_and_camera": 79.15,
+      "lens_mm": 86.6,
+      "elevation_deg": 32.0
+    },
+    "上置": {
+      "camera_low": 170.24,
+      "camera_part": "K-Tie--1",
+      "hand_low": 130.69,
+      "hand_part": "HW-Blade1_1-L",
+      "PCB_low": 222.05,
+      "lowest_hand_and_camera": 130.69,
+      "lens_mm": 241.15,
+      "elevation_deg": -62.0
+    }
+  },
+  "B": {
+    "下置": {
+      "camera_low": 79.12,
+      "camera_part": "K-REF-PCB",
+      "hand_low": 132.01,
+      "hand_part": "B10-Blade-L",
+      "PCB_low": 79.12,
+      "lowest_hand_and_camera": 79.12,
+      "lens_mm": 86.34,
+      "elevation_deg": 29.0
+    },
+    "上置": {
+      "camera_low": 177.33,
+      "camera_part": "K-Tie--1",
+      "hand_low": 132.01,
+      "hand_part": "B10-Blade-L",
+      "PCB_low": 220.74,
+      "lowest_hand_and_camera": 132.01,
+      "lens_mm": 242.37,
+      "elevation_deg": -59.0
+    }
+  }
+}

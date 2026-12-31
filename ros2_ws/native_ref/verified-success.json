@@ -1,0 +1,31 @@
+{
+  "mode": "simulate",
+  "demo": "success",
+  "status": "ok",
+  "detail": "经反馈确认到位并退出流式",
+  "commands": 56,
+  "final_deg": [
+    0.9992,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "peak_error_deg": 0.10806,
+  "max_gap_ms": 22.884,
+  "max_rtt_ms": 0.141,
+  "watchdog_ms": 250,
+  "stream_idle": true,
+  "transmitted": 56,
+  "stopped_and_confirmed": true,
+  "ros_result": {
+    "kind": "verified",
+    "status": 4,
+    "code": 0,
+    "detail": "经反馈确认到位并退出流式",
+    "feedback": 57,
+    "max_error_deg": 0.10806069509000521
+  },
+  "test_passed": true
+}

@@ -1,0 +1,6 @@
+﻿{
+  "target": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\gripper_v5c_design\\simulation\\Buck_5V.plecs",
+  "tempDir": "C:\\Users\\LIAOLI~1\\AppData\\Local\\Temp\\plecs-cscript-Cr9FWf",
+  "cscriptCount": 0,
+  "results": []
+}

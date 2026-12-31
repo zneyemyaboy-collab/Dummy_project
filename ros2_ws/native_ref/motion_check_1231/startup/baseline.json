@@ -1,0 +1,195 @@
+{
+  "offline": true,
+  "source_hashes": {
+    "Ctrl/Motor/motion_planner.h": "b7c234f7621e5f27c579fdac1ca17b19cfe4b8def07de4dce1f45f79db6096da",
+    "Ctrl/Motor/motion_planner.cpp": "c166987bbcc6815cb43ec4bc04dd28fdca474f5f7ebd460e17eb3c5db2189db1",
+    "Ctrl/Motor/motor.h": "9aa954cda66794d9fb204dc710df04163fe37f1ecb2b8234ca752f5b9a97da15",
+    "Ctrl/Motor/motor.cpp": "436259ba2df876bde87fec8e8927700adfcc35043fb0d8e369d7ec99857fb7f9",
+    "UserApp/protocols/interface_can.cpp": "48af81ca313c1ff243a248d4682940ef484a903b833403dcc3daafa711e0196f"
+  },
+  "start": [
+    -2.0077,
+    -77.6841,
+    182.8097,
+    1.0439,
+    0.1669,
+    -8.7117
+  ],
+  "reference": [
+    0.0,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "caps_motor_rps": [
+    0.5,
+    0.5,
+    0.5,
+    1.5,
+    1.5,
+    1.5
+  ],
+  "gear": [
+    50,
+    50,
+    50,
+    50,
+    50,
+    1
+  ],
+  "nominal_accel_motor_rps2": [
+    7.5,
+    5.0,
+    10.0,
+    10.0,
+    10.0,
+    10.0
+  ],
+  "prior": {
+    "actual_all_finished_s": 0.935,
+    "frames_checked": 22,
+    "modeled_movement_end_s": 0.8868,
+    "mean_abs_deg": [
+      0.0,
+      0.02459,
+      0.02615,
+      0.0014,
+      0.00338,
+      0.16332
+    ],
+    "max_abs_deg": [
+      0.0,
+      0.05002,
+      0.06988,
+      0.0242,
+      0.0329,
+      0.1898
+    ],
+    "model": [
+      {
+        "axis": "J1",
+        "peak_reference_deg_s": 0.17549999,
+        "arrival_s": 0.005,
+        "first_position_change_s": 0.0023,
+        "max_reference_error_deg": 0.0005625,
+        "overshoot_deg": 0.0,
+        "last_deg": 0.0,
+        "settled": true
+      },
+      {
+        "axis": "J2",
+        "peak_reference_deg_s": 3.59999985,
+        "arrival_s": 0.8868,
+        "first_position_change_s": 0.0028,
+        "max_reference_error_deg": 2.848078,
+        "overshoot_deg": 0.0,
+        "last_deg": -75.0,
+        "settled": true
+      },
+      {
+        "axis": "J3",
+        "peak_reference_deg_s": 3.59999985,
+        "arrival_s": 0.7936,
+        "first_position_change_s": 0.002,
+        "max_reference_error_deg": 2.68692176,
+        "overshoot_deg": 1.685e-05,
+        "last_deg": 180.0,
+        "settled": true
+      },
+      {
+        "axis": "J4",
+        "peak_reference_deg_s": 1.53351556,
+        "arrival_s": 0.0404,
+        "first_position_change_s": 0.002,
+        "max_reference_error_deg": 0.03248437,
+        "overshoot_deg": 0.0,
+        "last_deg": 0.0,
+        "settled": true
+      },
+      {
+        "axis": "J5",
+        "peak_reference_deg_s": 1.56234368,
+        "arrival_s": 0.0414,
+        "first_position_change_s": 0.002,
+        "max_reference_error_deg": 0.03375,
+        "overshoot_deg": 0.0,
+        "last_deg": 0.0,
+        "settled": true
+      },
+      {
+        "axis": "J6",
+        "peak_reference_deg_s": 26.63437429,
+        "arrival_s": 0.01285,
+        "first_position_change_s": 0.002,
+        "max_reference_error_deg": 0.18984374,
+        "overshoot_deg": 4.375e-05,
+        "last_deg": 0.0,
+        "settled": true
+      }
+    ]
+  },
+  "counterfactual_only": [
+    {
+      "axis": "J1",
+      "peak_reference_deg_s": 3.59999985,
+      "arrival_s": 0.6208,
+      "first_position_change_s": 0.0023,
+      "max_reference_error_deg": 2.00770304,
+      "overshoot_deg": 3.07e-06,
+      "last_deg": 0.0,
+      "settled": true
+    },
+    {
+      "axis": "J2",
+      "peak_reference_deg_s": 3.59999985,
+      "arrival_s": 0.84105,
+      "first_position_change_s": 0.0028,
+      "max_reference_error_deg": 2.68410926,
+      "overshoot_deg": 1.197e-05,
+      "last_deg": -75.0,
+      "settled": true
+    },
+    {
+      "axis": "J3",
+      "peak_reference_deg_s": 3.59999985,
+      "arrival_s": 0.82775,
+      "first_position_change_s": 0.002,
+      "max_reference_error_deg": 2.80968738,
+      "overshoot_deg": 0.0,
+      "last_deg": 180.0,
+      "settled": true
+    },
+    {
+      "axis": "J4",
+      "peak_reference_deg_s": 8.67234338,
+      "arrival_s": 0.23645,
+      "first_position_change_s": 0.002,
+      "max_reference_error_deg": 1.04385933,
+      "overshoot_deg": 0.0,
+      "last_deg": 0.0,
+      "settled": true
+    },
+    {
+      "axis": "J5",
+      "peak_reference_deg_s": 3.46668735,
+      "arrival_s": 0.09335,
+      "first_position_change_s": 0.002,
+      "max_reference_error_deg": 0.16692187,
+      "overshoot_deg": 2.187e-05,
+      "last_deg": 0.0,
+      "settled": true
+    },
+    {
+      "axis": "J6",
+      "peak_reference_deg_s": 177.11718281,
+      "arrival_s": 0.0952,
+      "first_position_change_s": 0.002,
+      "max_reference_error_deg": 8.71171852,
+      "overshoot_deg": 1.808e-05,
+      "last_deg": 0.0,
+      "settled": true
+    }
+  ]
+}

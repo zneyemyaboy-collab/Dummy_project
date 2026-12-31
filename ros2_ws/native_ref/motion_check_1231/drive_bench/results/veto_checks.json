@@ -1,0 +1,103 @@
+{
+  "ref_original": "a2cf1e89d1af1a76abbbb097eb27cab6f354bd1e50511f0db440a27201d14a20",
+  "inhibited_test_variant": "1e4db81f4f31924ff91438075a894267118cb0cf49fd60089ec32580d925ab22",
+  "synthetic_start": [
+    0.08,
+    -77.6841,
+    182.8097,
+    0.0325,
+    0.0338,
+    0.1898
+  ],
+  "original_frozen_by_axis": [
+    {
+      "result": "hold",
+      "elapsed": 1500000
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 2505000,
+      "failed_axis": 2
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 2505000,
+      "failed_axis": 3
+    },
+    {
+      "result": "hold",
+      "elapsed": 1500000
+    },
+    {
+      "result": "hold",
+      "elapsed": 1500000
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 3275000,
+      "failed_axis": 6
+    }
+  ],
+  "with_veto_frozen_by_axis": [
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 3275000,
+      "failed_axis": 1
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 2505000,
+      "failed_axis": 2
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 2505000,
+      "failed_axis": 3
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 3275000,
+      "failed_axis": 4
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 3275000,
+      "failed_axis": 5
+    },
+    {
+      "result": "latched",
+      "reason": 19,
+      "elapsed": 3275000,
+      "failed_axis": 6
+    }
+  ],
+  "old_holds_after_loss": {
+    "result": "expired",
+    "elapsed": 5050000,
+    "stable": 1500000,
+    "still_holding": true
+  },
+  "hold_loss": {
+    "result": "latched",
+    "reason": 23,
+    "elapsed": 1505000,
+    "failed_axis": 0
+  },
+  "missing_by_axis": 6,
+  "accepted_corners": 64,
+  "time_range_us": [
+    1500000,
+    1500000
+  ],
+  "rejected_historical": 140,
+  "hardware_release": false,
+  "sensitivity": "A requested move below three nominal encoder counts is too small for this motion test; standard checks still apply."
+}

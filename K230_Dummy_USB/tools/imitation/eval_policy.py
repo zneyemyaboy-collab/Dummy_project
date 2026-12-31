@@ -31,7 +31,9 @@ for _p in (_ROOT, _ROOT / "tools"):
 
 from tools.imitation.act_model import TemporalEnsembler, load_checkpoint
 from tools.imitation.cameras import DualCameraHub
-from tools.imitation.config import DEFAULT_FPS, detect_hardware_ports, ensure_workbench_sdk_on_path
+from tools.imitation.config import (
+    DEFAULT_FPS, DEFAULT_WRIST_SKIP, DUAL_WRIST_SKIP, detect_hardware_ports, ensure_workbench_sdk_on_path,
+)
 from tools.imitation.train_act import IMAGENET_MEAN, IMAGENET_STD
 
 
@@ -150,6 +152,7 @@ def run_eval(args: argparse.Namespace) -> int:
         wrist_ip=args.wrist_ip or None,
         enable_top=("cam_top" in cfg.camera_names),
         enable_wrist=("cam_wrist" in cfg.camera_names),
+        wrist_skip=getattr(args, "wrist_skip", None) or (DUAL_WRIST_SKIP if dry_run else DEFAULT_WRIST_SKIP),
     )
 
     lock = threading.Lock()
@@ -170,6 +173,7 @@ def run_eval(args: argparse.Namespace) -> int:
             settings = tl.TeleSettings(
                 max_speed_deg_s=float(args.max_speed),
                 max_acc_deg_s2=float(args.max_acc),
+                sync_speed_deg_s=18.0,
                 min_height_mm=float(args.min_height_mm),
                 duration_s=float(args.duration_s),
                 gripper=True,
@@ -328,7 +332,7 @@ def run_eval(args: argparse.Namespace) -> int:
                 tele_port.close()
             except Exception:
                 pass
-        hub.stop(stop_wrist_board=True)
+        hub.stop(stop_wrist_board=False)
         print("策略部署已安全退出。")
     return 0
 
@@ -352,6 +356,8 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p.add_argument("--top-ctrl-port", default="")
     p.add_argument("--wrist-port", default="")
     p.add_argument("--wrist-ip", default="")
+    p.add_argument("--wrist-skip",type=int,choices=(1,2,3),default=None,
+                   help="仅配置腕部相机每 N 帧发送一帧，空跑默认 1，实机共板保留原值 3")
     return p.parse_args(argv)
 
 

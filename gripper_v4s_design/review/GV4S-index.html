@@ -1,0 +1,27 @@
+﻿<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GV4S · 夹爪换装资料</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.65 "Microsoft YaHei",sans-serif;color:#162a3b}header,nav,main{max-width:1750px;margin:auto;padding:0 3vw}header{display:flex;align-items:center;gap:18px;padding-top:16px;padding-bottom:10px}h1{font-size:23px;margin:0}strong{color:#b51a22}small{color:#557084}nav{border-bottom:1px solid #ccd6dd;display:flex;gap:24px;overflow:auto}button{font:inherit;color:#52697a;white-space:nowrap;cursor:pointer;border:0;border-bottom:3px solid transparent;padding:8px 0;background:white}button[aria-pressed=true]{color:#b51a22;border-color:#b51a22;font-weight:bold}a{color:#056987;text-underline-offset:4px}a:hover,button:hover{color:#b51a22}main{display:grid;grid-template-columns:minmax(0,1fr) minmax(325px,27%);gap:2vw}figure{margin:14px 0;text-align:center}img{display:block;width:100%;height:calc(100vh - 185px);min-height:490px;object-fit:contain}figure a{cursor:zoom-in}figcaption{font-size:14px;color:#52697a;margin:8px 0}aside{padding:0 0 30px 2vw;border-left:1px solid #e3e9ec}h2{font-size:18px;margin:20px 0 7px}p{margin:6px 0 12px}aside a{display:inline-block;margin:0 12px 5px 0}hr{border:0;border-bottom:1px solid #d2dde4;margin:18px 0}header>a{margin-left:auto;font-weight:bold}@media(max-width:890px){main{display:block}img{min-height:0;height:auto;max-height:78vh}aside{padding:0 0 20px;border:0}header small{display:none}h1{font-size:18px}header a{font-size:14px}nav{gap:16px}}
+</style>
+<header><h1><strong>GV4S</strong>　夹爪换装资料</h1><small>Dummy-B　/　2026.12.21 机械评审版</small><a href="GV4S.html" target="_blank">打开交互三维模型 ↗</a></header>
+<nav aria-label="查看图纸"><button aria-pressed="true" data-file="GV4S-views" data-note="25 mm 开口，三视图由夹爪 STEP 正投影生成。">三视图</button><button data-file="arm" data-note="整机单姿态，未装入相机和供电线束。">整机装配</button><button data-file="GV4S" data-note="44 mm 开口的外观示意。">夹爪外观</button><button data-file="exploded" data-note="爆炸图省略紧固件及选装件，装配次序见验收文档。">爆炸图</button><button data-file="drive" data-note="拆去支座、导轨桥和夹指后，显示舵机与双滚轮摇臂。">舵机传动</button><button data-file="linkage" data-note="25 mm 开口。两枚滚轮沿槽滚动，带动夹指相向移动。">摇臂与夹指</button><button data-file="coupons" data-note="两种非承载试配件。对照实物检查舵机耳孔和滚轮槽宽。">试配件</button></nav>
+<main><figure><a id="full" href="GV4S-views.png" target="_blank"><img src="GV4S-views.png" alt="三视图"></a><figcaption></figcaption></figure>
+<aside><h2>换装前先核对</h2>
+<p><b>夹爪开合</b>　复用舵机和 PCA9685。R20 摇臂要覆盖 0–66 mm，舵机有效转角需达到 111.18°，并留标定余量。先核对花键和耳孔。</p>
+<a href="fit-first/TEST-A-servo-ears.stl">A 舵机量规</a><a href="fit-first/TEST-B-roller-clearance.stl">B 滚轮量规</a>
+<p><b>腕部旋转</b>　模型含 Mini8-50 和 5.6 mm 定位件。实购前核对 Ø5 D 轴、13 mm 轴伸、输入孔有效深度和输出法兰。</p>
+<p><strong>主控源码仍按 J6 直驱配置。</strong> 加装减速器后需重新核定传动比、方向、零点和限位。原控制参数不可直接使用。</p>
+<hr><h2>设计与装配</h2>
+<a href="../README.md">设计说明</a><a href="../装配与验收.md">装配与验收</a><a href="../相机与现场.md">腕部相机</a><br>
+<a href="GV4S-module-25.step">夹爪 STEP</a><a href="Dummy-B-GV4S-review.step">整机 STEP</a><a href="parts/">8 种零件</a><a href="trial-stl/">试印 STL</a>
+<h2>供电与采购</h2>
+<a href="../output/pdf/GV4S-6V.pdf">6 V 图纸与核对表</a><a href="../power/6V-BOM.csv">电源物料</a><br>
+<a href="../sourcing/淘宝采购核对单.html">采购核对单</a><a href="../sourcing/首轮比价进度.md">历史询价与问商家清单</a><a href="budget.csv">预算</a>
+<h2>离线检查</h2>
+<a href="mass.json">质量估算</a><a href="travel.csv">开度与力矩</a><a href="jaw_boolean.json">22 个开度</a><a href="J6_boolean.json">J6 接口</a><a href="integration.json">整机干涉</a>
+</aside></main>
+<script>
+const buttons=document.querySelectorAll("button"),photo=document.querySelector("img");
+function show(b){buttons.forEach(x=>x.setAttribute("aria-pressed",String(x===b)));photo.alt=b.textContent;photo.src=b.dataset.file+".png";document.querySelector("#full").href=photo.src;document.querySelector("figcaption").textContent=b.dataset.note+"　点击图片查看原图。"}
+buttons.forEach(b=>b.onclick=()=>show(b));show(buttons[0]);
+</script></html>

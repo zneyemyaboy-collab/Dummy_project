@@ -1,0 +1,23 @@
+{
+  "units": "mm",
+  "relative_to": "Mini8 output, X opening, Z outward",
+  "wrist_to_output": 95.6,
+  "grip_center": [
+    0,
+    0,
+    96.65
+  ],
+  "fine_pick": [
+    0,
+    0,
+    111.6
+  ],
+  "tip_end": [
+    0,
+    0,
+    114.15
+  ],
+  "tip_clearance_relative_to_J6": 147.25,
+  "measurement": "NOMINAL_ONLY",
+  "old_finger_tip_z": 108.15
+}

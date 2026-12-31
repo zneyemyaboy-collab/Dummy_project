@@ -354,6 +354,11 @@ class DummyCli:
             if frame is None or frame.label not in self.quiet_labels:
                 self.ui_log.trace("UART RX | " + normalized)
             if frame is not None:
+                # 工作台按匹配的回执决定是否继续回位。错标或迟到的帧不能释放通道。
+                if (self.rpc_observer is not None and frame.phase not in ("HELLO", "UNAVAILABLE")
+                        and not self.session.expects(frame)):
+                    self._event(WARNING, "忽略与当前请求不匹配或已过期的 K230 回执")
+                    return
                 updates = self.session.handle(frame)
                 if self.rpc_observer is not None:
                     try:
@@ -427,11 +432,14 @@ class DummyCli:
         try:
             self.link.open()
         except Exception as error:
-            self._event(
-                ERROR,
-                "无法打开 %s：%s；若 miniterm 正在运行，请先按 Ctrl+] 退出" %
-                (self.port, error),
-            )
+            # pyserial 在 Windows 上会把系统异常包在 SerialException 文本里。
+            if isinstance(error, FileNotFoundError) or "FileNotFoundError" in str(error):
+                hint = "系统未找到该串口，请检查 USB 连接、集线器和端口号"
+            elif isinstance(error, PermissionError) or "PermissionError" in str(error):
+                hint = "串口访问被拒绝，请检查设备是否掉线或被其他程序占用"
+            else:
+                hint = "请检查串口和设备状态"
+            self._event(ERROR, "无法打开 %s：%s；%s" % (self.port, error, hint))
             return False
         self._event(INFO, "串口已连接；输入 help 查看命令，输入 repl cancel 清除 ... 状态")
         self.heartbeat.reset()

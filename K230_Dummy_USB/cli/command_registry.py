@@ -58,9 +58,9 @@ def _spec(tokens, category, summary, *, description="", risk=RISK_READ,
 
 ON_OFF = ("on", "off")
 JOINTS = ("0", "1", "2", "3", "4", "5", "6")
-RGB_MODES = ("0", "1", "2", "3", "4", "5")
+RGB_MODES = ("0", "1", "2", "3", "4", "5", "6", "7")
 RGB_MODE_DESCRIPTION = (
-    "0 彩色流动，1 白色渐变，2 白色闪动，3 红色，4 绿色，5 蓝色")
+    "0 彩色流动，1 白色渐变，2 白色闪动，3 红色，4 绿色，5 蓝色，6 关闭，7 白色常亮")
 
 
 COMMAND_SPECS = (
@@ -93,10 +93,16 @@ COMMAND_SPECS = (
     _spec((literal("rgb"), literal("mode"),
            argument("模式", suggestions=RGB_MODES,
                     description=RGB_MODE_DESCRIPTION,
-                    range_text="0～5")),
+                    range_text="0～7")),
           "system", "设置 Dummy 灯环模式",
           description=RGB_MODE_DESCRIPTION, risk=RISK_CONTROL,
           requires="Dummy 在线", python=("dc.rgb_mode(",)),
+    _spec((literal("rgb"), literal("white")), "system", "灯环白色常亮",
+          risk=RISK_CONTROL, requires="新版灯环固件"),
+    _spec((literal("rgb"), literal("brightness"),
+           argument("百分比", optional=True, range_text="0～100")),
+          "system", "读写灯环亮度，省略百分比读取状态",
+          risk=RISK_CONTROL, requires="新版灯环固件", python=("dc.rgb_brightness(",)),
     _spec((literal("reconnect"),), "system", "让 K230 重新连接 Dummy",
           risk=RISK_CONTROL, python=("dc.reconnect()",)),
     _spec((literal("protocol"), literal("status")), "system",

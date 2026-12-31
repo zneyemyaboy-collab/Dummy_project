@@ -130,10 +130,20 @@ void tx_aborted_callback(CAN_HandleTypeDef* hcan, uint8_t mailbox_idx)
     if (!get_can_ctx(hcan))
         return;
     get_can_ctx(hcan)->TxMailboxAbortCallbackCnt++;
+#ifdef DUMMY_STANDBY_POWER
+    // The aborted mailbox is free. No TxComplete follows an abort.
+    tx_complete_callback(hcan, mailbox_idx);
+#endif
 }
 
 void tx_error(CAN_context* ctx, uint8_t mailbox_idx)
 {
+#ifdef DUMMY_STANDBY_POWER
+    // NART is enabled. TERR is terminal, unlike the ALST path below,
+    // which retains the semaphore while the mailbox is submitted again.
+    ctx->unexpected_errors++;
+    tx_complete_callback(ctx->handle, mailbox_idx);
+#endif
 }
 
 void HAL_CAN_TxMailbox0CompleteCallback(CAN_HandleTypeDef* hcan)
@@ -234,8 +244,50 @@ void HAL_CAN_ErrorCallback(CAN_HandleTypeDef* hcan)
         ctx->unexpected_errors++;
 }
 
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+// Low-priority work on the CAN bus. Never wait for a mailbox or reuse the
+// mutable command buffer of a motor that could be handling a USB request.
+bool TrySendIdleAngle(uint8_t node)
+{
+    if (node < 1 || node > 6 || can1Ctx.handle != &hcan1)
+        return false;
+    if (osSemaphoreAcquire(sem_can1_tx, 0) != osOK)
+        return false;
+    CAN_TxHeaderTypeDef query{};
+    query.StdId = (uint32_t(node) << 7) | 0x23u;
+    query.IDE = CAN_ID_STD;
+    query.RTR = CAN_RTR_DATA;
+    query.DLC = 8;
+    uint8_t zeros[8]{};
+    uint32_t mailbox;
+    if (HAL_CAN_AddTxMessage(&hcan1, &query, zeros, &mailbox) != HAL_OK) {
+        ++can1Ctx.unexpected_errors;
+        osSemaphoreRelease(sem_can1_tx);
+        return false;
+    }
+    return true;  // normal TX complete / abort / error path owns the token
+}
+#endif
+
 void CanSendMessage(CAN_context* canCtx, uint8_t* txData, CAN_TxHeaderTypeDef* txHeader)
 {
+#ifdef DUMMY_STANDBY_POWER
+    if (canCtx->handle->Instance != CAN1 && canCtx->handle->Instance != CAN2)
+        return;
+    auto semaphore = canCtx->handle->Instance == CAN1 ? sem_can1_tx : sem_can2_tx;
+    // Only the read-only joint angle query can expire. Never queue a retry
+    // or synthesize a fresh reply when the bus cannot answer.
+    const bool query = (txHeader->StdId & 0x7fu) == 0x23u;
+    if (osSemaphoreAcquire(semaphore, query ? 2u : osWaitForever) != osOK) {
+        canCtx->unexpected_errors++;
+        return;
+    }
+    if (HAL_CAN_AddTxMessage(canCtx->handle, txHeader, txData,
+                             &canCtx->last_heartbeat_mailbox) != HAL_OK) {
+        canCtx->unexpected_errors++;
+        osSemaphoreRelease(semaphore);
+    }
+#else
     osStatus semaphore_status;
     if (canCtx->handle->Instance == CAN1)
         semaphore_status = osSemaphoreAcquire(sem_can1_tx, osWaitForever);
@@ -246,5 +298,6 @@ void CanSendMessage(CAN_context* canCtx, uint8_t* txData, CAN_TxHeaderTypeDef* t
 
     if (semaphore_status == osOK)
         HAL_CAN_AddTxMessage(canCtx->handle, txHeader, txData, &canCtx->last_heartbeat_mailbox);
+#endif
 }
 

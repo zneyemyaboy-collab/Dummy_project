@@ -1,0 +1,46 @@
+{
+  "desktop": {
+    "checks": 10,
+    "contact": "左指\n3.58 N\n右指\n3.58 N\n开口\n35.8 mm",
+    "engine": "真机隔离\nMuJoCo",
+    "height": 754,
+    "recompute": true,
+    "source": "完成抓取与放置\n\nMuJoCo 3.17.0 · 5,150 步 · 2 ms",
+    "width": 1202
+  },
+  "portable": {
+    "checks": 10,
+    "contact": "左指\n3.58 N\n右指\n3.58 N\n开口\n35.8 mm",
+    "engine": "真机隔离\nMuJoCo",
+    "height": 754,
+    "recompute": true,
+    "source": "完成抓取与放置\n\nMuJoCo 3.17.0 · 5,150 步 · 2 ms",
+    "width": 1202
+  },
+  "desktop_png": "5d8c60a521db3ffc134daee775897da02cc4a5153560b277ba586dc8928e5fb9",
+  "exe_png": "8954647d310641404dba90466c17b51579e49d0982be55d6b2f7432841a646c0",
+  "pixels": [
+    1503,
+    942
+  ],
+  "channel_diff": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      0
+    ],
+    [
+      0,
+      1
+    ]
+  ],
+  "bbox": [
+    1030,
+    122,
+    1038,
+    132
+  ]
+}

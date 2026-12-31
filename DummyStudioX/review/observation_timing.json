@@ -1,0 +1,22 @@
+{
+  "source": "ros2_ws/dualcdc_1230/restart_1231/second.json",
+  "kind": "offline timing only",
+  "raw_records": 5388,
+  "poll_ms": 55,
+  "received_joints": 1792,
+  "matched": 1765,
+  "immediate": {
+    "unique": 1077,
+    "has_pose": 599,
+    "p50_ms": 21.58,
+    "p95_ms": 37.13,
+    "max_ms": 114.42
+  },
+  "synchronized": {
+    "unique": 1070,
+    "has_pose": 1070,
+    "p50_ms": 36.99,
+    "p95_ms": 57.42,
+    "max_ms": 129.92
+  }
+}

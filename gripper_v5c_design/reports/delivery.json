@@ -1,0 +1,21 @@
+{
+  "files_without_manifest": 81,
+  "bytes": 239263061,
+  "counts": {
+    ".csv": 10,
+    ".step": 24,
+    ".stl": 20,
+    ".png": 17,
+    ".html": 2,
+    ".json": 2,
+    ".pdf": 1,
+    ".bin": 1,
+    ".elf": 1,
+    ".hex": 1,
+    ".patch": 1,
+    ".md": 1
+  },
+  "in_service": false,
+  "single_new_drive_board": true,
+  "posture_variants": 2
+}

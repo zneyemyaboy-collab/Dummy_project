@@ -5,8 +5,7 @@
 execute_joint_path.py）的带序号标记方案：发送 ``print('__TAG__N', expr)``，只认
 携带本序号的整行，并要求该行之后出现提示符才算完成。
 
-本模块只做「读」，不提供任何运动接口；运动留给后续的 FollowJointTrajectory
-动作服务器，并强制要求 I_UNDERSTAND_MOTION 令牌。
+仅连接已确认身份的腕部通道。拒绝中断当前脚本或强制复位。
 """
 
 import itertools
@@ -14,6 +13,9 @@ import re
 import time
 
 import serial
+
+from .checks import Frame
+from .port_identity import resolve_wrist
 
 BAUDRATE = 115_200
 PROMPT = b">>> "
@@ -32,14 +34,16 @@ def write_paced(port: serial.Serial, payload: bytes) -> None:
     """分块写出，避免一次性灌满 UART3 的 REPL 行缓冲。"""
 
     for offset in range(0, len(payload), SERIAL_WRITE_CHUNK):
-        port.write(payload[offset:offset + SERIAL_WRITE_CHUNK])
+        chunk = payload[offset:offset + SERIAL_WRITE_CHUNK]
+        if port.write(chunk) != len(chunk):
+            raise BoardError("串口短写")
         port.flush()
         if offset + SERIAL_WRITE_CHUNK < len(payload):
             time.sleep(SERIAL_WRITE_DELAY_S)
 
 
 class BoardLink:
-    """打开 /dev/ttyACM1 的 REPL，并支持带标记求值。"""
+    """按序列号打开腕部 REPL，并支持带标记求值。"""
 
     def __init__(self, port: str, baudrate: int = BAUDRATE):
         self.port = port
@@ -55,8 +59,12 @@ class BoardLink:
         if self.is_open:
             return
 
-        handle = serial.Serial(self.port, self.baudrate, timeout=0.05,
-                               write_timeout=2.0)
+        port = resolve_wrist(self.port)
+        handle = serial.Serial(port=None, baudrate=self.baudrate, timeout=0.05,
+                               write_timeout=1.0, exclusive=True)
+        handle.dtr = handle.rts = False
+        handle.port = port
+        handle.open()
         try:
             self._serial = handle
             self._enter_repl()
@@ -74,12 +82,20 @@ class BoardLink:
 
     def _enter_repl(self) -> None:
         handle = self._serial
-        handle.reset_input_buffer()
-        # Ctrl-C ×3 打断正在运行的脚本，Ctrl-B 进入 friendly REPL。
-        handle.write(b"\x03\x03\x02\r\n")
-        handle.flush()
-        self._read_until(PROMPT, timeout=8.0)
-        self._drain(0.15)
+        time.sleep(0.15)
+        if handle.in_waiting:
+            raise BoardError("串口非空闲，未接管")
+        write_paced(handle, b"\r\n")
+        self._read_until(PROMPT, timeout=1.5)
+        identity = self.eval(
+            "(lambda c:(c.state,c.dummy_serial_number,c.protocol.profile,"
+            "c.protocol.descriptor_verified,c.protocol.interface_json_crc,"
+            "c.protocol.endpoint_count))(__import__('dummy_controller').get_controller())",
+            timeout=2.0)
+        import ast
+        if ast.literal_eval(identity) != ('READY',54259202667571,'stream_power_rgb',True,0x4C7E,353):
+            raise BoardError("主控身份或固件不符，禁止连接")
+        self.previous_tick = None
 
     def _read_until(self, marker: bytes, timeout: float) -> bytes:
         deadline = time.monotonic() + timeout
@@ -94,18 +110,6 @@ class BoardLink:
                 time.sleep(0.02)
         raise TimeoutError(
             "等待 %r 超时；已收到 %r" % (marker, bytes(data)))
-
-    def _drain(self, quiet_seconds: float) -> bytes:
-        data = bytearray()
-        quiet_deadline = time.monotonic() + quiet_seconds
-        while time.monotonic() < quiet_deadline:
-            waiting = self._serial.in_waiting
-            if waiting:
-                data.extend(self._serial.read(waiting))
-                quiet_deadline = time.monotonic() + quiet_seconds
-            else:
-                time.sleep(0.02)
-        return bytes(data)
 
     # ------------------------------------------------------------------ 求值
     def eval(self, expression: str, tag: str = "__RES__",
@@ -189,17 +193,19 @@ class BoardLink:
             "等待 %s 超时；已收到 %r" % (unique, bytes(data)))
 
 
-def read_joint_angles(link: BoardLink, wait_ms: int = 60):
-    """读取六轴运动学角（单位 deg，与 move_j 同坐标）。
+def read_frame(link, expression=None):
+    """原生状态快照，不附加查询。"""
+    if expression is None:
+        expression = "__import__('dummy_stream').read_state(__import__('dummy_controller').robot())"
+    raw = link.eval("(lambda s:(s.timestamp_us,s.seq,s.flags,s.state,s.fault,"
+                    "s.reply_age_ms,s.joints))(" + expression + ")", tag="__FRAME__",timeout=1.2)
+    return Frame.parse(raw)
 
-    REPL 里没有 ``dc`` 这个名字（那是 CLI 自己建立的习惯别名），这里用模块
-    全名调用，和 tools/calibration/execute_joint_path.py 的做法一致。
-    """
 
-    text = link.eval(
-        "__import__('dummy_controller').joint_angles(True,%d)" % wait_ms,
-        tag="__ANGLES__", timeout=15.0)
-    values = [float(part) for part in text.strip("()").split(",") if part.strip()]
-    if len(values) != 6:
-        raise BoardError("关节角数量不对：%r" % text)
-    return values
+def read_joint_angles(link, wait_ms=None):
+    frame = read_frame(link)
+    frame.validate()
+    if link.previous_tick is not None and not 0 < ((frame.tick-link.previous_tick) & 0xffffffff) < 5000000:
+        raise BoardError("主控时钟异常")
+    link.previous_tick = frame.tick
+    return frame.q

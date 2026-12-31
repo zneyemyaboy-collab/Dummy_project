@@ -1,0 +1,1304 @@
+{
+  "device": "Windows only, two browser contexts, no physical handset or robot",
+  "model": {
+    "link_parts": 102,
+    "display": 188952,
+    "moving": 80497,
+    "gzip_bytes": 2277034
+  },
+  "desktop_mobile_tests": {
+    "chrome": {
+      "checks": [
+        "desktop starts offline",
+        "QR decodes to invitation",
+        "paired with no URL secret",
+        "touch jog and step to desktop",
+        "desktop joint to handset",
+        "10 tick touchscreen ruler",
+        "numeric keypad",
+        "gripper",
+        "append waypoint to shared sequence",
+        "rename mirrored to desktop",
+        "shared joint speed",
+        "reorder waypoint",
+        "delete with confirmation",
+        "shared play and pause",
+        "shared TCP trajectory",
+        "desktop IK from handset",
+        "desktop trial replay without bench actuation",
+        "opening observation never claims USB",
+        "shared history playback",
+        "raw sleep snapshot on handset",
+        "paired synthetic JPEGs without a new observer",
+        "wrist full view",
+        "interpolated mode mirrors desktop",
+        "stale joints and video removed",
+        "phone never keeps camera alive",
+        "session restored on reload",
+        "desktop state survives reconnection",
+        "control acknowledgement timing",
+        "no clipping at 568x320",
+        "no clipping at 667x320",
+        "no clipping at 740x360",
+        "no clipping at 844x320",
+        "no clipping at 932x430",
+        "no clipping at 1024x600",
+        "portrait hint",
+        "no clipping at 844x390",
+        "desktop revokes pairing",
+        "no uncaught browser errors"
+      ],
+      "layout": {
+        "568x320": {
+          ".band": [
+            298,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            270,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            298,
+            282,
+            0,
+            0
+          ],
+          ".world": [
+            298,
+            237,
+            0,
+            0
+          ],
+          ".rail": [
+            270,
+            282,
+            0,
+            0
+          ],
+          ".axis-list": [
+            255,
+            119,
+            0,
+            0
+          ],
+          ".vernier": [
+            255,
+            119,
+            0,
+            0
+          ],
+          ".wheel": [
+            255,
+            66,
+            0,
+            0
+          ],
+          ".grip-row": [
+            255,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            298,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "667x320": {
+          ".band": [
+            364,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            303,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            364,
+            282,
+            0,
+            0
+          ],
+          ".world": [
+            364,
+            237,
+            0,
+            0
+          ],
+          ".rail": [
+            303,
+            282,
+            0,
+            0
+          ],
+          ".axis-list": [
+            284,
+            119,
+            0,
+            0
+          ],
+          ".vernier": [
+            284,
+            119,
+            0,
+            0
+          ],
+          ".wheel": [
+            284,
+            66,
+            0,
+            0
+          ],
+          ".grip-row": [
+            284,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            364,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "740x360": {
+          ".band": [
+            422,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            318,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            422,
+            322,
+            0,
+            0
+          ],
+          ".world": [
+            422,
+            277,
+            0,
+            0
+          ],
+          ".rail": [
+            318,
+            322,
+            0,
+            0
+          ],
+          ".axis-list": [
+            295,
+            139,
+            0,
+            0
+          ],
+          ".vernier": [
+            295,
+            139,
+            0,
+            0
+          ],
+          ".wheel": [
+            295,
+            77,
+            0,
+            0
+          ],
+          ".grip-row": [
+            295,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            422,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "844x320": {
+          ".band": [
+            483,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            361,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            483,
+            282,
+            0,
+            0
+          ],
+          ".world": [
+            483,
+            237,
+            0,
+            0
+          ],
+          ".rail": [
+            361,
+            282,
+            0,
+            0
+          ],
+          ".axis-list": [
+            331,
+            119,
+            0,
+            0
+          ],
+          ".vernier": [
+            331,
+            119,
+            0,
+            0
+          ],
+          ".wheel": [
+            331,
+            66,
+            0,
+            0
+          ],
+          ".grip-row": [
+            331,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            483,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "932x430": {
+          ".band": [
+            533,
+            50,
+            0,
+            0
+          ],
+          ".modes": [
+            399,
+            50,
+            0,
+            0
+          ],
+          ".scene": [
+            533,
+            380,
+            0,
+            0
+          ],
+          ".world": [
+            533,
+            320,
+            0,
+            0
+          ],
+          ".rail": [
+            399,
+            380,
+            0,
+            0
+          ],
+          ".axis-list": [
+            365,
+            159,
+            0,
+            0
+          ],
+          ".vernier": [
+            365,
+            159,
+            0,
+            0
+          ],
+          ".wheel": [
+            365,
+            86,
+            0,
+            0
+          ],
+          ".grip-row": [
+            365,
+            63,
+            0,
+            0
+          ],
+          ".transport": [
+            533,
+            60,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "1024x600": {
+          ".band": [
+            586,
+            56,
+            0,
+            0
+          ],
+          ".modes": [
+            438,
+            56,
+            0,
+            0
+          ],
+          ".scene": [
+            586,
+            544,
+            0,
+            0
+          ],
+          ".world": [
+            586,
+            474,
+            0,
+            0
+          ],
+          ".rail": [
+            438,
+            544,
+            0,
+            0
+          ],
+          ".axis-list": [
+            401,
+            234,
+            0,
+            0
+          ],
+          ".vernier": [
+            401,
+            234,
+            0,
+            0
+          ],
+          ".wheel": [
+            401,
+            96,
+            0,
+            0
+          ],
+          ".grip-row": [
+            401,
+            77,
+            0,
+            0
+          ],
+          ".transport": [
+            586,
+            70,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "844x390": {
+          ".band": [
+            483,
+            45,
+            0,
+            0
+          ],
+          ".modes": [
+            361,
+            45,
+            0,
+            0
+          ],
+          ".scene": [
+            483,
+            345,
+            0,
+            0
+          ],
+          ".world": [
+            483,
+            290,
+            0,
+            0
+          ],
+          ".rail": [
+            361,
+            345,
+            0,
+            0
+          ],
+          ".axis-list": [
+            331,
+            144,
+            0,
+            0
+          ],
+          ".vernier": [
+            331,
+            144,
+            0,
+            0
+          ],
+          ".wheel": [
+            331,
+            78,
+            0,
+            0
+          ],
+          ".grip-row": [
+            331,
+            57,
+            0,
+            0
+          ],
+          ".transport": [
+            483,
+            55,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        }
+      },
+      "errors": [],
+      "input": "mobile Chrome / local desktop Chrome / synthetic camera pair"
+    },
+    "webkit": {
+      "checks": [
+        "desktop starts offline",
+        "QR decodes to invitation",
+        "paired with no URL secret",
+        "touch jog and step to desktop",
+        "desktop joint to handset",
+        "10 tick pointer ruler",
+        "numeric keypad",
+        "gripper",
+        "append waypoint to shared sequence",
+        "rename mirrored to desktop",
+        "shared joint speed",
+        "reorder waypoint",
+        "delete with confirmation",
+        "shared play and pause",
+        "shared TCP trajectory",
+        "desktop IK from handset",
+        "desktop trial replay without bench actuation",
+        "opening observation never claims USB",
+        "shared history playback",
+        "raw sleep snapshot on handset",
+        "paired synthetic JPEGs without a new observer",
+        "wrist full view",
+        "interpolated mode mirrors desktop",
+        "stale joints and video removed",
+        "phone never keeps camera alive",
+        "session restored on reload",
+        "desktop state survives reconnection",
+        "control acknowledgement timing",
+        "no clipping at 568x320",
+        "no clipping at 667x320",
+        "no clipping at 740x360",
+        "no clipping at 844x320",
+        "no clipping at 932x430",
+        "no clipping at 1024x600",
+        "portrait hint",
+        "no clipping at 844x390",
+        "desktop revokes pairing",
+        "no uncaught browser errors"
+      ],
+      "layout": {
+        "568x320": {
+          ".band": [
+            298,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            270,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            298,
+            282,
+            0,
+            0
+          ],
+          ".world": [
+            298,
+            237,
+            0,
+            0
+          ],
+          ".rail": [
+            270,
+            282,
+            0,
+            0
+          ],
+          ".axis-list": [
+            255,
+            119,
+            0,
+            0
+          ],
+          ".vernier": [
+            255,
+            119,
+            0,
+            0
+          ],
+          ".wheel": [
+            255,
+            66,
+            0,
+            0
+          ],
+          ".grip-row": [
+            255,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            298,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "667x320": {
+          ".band": [
+            364,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            303,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            364,
+            282,
+            0,
+            0
+          ],
+          ".world": [
+            364,
+            237,
+            0,
+            0
+          ],
+          ".rail": [
+            303,
+            282,
+            0,
+            0
+          ],
+          ".axis-list": [
+            285,
+            119,
+            0,
+            0
+          ],
+          ".vernier": [
+            285,
+            119,
+            0,
+            0
+          ],
+          ".wheel": [
+            285,
+            66,
+            0,
+            0
+          ],
+          ".grip-row": [
+            285,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            364,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "740x360": {
+          ".band": [
+            422,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            318,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            422,
+            322,
+            0,
+            0
+          ],
+          ".world": [
+            422,
+            277,
+            0,
+            0
+          ],
+          ".rail": [
+            318,
+            322,
+            0,
+            0
+          ],
+          ".axis-list": [
+            296,
+            139,
+            0,
+            0
+          ],
+          ".vernier": [
+            296,
+            139,
+            0,
+            0
+          ],
+          ".wheel": [
+            296,
+            77,
+            0,
+            0
+          ],
+          ".grip-row": [
+            296,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            422,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "844x320": {
+          ".band": [
+            483,
+            38,
+            0,
+            0
+          ],
+          ".modes": [
+            361,
+            38,
+            0,
+            0
+          ],
+          ".scene": [
+            483,
+            282,
+            0,
+            0
+          ],
+          ".world": [
+            483,
+            237,
+            0,
+            0
+          ],
+          ".rail": [
+            361,
+            282,
+            0,
+            0
+          ],
+          ".axis-list": [
+            331,
+            119,
+            0,
+            0
+          ],
+          ".vernier": [
+            331,
+            119,
+            0,
+            0
+          ],
+          ".wheel": [
+            331,
+            66,
+            0,
+            0
+          ],
+          ".grip-row": [
+            331,
+            44,
+            0,
+            0
+          ],
+          ".transport": [
+            483,
+            45,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "932x430": {
+          ".band": [
+            533,
+            50,
+            0,
+            0
+          ],
+          ".modes": [
+            399,
+            50,
+            0,
+            0
+          ],
+          ".scene": [
+            533,
+            380,
+            0,
+            0
+          ],
+          ".world": [
+            533,
+            320,
+            0,
+            0
+          ],
+          ".rail": [
+            399,
+            380,
+            0,
+            0
+          ],
+          ".axis-list": [
+            366,
+            159,
+            0,
+            0
+          ],
+          ".vernier": [
+            366,
+            159,
+            0,
+            0
+          ],
+          ".wheel": [
+            366,
+            86,
+            0,
+            0
+          ],
+          ".grip-row": [
+            366,
+            63,
+            0,
+            0
+          ],
+          ".transport": [
+            533,
+            60,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "1024x600": {
+          ".band": [
+            586,
+            56,
+            0,
+            0
+          ],
+          ".modes": [
+            438,
+            56,
+            0,
+            0
+          ],
+          ".scene": [
+            586,
+            544,
+            0,
+            0
+          ],
+          ".world": [
+            586,
+            474,
+            0,
+            0
+          ],
+          ".rail": [
+            438,
+            544,
+            0,
+            0
+          ],
+          ".axis-list": [
+            402,
+            234,
+            0,
+            0
+          ],
+          ".vernier": [
+            402,
+            234,
+            0,
+            0
+          ],
+          ".wheel": [
+            402,
+            96,
+            0,
+            0
+          ],
+          ".grip-row": [
+            402,
+            77,
+            0,
+            0
+          ],
+          ".transport": [
+            586,
+            70,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        },
+        "844x390": {
+          ".band": [
+            483,
+            45,
+            0,
+            0
+          ],
+          ".modes": [
+            361,
+            45,
+            0,
+            0
+          ],
+          ".scene": [
+            483,
+            345,
+            0,
+            0
+          ],
+          ".world": [
+            483,
+            290,
+            0,
+            0
+          ],
+          ".rail": [
+            361,
+            345,
+            0,
+            0
+          ],
+          ".axis-list": [
+            331,
+            144,
+            0,
+            0
+          ],
+          ".vernier": [
+            331,
+            144,
+            0,
+            0
+          ],
+          ".wheel": [
+            331,
+            78,
+            0,
+            0
+          ],
+          ".grip-row": [
+            331,
+            57,
+            0,
+            0
+          ],
+          ".transport": [
+            483,
+            55,
+            0,
+            0
+          ],
+          ".watch-board": null,
+          ".teach-board": null
+        }
+      },
+      "errors": [],
+      "input": "mobile WebKit / local desktop Chrome / synthetic camera pair"
+    }
+  },
+  "protection": {
+    "checks": [
+      "initial portrait pairing",
+      "rotating after pairing renders canvas",
+      "controls respect phone cutouts",
+      "hold repeats and pointercancel stops",
+      "stale update rejected and optimistic value reconciled",
+      "offline controls withdrawn",
+      "reconnect uses latest desktop pose",
+      "concurrent selection prevents wrong-point deletion",
+      "camera opt-out visible",
+      "phone leave ends service",
+      "desktop header 850 to 1520",
+      "no hardware, ROS or script exceptions"
+    ],
+    "header_gaps": {
+      "1520": [
+        0,
+        0,
+        19
+      ],
+      "1370": [
+        0,
+        0,
+        19
+      ],
+      "1280": [
+        0,
+        0,
+        19
+      ],
+      "1202": [
+        0,
+        0,
+        15
+      ],
+      "1152": [
+        0,
+        0,
+        15
+      ],
+      "1100": [
+        0,
+        0,
+        15
+      ],
+      "1024": [
+        0,
+        0,
+        15
+      ],
+      "960": [
+        0,
+        0,
+        15
+      ],
+      "850": [
+        0,
+        0,
+        15
+      ]
+    }
+  },
+  "fonts": {
+    "desktop": {
+      "count": 58,
+      "mistakes": [],
+      "platform": {
+        ".brand strong": [
+          "Manrope ExtraLight"
+        ],
+        ".brand strong i": [
+          "Manrope ExtraLight"
+        ],
+        ".jname": [
+          "Times New Roman"
+        ],
+        ".coordinate strong": [
+          "Times New Roman"
+        ],
+        ".ros-switch": [
+          "Times New Roman"
+        ],
+        ".timecode": [
+          "Times New Roman"
+        ],
+        ".project span": [
+          "Times New Roman"
+        ],
+        "nav button:nth-child(6)": [
+          "Times New Roman"
+        ],
+        "[aria-label=\"J2 角度\"]": [
+          "Times New Roman"
+        ],
+        ".joint .num span": [
+          "Times New Roman"
+        ],
+        ".inspector h2": [
+          "DSX UI SC"
+        ]
+      }
+    },
+    "pairing": {
+      "count": 62,
+      "mistakes": [],
+      "platform": {
+        ".phone-pin": [
+          "Times New Roman"
+        ],
+        ".phone-ways code": [
+          "Times New Roman"
+        ]
+      }
+    },
+    "handset": {
+      "count": 41,
+      "mistakes": [],
+      "platform": {
+        ".wordmark b": [
+          "DSX Phone Latin"
+        ],
+        ".wordmark b i": [
+          "DSX Phone Latin"
+        ],
+        ".axis-list button span": [
+          "Times New Roman"
+        ],
+        ".axis-list b": [
+          "Times New Roman"
+        ],
+        ".angle-value": [
+          "Times New Roman"
+        ],
+        ".tape .major span": [
+          "Times New Roman"
+        ],
+        ".timeline b": [
+          "Times New Roman"
+        ],
+        ".coordinates b": [
+          "Times New Roman"
+        ],
+        ".grip-row button b": [
+          "Times New Roman"
+        ],
+        ".link-meter b": [
+          "Times New Roman"
+        ],
+        ".modes button": [
+          "DSX Phone SC"
+        ]
+      }
+    },
+    "phone 末端": {
+      "count": 40,
+      "mistakes": []
+    },
+    "desktop 末端": {
+      "count": 53,
+      "mistakes": []
+    },
+    "phone 示教": {
+      "count": 27,
+      "mistakes": []
+    },
+    "desktop 示教": {
+      "count": 39,
+      "mistakes": []
+    },
+    "phone 观测": {
+      "count": 5,
+      "mistakes": []
+    },
+    "desktop 观测": {
+      "count": 27,
+      "mistakes": []
+    },
+    "phone 关节": {
+      "count": 41,
+      "mistakes": []
+    },
+    "desktop 关节": {
+      "count": 58,
+      "mistakes": []
+    },
+    "Python": {
+      "count": 103,
+      "mistakes": [],
+      "platform": {
+        ".syntax-line code": [
+          "Times New Roman"
+        ]
+      }
+    },
+    "bench": {
+      "count": 86,
+      "mistakes": [],
+      "platform": {
+        ".bench-transport time b": [
+          "Times New Roman"
+        ]
+      }
+    },
+    "mobile bench": {
+      "count": 38,
+      "mistakes": [],
+      "platform": {
+        ".readings b": [
+          "Times New Roman"
+        ]
+      }
+    },
+    "light": {
+      "count": 58,
+      "mistakes": []
+    },
+    "no_platform_times": {
+      ".axis-list b": [
+        "Tinos"
+      ],
+      ".wordmark b": [
+        "DSX Phone Latin"
+      ]
+    }
+  },
+  "timing": {
+    "chrome_wlan_self": {
+      "environment": "One Windows PC / two Chrome contexts / no physical handset",
+      "transport": "private interface self-test",
+      "measurement": "Browser send to matching changed desktop state received, excluding paint",
+      "render": {
+        "renderer": "WebKit WebGL",
+        "width": 796,
+        "height": 478
+      },
+      "control_ms": {
+        "n": 100,
+        "median": 11.4,
+        "p95": 14.5,
+        "worst": 15.3
+      },
+      "heartbeat_ms": {
+        "n": 5,
+        "median": 2.1,
+        "p95": 10,
+        "worst": 10
+      },
+      "animation_frame_ms": {
+        "n": 201,
+        "median": 16.7,
+        "p95": 16.8,
+        "worst": 16.9
+      },
+      "missing": 0,
+      "rejected": 0
+    },
+    "webkit_loopback": {
+      "environment": "One Windows PC / Chrome + mobile WebKit / no physical handset",
+      "transport": "loopback",
+      "measurement": "Browser send to matching changed desktop state received, excluding paint",
+      "render": {
+        "renderer": "WebKit WebGL",
+        "width": 796,
+        "height": 478
+      },
+      "control_ms": {
+        "n": 100,
+        "median": 28.5,
+        "p95": 133,
+        "worst": 308
+      },
+      "heartbeat_ms": {
+        "n": 11,
+        "median": 19,
+        "p95": 58,
+        "worst": 58
+      },
+      "animation_frame_ms": {
+        "n": 37,
+        "median": 167,
+        "p95": 484,
+        "worst": 515
+      },
+      "missing": 0,
+      "rejected": 0
+    }
+  },
+  "sha256": {
+    "dist/Dummy Studio X/Dummy Studio X.exe": "32dc76c58d5d49d19911d93f1ad52a134bd5cdc94b9f0651432184f08503c6d2",
+    "dist/Dummy Studio X/_internal/dummy_studio/windows/StudioWindow.exe": "ec43570c1cef86b6965fa1fff1dcf425ed14bf60fd5d4da1de271ddaf09534fd",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/app.css": "39c9e5b74350fa959b3a20c42ef37d0a65ddff4b9c3a37e7900c4333a8a93546",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/app.js": "64315ecb9a43db8766a1903724cf00c308f67e69c6c8bb8c1fdb6bfecc9c45c3",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/phone-display.woff2": "4fe1f32d81613c259587bad4e398635c1ee81f3c9db53cc346df9769f7f4d288",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/phone-sc.woff2": "efd3a606585e4cefffecc2ff8ba13c6b0a2bf3540d056165301ec8ccd4f67657",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/phone.css": "8fd0fd437f821106e150c380c6c4960583ad3a9e6bab2af7be8ba78b13de4eca",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/phone.html": "515054349131ca661dc43255d7f36dc221cd04a69fae179c70d77674cf8539c1",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/phone.js": "2ebe1e47a10a061511fa267f57541af04289ac15c33b9dfd9df226aab724c055",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/sc.woff2": "a0f6c966c3c79b4c4fb860626c360951bf98dc34cb30dc16490eeb0d9292b0e8",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/tinos-bold.woff2": "6ba05b7386716e8648f83f553ee645d21307d0c8ab992addef2ee431d3ffc317",
+    "dist/Dummy Studio X/_internal/dummy_studio/static/tinos-regular.woff2": "bdbb5aba6d9b03fbab9a15db86c6e2c727aa62e924519420c5891e3720b319e1",
+    "dist/Dummy Studio X/_internal/dummy_studio/assets/mobile-arm.bin.gz": "71a4cee0f7f9bfca99be61bee69140efadd74d5512ccaa4b30791f18444f6e96",
+    "dist/Dummy Studio X/_internal/dummy_studio/assets/mobile-model.json": "7e5c2774767b392272eb14fafff6252a7ffcfce8c60f7b3824dd23ce361aac48",
+    "review/手机与电脑同步演示.mp4": "435911010ee86a9f8b479dcca9efe89d57af49f1196fe8fa2921e165439827a0"
+  }
+}

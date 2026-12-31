@@ -1,0 +1,20 @@
+{
+ "webgl": {
+  "parts": "341",
+  "visible": "337",
+  "drag": 5590,
+  "down": 762,
+  "remove": 427,
+  "compare": 1493,
+  "stroke": 1696,
+  "mobile": true
+ },
+ "frames": {
+  "parts": null,
+  "drag": 4421,
+  "down": 659,
+  "remove": 397,
+  "mobile": true
+ },
+ "errors": []
+}

@@ -1,11 +1,4 @@
-"""把 K230 的关节角搬进 ROS 2 的 /joint_states。
-
-数据链路：/dev/ttyACM1 → friendly REPL → ``dc.joint_angles(True,60)``（单位 deg）
-→ 转弧度 → sensor_msgs/JointState。板端关节序号与 URDF 的 j1～j6 一一对应。
-
-这个节点是只读的：不调用任何运动接口。运动由后续的 FollowJointTrajectory
-动作服务器负责，并必须先取得 I_UNDERSTAND_MOTION 令牌。
-"""
+"""从腕部 REPL 读原生状态。只发布实测角，失能下垂时不改值。"""
 
 import math
 import time
@@ -23,7 +16,7 @@ class BoardBridge(Node):
     def __init__(self):
         super().__init__("dummy_driver")
 
-        self.declare_parameter("port", "/dev/ttyACM1")
+        self.declare_parameter("port", "auto")
         self.declare_parameter("baudrate", 115200)
         self.declare_parameter("rate_hz", 10.0)
         self.declare_parameter("read_wait_ms", 60)
@@ -35,10 +28,10 @@ class BoardBridge(Node):
         self._read_wait_ms = int(self.get_parameter("read_wait_ms").value)
         self._joint_names = [str(item) for item in
                              self.get_parameter("joint_names").value]
-        if len(self._joint_names) != 6:
-            raise ValueError("joint_names 必须是 6 个名字")
+        if self._joint_names != DEFAULT_JOINTS:
+            raise ValueError("关节顺序必须为 j1 至 j6")
 
-        self._publisher = self.create_publisher(JointState, "joint_states", 10)
+        self._publisher = self.create_publisher(JointState, "dummy_observe/joint_states", 1)
         self._link = None
         self._next_retry = 0.0
         self._logged = False
@@ -89,6 +82,9 @@ class BoardBridge(Node):
             self._drop("读取关节角失败：%s" % exc)
             return
 
+        from .checks import in_range
+        if not in_range(degrees):
+            self.get_logger().warn("实测关节越限，仅供观察", throttle_duration_sec=5.)
         message = JointState()
         message.header.stamp = self.get_clock().now().to_msg()
         message.name = list(self._joint_names)

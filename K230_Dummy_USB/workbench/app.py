@@ -32,9 +32,9 @@ from workbench.scene import GAP_MAX_MM, TwinScene, gripper_gap_mm
 
 COLORS = (("蓝色 BLUE", "BLUE"), ("绿色 GREEN", "GREEN"), ("红色 RED", "RED"),
           ("黄色 YELLOW", "YELLOW"), ("肤色 SKIN", "SKIN"))
-# 主控灯环：固件内置的 6 种颜色 / 效果（canmv/dummy_fibre.RGB_MODE_NAMES，命令 rgb mode 0～5）。
-# 任意 RGB 颜色要固件新增接口，暂不提供
-RGB_CHOICES = (("彩色流动", 0), ("白色渐变", 1), ("白色闪动", 2), ("红色", 3), ("绿色", 4), ("蓝色", 5))
+# 与 canmv/dummy_fibre.RGB_MODE_NAMES 一致。原有开关命令仍兼容旧固件。
+RGB_CHOICES = (("彩色流动", 0), ("白色渐变", 1), ("白色闪动", 2), ("红色", 3), ("绿色", 4),
+               ("蓝色", 5), ("关闭", 6), ("白色常亮", 7))
 MODES = (("只读预览（不动臂）", "preview"), ("执行抓取", "execute"),
          ("临时放行 + 放置", "override"))
 PLACE_MODES = ("override",)
@@ -399,9 +399,13 @@ class WorkbenchApp:
         with gui.add_folder("RGB 灯环", expand_by_default=False):
             self.rgb_choice = gui.add_dropdown("颜色 / 效果", tuple(label for label, _ in RGB_CHOICES),
                                                initial_value=RGB_CHOICES[0][0])
-            hint = "灯环关着时应用颜色会先打开；任务独占串口期间不能设置"
+            hint = "应用颜色会打开灯环，选择关闭则熄灯。任务独占串口期间不能设置"
             self._keys(self._on_rgb, Key("应用颜色", viser.Icon.WAND, "info", hint),
                        Key("打开", viser.Icon.BULB, "power", hint), Key("关闭", viser.Icon.BULB_OFF, hint=hint))
+            self.rgb_level = gui.add_slider("目标亮度 %", min=0, max=100, step=1, initial_value=30,
+                                            hint="仅点击应用亮度时发送。设为 0 会变暗至全黑，调亮不会自动打开。")
+            self._keys(self._on_rgb, Key("应用亮度", viser.Icon.BULB, "info"),
+                       Key("读取灯环", viser.Icon.INFO_CIRCLE, "info"))
         with gui.add_folder("命令通道", expand_by_default=False):
             hint = "请求超时会锁定后续命令；复位前先确认机械臂已经静止"
             self._keys(self._on_channel, Key("重开串口", viser.Icon.REFRESH, hint=hint),
@@ -1111,10 +1115,20 @@ class WorkbenchApp:
 
     def _on_rgb(self, event):
         action = event.target.value
+        if action in ("应用亮度", "读取灯环"):
+            cmd = "rgb brightness"
+            if action == "应用亮度":
+                cmd += " %d" % int(self.rgb_level.value)
+            self._send(event.client, cmd)
+            return
         if action in ("打开", "关闭"):
             self._send(event.client, "rgb on" if action == "打开" else "rgb off")
             return
-        self.apply_rgb(event.client, dict(RGB_CHOICES)[self.rgb_choice.value])
+        mode = dict(RGB_CHOICES)[self.rgb_choice.value]
+        if mode in (6, 7):
+            self._send(event.client, "rgb off" if mode == 6 else "rgb white")
+            return
+        self.apply_rgb(event.client, mode)
 
     def apply_rgb(self, client, mode):
         """先打开灯环、再设模式（两条命令依次等 K230 确认；同一时刻只有一条 RPC），后台线程里做，不卡界面。"""

@@ -1,0 +1,41 @@
+/* 两端共用的西文排版。系统 Times New Roman 排在字体栈首位，中文由原 DSX 字体承接。
+   仅当设备缺失 Times New Roman 才会请求这两个开源替补字体，不上传系统字体文件。 */
+@font-face{font-family:Tinos;font-display:swap;font-style:normal;font-weight:400;src:url(/tinos-regular.woff2) format("woff2");unicode-range:U+0020-00FF,U+2010-203F,U+2212}
+@font-face{font-family:Tinos;font-display:swap;font-style:normal;font-weight:700;src:url(/tinos-bold.woff2) format("woff2");unicode-range:U+0020-00FF,U+2010-203F,U+2212}
+body,input,button,textarea,select,option,pre,samp,code,kbd,svg text{font-family:var(--font);font-variant-numeric:lining-nums tabular-nums}
+.studio .jname,.studio .stepper .num input,.studio .coordinate strong,.studio .timecode,
+.studio .coordinate>span,.studio .camera-kpi b,.studio .syntax-line code,
+.controller .axis-list button>b,.controller .angle-value{letter-spacing:normal}
+.studio .jname{font-weight:700;font-size:15px}
+.studio .stepper .num input{font-size:15px;font-weight:600}
+.studio .stepper .num input:not(:focus){width:min(calc(var(--characters)*1ch + 2px),100%)}
+.studio .coordinate strong,.studio .coordinate .num input{font-size:14px}
+.studio .timecode,.studio .step-options button,.studio .coordinate>span{font-size:13px}
+.studio .step-options button[aria-pressed=true]{font-weight:700}
+.studio .syntax-line code{font-size:14px}
+.studio .obs-table td,.studio .obs-table th,.studio .bench-matrix>div{font-variant-numeric:tabular-nums}
+.controller .axis-list button>b,.controller .angle-value,.controller .axis-label strong,.controller .readings b,.controller .coordinates b{font-weight:700}
+.controller .tape span,.controller .timeline,.controller .timeline b{font-size:12px}
+.controller .steps button{font-size:14px}
+.controller .axis-list button>span,.controller .grip-row button b,.controller .axis-label strong{font-size:15px}
+.controller .link-meter{font-size:14px}
+.controller .coordinates{font-size:13px}
+.controller .readings>div:not(:first-child){font-size:15px}
+@media(min-width:790px){
+  .controller .axis-list button>b{font-size:clamp(18px,2.1vw,26px)}
+  .controller .angle-value{font-size:clamp(22px,2.8vw,30px)}
+}
+@media(max-width:810px){
+  .controller .timeline,.controller .timeline b{font-size:11px}
+  .controller .axis-list button>span,.controller .grip-row button b{font-size:13px}
+}
+@media(max-width:640px){
+  .controller .axis-list button>span{font-size:12px}
+  .controller .steps button,.controller .readings>div:not(:first-child){font-size:13px}
+  .controller .timeline,.controller .tape span{font-size:10px}
+  .controller .coordinates{font-size:11px}
+}
+@media(max-height:320px){
+  .controller .readings>div:not(:first-child){font-size:12px}
+  .controller .coordinates,.controller .tape span{font-size:11px}
+}

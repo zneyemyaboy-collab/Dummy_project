@@ -1,0 +1,40 @@
+{
+  "first": {
+    "exact": {
+      "pairs": 298,
+      "early": 0,
+      "interpolated": 297,
+      "sent_skew_p95_ms": 16.81,
+      "replay_wait_p95_ms": 36.203
+    },
+    "fast": {
+      "pairs": 298,
+      "early": 0,
+      "interpolated": 297,
+      "sent_skew_p95_ms": 16.81,
+      "replay_wait_p95_ms": 36.203
+    },
+    "only_exact": 0,
+    "only_fast": 0,
+    "different_for_shared_pairs": 0
+  },
+  "second": {
+    "exact": {
+      "pairs": 1765,
+      "early": 0,
+      "interpolated": 1748,
+      "sent_skew_p95_ms": 3.699,
+      "replay_wait_p95_ms": 48.38
+    },
+    "fast": {
+      "pairs": 1765,
+      "early": 1754,
+      "interpolated": 1748,
+      "sent_skew_p95_ms": 3.699,
+      "replay_wait_p95_ms": 29.438
+    },
+    "only_exact": 0,
+    "only_fast": 0,
+    "different_for_shared_pairs": 0
+  }
+}

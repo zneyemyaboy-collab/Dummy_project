@@ -1,0 +1,40 @@
+{
+  "windows_camera_audit": {
+    "valid_sent": 160,
+    "send_p50_ms": 47.24755,
+    "send_p95_ms": 112.24755,
+    "send_max_ms": 180.24755,
+    "send_gt30": 135,
+    "cam_top": {
+      "count": 360,
+      "fps": 29.922110495969566,
+      "max_gap_ms": 64.8132,
+      "gaps_over200": 0
+    },
+    "cam_wrist": {
+      "count": 164,
+      "fps": 13.57832259283851,
+      "max_gap_ms": 1172.8514,
+      "gaps_over200": 2
+    }
+  },
+  "live_out": {
+    "valid_sent": 125,
+    "send_p50_ms": 57.26275,
+    "send_p95_ms": 157.07195,
+    "send_max_ms": 191.38115,
+    "send_gt30": 90,
+    "cam_top": {
+      "count": 452,
+      "fps": 30.007227749795316,
+      "max_gap_ms": 36.4217,
+      "gaps_over200": 0
+    },
+    "cam_wrist": {
+      "count": 135,
+      "fps": 9.515088981952298,
+      "max_gap_ms": 1269.4268,
+      "gaps_over200": 9
+    }
+  }
+}

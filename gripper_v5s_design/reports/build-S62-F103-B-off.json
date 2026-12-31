@@ -1,0 +1,39 @@
+{
+  "profile": "B-off",
+  "actuation_permitted": false,
+  "compiler": "arm-none-eabi-gcc.exe (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626",
+  "cmsis": "1.Dummy V2\u4efb\u540c\u5b66\u6574\u7406\\1.Dummy V2\u4efb\u540c\u5b66\u6574\u7406\\2.Firmware\\dummy-35motor-fw\\Drivers\\CMSIS",
+  "binary_bytes": 8580,
+  "size": [
+    "8580",
+    "0",
+    "1664",
+    "10244",
+    "2804"
+  ],
+  "sha256": {
+    "main.cpp": "57c0a3b86da68f080d063a272ad563d39ac27cdd37a028065e93eb5631071ec3",
+    "actuator.hpp": "6ee9c090aff162d4ee1a57458c5d21cdfb0715e2c1aa5886c9fc4b273ac4586f",
+    "control.hpp": "cb36601f4fb10951d620dade4b8922504e424b2dbef408cc4cbe9481fbbb15b0",
+    "gv5_wire.hpp": "c1acedae7ce73084c16da3fc834744d779787b12faf5530f5aea31e5ac02d53c",
+    "startup_stm32f103xb.s": "388d058717afcece53f21ce7e135349858173f5de11c42f35855a9bdaaf264fe",
+    "STM32F103CBTx_FLASH.ld": "22e180bccb7bed7bbd491070632953d94fca14744ea9a118ebee84ab685fabe0",
+    "board_profile.hpp": "36b9d5edfb56fa25624b9c00adaab370eb955357681a6d04274200bea43dc163",
+    "S62-F103-B-off.elf": "6f5d696d6a488f3ec0d7a6f371c0bac3546366e045a0056d7f7c466736d90d8e",
+    "S62-F103-B-off.bin": "1c42a3c40880902c64bae6c1fcaa1e97e784305d544a566b6672e294c18a5137",
+    "S62-F103-B-off.hex": "a12fe7d718b40e65506e2b9f95a3b81cae348141ec32d2ae529acb26b8c23687"
+  },
+  "passed": [
+    "ELF symbols",
+    "stack pointer",
+    "reset vector",
+    "HEX reimport"
+  ],
+  "not_tested": [
+    "board",
+    "CAN",
+    "actuator",
+    "encoder",
+    "power"
+  ]
+}

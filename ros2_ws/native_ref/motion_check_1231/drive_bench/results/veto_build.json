@@ -1,0 +1,15 @@
+{
+  "profile": "BENCH ONLY - NO MOTOR CAN TRANSPORT",
+  "deployed": false,
+  "sha256": "1e4db81f4f31924ff91438075a894267118cb0cf49fd60089ec32580d925ab22",
+  "elf_sha256": "606947a46e88679fdeb288a6ec1f46767773c59e2bc203a371a41da9713e8cf4",
+  "bytes": 324692,
+  "old_lab": "a2cf1e89d1af1a76abbbb097eb27cab6f354bd1e50511f0db440a27201d14a20",
+  "change": "d198088be2b310cb599e0adee3d7da41a87bd6f88c66eaa927fae6507790eccc",
+  "witness": "5863f218066ffb3d3d0b61bc33afaa3a6cc0712b76e62e8491018c381ae704b9",
+  "hal_tx_linked": false,
+  "both_can_silent": true,
+  "warnings": [
+    "Core-STM32F4-fw.elf has a LOAD segment with RWX permissions"
+  ]
+}

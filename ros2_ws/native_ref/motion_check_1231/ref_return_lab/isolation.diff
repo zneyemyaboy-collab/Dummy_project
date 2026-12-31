@@ -1,0 +1,1201 @@
+--- installed/CMakeLists.txt
++++ shadow/CMakeLists.txt
+@@ -127,2 +127,7 @@
+         COMMENT "Building ${HEX_FILE}
+ Building ${BIN_FILE}")
++
++# Permanently isolated laboratory build, with no drive transport.
++target_compile_definitions(Core-STM32F4-fw.elf PRIVATE REF_RETURN_LAB=1)
++target_compile_options(Core-STM32F4-fw.elf PRIVATE -fstack-usage)
++target_link_options(Core-STM32F4-fw.elf PRIVATE -Wl,-u,ref_return_lab_marker)
+--- installed/Robot/instances/dummy_robot.h
++++ shadow/Robot/instances/dummy_robot.h
+@@ -5,4 +5,5 @@
+ #include "actuators/ctrl_step/ctrl_step.hpp"
+ #include "instances/stream_controller.h"
++#include "instances/return_shadow.hpp"
+ #ifdef DUMMY_STANDBY_POWER
+ #include "instances/standby_power.h"
+@@ -159,4 +160,6 @@
+     void StreamEnd();
+     void StreamTick();
++    ref_lab::Sample ReturnSample() const;
++    void ReturnTick();
+     size_t StreamExchange(const uint8_t* _in, size_t _inLen, uint8_t* _out, size_t _outCap);
+     size_t StreamState(const uint8_t* _in, size_t _inLen, uint8_t* _out, size_t _outCap);
+--- installed/Robot/instances/dummy_robot.cpp
++++ shadow/Robot/instances/dummy_robot.cpp
+@@ -8,4 +8,8 @@
+ #include "FreeRTOS.h"
+ #include "task.h"
++#if !defined(REF_RETURN_LAB) || !defined(DUMMY_DIRECTED_IDLE_CAN) || !defined(DUMMY_STANDBY_POWER)
++#error This overlay requires the isolated REF test configuration.
++#endif
++static void RejectBenchConflict();
+ 
+ inline float AbsMaxOf6(DOF6Kinematic::Joint6D_t _joints, uint8_t &_index)
+@@ -70,16 +74,10 @@
+ void DummyRobot::Reboot()
+ {
+-    motorJ[ALL]->Reboot();
+-    osDelay(500); // waiting for all joints done
+-    HAL_NVIC_SystemReset();
++    RejectBenchConflict();
+ }
+ 
+ void DummyRobot::MoveJoints(DOF6Kinematic::Joint6D_t _joints)
+ {
+-    for (int j = 1; j <= 6; j++)
+-    {
+-        motorJ[j]->SetAngleWithVelocityLimit(_joints.a[j - 1] - initPose.a[j - 1],
+-                                             dynamicJointSpeeds.a[j - 1]);
+-    }
++    RejectBenchConflict();
+ }
+ 
+@@ -87,36 +85,5 @@
+ bool DummyRobot::MoveJ(float _j1, float _j2, float _j3, float _j4, float _j5, float _j6)
+ {
+-    // 流式模式下目标只能来自 stream_exchange
+-    if (commandMode == COMMAND_STREAM)
+-        return false;
+-
+-    DOF6Kinematic::Joint6D_t targetJointsTmp(_j1, _j2, _j3, _j4, _j5, _j6);
+-    bool valid = true;
+-
+-    for (int j = 1; j <= 6; j++)
+-    {
+-        if (targetJointsTmp.a[j - 1] > motorJ[j]->angleLimitMax ||
+-            targetJointsTmp.a[j - 1] < motorJ[j]->angleLimitMin)
+-            valid = false;
+-    }
+-
+-    if (valid)
+-    {
+-        DOF6Kinematic::Joint6D_t deltaJoints = targetJointsTmp - currentJoints;
+-        uint8_t index;
+-        float maxAngle = AbsMaxOf6(deltaJoints, index);
+-        float time = maxAngle * (float) (motorJ[index + 1]->reduction) / jointSpeed;
+-        for (int j = 1; j <= 6; j++)
+-        {
+-            dynamicJointSpeeds.a[j - 1] =
+-                abs(deltaJoints.a[j - 1] * (float) (motorJ[j]->reduction) / time * 0.1f); //0~10r/s
+-        }
+-
+-        jointsStateFlag = 0;
+-        targetJoints = targetJointsTmp;
+-
+-        return true;
+-    }
+-
++    RejectBenchConflict();
+     return false;
+ }
+@@ -125,55 +92,5 @@
+ bool DummyRobot::MoveL(float _x, float _y, float _z, float _a, float _b, float _c)
+ {
+-    DOF6Kinematic::Pose6D_t pose6D(_x, _y, _z, _a, _b, _c);
+-    DOF6Kinematic::IKSolves_t ikSolves{};
+-    DOF6Kinematic::Joint6D_t lastJoint6D{};
+-
+-    dof6Solver->SolveIK(pose6D, lastJoint6D, ikSolves);
+-
+-    bool valid[8];
+-    int validCnt = 0;
+-
+-    for (int i = 0; i < 8; i++)
+-    {
+-        valid[i] = true;
+-
+-        for (int j = 1; j <= 6; j++)
+-        {
+-            if (ikSolves.config[i].a[j - 1] > motorJ[j]->angleLimitMax ||
+-                ikSolves.config[i].a[j - 1] < motorJ[j]->angleLimitMin)
+-            {
+-                valid[i] = false;
+-                continue;
+-            }
+-        }
+-
+-        if (valid[i]) validCnt++;
+-    }
+-
+-    if (validCnt)
+-    {
+-        float min = 1000;
+-        uint8_t indexConfig = 0, indexJoint = 0;
+-        for (int i = 0; i < 8; i++)
+-        {
+-            if (valid[i])
+-            {
+-                for (int j = 0; j < 6; j++)
+-                    lastJoint6D.a[j] = ikSolves.config[i].a[j];
+-                DOF6Kinematic::Joint6D_t tmp = currentJoints - lastJoint6D;
+-                float maxAngle = AbsMaxOf6(tmp, indexJoint);
+-                if (maxAngle < min)
+-                {
+-                    min = maxAngle;
+-                    indexConfig = i;
+-                }
+-            }
+-        }
+-
+-        return MoveJ(ikSolves.config[indexConfig].a[0], ikSolves.config[indexConfig].a[1],
+-                     ikSolves.config[indexConfig].a[2], ikSolves.config[indexConfig].a[3],
+-                     ikSolves.config[indexConfig].a[4], ikSolves.config[indexConfig].a[5]);
+-    }
+-
++    RejectBenchConflict();
+     return false;
+ }
+@@ -181,5 +98,5 @@
+ void DummyRobot::UpdateJointAngles()
+ {
+-    motorJ[ALL]->UpdateAngle();
++    RejectBenchConflict();
+ }
+ 
+@@ -201,8 +118,5 @@
+ void DummyRobot::SetJointSpeed(float _speed)
+ {
+-    if (_speed < 0)_speed = 0;
+-    else if (_speed > 100) _speed = 100;
+-
+-    jointSpeed = _speed * jointSpeedRatio;
++    RejectBenchConflict();
+ }
+ 
+@@ -210,9 +124,5 @@
+ void DummyRobot::SetJointAcceleration(float _acc)
+ {
+-    if (_acc < 0)_acc = 0;
+-    else if (_acc > 100) _acc = 100;
+-
+-    for (int i = 1; i <= 6; i++)
+-        motorJ[i]->SetAcceleration(_acc / 100 * DEFAULT_JOINT_ACCELERATION_BASES.a[i - 1]);
++    RejectBenchConflict();
+ }
+ 
+@@ -220,35 +130,5 @@
+ void DummyRobot::CalibrateHomeOffset()
+ {
+-    if (commandMode == COMMAND_STREAM)
+-        return;
+-
+-    // Disable FixUpdate, but not disable motors
+-    isEnabled = false;
+-    motorJ[ALL]->SetEnable(true);
+-
+-    // 1.Manually move joints to L-Pose [precisely]
+-    // ...
+-    motorJ[2]->SetCurrentLimit(0.5);
+-    motorJ[3]->SetCurrentLimit(0.5);
+-    osDelay(500);
+-
+-    // 2.Apply Home-Offset the first time
+-    motorJ[ALL]->ApplyPositionAsHome();
+-    osDelay(500);
+-
+-    // 3.Go to Resting-Pose
+-    initPose = DOF6Kinematic::Joint6D_t(0, 0, 90, 0, 0, 0);
+-    currentJoints = DOF6Kinematic::Joint6D_t(0, 0, 90, 0, 0, 0);
+-    Resting();
+-    osDelay(500);
+-
+-    // 4.Apply Home-Offset the second time
+-    motorJ[ALL]->ApplyPositionAsHome();
+-    osDelay(500);
+-    motorJ[2]->SetCurrentLimit(1);
+-    motorJ[3]->SetCurrentLimit(1);
+-    osDelay(500);
+-
+-    Reboot();
++    RejectBenchConflict();
+ }
+ 
+@@ -256,17 +136,5 @@
+ void DummyRobot::Homing()
+ {
+-    // 流式模式下 MoveJ 被拒，下面的 MoveJoints(targetJoints) 会发旧目标，必须先退出流式
+-    if (commandMode == COMMAND_STREAM)
+-        return;
+-
+-    float lastSpeed = jointSpeed;
+-    SetJointSpeed(10);
+-
+-    MoveJ(0, 0, 90, 0, 0, 0);
+-    MoveJoints(targetJoints);
+-    while (IsMoving())
+-        osDelay(10);
+-
+-    SetJointSpeed(lastSpeed);
++    RejectBenchConflict();
+ }
+ 
+@@ -274,17 +142,5 @@
+ void DummyRobot::Resting()
+ {
+-    if (commandMode == COMMAND_STREAM)
+-        return;
+-
+-    float lastSpeed = jointSpeed;
+-    SetJointSpeed(10);
+-
+-    MoveJ(REST_POSE.a[0], REST_POSE.a[1], REST_POSE.a[2],
+-          REST_POSE.a[3], REST_POSE.a[4], REST_POSE.a[5]);
+-    MoveJoints(targetJoints);
+-    while (IsMoving())
+-        osDelay(10);
+-
+-    SetJointSpeed(lastSpeed);
++    RejectBenchConflict();
+ }
+ 
+@@ -296,8 +152,8 @@
+         return 0;
+     taskENTER_CRITICAL();
+-    const bool busy = commandMode == COMMAND_STREAM ||
++    const bool busy = ref_lab::shadow.active() || commandMode == COMMAND_STREAM ||
+         streamCtrl.GetState() != stream::STATE_IDLE || streamCtrl.GetFault() != stream::FAULT_NONE;
+     out[0] = !length ? standbyPower.status() : (length == 1 && in ?
+-        standbyPower.command(in[0], isEnabled, isRGBEnabled, busy) : StandbyPower::Denied);
++        standbyPower.command(in[0], isEnabled, isRGBEnabled, busy) : static_cast<uint8_t>(StandbyPower::Denied));
+     taskEXIT_CRITICAL();
+     return 1;
+@@ -305,21 +161,64 @@
+ #endif
+ 
++
++// REF lab build: a fixed 200 Hz virtual output replaces the motion dispatch.
++// The physical enable flag is intentionally never asserted in this image.
++ref_lab::Sample DummyRobot::ReturnSample() const
++{
++    ref_lab::Sample s{};
++    s.now = StreamClockUs();
++    s.awake = standbyPower.status() == StandbyPower::Awake;
++    s.idle = !isEnabled && commandMode == DEFAULT_COMMAND_MODE &&
++             streamCtrl.GetState() == stream::STATE_IDLE;
++    s.telemetryOK = streamCtrl.GetFault() == stream::FAULT_NONE &&
++                    !streamFault && !streamWatchdog && !streamClamped;
++    s.finished = jointsStateFlag;
++    s.bad = idle_can::diag.invalidRx;
++    const CAN_context* bus = get_can_ctx(hcan);
++    s.telemetryOK = s.telemetryOK && bus;
++    s.busErrors = bus ? bus->unexpected_errors : 0u;
++    for (unsigned i = 0; i < 6; i++)
++    {
++        const auto* motor = motorJ[i+1];
++        const auto& axis = idle_can::diag.axis[i];
++        s.age[i] = axis.age(s.now, motor->lastReplyUs);
++        s.replies[i] = axis.replies;
++        s.episodes[i] = axis.staleEpisodes;
++        s.measured[i] = currentJoints.a[i];
++        s.target[i] = targetJoints.a[i];
++        s.speed[i] = dynamicJointSpeeds.a[i];
++        s.gearing[i] = motor->reduction;
++        const bool inverted = i==1 || i==3 || i==4;
++        if (motor->nodeID != i+1 || motor->inverseDirection != inverted ||
++            motor->angleLimitMin != ref_lab::lower[i] || motor->angleLimitMax != ref_lab::upper[i] ||
++            initPose.a[i] != ref_lab::rest[i] || REST_POSE.a[i] != ref_lab::rest[i])
++            s.telemetryOK = false;
++    }
++    return s;
++}
++
++void DummyRobot::ReturnTick()
++{
++    taskENTER_CRITICAL();
++    const auto s = ReturnSample();
++    ref_lab::shadow.tick(s);
++    taskEXIT_CRITICAL();
++}
++
+ void DummyRobot::SetEnable(bool _enable)
+ {
+-#ifdef DUMMY_STANDBY_POWER
+-    if (_enable && standbyPower.status() != StandbyPower::Awake)
+-        return;
+-#endif
+-    if (!_enable && commandMode == COMMAND_STREAM)
+-    {
+-        taskENTER_CRITICAL();
+-        streamCtrl.Abort();
+-        taskEXIT_CRITICAL();
+-        targetJoints = currentJoints;
+-        commandMode = DEFAULT_COMMAND_MODE;
+-        SetCommandMode(DEFAULT_COMMAND_MODE);
+-    }
+-    motorJ[ALL]->SetEnable(_enable);
+-    isEnabled = _enable;
++    taskENTER_CRITICAL();
++    if (_enable)
++        ref_lab::shadow.request(ReturnSample(), true);
++    else
++        ref_lab::shadow.cancel();
++    taskEXIT_CRITICAL();
++}
++
++static void RejectBenchConflict()
++{
++    taskENTER_CRITICAL();
++    ref_lab::shadow.conflict();
++    taskEXIT_CRITICAL();
+ }
+ 
+@@ -402,27 +301,5 @@
+ void DummyRobot::SetCommandMode(uint32_t _mode)
+ {
+-    if (_mode < COMMAND_TARGET_POINT_SEQUENTIAL ||
+-        _mode > COMMAND_MOTOR_TUNING)
+-        return;
+-    // 流式模式只能经 stream_end（或失能、急停）退出
+-    if (commandMode == COMMAND_STREAM && streamCtrl.GetState() != stream::STATE_IDLE)
+-        return;
+-
+-    commandMode = static_cast<CommandMode>(_mode);
+-
+-    switch (commandMode)
+-    {
+-        case COMMAND_TARGET_POINT_SEQUENTIAL:
+-        case COMMAND_TARGET_POINT_INTERRUPTABLE:
+-            jointSpeedRatio = 1;
+-            SetJointAcceleration(DEFAULT_JOINT_ACCELERATION_LOW);
+-            break;
+-        case COMMAND_CONTINUES_TRAJECTORY:
+-            SetJointAcceleration(DEFAULT_JOINT_ACCELERATION_HIGH);
+-            jointSpeedRatio = 0.3;
+-            break;
+-        case COMMAND_MOTOR_TUNING:
+-            break;
+-    }
++    RejectBenchConflict();
+ }
+ 
+@@ -499,16 +376,7 @@
+ void DummyRobot::CommandHandler::EmergencyStop()
+ {
+-    if (context->commandMode == COMMAND_STREAM)
+-    {
+-        taskENTER_CRITICAL();
+-        context->streamCtrl.Abort();
+-        taskEXIT_CRITICAL();
+-        context->commandMode = context->DEFAULT_COMMAND_MODE;
+-        context->SetCommandMode(context->DEFAULT_COMMAND_MODE);
+-    }
+-    context->MoveJ(context->currentJoints.a[0], context->currentJoints.a[1], context->currentJoints.a[2],
+-                   context->currentJoints.a[3], context->currentJoints.a[4], context->currentJoints.a[5]);
+-    context->MoveJoints(context->targetJoints);
+-    context->isEnabled = false;
++    taskENTER_CRITICAL();
++    ref_lab::shadow.stop();
++    taskEXIT_CRITICAL();
+     ClearFifo();
+ }
+@@ -531,108 +399,6 @@
+ uint32_t DummyRobot::CommandHandler::ParseCommand(const std::string &_cmd)
+ {
+-    uint8_t argNum;
+-
+-    switch (context->commandMode)
+-    {
+-        case COMMAND_TARGET_POINT_SEQUENTIAL:
+-        case COMMAND_CONTINUES_TRAJECTORY:
+-            if (_cmd[0] == '>' || _cmd[0] == '&')
+-            {
+-                float joints[6];
+-                float speed;
+-
+-                if (_cmd[0] == '>')
+-                    argNum = sscanf(_cmd.c_str(), ">%f,%f,%f,%f,%f,%f,%f", joints, joints + 1, joints + 2,
+-                                    joints + 3, joints + 4, joints + 5, &speed);
+-                if (_cmd[0] == '&')
+-                    argNum = sscanf(_cmd.c_str(), "&%f,%f,%f,%f,%f,%f,%f", joints, joints + 1, joints + 2,
+-                                    joints + 3, joints + 4, joints + 5, &speed);
+-                if (argNum == 6)
+-                {
+-                    context->MoveJ(joints[0], joints[1], joints[2],
+-                                   joints[3], joints[4], joints[5]);
+-                } else if (argNum == 7)
+-                {
+-                    context->SetJointSpeed(speed);
+-                    context->MoveJ(joints[0], joints[1], joints[2],
+-                                   joints[3], joints[4], joints[5]);
+-                }
+-                // Trigger a transmission immediately, in case IsMoving() returns false
+-                context->MoveJoints(context->targetJoints);
+-
+-                while (context->IsMoving() && context->IsEnabled())
+-                    osDelay(5);
+-                Respond(*usbStreamOutputPtr, "ok");
+-                Respond(*uart4StreamOutputPtr, "ok");
+-            } else if (_cmd[0] == '@')
+-            {
+-                float pose[6];
+-                float speed;
+-
+-                argNum = sscanf(_cmd.c_str(), "@%f,%f,%f,%f,%f,%f,%f", pose, pose + 1, pose + 2,
+-                                pose + 3, pose + 4, pose + 5, &speed);
+-                if (argNum == 6)
+-                {
+-                    context->MoveL(pose[0], pose[1], pose[2], pose[3], pose[4], pose[5]);
+-                } else if (argNum == 7)
+-                {
+-                    context->SetJointSpeed(speed);
+-                    context->MoveL(pose[0], pose[1], pose[2], pose[3], pose[4], pose[5]);
+-                }
+-                Respond(*usbStreamOutputPtr, "ok");
+-                Respond(*uart4StreamOutputPtr, "ok");
+-            }
+-
+-            break;
+-
+-        case COMMAND_TARGET_POINT_INTERRUPTABLE:
+-            if (_cmd[0] == '>' || _cmd[0] == '&')
+-            {
+-                float joints[6];
+-                float speed;
+-
+-                if (_cmd[0] == '>')
+-                    argNum = sscanf(_cmd.c_str(), ">%f,%f,%f,%f,%f,%f,%f", joints, joints + 1, joints + 2,
+-                                    joints + 3, joints + 4, joints + 5, &speed);
+-                if (_cmd[0] == '&')
+-                    argNum = sscanf(_cmd.c_str(), "&%f,%f,%f,%f,%f,%f,%f", joints, joints + 1, joints + 2,
+-                                    joints + 3, joints + 4, joints + 5, &speed);
+-                if (argNum == 6)
+-                {
+-                    context->MoveJ(joints[0], joints[1], joints[2],
+-                                   joints[3], joints[4], joints[5]);
+-                } else if (argNum == 7)
+-                {
+-                    context->SetJointSpeed(speed);
+-                    context->MoveJ(joints[0], joints[1], joints[2],
+-                                   joints[3], joints[4], joints[5]);
+-                }
+-                Respond(*usbStreamOutputPtr, "ok");
+-                Respond(*uart4StreamOutputPtr, "ok");
+-            } else if (_cmd[0] == '@')
+-            {
+-                float pose[6];
+-                float speed;
+-
+-                argNum = sscanf(_cmd.c_str(), "@%f,%f,%f,%f,%f,%f,%f", pose, pose + 1, pose + 2,
+-                                pose + 3, pose + 4, pose + 5, &speed);
+-                if (argNum == 6)
+-                {
+-                    context->MoveL(pose[0], pose[1], pose[2], pose[3], pose[4], pose[5]);
+-                } else if (argNum == 7)
+-                {
+-                    context->SetJointSpeed(speed);
+-                    context->MoveL(pose[0], pose[1], pose[2], pose[3], pose[4], pose[5]);
+-                }
+-                Respond(*usbStreamOutputPtr, "ok");
+-                Respond(*uart4StreamOutputPtr, "ok");
+-            }
+-            break;
+-
+-        case COMMAND_MOTOR_TUNING:
+-            break;
+-    }
+-
+-    return osMessageQueueGetSpace(commandFifo);
++    RejectBenchConflict();
++    return 0xFF;
+ }
+ 
+@@ -677,52 +443,6 @@
+ bool DummyRobot::StreamBegin(uint32_t _timeoutMs, float _maxVel, float _maxAcc)
+ {
+-    if (!isEnabled)
+-        return false;
+-    if (_timeoutMs < 20 || _timeoutMs > 500)
+-        return false;
+-    if (!(_maxVel > 0 && _maxVel <= 60) || !(_maxAcc > 0 && _maxAcc <= 300))
+-        return false;
+-    // 追赶余量不能为 0：参考停下后电机限速 = 余量，为 0 时电机追不上最后一点滞后
+-    if (!(streamLeadS >= 0 && streamLeadS <= 0.1f) || !(streamCatchUp >= 1 && streamCatchUp <= 20))
+-        return false;
+-
+-    if (commandMode == COMMAND_STREAM)
+-    {
+-        // 故障锁存后可以原地重新开始；正常运行中不能重复开始
+-        if (streamCtrl.GetState() != stream::STATE_HALTED)
+-            return false;
+-    } else
+-    {
+-        if (commandMode != COMMAND_TARGET_POINT_INTERRUPTABLE &&
+-            commandMode != COMMAND_TARGET_POINT_SEQUENTIAL)
+-            return false;
+-        if (IsMoving())
+-            return false;
+-    }
+-
+-    stream::Config config;
+-    config.timeoutUs = _timeoutMs * 1000;
+-    config.maxVel = _maxVel;
+-    config.maxAcc = _maxAcc;
+-    config.leadS = streamLeadS;
+-    config.catchUp = streamCatchUp;
+-
+-    float measured[stream::kJoints];
+-    for (int j = 0; j < stream::kJoints; j++)
+-        measured[j] = currentJoints.a[j];
+-
+-    taskENTER_CRITICAL();
+-    bool ok = streamCtrl.Begin(measured, StreamClockUs(), config);
+-    taskEXIT_CRITICAL();
+-    if (!ok)
+-        return false;
+-
+-    if (commandMode != COMMAND_STREAM)
+-    {
+-        // 电机自己的加速度放到最大，真正的加速度限制由主控参考负责
+-        SetJointAcceleration(DEFAULT_JOINT_ACCELERATION_HIGH);
+-        commandMode = COMMAND_STREAM;
+-    }
+-    return true;
++    RejectBenchConflict();
++    return false;
+ }
+ 
+@@ -730,7 +450,5 @@
+ void DummyRobot::StreamEnd()
+ {
+-    taskENTER_CRITICAL();
+-    streamCtrl.RequestStop();
+-    taskEXIT_CRITICAL();
++    RejectBenchConflict();
+ }
+ 
+@@ -738,58 +456,5 @@
+ void DummyRobot::StreamTick()
+ {
+-    float measured[stream::kJoints];
+-    uint32_t ages[stream::kJoints];
+-    float target[stream::kJoints];
+-    float velCap[stream::kJoints];
+-    float reference[stream::kJoints];
+-
+-    // 取时刻、回包年龄、Tick 放在同一个临界区：CAN 中断（优先级 5）和 USB 线程的 Submit 都被挡在外面，
+-    // 不会出现“回包 / 指令时刻比 now 还晚”，否则差值回绕会误报电机掉线或看门狗
+-    taskENTER_CRITICAL();
+-    uint32_t now = StreamClockUs();
+-    for (int j = 0; j < stream::kJoints; j++)
+-    {
+-        measured[j] = currentJoints.a[j];
+-#ifdef DUMMY_DIRECTED_IDLE_CAN
+-        ages[j] = idle_can::diag.axis[j].age(now, motorJ[j + 1]->lastReplyUs);
+-#else
+-        ages[j] = now - motorJ[j + 1]->lastReplyUs;
+-#endif
+-    }
+-    bool active = streamCtrl.Tick(now, measured, ages, target, velCap);
+-    for (int j = 0; j < stream::kJoints; j++)
+-        reference[j] = streamCtrl.Reference()[j];
+-    const stream::Stats &stats = streamCtrl.GetStats();
+-    streamFault = streamCtrl.GetFault();
+-    streamAccepted = stats.accepted;
+-    streamRejected = stats.rejected;
+-    streamWatchdog = stats.watchdog;
+-    streamClamped = stats.clamped;
+-    // A stationary stream still carries a nonzero catch-up allowance.
+-    // Cap only the saved Resting hold, without changing the tracking loop.
+-    if (!active && commandMode == COMMAND_STREAM && isEnabled &&
+-        streamCtrl.GetState() == stream::STATE_IDLE && streamFault == stream::FAULT_NONE)
+-        rest_hold::limitSpeeds(reference, REST_POSE.a, dynamicJointSpeeds.a);
+-    taskEXIT_CRITICAL();
+-    streamTickUs = now;
+-
+-    for (int j = 0; j < stream::kJoints; j++)
+-        targetJoints.a[j] = reference[j];
+-
+-    if (active)
+-    {
+-        for (int j = 1; j <= 6; j++)
+-        {
+-            float motorVel = velCap[j - 1] * (float) motorJ[j]->reduction / 360.0f;   // °/s → 电机 r/s
+-            dynamicJointSpeeds.a[j - 1] = motorVel;
+-            motorJ[j]->SetAngleWithVelocityLimit(target[j - 1] - initPose.a[j - 1], motorVel);
+-        }
+-    } else
+-    {
+-        // 已减速到停并回到 IDLE：交还给可中断点位模式，保持在最后的参考位置
+-        commandMode = DEFAULT_COMMAND_MODE;
+-        SetCommandMode(DEFAULT_COMMAND_MODE);
+-        MoveJoints(targetJoints);
+-    }
++    RejectBenchConflict();
+ }
+ 
+@@ -797,12 +462,6 @@
+ size_t DummyRobot::StreamExchange(const uint8_t* _in, size_t _inLen, uint8_t* _out, size_t _outCap)
+ {
+-    stream::Command command;
+-    if (stream::ParseCommand(_in, _inLen, &command))
+-    {
+-        taskENTER_CRITICAL();
+-        streamCtrl.Submit(command, StreamClockUs());
+-        taskEXIT_CRITICAL();
+-    }
+-    return StreamState(nullptr, 0, _out, _outCap);
++    RejectBenchConflict();
++    return 0;
+ }
+ 
+@@ -820,4 +479,7 @@
+     uint32_t now = StreamClockUs();
+     snapshot.timestampUs = now;
++    // Only valid status reads count. An exchange or a malformed request cannot keep us alive.
++    if (_inLen == 0 && _out && _outCap >= stream::kStateBytes)
++        ref_lab::shadow.heartbeat(now);
+     for (int j = 0; j < stream::kJoints; j++)
+     {
+--- installed/UserApp/main.cpp
++++ shadow/UserApp/main.cpp
+@@ -42,5 +42,5 @@
+ {
+ #ifdef DUMMY_DIRECTED_IDLE_CAN
+-    idle_can::Poller poller;
++    // Read-only lab target has no idle CAN sender.
+ #endif
+     for (;;)
+@@ -48,15 +48,11 @@
+         // Suspended here until got Notification.
+ #ifdef DUMMY_DIRECTED_IDLE_CAN
+-        const TickType_t wait = poller.pending() ? pdMS_TO_TICKS(idle_can::kTimeoutMs) : portMAX_DELAY;
+-        const bool tick = ulTaskNotifyTake(pdTRUE, wait) != 0;
+-        const bool enabled = dummy.IsEnabled();
++        // Passive inputs only. Never poll a real drive or replay missed timer ticks.
++        if (!ulTaskNotifyTake(pdTRUE, portMAX_DELAY)) continue;
+         taskENTER_CRITICAL();
+         const uint32_t now = StreamClockUs();
+-        if (tick)
+-            for (unsigned j = 0; j < idle_can::kJoints; ++j)
+-                idle_can::diag.axis[j].sample(now, dummy.motorJ[j+1]->lastReplyUs, stream::Config{}.staleUs);
++        for (unsigned j=0;j<idle_can::kJoints;++j)
++            idle_can::diag.axis[j].sample(now, dummy.motorJ[j+1]->lastReplyUs, stream::Config{}.staleUs);
+         taskEXIT_CRITICAL();
+-        poller.service(tick, enabled, now, idle_can::diag, TrySendIdleAngle);
+-        if (!tick) continue;  // never run motion/FK on a timeout
+ #else
+         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
+@@ -65,36 +61,7 @@
+ #endif
+ 
+-        if (dummy.IsEnabled())
+-        {
+-            // Send control command to Motors & update Joint states
+-            switch (dummy.commandMode)
+-            {
+-                case DummyRobot::COMMAND_TARGET_POINT_SEQUENTIAL:
+-                case DummyRobot::COMMAND_TARGET_POINT_INTERRUPTABLE:
+-                case DummyRobot::COMMAND_CONTINUES_TRAJECTORY:
+-                    dummy.MoveJoints(dummy.targetJoints);
+-                    dummy.UpdateJointPose6D();
+-                    break;
+-                case DummyRobot::COMMAND_MOTOR_TUNING:
+-                    dummy.tuningHelper.Tick(10);
+-                    dummy.UpdateJointPose6D();
+-                    break;
+-                case DummyRobot::COMMAND_STREAM:
+-                    dummy.StreamTick();
+-                    dummy.UpdateJointPose6D();
+-                    break;
+-            }
+-        } else
+-        {
+-            // Just update Joint states
+-#ifndef DUMMY_DIRECTED_IDLE_CAN
+-            dummy.UpdateJointAngles();
+-#endif
+-#ifdef DUMMY_STANDBY_POWER
+-            if (dummy.standbyPower.requested)
+-                continue;  // retain fresh CAN feedback, skip idle forward kinematics
+-#endif
++        dummy.ReturnTick();
++        if (!dummy.standbyPower.requested)
+             dummy.UpdateJointPose6D();
+-        }
+     }
+ }
+--- installed/UserApp/protocols/ascii_protocol.cpp
++++ shadow/UserApp/protocols/ascii_protocol.cpp
+@@ -1,2 +1,3 @@
++#include <cstring>
+ #include "common_inc.h"
+ 
+@@ -5,120 +6,9 @@
+ void OnUsbAsciiCmd(const char* _cmd, size_t _len, StreamSink &_responseChannel)
+ {
+-    uint8_t  i;
+-    /*---------------------------- ↓ Add Your CMDs Here ↓ -----------------------------*/
+-    if (_cmd[0] == '!' )
+-    {
+-        std::string s(_cmd);
+-        if (s.find("STOP") != std::string::npos)
+-        {
+-            dummy.commandHandler.EmergencyStop();
+-            Respond(_responseChannel, "Stopped ok");
+-        } else if (s.find("START") != std::string::npos)
+-        {
+-            dummy.SetEnable(true);
+-            Respond(_responseChannel, "Started ok");
+-        } else if (s.find("HOME") != std::string::npos)
+-        {
+-            dummy.Homing();
+-            Respond(_responseChannel, "Started ok");
+-        } else if (s.find("CALIBRATION") != std::string::npos)
+-        {
+-            dummy.CalibrateHomeOffset();
+-            Respond(_responseChannel, "calibration ok");
+-        } else if (s.find("RESET") != std::string::npos)
+-        {
+-            dummy.Resting();
+-            Respond(_responseChannel, "Started ok");
+-        } else if (s.find("DISABLE") != std::string::npos)
+-        {
+-            dummy.SetEnable(false);
+-            Respond(_responseChannel, "Disabled ok");
+-        } else if (s.find("OPEN") != std::string::npos)
+-        {
+-            dummy.hand->SetAngle(30);
+-            Respond(_responseChannel, "30 ok");
+-        } else if (s.find("CLOSE") != std::string::npos)
+-        {
+-            dummy.hand->SetAngle(0);
+-            Respond(_responseChannel, "0 ok");
+-        }
+-    } else if (_cmd[0] == '#')
+-    {
+-        std::string s(_cmd);
+-        if (s.find("GETJPOS") != std::string::npos)
+-        {
+-            Respond(_responseChannel, "ok %.2f %.2f %.2f %.2f %.2f %.2f",
+-                    dummy.currentJoints.a[0], dummy.currentJoints.a[1],
+-                    dummy.currentJoints.a[2], dummy.currentJoints.a[3],
+-                    dummy.currentJoints.a[4], dummy.currentJoints.a[5]);
+-        } else if (s.find("GETLPOS") != std::string::npos)
+-        {
+-            dummy.UpdateJointPose6D();
+-            Respond(_responseChannel, "ok %.2f %.2f %.2f %.2f %.2f %.2f",
+-                    dummy.currentPose6D.X, dummy.currentPose6D.Y,
+-                    dummy.currentPose6D.Z, dummy.currentPose6D.A,
+-                    dummy.currentPose6D.B, dummy.currentPose6D.C);
+-        } else if (s.find("SET_DCE_KP") != std::string::npos)
+-        {
+-            uint32_t kp;
+-            uint32_t node;
+-            sscanf(_cmd, "#SET_DCE_KP %lu %lu", &node, &kp);
+-            if (node >= 1 & node <= 6){
+-                dummy.motorJ[node]->SetDceKp(kp);
+-                Respond(_responseChannel, "ok SET MOTOR [%lu] DCE_KP [%lu]", node, kp);
+-            }
+-            else {
+-                Respond(_responseChannel, "error SET MOTOR [%lu] DCE_KP [%lu] is wrong", node, kp);
+-            }
+-        } else if (s.find("SET_DCE_KI") != std::string::npos)
+-        {
+-            uint32_t kp;
+-            uint32_t node;
+-            sscanf(_cmd, "#SET_DCE_KI %lu %lu", &node, &kp);
+-            if (node >= 1 & node <= 6){
+-                dummy.motorJ[node]->SetDceKi(kp);
+-                Respond(_responseChannel, "ok SET MOTOR [%lu] DCE_KI [%lu]", node, kp);
+-            }
+-            else {
+-                Respond(_responseChannel, "error SET MOTOR [%lu] DCE_KI [%lu] is wrong", node, kp);
+-            }
+-        } else if (s.find("SET_DCE_KD") != std::string::npos)
+-        {
+-            uint32_t kp;
+-            uint32_t node;
+-            sscanf(_cmd, "#SET_DCE_KD %lu %lu", &node, &kp);
+-            if (node >= 1 & node <= 6){
+-                dummy.motorJ[node]->SetDceKd(kp);
+-                Respond(_responseChannel, "ok SET MOTOR [%lu] DCE_KD [%lu]", node, kp);
+-            }
+-            else {
+-                Respond(_responseChannel, "error SET MOTOR [%lu] DCE_KD [%lu] is wrong", node, kp);
+-            }
+-        } else if (s.find("REBOOT") != std::string::npos)
+-        {
+-            uint32_t node;
+-            sscanf(_cmd, "#REBOOT %lu", &node);
+-            if (node >= 1 & node <= 6){
+-                dummy.motorJ[node]->Reboot();
+-                Respond(_responseChannel, "ok REBOOT MOTOR [%lu]", node);
+-            }
+-            else {
+-                Respond(_responseChannel, "error REBOOT MOTOR [%lu] is wrong", node);
+-            }
+-        }else if (s.find("CMDMODE") != std::string::npos)
+-        {
+-            uint32_t mode;
+-            sscanf(_cmd, "#CMDMODE %lu", &mode);
+-            dummy.SetCommandMode(mode);
+-            Respond(_responseChannel, "ok Set command mode to [%lu]", mode);
+-        } else
+-            Respond(_responseChannel, "ok");
+-    } else if (_cmd[0] == '>' || _cmd[0] == '@' || _cmd[0] == '&')
+-    {
+-        uint32_t freeSize = dummy.commandHandler.Push(_cmd);
+-        Respond(_responseChannel, "%d", freeSize);
+-    }
+-
+-/*---------------------------- ↑ Add Your CMDs Here ↑ -----------------------------*/
++    if (_cmd && _len >= 5 && !memcmp(_cmd,"!STOP",5))
++        dummy.commandHandler.EmergencyStop();
++    else if (_cmd && _len >= 8 && !memcmp(_cmd,"!DISABLE",8))
++        dummy.SetEnable(false);
++    Respond(_responseChannel, "REF LAB - DRIVE OUTPUT INHIBITED");
+ }
+ 
+@@ -126,63 +16,9 @@
+ void OnUart4AsciiCmd(const char* _cmd, size_t _len, StreamSink &_responseChannel)
+ {
+-    /*---------------------------- ↓ Add Your CMDs Here ↓ -----------------------------*/
+-    if (_cmd[0] == '!' || !dummy.IsEnabled())
+-    {
+-        std::string s(_cmd);
+-        if (s.find("STOP") != std::string::npos)
+-        {
+-            dummy.commandHandler.EmergencyStop();
+-            Respond(_responseChannel, "Stopped ok");
+-        } else if (s.find("START") != std::string::npos)
+-        {
+-            dummy.SetEnable(true);
+-            Respond(_responseChannel, "Started ok");
+-        } else if (s.find("HOME") != std::string::npos)
+-        {
+-            dummy.Homing();
+-            Respond(_responseChannel, "Started ok");
+-        } else if (s.find("CALIBRATION") != std::string::npos)
+-        {
+-            dummy.CalibrateHomeOffset();
+-            Respond(_responseChannel, "calibration ok");
+-        } else if (s.find("RESET") != std::string::npos)
+-        {
+-            dummy.Resting();
+-            Respond(_responseChannel, "Started ok");
+-        } else if (s.find("DISABLE") != std::string::npos)
+-        {
+-            dummy.SetEnable(false);
+-            Respond(_responseChannel, "Disabled ok");
+-        }
+-    } else if (_cmd[0] == '#')
+-    {
+-        std::string s(_cmd);
+-        if (s.find("GETJPOS") != std::string::npos)
+-        {
+-            Respond(_responseChannel, "ok %.2f %.2f %.2f %.2f %.2f %.2f",
+-                    dummy.currentJoints.a[0], dummy.currentJoints.a[1],
+-                    dummy.currentJoints.a[2], dummy.currentJoints.a[3],
+-                    dummy.currentJoints.a[4], dummy.currentJoints.a[5]);
+-        } else if (s.find("GETLPOS") != std::string::npos)
+-        {
+-            dummy.UpdateJointPose6D();
+-            Respond(_responseChannel, "ok %.2f %.2f %.2f %.2f %.2f %.2f",
+-                    dummy.currentPose6D.X, dummy.currentPose6D.Y,
+-                    dummy.currentPose6D.Z, dummy.currentPose6D.A,
+-                    dummy.currentPose6D.B, dummy.currentPose6D.C);
+-        } else if (s.find("CMDMODE") != std::string::npos)
+-        {
+-            uint32_t mode;
+-            sscanf(_cmd, "#CMDMODE %lu", &mode);
+-            dummy.SetCommandMode(mode);
+-            Respond(_responseChannel, "Set command mode to [%lu]", mode);
+-        } else
+-            Respond(_responseChannel, "ok");
+-    } else if (_cmd[0] == '>' || _cmd[0] == '@' || _cmd[0] == '&')
+-    {
+-        uint32_t freeSize = dummy.commandHandler.Push(_cmd);
+-        Respond(_responseChannel, "%d", freeSize);
+-    }
+-/*---------------------------- ↑ Add Your CMDs Here ↑ -----------------------------*/
++    if (_cmd && _len >= 5 && !memcmp(_cmd,"!STOP",5))
++        dummy.commandHandler.EmergencyStop();
++    else if (_cmd && _len >= 8 && !memcmp(_cmd,"!DISABLE",8))
++        dummy.SetEnable(false);
++    Respond(_responseChannel, "REF LAB - DRIVE OUTPUT INHIBITED");
+ }
+ 
+@@ -190,6 +26,8 @@
+ void OnUart5AsciiCmd(const char* _cmd, size_t _len, StreamSink &_responseChannel)
+ {
+-    /*---------------------------- ↓ Add Your CMDs Here ↓ -----------------------------*/
+-
+-/*---------------------------- ↑ Add Your CMDs Here ↑ -----------------------------*/
++    if (_cmd && _len >= 5 && !memcmp(_cmd,"!STOP",5))
++        dummy.commandHandler.EmergencyStop();
++    else if (_cmd && _len >= 8 && !memcmp(_cmd,"!DISABLE",8))
++        dummy.SetEnable(false);
++    Respond(_responseChannel, "REF LAB - DRIVE OUTPUT INHIBITED");
+ }
+--- installed/UserApp/protocols/can_protocol.cpp
++++ shadow/UserApp/protocols/can_protocol.cpp
+@@ -31,5 +31,5 @@
+         if (rxHeader->IDE != CAN_ID_STD || rxHeader->RTR != CAN_RTR_DATA ||
+             rxHeader->StdId > 0x7ff || id < 1 || id > idle_can::kJoints ||
+-            rxHeader->DLC > 8 || (cmd == 0x23 && rxHeader->DLC < 5) ||
++            rxHeader->DLC > 8 || (cmd == 0x23 && (rxHeader->DLC < 5 || data[4] > 1)) ||
+             (cmd == 0x25 && rxHeader->DLC < 4)) {
+             ++idle_can::diag.invalidRx;
+--- installed/Bsp/communication/interface_can.cpp
++++ shadow/Bsp/communication/interface_can.cpp
+@@ -198,49 +198,6 @@
+ void HAL_CAN_ErrorCallback(CAN_HandleTypeDef* hcan)
+ {
+-    //__asm volatile ("bkpt");
+-    CAN_context* ctx = get_can_ctx(hcan);
+-    if (!ctx) return;
+-    volatile uint32_t original_error = hcan->ErrorCode;
+-    (void) original_error;
+-
+-    // handle transmit errors in all three mailboxes
+-    if (hcan->ErrorCode & HAL_CAN_ERROR_TX_ALST0)
+-    {
+-        SET_BIT(hcan->Instance->sTxMailBox[0].TIR, CAN_TI0R_TXRQ);
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_TX_ALST0;
+-    } else if (hcan->ErrorCode & HAL_CAN_ERROR_TX_TERR0)
+-    {
+-        tx_error(ctx, 0);
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_EWG;
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_ACK;
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_TX_TERR0;
+-    }
+-
+-    if (hcan->ErrorCode & HAL_CAN_ERROR_TX_ALST1)
+-    {
+-        SET_BIT(hcan->Instance->sTxMailBox[1].TIR, CAN_TI1R_TXRQ);
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_TX_ALST1;
+-    } else if (hcan->ErrorCode & HAL_CAN_ERROR_TX_TERR1)
+-    {
+-        tx_error(ctx, 1);
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_EWG;
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_ACK;
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_TX_TERR1;
+-    }
+-
+-    if (hcan->ErrorCode & HAL_CAN_ERROR_TX_ALST2)
+-    {
+-        SET_BIT(hcan->Instance->sTxMailBox[2].TIR, CAN_TI2R_TXRQ);
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_TX_ALST2;
+-    } else if (hcan->ErrorCode & HAL_CAN_ERROR_TX_TERR2)
+-    {
+-        tx_error(ctx, 2);
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_EWG;
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_ACK;
+-        hcan->ErrorCode &= ~HAL_CAN_ERROR_TX_TERR2;
+-    }
+-
+-    if (hcan->ErrorCode)
+-        ctx->unexpected_errors++;
++    CAN_context* ctx=get_can_ctx(hcan);
++    if (ctx) ++ctx->unexpected_errors; // never resubmit a mailbox in the lab
+ }
+ 
+@@ -250,21 +207,6 @@
+ bool TrySendIdleAngle(uint8_t node)
+ {
+-    if (node < 1 || node > 6 || can1Ctx.handle != &hcan1)
+-        return false;
+-    if (osSemaphoreAcquire(sem_can1_tx, 0) != osOK)
+-        return false;
+-    CAN_TxHeaderTypeDef query{};
+-    query.StdId = (uint32_t(node) << 7) | 0x23u;
+-    query.IDE = CAN_ID_STD;
+-    query.RTR = CAN_RTR_DATA;
+-    query.DLC = 8;
+-    uint8_t zeros[8]{};
+-    uint32_t mailbox;
+-    if (HAL_CAN_AddTxMessage(&hcan1, &query, zeros, &mailbox) != HAL_OK) {
+-        ++can1Ctx.unexpected_errors;
+-        osSemaphoreRelease(sem_can1_tx);
+-        return false;
+-    }
+-    return true;  // normal TX complete / abort / error path owns the token
++    (void) node;
++    return false;
+ }
+ #endif
+@@ -272,32 +214,6 @@
+ void CanSendMessage(CAN_context* canCtx, uint8_t* txData, CAN_TxHeaderTypeDef* txHeader)
+ {
+-#ifdef DUMMY_STANDBY_POWER
+-    if (canCtx->handle->Instance != CAN1 && canCtx->handle->Instance != CAN2)
+-        return;
+-    auto semaphore = canCtx->handle->Instance == CAN1 ? sem_can1_tx : sem_can2_tx;
+-    // Only the read-only joint angle query can expire. Never queue a retry
+-    // or synthesize a fresh reply when the bus cannot answer.
+-    const bool query = (txHeader->StdId & 0x7fu) == 0x23u;
+-    if (osSemaphoreAcquire(semaphore, query ? 2u : osWaitForever) != osOK) {
+-        canCtx->unexpected_errors++;
+-        return;
+-    }
+-    if (HAL_CAN_AddTxMessage(canCtx->handle, txHeader, txData,
+-                             &canCtx->last_heartbeat_mailbox) != HAL_OK) {
+-        canCtx->unexpected_errors++;
+-        osSemaphoreRelease(semaphore);
+-    }
+-#else
+-    osStatus semaphore_status;
+-    if (canCtx->handle->Instance == CAN1)
+-        semaphore_status = osSemaphoreAcquire(sem_can1_tx, osWaitForever);
+-    else if (canCtx->handle->Instance == CAN2)
+-        semaphore_status = osSemaphoreAcquire(sem_can2_tx, osWaitForever);
+-    else
+-        return;
+-
+-    if (semaphore_status == osOK)
+-        HAL_CAN_AddTxMessage(canCtx->handle, txHeader, txData, &canCtx->last_heartbeat_mailbox);
+-#endif
+-}
+-
++    (void) txData; (void) txHeader;
++    if (canCtx) ++canCtx->unexpected_errors; // an attempted TX is a fault, never a transmission
++}
++
+--- installed/Core/Src/can.c
++++ shadow/Core/Src/can.c
+@@ -41,5 +41,5 @@
+   hcan1.Instance = CAN1;
+   hcan1.Init.Prescaler = 7;
+-  hcan1.Init.Mode = CAN_MODE_NORMAL;
++  hcan1.Init.Mode = CAN_MODE_SILENT;
+   hcan1.Init.SyncJumpWidth = CAN_SJW_1TQ;
+   hcan1.Init.TimeSeg1 = CAN_BS1_3TQ;
+@@ -73,5 +73,5 @@
+   hcan2.Instance = CAN2;
+   hcan2.Init.Prescaler = 7;
+-  hcan2.Init.Mode = CAN_MODE_NORMAL;
++  hcan2.Init.Mode = CAN_MODE_SILENT;
+   hcan2.Init.SyncJumpWidth = CAN_SJW_1TQ;
+   hcan2.Init.TimeSeg1 = CAN_BS1_3TQ;
+@@ -123,8 +123,7 @@
+ 
+     GPIO_InitStruct.Pin = GPIO_PIN_9;
+-    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+-    GPIO_InitStruct.Alternate = GPIO_AF9_CAN1;
++    GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
++    GPIO_InitStruct.Pull = GPIO_PULLUP;
++    GPIO_InitStruct.Alternate = 0;
+     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 
+@@ -167,8 +166,7 @@
+ 
+     GPIO_InitStruct.Pin = GPIO_PIN_13;
+-    GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+-    GPIO_InitStruct.Pull = GPIO_NOPULL;
+-    GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+-    GPIO_InitStruct.Alternate = GPIO_AF9_CAN2;
++    GPIO_InitStruct.Mode = GPIO_MODE_INPUT;
++    GPIO_InitStruct.Pull = GPIO_PULLUP;
++    GPIO_InitStruct.Alternate = 0;
+     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 
+--- installed/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_can.c
++++ shadow/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_can.c
+@@ -1250,100 +1250,6 @@
+ HAL_StatusTypeDef HAL_CAN_AddTxMessage(CAN_HandleTypeDef *hcan, CAN_TxHeaderTypeDef *pHeader, uint8_t aData[], uint32_t *pTxMailbox)
+ {
+-  uint32_t transmitmailbox;
+-  HAL_CAN_StateTypeDef state = hcan->State;
+-  uint32_t tsr = READ_REG(hcan->Instance->TSR);
+-
+-  /* Check the parameters */
+-  assert_param(IS_CAN_IDTYPE(pHeader->IDE));
+-  assert_param(IS_CAN_RTR(pHeader->RTR));
+-  assert_param(IS_CAN_DLC(pHeader->DLC));
+-  if (pHeader->IDE == CAN_ID_STD)
+-  {
+-    assert_param(IS_CAN_STDID(pHeader->StdId));
+-  }
+-  else
+-  {
+-    assert_param(IS_CAN_EXTID(pHeader->ExtId));
+-  }
+-  assert_param(IS_FUNCTIONAL_STATE(pHeader->TransmitGlobalTime));
+-
+-  if ((state == HAL_CAN_STATE_READY) ||
+-      (state == HAL_CAN_STATE_LISTENING))
+-  {
+-    /* Check that all the Tx mailboxes are not full */
+-    if (((tsr & CAN_TSR_TME0) != 0U) ||
+-        ((tsr & CAN_TSR_TME1) != 0U) ||
+-        ((tsr & CAN_TSR_TME2) != 0U))
+-    {
+-      /* Select an empty transmit mailbox */
+-      transmitmailbox = (tsr & CAN_TSR_CODE) >> CAN_TSR_CODE_Pos;
+-
+-      /* Check transmit mailbox value */
+-      if (transmitmailbox > 2U)
+-      {
+-        /* Update error code */
+-        hcan->ErrorCode |= HAL_CAN_ERROR_INTERNAL;
+-
+-        return HAL_ERROR;
+-      }
+-
+-      /* Store the Tx mailbox */
+-      *pTxMailbox = (uint32_t)1 << transmitmailbox;
+-
+-      /* Set up the Id */
+-      if (pHeader->IDE == CAN_ID_STD)
+-      {
+-        hcan->Instance->sTxMailBox[transmitmailbox].TIR = ((pHeader->StdId << CAN_TI0R_STID_Pos) |
+-                                                           pHeader->RTR);
+-      }
+-      else
+-      {
+-        hcan->Instance->sTxMailBox[transmitmailbox].TIR = ((pHeader->ExtId << CAN_TI0R_EXID_Pos) |
+-                                                           pHeader->IDE |
+-                                                           pHeader->RTR);
+-      }
+-
+-      /* Set up the DLC */
+-      hcan->Instance->sTxMailBox[transmitmailbox].TDTR = (pHeader->DLC);
+-
+-      /* Set up the Transmit Global Time mode */
+-      if (pHeader->TransmitGlobalTime == ENABLE)
+-      {
+-        SET_BIT(hcan->Instance->sTxMailBox[transmitmailbox].TDTR, CAN_TDT0R_TGT);
+-      }
+-
+-      /* Set up the data field */
+-      WRITE_REG(hcan->Instance->sTxMailBox[transmitmailbox].TDHR,
+-                ((uint32_t)aData[7] << CAN_TDH0R_DATA7_Pos) |
+-                ((uint32_t)aData[6] << CAN_TDH0R_DATA6_Pos) |
+-                ((uint32_t)aData[5] << CAN_TDH0R_DATA5_Pos) |
+-                ((uint32_t)aData[4] << CAN_TDH0R_DATA4_Pos));
+-      WRITE_REG(hcan->Instance->sTxMailBox[transmitmailbox].TDLR,
+-                ((uint32_t)aData[3] << CAN_TDL0R_DATA3_Pos) |
+-                ((uint32_t)aData[2] << CAN_TDL0R_DATA2_Pos) |
+-                ((uint32_t)aData[1] << CAN_TDL0R_DATA1_Pos) |
+-                ((uint32_t)aData[0] << CAN_TDL0R_DATA0_Pos));
+-
+-      /* Request transmission */
+-      SET_BIT(hcan->Instance->sTxMailBox[transmitmailbox].TIR, CAN_TI0R_TXRQ);
+-
+-      /* Return function status */
+-      return HAL_OK;
+-    }
+-    else
+-    {
+-      /* Update error code */
+-      hcan->ErrorCode |= HAL_CAN_ERROR_PARAM;
+-
+-      return HAL_ERROR;
+-    }
+-  }
+-  else
+-  {
+-    /* Update error code */
+-    hcan->ErrorCode |= HAL_CAN_ERROR_NOT_INITIALIZED;
+-
+-    return HAL_ERROR;
+-  }
++  (void) hcan; (void) pHeader; (void) aData; (void) pTxMailbox;
++  return HAL_ERROR;
+ }
+ 

@@ -1,0 +1,16 @@
+[
+  {
+    "port": "COM10",
+    "tx_bytes": 3,
+    "rx_bytes": 0,
+    "shell": false,
+    "repl": false
+  },
+  {
+    "port": "COM10",
+    "tx_bytes": 3,
+    "rx_bytes": 0,
+    "shell": false,
+    "repl": false
+  }
+]

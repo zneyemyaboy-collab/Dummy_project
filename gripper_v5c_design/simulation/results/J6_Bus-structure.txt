@@ -1,0 +1,30 @@
+﻿{
+  "target": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\gripper_v5c_design\\simulation\\J6_Bus.plecs",
+  "componentCount": 37,
+  "connectionCount": 26,
+  "componentTypes": {
+    "Ammeter": 2,
+    "Capacitor": 2,
+    "CurrentSource": 2,
+    "DCVoltageSource": 1,
+    "Diode": 2,
+    "From": 7,
+    "Goto": 7,
+    "Inductor": 1,
+    "Output": 1,
+    "PulseGenerator": 2,
+    "Resistor": 6,
+    "SignalMux": 1,
+    "Voltmeter": 3
+  },
+  "missingReferences": [],
+  "duplicateTerminals": [],
+  "missingRequired": [],
+  "forbiddenStillPresent": [],
+  "dcVoltageSourceCount": 1,
+  "cscriptCount": 0,
+  "gotoCount": 7,
+  "fromCount": 7,
+  "outputTerminalPresent": true,
+  "braceBalance": 0
+}

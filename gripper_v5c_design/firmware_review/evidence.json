@@ -1,0 +1,357 @@
+{
+  "master": "b2797df7902ce9f1c1943187f4f0285502c2b729",
+  "history": "5c6d5b2e579b18d0465b2cb0d5a8ef44970bfdf8",
+  "upgrade_branch": "6644959620682a41725c6e4f5a00ad39eee44a0d",
+  "repository_snapshots": {
+    "tree": {
+      "sha": "b2797df7902ce9f1c1943187f4f0285502c2b729",
+      "files": 86,
+      "binary_path": "Upgrade firmware/IAP_S42&57D_20260822.bin",
+      "binary_blob": "2819a83122274c2941458ff6495574a484f3d403",
+      "plain_driver_c_cpp": [],
+      "arduino_examples": 14,
+      "stm32_placeholder_bytes": [
+        1
+      ]
+    },
+    "other_tree": {
+      "sha": "6644959620682a41725c6e4f5a00ad39eee44a0d",
+      "files": 73,
+      "binary_path": "IAP_S42&57D_20260822.bin",
+      "binary_blob": "2819a83122274c2941458ff6495574a484f3d403",
+      "plain_driver_c_cpp": [],
+      "arduino_examples": 14,
+      "stm32_placeholder_bytes": [
+        1
+      ]
+    }
+  },
+  "vendor_files_verified": 23,
+  "driver_firmware_source_found": false,
+  "old_host": {
+    "project": "Windows Forms / serial host example",
+    "zip_entry_count": 78,
+    "file": "MKS_ServoD_Control V1.0.3/MKS_ServoD_Control/Form1.cs",
+    "hardware_table_line": 139,
+    "hwID6": "MKS SERVO28D_CAN",
+    "opcode_literal_lines": {
+      "0x31": [
+        72,
+        1765
+      ],
+      "0x38": [],
+      "0x40": [
+        76,
+        350,
+        351,
+        407,
+        408,
+        731,
+        732,
+        1057,
+        1058,
+        1930
+      ],
+      "0x83": [
+        50,
+        1857
+      ],
+      "0x98": [],
+      "0xf4": [
+        77,
+        570,
+        1189,
+        1653
+      ]
+    },
+    "is_driver_firmware": false
+  },
+  "host_1092_archive": [
+    "Candle.dll",
+    "Candle.NET.dll",
+    "MKS_ServoD_Control V1.0.9.2 CAN.exe",
+    "MKS_ServoD_Control V1.0.9.2 RS485.exe",
+    "Newtonsoft.Json.dll",
+    "MKS_ServoD_Control V1.0.9.2(RS485 and CAN)"
+  ],
+  "public_iap": {
+    "bytes": 83968,
+    "git_blob": "2819a83122274c2941458ff6495574a484f3d403",
+    "name": "Upgrade firmware/IAP_S42&57D_20260822.bin",
+    "sha256": "15c9b12b2bf17a51da73f18ed424eebc6ed50c6421d22e8b906035a5fa4f80c0",
+    "model_confirmation": false
+  },
+  "examples": [
+    {
+      "example": "example_arduino_10_Restore.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_11_speedMode.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_12_positionMode_1.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_13_positionMode_2.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_14_positionMode_3.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_1_pulseMode.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_2_Read_realTime_location.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_3_Read_realTime_Speed.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_4_Read_Input_Pulses.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_5_Read_Position_Error.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_6_Read_IO_status.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_7_Set_Mode.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_8_Set_Ma.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    },
+    {
+      "example": "example_arduino_9_Set_MStep.ino",
+      "has_0x38_literal": false,
+      "mentions_CAN": false
+    }
+  ],
+  "owner_comments": {
+    "42": {
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/42#issuecomment-6997130869",
+      "utc": "2026-11-19T01:45:52Z"
+    },
+    "39": {
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/39#issuecomment-7126703310",
+      "utc": "2026-11-24T08:54:03Z"
+    },
+    "38": {
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/38#issuecomment-7126746077",
+      "utc": "2026-11-24T08:56:06Z"
+    },
+    "37": {
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/37#issuecomment-7126776911",
+      "utc": "2026-11-24T08:57:35Z"
+    },
+    "36": {
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/36#issuecomment-7126831109",
+      "utc": "2026-11-24T09:00:11Z"
+    },
+    "30": {
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/30#issuecomment-7208292864",
+      "utc": "2026-11-27T02:37:36Z"
+    },
+    "33": {
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/33#issuecomment-7208423347",
+      "utc": "2026-11-27T02:46:39Z"
+    }
+  },
+  "can_manuals": {
+    "2026": {
+      "pages": 118,
+      "created": "D:20261112114834+08'00'",
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/blob/b2797df7902ce9f1c1943187f4f0285502c2b729/User%20Manual/V1.0.9/MKS%20SERVO42%2657D_CAN%20User%20Manual%20V1.0.9_20261112.pdf",
+      "v109_tag": "Sep-2026",
+      "pages_for": {
+        "S28D_CAN": [
+          38
+        ],
+        "31H": [
+          17,
+          32,
+          96
+        ],
+        "38H": [
+          40
+        ],
+        "I_ACT": [
+          40
+        ],
+        "V_ACT": [
+          40
+        ],
+        "98H": [
+          50
+        ],
+        "9DH": [
+          2,
+          54
+        ],
+        "F4H": [
+          96,
+          97,
+          98
+        ],
+        "3EH": [
+          55
+        ]
+      }
+    },
+    "2025": {
+      "pages": 106,
+      "created": "D:20251218171748+08'00'",
+      "url": "https://github.com/makerbase-motor/MKS-SERVO42D-57D/blob/5c6d5b2e579b18d0465b2cb0d5a8ef44970bfdf8/User%20Manual/V1.0.9/MKS%20SERVO42%2657D_CAN%20User%20Manual%20V1.0.9.pdf",
+      "v109_tag": "Nov-2025",
+      "pages_for": {
+        "S28D_CAN": [
+          33
+        ],
+        "31H": [
+          15,
+          27,
+          86
+        ],
+        "38H": [],
+        "I_ACT": [],
+        "V_ACT": [],
+        "98H": [
+          44
+        ],
+        "9DH": [
+          2,
+          49
+        ],
+        "F4H": [
+          86,
+          87,
+          88
+        ],
+        "3EH": [
+          50
+        ]
+      }
+    }
+  },
+  "schematics": {
+    "28D": {
+      "MCU": [
+        "N32L403KBQ7"
+      ],
+      "angle": [
+        "MT6816CT-ACD"
+      ],
+      "CAN": [
+        "TJA1051T/3"
+      ],
+      "amplifier": [
+        "GS8632"
+      ],
+      "switch": [
+        "AP4008QD"
+      ],
+      "shunt": [
+        "0.05Ω"
+      ],
+      "xtal_8MHz_label": false,
+      "net_labels": {
+        "currentA": 2,
+        "currentB": 2,
+        "vBus": 1,
+        "CAN_TX": 2,
+        "CAN_RX": 2,
+        "SPI_CLK": 2,
+        "OSC_IN": 0,
+        "OSC_OUT": 0
+      }
+    },
+    "42D": {
+      "MCU": [
+        "N32L403KBQ7"
+      ],
+      "angle": [
+        "MT6816CT-ACD"
+      ],
+      "CAN": [
+        "TJA1051T/3"
+      ],
+      "amplifier": [
+        "GS8632"
+      ],
+      "switch": [
+        "AP4008QD"
+      ],
+      "shunt": [
+        "0.05Ω"
+      ],
+      "xtal_8MHz_label": true,
+      "net_labels": {
+        "currentA": 2,
+        "currentB": 2,
+        "vBus": 1,
+        "CAN_TX": 2,
+        "CAN_RX": 2,
+        "SPI_CLK": 2,
+        "OSC_IN": 2,
+        "OSC_OUT": 2
+      }
+    },
+    "57D": {
+      "MCU": [
+        "N32L406CBL7"
+      ],
+      "angle": [
+        "MT6816CT-ACD"
+      ],
+      "CAN": [
+        "TJA1051T/3"
+      ],
+      "amplifier": [
+        "GS8632"
+      ],
+      "switch": [
+        "AP050N03Q"
+      ],
+      "shunt": [
+        "0.02Ω"
+      ],
+      "xtal_8MHz_label": true,
+      "net_labels": {
+        "currentA": 2,
+        "currentB": 2,
+        "vBus": 2,
+        "CAN_TX": 2,
+        "CAN_RX": 2,
+        "SPI_CLK": 2,
+        "OSC_IN": 2,
+        "OSC_OUT": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "scope": "offline, no motor connection or firmware download",
+  "hash": "e6a4588d56909e6f78342815b9340673b7a99ded4e75edc3aed34db813fd28a6",
+  "model": "offline time-domain tests complete. checks 181226",
+  "estimate": "6500 -> 3300: 11748 ms budget, 6952 counts\n6500 -> 100: 22188 ms budget, 13905 counts\n3300 -> 100: 11748 ms budget, 6953 counts",
+  "stress": {
+    "tested": 9744,
+    "accepted": 6096,
+    "completed": 6096,
+    "denied": 3648,
+    "faults": 0,
+    "moved_on_denial": 0,
+    "max_ms": 11996
+  },
+  "motion": {
+    "samples": 144,
+    "completed": 136,
+    "denied": 8,
+    "extra_ms_max": 0,
+    "max_abs_error_mm": 0.13,
+    "max_interval_ms": 70
+  },
+  "segmented": {
+    "authorized": 8,
+    "blocked": 40,
+    "range_ms_excludes_operator": [
+      12528,
+      16100
+    ],
+    "first_contact": {
+      "OK": 5,
+      "Unexpected": 3
+    }
+  },
+  "faults": {
+    "samples": 60,
+    "unchanged": 54,
+    "updated_pre_motion_high_current": 6
+  }
+}

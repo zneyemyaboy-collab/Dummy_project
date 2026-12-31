@@ -253,6 +253,26 @@ def test_fast_descriptor_mismatch_fails_closed():
 STREAM_DESCRIPTOR = build_descriptor(streaming=True)
 
 
+def test_standby_profile_preserves_existing_endpoints():
+    from dummy_interface import descriptor_profile, PROFILE_POWER, EP_STANDBY_POWER
+    data = build_descriptor(standby_power=True)
+    assert data.startswith(STREAM_DESCRIPTOR[:-3])
+    expected = descriptor_profile(PROFILE_POWER)
+    assert len(data) == expected["json_length"]
+    assert crc16(1, data) == expected["json_crc"]
+    assert descriptor_fingerprint(data, PROFILE_POWER) == expected["fingerprint_sha256"]
+    transport = MockTransport()
+    transport.descriptor = data
+    protocol = FibreProtocol(transport)
+    assert protocol.read_and_verify_descriptor() == data
+    assert protocol.profile == PROFILE_POWER
+    assert protocol.endpoint_count == EP_STANDBY_POWER + 1
+    protocol.build_request(EP_STANDBY_POWER, b"\x01")
+    with_power = FibreProtocol(transport)
+    with_power.fast_verify_descriptor(expected["fingerprint_sha256"], 2, PROFILE_POWER)
+    assert with_power.profile == PROFILE_POWER
+
+
 def test_stream_descriptor_constants_match_fixture():
     assert len(STREAM_DESCRIPTOR) == STREAM_JSON_LENGTH
     assert crc16(1, STREAM_DESCRIPTOR) == STREAM_JSON_CRC

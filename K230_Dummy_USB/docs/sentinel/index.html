@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';base-uri 'none';form-action 'none'">
+<title>Dummy Sentinel · 远程实验台推演</title>
+<style>
+:root{--ink:#18354a;--muted:#49687a;--ice:#e8f2f6;--sea:#086757;--bad:#a23e28;--line:#c3d6de;--paper:#fcfeff;--accent:#ed713e}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--ice);font:16px/1.6 'Segoe UI','Microsoft YaHei UI',sans-serif}header{background:var(--ink);color:white}
+main,.mast{width:min(1180px,94%);margin:auto}.mast,.row,.modes,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mast,.row{justify-content:space-between}.mast{padding:15px 0}b.brand{font:700 23px/1.1 'Bahnschrift','Arial',sans-serif;letter-spacing:1px}.brand i{color:#ff9466;font-style:normal}.meta,small{font-size:14px}.meta{color:#c9e6ee}
+main{padding:24px 0}h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,3.1vw,34px);line-height:1.3;letter-spacing:-.035em}h2{font-size:21px}h3{font-size:17px}.modes{padding:4px;border-radius:11px;background:#d3e4eb;gap:2px}
+button{border:1px solid var(--line);border-radius:7px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:var(--paper);padding:9px 14px;cursor:pointer;min-height:44px}button:hover{border-color:var(--ink);background:var(--ice)}button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.modes button{background:transparent;border-color:transparent}.modes button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #18354a20}.intro{color:var(--muted);margin:10px 0 17px}
+.console{display:grid;grid-template-columns:1.32fr 1fr;border:1px solid var(--line);border-radius:15px;background:var(--paper);overflow:hidden}figure{display:flex;flex-direction:column;margin:0;justify-content:center;background:linear-gradient(#f7fbfc,#edf5f8);border-right:1px solid var(--line);padding:12px 14px}
+svg{width:100%;display:block;font-size:16px;font-weight:600}figcaption{margin:8px 12px;color:var(--muted);font-size:14px}
+.desk{padding:23px;display:flex;flex-direction:column;gap:15px}
+#verdict{border-left:4px solid currentColor;padding:0 0 0 13px;color:var(--bad)}#verdict.good{color:var(--sea)}#verdict h2{font-size:25px}#detail{color:var(--ink);margin-top:4px;min-height:3.2em}
+#go{background:var(--ink);color:white;border-color:var(--ink);flex:auto}#go:hover{background:#284e64}#faults{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}#faults button{padding:7px 3px;font-size:14px}#faults button[aria-pressed=true]{border-color:var(--bad);color:var(--bad);background:#fff1e9}
+small{color:var(--muted)}#history{list-style:none;padding:0;margin:0;font-size:14px;color:var(--muted)}#history li{border-top:1px solid var(--line);padding:6px 0}#history li::before{content:"↳";padding-right:8px}
+section{padding:21px 24px;border-radius:14px;background:var(--paper);margin-top:17px;border:1px solid var(--line)}
+#check{margin:14px 0 8px;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}label{display:flex;cursor:pointer;gap:10px}input{flex:none;accent-color:var(--sea);width:19px;height:19px;margin:4px 0}
+footer{color:var(--muted);padding:15px 0;font-size:14px}.matrix{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:12px}.matrix article{border-top:3px solid #c5d8df;padding-top:10px}.matrix article:nth-child(1){border-color:var(--sea)}.matrix p{font-size:15px;color:var(--muted);margin-top:6px}#dock,#guard,#warning{display:none}.planned #dock,.planned #guard,.alarm #warning{display:block}.planned #instead{display:none}
+#arm{transform-origin:223px 300px;transform:rotate(0deg)}.extended #arm{transform:rotate(-10deg)}
+@media(max-width:900px){.console,.matrix,#check{grid-template-columns:1fr}figure{border-right:none;border-bottom:1px solid var(--line)}svg{max-height:390px}.desk,section{padding:16px}#detail{min-height:auto}.intro{font-size:15px}.matrix{gap:14px}.modes{width:100%}.modes button{flex:1;padding-inline:4px}}
+@media(max-width:530px){figure{padding:5px 2px}figcaption{font-size:13px}.mast{padding:12px 0;gap:6px}.meta{font-size:13px}.row{gap:10px}main{padding-top:16px}#faults button{font-size:13px}.desk{gap:12px}.desk h3{font-size:15px}#verdict h2{font-size:21px}.actions button{padding-inline:8px}#print{font-size:14px}#history{font-size:13px}}
+.onlyprint{display:none}@media print{.onlyprint{display:block;margin-top:14pt}table{border-collapse:collapse;width:100%;margin:6pt 0 16pt;font-size:10pt}th,td{text-align:left;padding:6pt;border:1px solid #9bb3bd}td{height:29pt}th{background:#e8f2f6}td:first-child{width:37%}td:last-child{width:24%}.sheet>p{display:none}.sheet h2{font-size:19pt;border-bottom:3px solid #18354a;padding-bottom:5pt}.warn{border-left:4px solid #a23e28;padding:7pt 10pt;font-weight:bold;color:#a23e28;background:#fff1e9;margin:10pt 0}#check{gap:6pt}#check label{align-items:baseline}.onlyprint h3{font-size:13pt}body{background:white;font-size:11pt}main{width:100%;padding:0}header,.row.top,.intro,.console,#print,footer,#progress{display:none}section{border:none;padding:0}section,article,label{break-inside:avoid}section:not(.sheet){display:none}#check,.matrix{grid-template-columns:1fr}#check label{padding-bottom:6pt}.sheet h2:before{content:'Dummy Sentinel · '}#check input{appearance:none;border:1px solid;display:block}#check input:checked:before{content:'✓';display:block;line-height:16px}@page{size:A4;margin:16mm}}
+</style>
+<header><div class="mast"><b class="brand">DUMMY <i>/</i> SENTINEL</b><span class="meta">离线推演　·　无网络请求　·　未连接真机</span></div></header>
+<main><div class="row top"><h1>离开实验室后，机械臂会怎么做？</h1>
+<div class="modes" role="group" aria-label="推演环境"><button id="current" aria-pressed="true">当前工位</button><button id="future" aria-pressed="false">假设改造通过</button></div></div>
+<p class="intro" id="intro">共享实验室，旁人能接近机械臂。两臂共用普通插排，当前仅建议无动力实验。</p>
+<div class="console">
+<figure>
+<svg id="scene" viewBox="0 0 640 410" role="img" aria-label="实验台侧视示意，橙白六轴机械臂、两个料位和三个相机视角">
+<defs>
+<pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse"><path d="M0 24V0H24" fill="none" stroke="#dce9ef" stroke-width="1.2"/></pattern>
+<linearGradient id="metal"><stop stop-color="#b7d3de"/><stop offset=".42" stop-color="#fff"/><stop offset="1" stop-color="#aecad8"/></linearGradient>
+<g id="joint"><circle r="27" fill="#e66733" stroke="#18354a" stroke-width="2.7"/><circle r="19" fill="url(#metal)" stroke="#18354a" stroke-width="2"/><circle r="7" fill="#18354a"/><path d="M-11 -11l2 2m18 18l2 2m0 -22l-2 2m-18 18l-2 2" stroke="#658394" stroke-width="3"/></g>
+<g id="cam" fill="#214c61"><rect x="-17" y="-11" width="31" height="22" rx="4"/><path d="M14 -5L23 -10V10L14 5Z"/><circle cx="-8" cy="-4" r="2" fill="#87f4d3"/></g></defs>
+<rect width="640" height="410" fill="url(#grid)"/>
+<g id="guard"><path d="M106 346V73H535V346" fill="#0c908d" fill-opacity=".04" stroke="#147069" stroke-width="5"/><path d="M121 346V86H521V346" stroke="#498c8e" stroke-width="1.5" fill="none"/><rect x="522" y="207" width="22" height="34" fill="#f5fffe" stroke="#147069" stroke-width="3" rx="4"/><text x="320" y="58" text-anchor="middle" fill="#086757">隔离防护与门联锁</text></g>
+<text id="instead" x="306" y="57" text-anchor="middle" fill="#a23e28">开放工位 · 可接近</text>
+<path d="M68 60L174 332H488Z" fill="#258bb3" opacity=".09"/><path d="M565 135L205 165L405 337H484Z" fill="#106e72" opacity=".09"/>
+<g fill="#315468" font-size="17">
+<text x="22" y="27">电脑侧视</text><use href="#cam" transform="translate(55 50) rotate(36)"/>
+<text x="618" y="99" text-anchor="end">全局 K230</text><use href="#cam" transform="translate(581 126) rotate(150)"/>
+</g>
+<path d="M41 354H604" stroke="#17384c" stroke-width="12" stroke-linecap="round"/>
+<path d="M157 347V335H182V291H264V335H288V347Z" fill="url(#metal)" stroke="#18354a" stroke-width="3"/>
+<rect x="178" y="311" width="90" height="17" fill="#e66733" stroke="#18354a" stroke-width="2.5" rx="4"/>
+<g id="dock" stroke="#086757" stroke-width="3" fill="#b5e1d8"><path d="M350 347V195L330 187L334 174L380 193L376 206L366 202V347Z"/><path d="M328 345H390" stroke-width="6"/></g>
+<g id="arm">
+<path d="M223 300L308 139L412 181L454 224" stroke="#18354a" stroke-width="42" fill="none" stroke-linejoin="round"/><path d="M223 300L308 139L412 181L454 224" stroke="url(#metal)" stroke-width="36" fill="none" stroke-linejoin="round"/><path d="M230 279L300 147" stroke="#e66733" stroke-width="9"/>
+<use href="#joint" x="223" y="300"/><use href="#joint" x="308" y="139"/><use href="#joint" transform="translate(412 181) scale(.78)"/>
+<use href="#joint" transform="translate(454 224) scale(.7)"/>
+<g fill="#18354a"><rect x="435" y="243" width="38" height="22" rx="3"/><path d="M430 265h48v10h-3v25h-8v-25h-26v25h-8v-25h-3Z"/></g>
+<use href="#cam" transform="translate(416 247) scale(.68) rotate(50)"/>
+<path d="M411 251L423 320H479Z" fill="#e66733" fill-opacity=".18"/>
+<path d="M406 243L388 258V280" stroke="#315468" stroke-dasharray="4 3" fill="none"/>
+<text x="386" y="297" text-anchor="end" stroke="#f7fbfc" stroke-width="6" paint-order="stroke" fill="#18354a">腕部 K230</text>
+</g>
+<path d="M396 328V344H510V328M452 332V344" stroke="#49687a" fill="none" stroke-width="5"/>
+<rect id="part" x="412" y="316" width="25" height="25" rx="4" fill="#1781ce" stroke="#18354a" stroke-width="2"/>
+<g fill="#18354a" font-size="17" text-anchor="middle"><text x="221" y="385">Dummy V2</text><text x="424" y="385">A</text><text x="481" y="385">B</text></g>
+<g id="warning"><rect x="130" y="85" width="117" height="36" rx="6" fill="#a23e28"/><text x="188" y="109" fill="white" text-anchor="middle">禁止续跑</text></g>
+</svg>
+<figcaption id="cap">设备角色示意，图中料盘为建议新增件。主动臂不参与远端执行，建议断动力或带走。</figcaption>
+</figure>
+<div class="desk">
+<div id="verdict" role="status" aria-live="polite"><h2 id="state">只读推演</h2><p id="detail">没有连接设备，实际动力与姿态未知。</p></div>
+<div class="actions"><button id="go">模拟申请一次搬运</button><button id="reset">重置推演</button></div>
+<div><h3>在推演中插入故障</h3><small>选择一种情况，查看预期处置。可在任一步尝试。</small></div>
+<div id="faults"></div>
+<ol id="history" aria-label="最近三步"></ol>
+</div></div>
+<section><h2>哪些实验可以先做？</h2><div class="matrix">
+<article><h3>现在 · 隔离动力</h3><p>回放双视角录像，调视觉与轨迹预测。用虚拟臂验证任务，ACT 只记录建议动作。现场相机需确认供电独立和拍摄许可。</p></article>
+<article><h3>改造后 · 逐项验收</h3><p>从低速空载到单次轻物搬运。A、B 两个料位各自识别，正向和复位分别验证。位置不确定就停止后续任务。</p></article>
+<article><h3>现场监督 · 保留边界</h3><p>新工具、零点异常、碰撞复位、驱动调参和高速接球留给现场。急停或门联锁触发后由现场人员排查。</p></article>
+</div></section>
+<section><h2>为什么手机断线后，手臂还可能继续动？</h2>
+<p>在项目模拟器中，设任务共 6 秒，第 3 秒中断。下面比较断线后底座关节 J1 的目标角最大变化。</p>
+<div class="matrix">
+<article><h3>本地停止帧及时到达</h3><p>0.000°　·　模拟循环在第 3 秒退出。仅表示没有新目标，电机仍需制动。</p></article>
+<article><h3>电脑不再给 K230 发帧</h3><p>0.227°　·　旧目标短暂有效，之后保持，约在第 3.98 秒退出。</p></article>
+<article><h3>只断外网，电脑继续发帧</h3><p>9.013°　·　控制循环依然收到新目标，约在第 6 秒才结束。</p></article>
+</div>
+<p style="margin-top:12px"><small>离线输入对照，未模拟网络自身或真实惯性。操作端许可必须单独超时，本地电脑不能自行续签。</small></p></section>
+<section class="sheet"><div class="row"><h2>离场核对单</h2><button id="print">打印清单</button></div>
+<p><small>此清单仅用于离场准备。勾选只在本页临时有效，与推演和设备权限无关。</small></p>
+<div class="onlyprint"><p class="warn">共享工位，未经现场验收禁止无人运动。未经负责人确认，请勿接电、重启或搬动机械臂。</p><p>工位编号 _______________　现场联系人 ___________________　日期 ______________</p></div><div id="check">
+<label><input type="checkbox">有人在场，按设备规程卸载，机械臂稳定支撑后隔离动力，未悬空拔电。</label>
+<label><input type="checkbox">标明两台臂、舵机和相机电源，排查 USB 旁路供电，防止他人误送电。</label>
+<label><input type="checkbox">核对板卡脱机动作标志、电脑启动项和旧任务，来电不会自行执行。</label>
+<label><input type="checkbox">记录底座、关节、支撑点和相机视野。固定角点标记，避免拍到其他工位。</label>
+<label><input type="checkbox">确认电脑和相机获准常开，隔离动力后用外网测试只读访问、断开和重连。</label>
+<label><input type="checkbox">现场负责人知道如何停机、隔离和联系。未经现场验收不开放无人运动。</label>
+</div><div class="onlyprint"><h3>电源和隔离记录</h3>
+<table><thead><tr><th>设备</th><th>插口编号、供电来源或隔离位置</th><th>离场状态与核对人</th></tr></thead><tbody>
+<tr><td>Dummy 主控与电机</td><td></td><td></td></tr><tr><td>夹爪舵机与驱动板</td><td></td><td></td></tr><tr><td>主动臂及 USB</td><td></td><td></td></tr><tr><td>腕部 K230 与 OTG</td><td></td><td></td></tr><tr><td>正面全局 K230</td><td></td><td></td></tr><tr><td>电脑与侧视相机</td><td></td><td></td></tr></tbody></table>
+<p>现场急停与隔离位置 _______________________________________________________</p><br>
+<p>未完成项及跟进人 _________________________________________________________</p><br>
+<small>本页只记录离场情况，不授予运动权限。电源、支撑或启动状态不清楚时，保持动力隔离，联系现场负责人。</small></div><small id="progress" aria-live="polite">已核对 0 / 6 项</small>
+</section>
+<footer>Dummy V2　/　方案推演　·　图形不按比例。未检测硬件、未做碰撞计算，不可据图加工或判定安全。</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const faults={
+wan:['远端断网','撤销操作许可','手机与实验室失联。即使电脑仍在发帧，也要取消后续目标，由本地执行已验证的保护停止。'],
+video:['画面冻结','中断视觉任务','检查采集端序号和时戳。画面失效后撤权并停止，恢复画面只允许查看，不能接着抓。'],
+door:['有人开门','联锁触发','独立安全回路阻止危险动作。停止与防坠必须在人员能接近前生效。关门不重启。'],
+power:['突然断电','真实位置未知','依靠已验证的机械防坠和接物措施限制后果。没有供电时不能指望软件完成回位。'],
+pc:['电脑死机','本地防护接管','电脑和视频可能同时失效。由独立保护处置，远端无反馈时只能显示状态未知。'],
+dock:['停靠信号冲突','禁止宣布休眠','不能证明支撑承重。执行预先验证的故障处置，禁止自动卸力或无限期悬停等人。'],
+zero:['零点异常','禁止自动回零','停下并隔离任务，现场核验实际姿态和参考标记。禁止靠自动使能来找回姿态。'],
+object:['方块掉落','取消下一步','受控停止，保留任务录像。物体位置、空爪和通道未经确认，不重抓、不盲目回程。'],
+boot:['来电重启','禁止自动启动','旧许可作废、队列清空。硬件默认禁止动力，检查脱机动作标志与位置。重新来电不能解除故障锁。']
+};
+const steps=[
+['仅查看 · 未授权','设想工位已通过现场验收，现在进行一次 A → B 的桌面推演。先核对任务，不允许使能或张爪。','推演只读检查'],
+['检查通过 · 待授权','假定联锁、独立停止、防坠、起点、零点、空爪和相机均已验证。任务限定为一次轻物搬运。','模拟授权一次'],
+['单次搬运中','假定已验证唤醒路径。电脑在本地执行，操作端持续在线。重复消息和其他操作者不能启动第二次。','模拟确认已放下'],
+['已放下 · 核对回程','假定 A 空、B 有物且夹爪释放。仅在回程已验证、路径仍然有效时，才可继续本次任务内的停靠。','模拟正常停靠'],
+['等待支撑与断电反馈','假定已到停靠位。位置开关不能单独证明承重，需要独立核验静止、支撑和各动力支路断开。','模拟反馈全部通过'],
+['模拟休眠 · 本次结束','假定上述反馈全部通过，任务许可已经失效。B → A 需另外验证与授权，不能把轨迹直接倒放。','再次查看结果']
+];
+let future=false,step=0,fault='',reconnected=false,historyItems=[],denied=false;
+function render(msg){
+ const locked=Boolean(fault);
+ const [h,t,b]=steps[step];
+ el('current').setAttribute('aria-pressed',String(!future));
+ el('future').setAttribute('aria-pressed',String(future));
+ el('intro').textContent=future?'这里假设防护、制动、停靠、联锁与本地控制已通过验收。切换推演不会解锁任何硬件。':'共享实验室，旁人能接近机械臂。两臂共用普通插排，当前仅建议无动力实验。';
+ el('cap').textContent=future?'建议布置示意。防护要覆盖全臂、落物和工具可及范围。高位侧视用于诊断，不能替代联锁。':'设备角色示意，图中料盘为建议新增件。主动臂不参与远端执行，建议断动力或带走。';
+ el('scene').setAttribute('class',[future?'planned':'',step===2||step===3?'extended':'',locked?'alarm':''].join(' '));
+ el('part').setAttribute('x',step>=3?469:412);
+ el('part').style.visibility=fault==='object'?'hidden':'visible';
+ el('verdict').className=future&&!locked?'good':'';
+ el('state').textContent=locked?(reconnected?'只读 · 仍锁定':faults[fault][1]):future?h:denied?'拒绝搬运申请':'当前只开放无动力实验';
+ el('detail').textContent=locked?(reconnected?(future&&fault==='wan'&&step===5?'仅操作端掉线，且此前已证实停靠断动力。核验现场联锁、记录连续性和支撑后，才可另开新任务。旧任务不能重发。':'连接或供电恢复不能证明故障已经排除。旧任务和旧许可均失效。现场按规程排查和复核。'):(future?'':'以下为设计要求，当前工位尚未验证。')+faults[fault][2]):future?t:denied?'旁人能触及运动范围，断电可能下垂，也没有独立停止验证。切换到“假设改造通过”查看设计。':'先隔离两臂和夹爪的动力。可回放录像、测试识别或预览虚拟动作。实际电源状态未知。';
+ el('go').textContent=locked?(reconnected?'模拟重发旧任务':'模拟恢复连接或供电'):future?b:'模拟申请一次搬运';
+ for(const button of el('faults').children)button.setAttribute('aria-pressed',String(button.dataset.id===fault));
+ historyItems.unshift(msg);historyItems=historyItems.slice(0,3);
+ el('history').replaceChildren(...historyItems.map(line=>{const li=document.createElement('li');li.textContent=line;return li}));
+}
+function reset(value){future=value;step=0;fault='';reconnected=false;denied=false;historyItems=[];render(value?'新推演开始，假设工位改造已通过验收。':'未读取任何设备，真机状态未知。')}
+for(const [id,f] of Object.entries(faults)){
+ const b=document.createElement('button');b.textContent=f[0];b.dataset.id=id;
+ b.onclick=()=>{if(fault)return render('已有故障锁定，重置推演可另试一种情况。');fault=id;render('场景 · '+f[0]+'。不再下发任务。')};
+ el('faults').append(b)
+}
+el('go').onclick=()=>{
+ if(fault){const retry=reconnected; reconnected=true;return render(retry?'旧授权已失效，重发被拒绝。':'模拟恢复，禁止自动续跑。')}
+ if(!future){denied=true;return render('申请被拒绝，未产生动作许可。')}
+ if(step<5)step++;
+ render(steps[step][0]);
+};
+el('current').onclick=()=>{if(future)reset(false)};
+el('future').onclick=()=>{if(!future)reset(true)};
+el('reset').onclick=()=>reset(future);
+el('check').onchange=()=>el('progress').textContent='已核对 '+document.querySelectorAll('input:checked').length+' / 6 项，未改变任何权限';
+el('print').onclick=()=>window.print();
+reset(false);
+</script>
+</html>

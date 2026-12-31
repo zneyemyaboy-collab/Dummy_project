@@ -1,0 +1,417 @@
+[
+  {
+    "engine": "MuJoCo",
+    "version": "3.17.0",
+    "dt": 0.002,
+    "steps": 5150,
+    "simulated": true,
+    "execution_allowed": false,
+    "mode": "grip",
+    "start": [
+      195.0,
+      -55.0
+    ],
+    "goal": [
+      195.0,
+      70.0
+    ],
+    "lift_goal": 80.0,
+    "grams": 35.0,
+    "friction": 0.9,
+    "side": 36.0,
+    "vision": {
+      "pixel": [
+        327.5,
+        323.0
+      ],
+      "xy": [
+        194.97014925373134,
+        -55.002985074626864
+      ],
+      "synthetic": true,
+      "opencv": "5.0.0",
+      "error": 0.03,
+      "size": [
+        640,
+        480
+      ],
+      "bbox": [
+        300,
+        296,
+        56,
+        55
+      ],
+      "plane_z": 36.0,
+      "focal_px": 670.0,
+      "center": [
+        190.0,
+        0,
+        480.0
+      ]
+    },
+    "stages": [
+      "定位",
+      "下降",
+      "夹取",
+      "提升",
+      "平移",
+      "落放",
+      "松爪",
+      "撤离",
+      "复核"
+    ],
+    "times": [
+      0.0,
+      0.35,
+      1.95,
+      2.58,
+      4.18,
+      6.12,
+      7.72,
+      8.35,
+      9.95,
+      10.3
+    ],
+    "metrics": {
+      "placed": true,
+      "lift": 80.085,
+      "error": 0.2573,
+      "peak": 0.804,
+      "peak_N": 3.5985,
+      "bilateral_ms": 5628,
+      "unexpected": []
+    }
+  },
+  {
+    "engine": "MuJoCo",
+    "version": "3.17.0",
+    "dt": 0.002,
+    "steps": 5150,
+    "simulated": true,
+    "execution_allowed": false,
+    "mode": "open",
+    "start": [
+      195.0,
+      -55.0
+    ],
+    "goal": [
+      195.0,
+      70.0
+    ],
+    "lift_goal": 80.0,
+    "grams": 35.0,
+    "friction": 0.9,
+    "side": 36.0,
+    "vision": {
+      "pixel": [
+        327.5,
+        323.0
+      ],
+      "xy": [
+        194.97014925373134,
+        -55.002985074626864
+      ],
+      "synthetic": true,
+      "opencv": "5.0.0",
+      "error": 0.03,
+      "size": [
+        640,
+        480
+      ],
+      "bbox": [
+        300,
+        296,
+        56,
+        55
+      ],
+      "plane_z": 36.0,
+      "focal_px": 670.0,
+      "center": [
+        190.0,
+        0,
+        480.0
+      ]
+    },
+    "stages": [
+      "定位",
+      "下降",
+      "夹取",
+      "提升",
+      "平移",
+      "落放",
+      "松爪",
+      "撤离",
+      "复核"
+    ],
+    "times": [
+      0.0,
+      0.35,
+      1.95,
+      2.58,
+      4.18,
+      6.12,
+      7.72,
+      8.35,
+      9.95,
+      10.3
+    ],
+    "metrics": {
+      "placed": false,
+      "lift": 0.01,
+      "error": 125.0,
+      "peak": 0.804,
+      "peak_N": 0.0,
+      "bilateral_ms": 0,
+      "unexpected": []
+    }
+  },
+  {
+    "engine": "MuJoCo",
+    "version": "3.17.0",
+    "dt": 0.002,
+    "steps": 5150,
+    "simulated": true,
+    "execution_allowed": false,
+    "mode": "slip",
+    "start": [
+      195.0,
+      -55.0
+    ],
+    "goal": [
+      195.0,
+      70.0
+    ],
+    "lift_goal": 80.0,
+    "grams": 35.0,
+    "friction": 0.012,
+    "side": 36.0,
+    "vision": {
+      "pixel": [
+        327.5,
+        323.0
+      ],
+      "xy": [
+        194.97014925373134,
+        -55.002985074626864
+      ],
+      "synthetic": true,
+      "opencv": "5.0.0",
+      "error": 0.03,
+      "size": [
+        640,
+        480
+      ],
+      "bbox": [
+        300,
+        296,
+        56,
+        55
+      ],
+      "plane_z": 36.0,
+      "focal_px": 670.0,
+      "center": [
+        190.0,
+        0,
+        480.0
+      ]
+    },
+    "stages": [
+      "定位",
+      "下降",
+      "夹取",
+      "提升",
+      "平移",
+      "落放",
+      "松爪",
+      "撤离",
+      "复核"
+    ],
+    "times": [
+      0.0,
+      0.35,
+      1.95,
+      2.58,
+      4.18,
+      6.12,
+      7.72,
+      8.35,
+      9.95,
+      10.3
+    ],
+    "metrics": {
+      "placed": false,
+      "lift": 4.7326,
+      "error": 125.0078,
+      "peak": 0.804,
+      "peak_N": 3.7216,
+      "bilateral_ms": 952,
+      "unexpected": []
+    }
+  },
+  {
+    "engine": "MuJoCo",
+    "version": "3.17.0",
+    "dt": 0.002,
+    "steps": 5150,
+    "simulated": true,
+    "execution_allowed": false,
+    "mode": "grip",
+    "start": [
+      168.0,
+      -84.0
+    ],
+    "goal": [
+      195.0,
+      70.0
+    ],
+    "lift_goal": 80.0,
+    "grams": 60.0,
+    "friction": 0.9,
+    "side": 36.0,
+    "vision": {
+      "pixel": [
+        287.0,
+        367.0
+      ],
+      "xy": [
+        168.13134328358208,
+        -84.16119402985075
+      ],
+      "synthetic": true,
+      "opencv": "5.0.0",
+      "error": 0.20793,
+      "size": [
+        640,
+        480
+      ],
+      "bbox": [
+        260,
+        340,
+        55,
+        55
+      ],
+      "plane_z": 36.0,
+      "focal_px": 670.0,
+      "center": [
+        190.0,
+        0,
+        480.0
+      ]
+    },
+    "stages": [
+      "定位",
+      "下降",
+      "夹取",
+      "提升",
+      "平移",
+      "落放",
+      "松爪",
+      "撤离",
+      "复核"
+    ],
+    "times": [
+      0.0,
+      0.35,
+      1.95,
+      2.58,
+      4.18,
+      6.12,
+      7.72,
+      8.35,
+      9.95,
+      10.3
+    ],
+    "metrics": {
+      "placed": true,
+      "lift": 80.21,
+      "error": 0.1463,
+      "peak": 1.0766,
+      "peak_N": 3.7123,
+      "bilateral_ms": 5620,
+      "unexpected": []
+    }
+  },
+  {
+    "engine": "MuJoCo",
+    "version": "3.17.0",
+    "dt": 0.002,
+    "steps": 5150,
+    "simulated": true,
+    "execution_allowed": false,
+    "mode": "grip",
+    "start": [
+      226.0,
+      -25.0
+    ],
+    "goal": [
+      195.0,
+      70.0
+    ],
+    "lift_goal": 80.0,
+    "grams": 80.0,
+    "friction": 0.9,
+    "side": 36.0,
+    "vision": {
+      "pixel": [
+        374.0,
+        278.0
+      ],
+      "xy": [
+        225.78507462686568,
+        -25.182089552238807
+      ],
+      "synthetic": true,
+      "opencv": "5.0.0",
+      "error": 0.28169,
+      "size": [
+        640,
+        480
+      ],
+      "bbox": [
+        347,
+        251,
+        55,
+        55
+      ],
+      "plane_z": 36.0,
+      "focal_px": 670.0,
+      "center": [
+        190.0,
+        0,
+        480.0
+      ]
+    },
+    "stages": [
+      "定位",
+      "下降",
+      "夹取",
+      "提升",
+      "平移",
+      "落放",
+      "松爪",
+      "撤离",
+      "复核"
+    ],
+    "times": [
+      0.0,
+      0.35,
+      1.95,
+      2.58,
+      4.18,
+      6.12,
+      7.72,
+      8.35,
+      9.95,
+      10.3
+    ],
+    "metrics": {
+      "placed": true,
+      "lift": 79.9095,
+      "error": 0.4131,
+      "peak": 1.0016,
+      "peak_N": 3.7298,
+      "bilateral_ms": 5620,
+      "unexpected": []
+    }
+  }
+]

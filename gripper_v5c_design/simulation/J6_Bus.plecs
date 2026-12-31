@@ -1,0 +1,1039 @@
+Plecs {
+  Name "J6_Bus"
+  Version "4.8"
+  CircuitModel "ContStateSpace"
+  StartTime "0"
+  TimeSpan "0.007"
+  Solver "auto"
+  MaxStep "2e-06"
+  RelTol "1e-7"
+  InitializationCommands "Vs=18; Rcom=0.22; Rtail=0.18; Lline=2e-06; Rf=0.05; Vf=0.32; Rd=0.07; Cvm=0.0001119; Resr=0.06; Vbreak=28.9; Rtv=2.78; R21=15400; R22=1000; Csense=1.1e-06; Iarm0=1.4; Iarm1=2.2; Iload0=0.09; Iload1=0.42; Tstart=0.002; Tpulse=0.002; Period=0.02; Vinit=17.32; Is0=0.09; Vsense0=1.0561;"
+  Terminal {
+    Type Output
+    Index "1"
+  }
+  Schematic {
+    Location [55, 65; 1595, 770]
+    ZoomFactor 1
+    SliderPosition [0, 0]
+    Component {
+      Type DCVoltageSource
+      Name "Supply"
+      Show on
+      Position [75, 250]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "V"
+        Value "Vs"
+        Show off
+      }
+    }
+    Component {
+      Type Ammeter
+      Name "M_Ibus"
+      Show off
+      Position [155, 110]
+      Direction left
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_Ibus"
+      Show off
+      Position [210, 65]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Ibus"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "Rshared"
+      Show on
+      Position [260, 110]
+      Direction left
+      Flipped off
+      LabelPosition north
+      Parameter {
+        Variable "R"
+        Value "Rcom"
+        Show off
+      }
+    }
+    Component {
+      Type CurrentSource
+      Name "Axes"
+      Show on
+      Position [335, 250]
+      Direction down
+      Flipped off
+      LabelPosition east
+      Parameter {
+        Variable "DiscretizationBehavior"
+        Value "2"
+        Show off
+      }
+      Parameter {
+        Variable "StateSpaceInlining"
+        Value "2"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_arm"
+      Show off
+      Position [280, 250]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "arm"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "Rtail"
+      Show on
+      Position [415, 110]
+      Direction left
+      Flipped off
+      LabelPosition north
+      Parameter {
+        Variable "R"
+        Value "Rtail"
+        Show off
+      }
+    }
+    Component {
+      Type Inductor
+      Name "Llead"
+      Show on
+      Position [510, 110]
+      Direction left
+      Flipped off
+      LabelPosition north
+      Parameter {
+        Variable "L"
+        Value "Lline"
+        Show off
+      }
+      Parameter {
+        Variable "i_init"
+        Value "Is0"
+        Show off
+      }
+    }
+    Component {
+      Type Ammeter
+      Name "M_Iin"
+      Show off
+      Position [595, 110]
+      Direction left
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_Iin"
+      Show off
+      Position [650, 65]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Iin"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Voltmeter
+      Name "M_J1"
+      Show off
+      Position [665, 250]
+      Direction up
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_J1"
+      Show off
+      Position [725, 250]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "J1"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "F1_R"
+      Show on
+      Position [735, 110]
+      Direction left
+      Flipped off
+      LabelPosition north
+      Parameter {
+        Variable "R"
+        Value "Rf"
+        Show off
+      }
+    }
+    Component {
+      Type Diode
+      Name "D1"
+      Show on
+      Position [810, 110]
+      Direction right
+      Flipped on
+      LabelPosition north
+      Parameter {
+        Variable "Vf"
+        Value "Vf"
+        Show off
+      }
+      Parameter {
+        Variable "Ron"
+        Value "Rd"
+        Show off
+      }
+      Parameter {
+        Variable "thermal"
+        Value ""
+        Show off
+      }
+      Parameter {
+        Variable "Rth"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "T_init"
+        Value "0"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "ESR"
+      Show on
+      Position [900, 205]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "R"
+        Value "Resr"
+        Show off
+      }
+    }
+    Component {
+      Type Capacitor
+      Name "Cbulk"
+      Show on
+      Position [900, 310]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "C"
+        Value "Cvm"
+        Show off
+      }
+      Parameter {
+        Variable "v_init"
+        Value "Vinit"
+        Show off
+      }
+    }
+    Component {
+      Type Voltmeter
+      Name "M_VM"
+      Show off
+      Position [965, 250]
+      Direction up
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_VM"
+      Show off
+      Position [1025, 250]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "VM"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Diode
+      Name "D2_TVS"
+      Show on
+      Position [1080, 250]
+      Direction down
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "Vf"
+        Value "Vbreak"
+        Show off
+      }
+      Parameter {
+        Variable "Ron"
+        Value "Rtv"
+        Show off
+      }
+      Parameter {
+        Variable "thermal"
+        Value ""
+        Show off
+      }
+      Parameter {
+        Variable "Rth"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "T_init"
+        Value "0"
+        Show off
+      }
+    }
+    Component {
+      Type CurrentSource
+      Name "Bridge"
+      Show on
+      Position [1180, 250]
+      Direction down
+      Flipped off
+      LabelPosition east
+      Parameter {
+        Variable "DiscretizationBehavior"
+        Value "2"
+        Show off
+      }
+      Parameter {
+        Variable "StateSpaceInlining"
+        Value "2"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_drive"
+      Show off
+      Position [1125, 250]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "drive"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "R21"
+      Show on
+      Position [1270, 175]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "R"
+        Value "R21"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "R22"
+      Show on
+      Position [1270, 305]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "R"
+        Value "R22"
+        Show off
+      }
+    }
+    Component {
+      Type Capacitor
+      Name "C40_41"
+      Show on
+      Position [1360, 305]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "C"
+        Value "Csense"
+        Show off
+      }
+      Parameter {
+        Variable "v_init"
+        Value "Vsense0"
+        Show off
+      }
+    }
+    Component {
+      Type Voltmeter
+      Name "M_PA3"
+      Show off
+      Position [1430, 305]
+      Direction up
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_PA3"
+      Show off
+      Position [1490, 305]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "PA3"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type PulseGenerator
+      Name "Axis_step"
+      Show on
+      Position [130, 510]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Hi"
+        Value "Iarm1"
+        Show off
+      }
+      Parameter {
+        Variable "Lo"
+        Value "Iarm0"
+        Show off
+      }
+      Parameter {
+        Variable "f"
+        Value "1/Period"
+        Show off
+      }
+      Parameter {
+        Variable "DutyCycle"
+        Value "Tpulse/Period"
+        Show off
+      }
+      Parameter {
+        Variable "Delay"
+        Value "Tstart"
+        Show off
+      }
+      Parameter {
+        Variable "DataType"
+        Value "10"
+        Show off
+      }
+    }
+    Component {
+      Type Goto
+      Name "G_arm"
+      Show off
+      Position [215, 510]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "arm"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type PulseGenerator
+      Name "Drive_step"
+      Show on
+      Position [130, 600]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Hi"
+        Value "Iload1"
+        Show off
+      }
+      Parameter {
+        Variable "Lo"
+        Value "Iload0"
+        Show off
+      }
+      Parameter {
+        Variable "f"
+        Value "1/Period"
+        Show off
+      }
+      Parameter {
+        Variable "DutyCycle"
+        Value "Tpulse/Period"
+        Show off
+      }
+      Parameter {
+        Variable "Delay"
+        Value "Tstart"
+        Show off
+      }
+      Parameter {
+        Variable "DataType"
+        Value "10"
+        Show off
+      }
+    }
+    Component {
+      Type Goto
+      Name "G_drive"
+      Show off
+      Position [215, 600]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "drive"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type SignalMux
+      Name "Vector"
+      Show off
+      Position [1270, 550]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Width"
+        Value "5"
+        Show off
+      }
+    }
+    Component {
+      Type Output
+      Name "Samples"
+      Show on
+      Position [1370, 550]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Index"
+        Value "1"
+        Show off
+      }
+      Parameter {
+        Variable "Width"
+        Value "5"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_Ibus"
+      Show off
+      Position [1115, 470]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Ibus"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_Iin"
+      Show off
+      Position [1115, 510]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Iin"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_J1"
+      Show off
+      Position [1115, 550]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "J1"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_VM"
+      Show off
+      Position [1115, 590]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "VM"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_PA3"
+      Show off
+      Position [1115, 630]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "PA3"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_Ibus"
+      SrcTerminal 3
+      Points [155, 65]
+      DstComponent "G_Ibus"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_arm"
+      SrcTerminal 1
+      DstComponent "Axes"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_Iin"
+      SrcTerminal 3
+      Points [595, 65]
+      DstComponent "G_Iin"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_J1"
+      SrcTerminal 3
+      DstComponent "G_J1"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_VM"
+      SrcTerminal 3
+      DstComponent "G_VM"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_drive"
+      SrcTerminal 1
+      DstComponent "Bridge"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_PA3"
+      SrcTerminal 3
+      DstComponent "G_PA3"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Supply"
+      SrcTerminal 1
+      Points [75, 110]
+      DstComponent "M_Ibus"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "M_Ibus"
+      SrcTerminal 2
+      DstComponent "Rshared"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Rshared"
+      SrcTerminal 2
+      Points [335, 110]
+      Branch {
+        DstComponent "Axes"
+        DstTerminal 1
+      }
+      Branch {
+        DstComponent "Rtail"
+        DstTerminal 1
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Rtail"
+      SrcTerminal 2
+      DstComponent "Llead"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Llead"
+      SrcTerminal 2
+      DstComponent "M_Iin"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "M_Iin"
+      SrcTerminal 2
+      Points [665, 110]
+      Branch {
+        DstComponent "M_J1"
+        DstTerminal 1
+      }
+      Branch {
+        DstComponent "F1_R"
+        DstTerminal 1
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "F1_R"
+      SrcTerminal 2
+      DstComponent "D1"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "D1"
+      SrcTerminal 2
+      Points [900, 110]
+      Branch {
+        DstComponent "ESR"
+        DstTerminal 1
+      }
+      Branch {
+        Points [965, 110]
+        Branch {
+          DstComponent "M_VM"
+          DstTerminal 1
+        }
+        Branch {
+          Points [1080, 110]
+          Branch {
+            DstComponent "D2_TVS"
+            DstTerminal 1
+          }
+          Branch {
+            Points [1180, 110]
+            Branch {
+              DstComponent "Bridge"
+              DstTerminal 1
+            }
+            Branch {
+              Points [1270, 110]
+              DstComponent "R21"
+              DstTerminal 1
+            }
+          }
+        }
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "ESR"
+      SrcTerminal 2
+      DstComponent "Cbulk"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "R21"
+      SrcTerminal 2
+      Points [1270, 240]
+      Branch {
+        DstComponent "R22"
+        DstTerminal 1
+      }
+      Branch {
+        Points [1360, 240]
+        Branch {
+          DstComponent "C40_41"
+          DstTerminal 1
+        }
+        Branch {
+          Points [1430, 240]
+          DstComponent "M_PA3"
+          DstTerminal 1
+        }
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Supply"
+      SrcTerminal 2
+      Points [75, 385; 335, 385]
+      Branch {
+        DstComponent "Axes"
+        DstTerminal 2
+      }
+      Branch {
+        Points [665, 385]
+        Branch {
+          DstComponent "M_J1"
+          DstTerminal 2
+        }
+        Branch {
+          Points [900, 385]
+          Branch {
+            DstComponent "Cbulk"
+            DstTerminal 2
+          }
+          Branch {
+            Points [965, 385]
+            Branch {
+              DstComponent "M_VM"
+              DstTerminal 2
+            }
+            Branch {
+              Points [1080, 385]
+              Branch {
+                DstComponent "D2_TVS"
+                DstTerminal 2
+              }
+              Branch {
+                Points [1180, 385]
+                Branch {
+                  DstComponent "Bridge"
+                  DstTerminal 2
+                }
+                Branch {
+                  Points [1270, 385]
+                  Branch {
+                    DstComponent "R22"
+                    DstTerminal 2
+                  }
+                  Branch {
+                    Points [1360, 385]
+                    Branch {
+                      DstComponent "C40_41"
+                      DstTerminal 2
+                    }
+                    Branch {
+                      Points [1430, 385]
+                      DstComponent "M_PA3"
+                      DstTerminal 2
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+    Connection {
+      Type Signal
+      SrcComponent "Axis_step"
+      SrcTerminal 1
+      DstComponent "G_arm"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "Drive_step"
+      SrcTerminal 1
+      DstComponent "G_drive"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "Vector"
+      SrcTerminal 1
+      DstComponent "Samples"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_Ibus"
+      SrcTerminal 1
+      Points [1230, 470; 1230, 530]
+      DstComponent "Vector"
+      DstTerminal 2
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_Iin"
+      SrcTerminal 1
+      Points [1210, 510; 1210, 540]
+      DstComponent "Vector"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_J1"
+      SrcTerminal 1
+      DstComponent "Vector"
+      DstTerminal 4
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_VM"
+      SrcTerminal 1
+      Points [1210, 590; 1210, 560]
+      DstComponent "Vector"
+      DstTerminal 5
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_PA3"
+      SrcTerminal 1
+      Points [1230, 630; 1230, 570]
+      DstComponent "Vector"
+      DstTerminal 6
+    }
+    Annotation {
+      Name "<html><body><p><b>01    J6 supply and one-way 28D input    |    test currents, not live CAN readings</b></p></body></html>"
+      Position [770, 30]
+    }
+    Annotation {
+      Name "<html><body><p><b>01   Load pulses</b></p></body></html>"
+      Position [177, 449]
+    }
+    Annotation {
+      Name "<html><body><p><b>02   External fixture and observables</b></p></body></html>"
+      Position [650, 467]
+    }
+    Annotation {
+      Name "<html><body><p>Ibus includes the other axes. Iin feeds only J1.</p></body></html>"
+      Position [650, 505]
+    }
+    Annotation {
+      Name "<html><body><p>Drive &gt; 0 draws from VM. Negative current imposes regeneration.</p></body></html>"
+      Position [650, 545]
+    }
+    Annotation {
+      Name "<html><body><p>F1 is resistance only. D2 is a piecewise linear sensitivity model.</p></body></html>"
+      Position [650, 585]
+    }
+    Annotation {
+      Name "<html><body><p>Vinit / Is0 / Vsense0 describe start conditions. PA3 is before ADC quantization.</p></body></html>"
+      Position [650, 625]
+    }
+    Annotation {
+      Name "<html><body><p><b>03   Ibus [A], Iin [A], J1 [V], VM [V], PA3 [V]</b></p></body></html>"
+      Position [1230, 435]
+    }
+  }
+}

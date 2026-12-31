@@ -1,0 +1,23 @@
+--- isolated/return_planner.cpp
++++ candidate/return_planner.cpp
+@@ -1,4 +1,5 @@
+ #include "return_planner.hpp"
++#include "motion_witness.hpp"
+ #include "rest_start.h"
+ #include <cmath>
+ 
+@@ -227,12 +228,12 @@
+         if(shape_.fraction(delta)>=1.f)moveTo(Phase::Verify,s.now);
+     }else if(phase_==Phase::Verify){
+         if(s.now-phaseStart_>=progress_us)return Reason::NoProgress;
+-        if(hasAll(s) && at(s.measured,rest,.1f)){
++        if(hasAll(s) && at(s.measured,rest,.1f) && progressObserved(initial_,s.measured)){
+             vote(s,.03f);
+             if(votes_>=6 && s.now-start_>=minimum_total_us)moveTo(Phase::Hold,s.now);
+         }else clearVotes();
+     }else if(phase_==Phase::Hold){
+-        if(!hasAll(s) || !at(s.measured,rest,.1f) || !at(s.measured,anchor_,.03f))return Reason::HoldLost;
++        if(!hasAll(s) || !at(s.measured,rest,.1f) || !progressObserved(initial_,s.measured) || !at(s.measured,anchor_,.03f))return Reason::HoldLost;
+     }
+ 
+     float square=0;

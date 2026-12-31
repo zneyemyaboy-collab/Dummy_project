@@ -61,6 +61,21 @@ class RgbPanelTests(unittest.TestCase):
                 self.app._on_rgb(type("E", (), {"client": None, "target": type("T", (), {"value": label})()})())
                 self.assertEqual(send.call_args[0][1], command)
 
+    def test_white_off_and_brightness_do_not_issue_motion(self):
+        with mock.patch.object(self.app, "_send") as send:
+            self.app.rgb_level.value = 55
+            for effect, button, expected in (
+                ("白色常亮", "应用颜色", "rgb white"),
+                ("关闭", "应用颜色", "rgb off"),
+                ("关闭", "应用亮度", "rgb brightness 55"),
+                ("关闭", "读取灯环", "rgb brightness"),
+            ):
+                self.app.rgb_choice.value = effect
+                event = type("E", (), {"client": None, "target": type("T", (), {"value": button})()})()
+                send.reset_mock()
+                self.app._on_rgb(event)
+                send.assert_called_once_with(None, expected)
+
 
 if __name__ == "__main__":
     unittest.main()

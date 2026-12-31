@@ -1,0 +1,75 @@
+{
+ "time": "2026-12-31T01:12:46.283508-08:00",
+ "angles": [
+  {
+   "axis": "J1",
+   "angle": -2.0077,
+   "resting": 0.0,
+   "low": -0.1,
+   "high": 0.1,
+   "offset": -2.0077,
+   "inside": false,
+   "excess": 1.9077
+  },
+  {
+   "axis": "J2",
+   "angle": -77.6841,
+   "resting": -75.0,
+   "low": -78.2,
+   "high": -74.95,
+   "offset": -2.6841,
+   "inside": true,
+   "excess": 0.0
+  },
+  {
+   "axis": "J3",
+   "angle": 182.8097,
+   "resting": 180.0,
+   "low": 179.95,
+   "high": 183.1,
+   "offset": 2.8097,
+   "inside": true,
+   "excess": 0.0
+  },
+  {
+   "axis": "J4",
+   "angle": 1.0439,
+   "resting": 0.0,
+   "low": -0.15,
+   "high": 0.15,
+   "offset": 1.0439,
+   "inside": false,
+   "excess": 0.8939
+  },
+  {
+   "axis": "J5",
+   "angle": 0.1669,
+   "resting": 0.0,
+   "low": -0.15,
+   "high": 0.15,
+   "offset": 0.1669,
+   "inside": false,
+   "excess": 0.0169
+  },
+  {
+   "axis": "J6",
+   "angle": -8.7117,
+   "resting": 0.0,
+   "low": -0.5,
+   "high": 0.5,
+   "offset": -8.7117,
+   "inside": false,
+   "excess": 8.2117
+  }
+ ],
+ "check_target": "超出本机已复核的下垂范围",
+ "position_ok": false,
+ "serial": 54259202667571,
+ "standby": 0,
+ "counters": [
+  0,
+  0
+ ],
+ "max_age_plus_rtt_ms": 11.70980002824217,
+ "motion_writes": 0
+}

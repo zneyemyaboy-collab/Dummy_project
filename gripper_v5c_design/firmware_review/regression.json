@@ -1,0 +1,27 @@
+{
+  "active_firmware_changed": false,
+  "no_device_io": true,
+  "baseline": {
+    "admission": "PASS protocol cases=56 checks=1793",
+    "accepted_for_test_only": [
+      "valid_109_fixture",
+      "109_38_constant_repeats"
+    ]
+  },
+  "review": {
+    "admission": "PASS protocol cases=56 checks=1793",
+    "accepted_for_test_only": [
+      "valid_109_fixture",
+      "109_38_constant_repeats"
+    ]
+  },
+  "legacy_difference": {
+    "case": "old control_test.cpp:150, high current without prior approach",
+    "legacy": "ContactTime",
+    "review": "Unexpected; no initial movement; mock motor disabled",
+    "modified_original": false
+  },
+  "timing_difference": "Test near line 130 now waits for actual first relative step before injecting post-motion load, not a fixed six ticks.",
+  "explicit_contract": "PASS checks=17515",
+  "patch_sha256": "e6a4588d56909e6f78342815b9340673b7a99ded4e75edc3aed34db813fd28a6"
+}

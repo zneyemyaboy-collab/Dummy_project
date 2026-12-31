@@ -1,0 +1,111 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';connect-src 'none';form-action 'none';base-uri 'none'">
+<title>Dummy V2 驱动台架预检</title>
+<style>
+:root{color-scheme:light;--dark:#11363d;--soft:#4d646e;--ink:#1b333c;--green:#00675d;--red:#a73e13;--border:#d9e4e4;--aqua:#eaf4f0}
+*{box-sizing:border-box} body{margin:0;background:#eef3f1;color:var(--ink);font:16px/1.72 'Microsoft YaHei UI','PingFang SC',sans-serif;font-variant-numeric:tabular-nums}main{max-width:1040px;margin:26px auto;background:white;box-shadow:0 12px 30px #1b392f10}
+header{background:var(--dark);color:white;padding:28px 44px 24px;border-top:5px solid #48c9b4}
+p{margin:.38em 0}header p{color:#d6e9eb}header small{font:600 14px/1.5 Consolas,monospace;letter-spacing:.1em;color:#9adedd}h1{font-size:32px;line-height:1.4;margin:10px 0}h2{font-size:21px;line-height:1.5;margin:0 0 10px} .number{font:700 16px Consolas,sans-serif;color:var(--green);margin-right:12px}
+section{padding:25px 0;margin:0 44px;border-bottom:1px solid var(--border)}
+.note{background:#fff2e6;color:#7e3412;padding:14px 44px}.note strong{margin-right:10px}
+.real,.sim{display:inline-block;font-weight:600;font-size:13px;letter-spacing:.04em;margin-bottom:9px}.real{color:var(--green)}.sim{color:#495995}
+.metricline{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:14px 0 18px}
+.metricline div{border-left:3px solid #97cabd;padding-left:15px}.metricline b{font-size:29px;color:var(--green);display:block;line-height:1.35}
+small,.muted,footer{color:var(--soft);font-size:14px}.emph{font-weight:600;color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{padding:7px 7px;text-align:right;border-bottom:1px solid var(--border)}th{color:var(--soft);font-size:14px;font-weight:500}
+td:first-child,th:first-child{text-align:left;padding-left:1px}td:last-child,th:last-child{padding-right:1px}
+.green{color:var(--green);font-weight:600}.tabRow,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tabRow{margin:18px 0 9px}.buttons{display:flex;gap:7px;flex-wrap:wrap}button{font:600 15px 'Microsoft YaHei',sans-serif;padding:8px 16px;border:1px solid #a9bebe;border-radius:6px;background:white;color:#244047;cursor:pointer}
+button[aria-pressed=true]{color:white;background:var(--green);border-color:var(--green)}button:hover,button:focus-visible{box-shadow:0 0 0 2px #9bdacc}
+#decision{padding:10px 16px;background:#eef5f4;display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}#decision div span{display:block;font-size:14px;color:var(--soft)}#decision strong{font-size:18px}
+#plot{display:block;width:100%;height:233px}#plot text{fill:var(--soft);font:13px 'Microsoft YaHei',sans-serif}
+.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:14px;color:var(--soft)}.legend span:before{content:"";display:inline-block;vertical-align:middle;width:20px;height:3px;background:var(--green);margin-right:8px}.legend span+span:before{background:repeating-linear-gradient(90deg,#af4b1e,#af4b1e 6px,#fff 6px,#fff 9px)}
+#scrub{display:block;width:100%;accent-color:var(--green);margin:0 0 6px;cursor:pointer;height:24px}#stamp{display:block;color:#32515a;font-size:14px}
+dl{margin:0}dt{color:#1b4b59;font-weight:600}dd{margin:3px 0 14px}.summary{padding:12px 17px;background:#f0f5f5;border-left:3px solid #467680}
+footer{padding:20px 44px 28px}details{margin-top:16px}summary{color:var(--green);font-weight:600;cursor:pointer} .subrow{display:flex;gap:8px;justify-content:space-between;align-items:baseline;flex-wrap:wrap}
+@media(max-width:690px){main{margin:0}body{font-size:15px}header small{font-size:11px;letter-spacing:.03em}header,.note,footer{padding:18px 19px}header h1{font-size:25px}section{margin:0 18px;padding:20px 0}h2{font-size:19px}
+th,td{font-size:12.5px;padding:7px 3px}.metricline{gap:9px}.metricline div{padding-left:8px}.metricline b{font-size:22px}.metricline small{font-size:12px}#decision{padding:10px;gap:10px}#decision strong{font-size:15px}.buttons button{padding:6px 17px}#plot{height:207px}.legend,.muted,small,footer,#stamp{font-size:13px}}
+@media print{body,main{background:white;box-shadow:none;margin:0}header{background:white;color:var(--ink)}header p,header small{color:var(--soft)}section{break-inside:avoid}button,#scrub{display:none}}
+</style></head>
+<body><main>
+<header><small>DUMMY V2 / REF × DRIVE <span style="white-space:nowrap">2026–12–31</span></small><h1>驱动台架预检</h1>
+<p>一块主控与六块驱动的处理器联合仿真，另附本机只读采样。此页只展示记录，无法控制设备。</p></header>
+<div class="note"><strong>未放行实机运动</strong>实物台架、带载响应和独立急停尚未验证。没有刷写、使能或修改零点。</div>
+<section><div class="subrow"><span class="real">实机只读</span><small>2026-12-31 02:48:54 · 电脑本地时间</small></div>
+<h2><span class="number">01</span>现有机械臂没有进入运动测试</h2>
+<div class="metricline"><div><b>300 帧</b><small>全部失能、无故障</small></div><div><b>32.58 s</b><small>记录跨度</small></div><div><b>22.25 ms</b><small>最大反馈年龄加读取往返</small></div></div>
+<table><thead><tr><th>轴</th><th>末帧角度</th><th>允许起始范围</th><th>范围外帧数</th></tr></thead><tbody><tr><td>J1</td><td>-2.0077°</td><td>-0.10° 至 0.10°</td><td class='emph'>300 / 300</td></tr><tr><td>J4</td><td>1.0439°</td><td>-0.15° 至 0.15°</td><td class='emph'>300 / 300</td></tr><tr><td>J5</td><td>0.1669°</td><td>-0.15° 至 0.15°</td><td class='emph'>300 / 300</td></tr><tr><td>J6</td><td>-8.5641°</td><td>-0.50° 至 0.50°</td><td class='emph'>300 / 300</td></tr></tbody></table>
+<p class="muted">这些是 REF 休眠状态的静态反馈。主机相邻样本间隔中位数为 109.02 ms，不能据此推断真实总线首帧或急停耗时。另在 03:31:30 结束复核，20 帧均为休眠、失能、无故障。</p></section>
+<section><div class="sim">处理器模拟 · 不连接电机</div>
+<h2><span class="number">02</span>小角度卡滞如何漏检，又如何被拦下</h2>
+<p>测试把某一轴的模拟传感器固定在起点。原判据只检查误差和到位标志，可能漏掉小幅度的卡滞。新版在可辨识的位移上，还要求实际反馈向目标收敛。</p>
+<div class="tabRow"><div class="buttons"><button data-axis="1">J2</button><button data-axis="3">J4</button><button data-axis="5">J6</button></div><span class="muted" id="explain"></span></div>
+<div id="decision"><div><span>原始隔离版</span><strong id="old"></strong></div><div><span>追加检查后</span><strong id="new" class="green"></strong></div></div>
+<div class="legend"><span>理想跟随的偏差</span><span>冻结传感器的偏差</span></div>
+<svg id="plot" role="img" aria-label="虚拟驱动编码器相对目标的角度偏差曲线"></svg>
+<input id="scrub" aria-label="虚拟回放时间" type="range" min="0" max="100" value="80"><output id="stamp" aria-live="polite"></output>
+<p class="muted">图中只比较同一时间范围的模拟数据，冻结试验持续到上方标出的故障时刻。角度、时间均来自模型。另做的六轴逐一冻结测试中，原版漏检 J1、J4、J5，新版拦下六组。小于三个标称编码器计数的位移仍不足以证明关节确实动过。</p></section><section><div class="sim">驱动源码回放</div><h2><span class="number">03</span>仅主控停发，不能证明驱动已停稳</h2>
+<dl><dt>使能到第一条位置目标</dt><dd>两类存档驱动在模拟使能后先进入速度模式。冷启动对照组未产生预期外的电流指令。有旧速度目标时，首条位置目标抵达前可能出现非零请求。</dd>
+<dt>停止后迟到的位置帧</dt><dd>在没有附加拦截的模型中，停止后迟到的位置帧会让两类驱动再次进入位置模式。进入故障锁定后，测试用监控器拒绝这些后续帧。</dd>
+<dt>通信中断</dt><dd>在反馈冻结、未启用堵转保护的试验里，两类驱动模型在停发 3 秒后仍有非零电流请求。在模拟总线断连的对照组中，主控的目标已失效，J2、J3 驱动模型仍有非零请求。</dd></dl>
+<p class="summary">只有在假定机械已可靠承重的纯软件对照组里，额外模拟本地输出抑制后才观察到输出消失。这个现象不能用来推断实体制动、承载能力或急停距离。</p>
+<details><summary>展开核验范围与限制</summary>
+<table><thead><tr><th>核验对象</th><th>结果</th></tr></thead><tbody>
+<tr><td>35 / 42 驱动模式及故障</td><td>92 组主机与 M3 对照一致</td></tr>
+<tr><td>6 轴 × 8 类输入</td><td>48 组逐轴回放</td></tr>
+<tr><td>一主六驱联合仿真</td><td>两版各 7 组</td></tr>
+<tr><td>合格角度附近组合</td><td>64 组通过</td></tr>
+<tr><td>此前归档的不合格姿态</td><td>140 组仍被拒绝</td></tr>
+<tr><td>独立目录重建</td><td>14 组联合轨迹逐点一致</td></tr>
+</tbody></table>
+<p>采用项目存档的 35 和 42 电机驱动源码。反馈由理想跟随或固定编码器输入生成，不含实体机构、重力和制动。驱动测试模块没有启动向量或物理外设。已安装驱动固件、实际参数、校准和保护开关均未从板上核验。</p></details>
+</section>
+<section><h2><span class="number">04</span>实物验收还缺什么</h2>
+<p>本机识别到在用的 REF、ST-LINK 和两块 K230，未识别出独立总线记录器。电脑枚举无法确认未连接的工具或独立台架。</p>
+<table><thead><tr><th>实物项目</th><th>证据状态</th></tr></thead><tbody><tr><td>驱动板实际固件和参数</td><td>未核实</td></tr><tr><td>使能与首条位置帧的总线时序</td><td>缺实测</td></tr><tr><td>独立角度、负载与断连响应</td><td>缺实测</td></tr><tr><td>独立急停、动力隔离与机械停稳</td><td>缺实测</td></tr></tbody></table>
+<p class="muted">已准备只读的现场记录分析器和空白模板。软件不会自行启动设备，也不会根据日志自动放行。</p></section>
+<footer>本页只读取已嵌入的历史数据，没有 USB、串口、总线或网络访问。时间轴控制的是图表，不控制实体机械臂。</footer></main>
+<script>
+const curves={"1":{"old":[2505000,false],"newer":[2505000,false],"rows":[[5000,2.848078,2.848078],[10000,2.848078,2.848078],[15000,2.847656,2.848078],[25000,2.844141,2.848078],[45000,2.826141,2.848078],[65000,2.793797,2.848078],[85000,2.746969,2.848078],[105000,2.685797,2.848078],[125000,2.614219,2.848078],[145000,2.542219,2.848078],[165000,2.470219,2.848078],[185000,2.398219,2.848078],[205000,2.326219,2.848078],[225000,2.254219,2.848078],[245000,2.182219,2.848078],[265000,2.110219,2.848078],[285000,2.038219,2.848078],[305000,1.966219,2.848078],[325000,1.894219,2.848078],[345000,1.822219,2.848078],[365000,1.750219,2.848078],[385000,1.678219,2.848078],[405000,1.606219,2.848078],[425000,1.534219,2.848078],[445000,1.462219,2.848078],[465000,1.390219,2.848078],[485000,1.318219,2.848078],[505000,1.246219,2.848078],[525000,1.174219,2.848078],[545000,1.102219,2.848078],[565000,1.030219,2.848078],[585000,0.958219,2.848078],[605000,0.886219,2.848078],[625000,0.814219,2.848078],[645000,0.742219,2.848078],[665000,0.670219,2.848078],[685000,0.598219,2.848078],[705000,0.526219,2.848078],[725000,0.454219,2.848078],[745000,0.382219,2.848078],[765000,0.310219,2.848078],[785000,0.238219,2.848078],[805000,0.1665,2.848078],[825000,0.104484,2.848078],[845000,0.056672,2.848078],[865000,0.023344,2.848078],[885000,0.0045,2.848078],[905000,0.0,2.848078],[925000,0.0,2.848078],[945000,0.0,2.848078],[965000,0.0,2.848078],[985000,0.0,2.848078],[1005000,0.0,2.848078],[1025000,0.0,2.848078],[1045000,0.0,2.848078],[1065000,0.0,2.848078],[1085000,0.0,2.848078],[1105000,0.0,2.848078],[1125000,0.0,2.848078],[1145000,0.0,2.848078],[1165000,0.0,2.848078],[1185000,0.0,2.848078],[1205000,0.0,2.848078],[1225000,0.0,2.848078],[1245000,0.0,2.848078],[1265000,0.0,2.848078],[1285000,0.0,2.848078],[1305000,0.0,2.848078],[1325000,0.0,2.848078],[1345000,0.0,2.848078],[1365000,0.0,2.848078],[1385000,0.0,2.848078],[1405000,0.0,2.848078],[1425000,0.0,2.848078],[1445000,0.0,2.848078],[1465000,0.0,2.848078],[1485000,0.0,2.848078],[1505000,0.0,2.848078],[1525000,0.0,2.848078],[1545000,0.0,2.848078],[1565000,0.0,2.848078],[1585000,0.0,2.848078],[1605000,0.0,2.848078],[1625000,0.0,2.848078],[1645000,0.0,2.848078],[1665000,0.0,2.848078],[1685000,0.0,2.848078],[1705000,0.0,2.848078],[1725000,0.0,2.848078],[1745000,0.0,2.848078],[1765000,0.0,2.848078],[1785000,0.0,2.848078],[1805000,0.0,2.848078],[1825000,0.0,2.848078],[1845000,0.0,2.848078],[1865000,0.0,2.848078],[1885000,0.0,2.848078],[1905000,0.0,2.848078],[1925000,0.0,2.848078],[1945000,0.0,2.848078],[1965000,0.0,2.848078],[1985000,0.0,2.848078],[2005000,0.0,2.848078],[2025000,0.0,2.848078],[2045000,0.0,2.848078]]},"3":{"old":[1850000,true],"newer":[4145000,false],"rows":[[5000,0.032484,0.032484],[10000,0.032484,0.032484],[15000,0.032484,0.032484],[25000,0.032484,0.032484],[45000,0.032484,0.032484],[65000,0.032484,0.032484],[85000,0.032484,0.032484],[105000,0.032484,0.032484],[125000,0.032484,0.032484],[145000,0.032484,0.032484],[165000,0.032484,0.032484],[185000,0.032484,0.032484],[205000,0.032484,0.032484],[225000,0.032484,0.032484],[245000,0.032484,0.032484],[265000,0.032484,0.032484],[285000,0.032484,0.032484],[305000,0.032484,0.032484],[325000,0.032484,0.032484],[345000,0.032484,0.032484],[365000,0.032484,0.032484],[385000,0.032484,0.032484],[405000,0.032484,0.032484],[425000,0.032484,0.032484],[445000,0.032484,0.032484],[465000,0.032484,0.032484],[485000,0.032484,0.032484],[505000,0.032484,0.032484],[525000,0.032484,0.032484],[545000,0.032484,0.032484],[565000,0.032484,0.032484],[585000,0.032484,0.032484],[605000,0.032484,0.032484],[625000,0.032484,0.032484],[645000,0.032484,0.032484],[665000,0.032484,0.032484],[685000,0.032484,0.032484],[705000,0.032484,0.032484],[725000,0.032484,0.032484],[745000,0.032484,0.032484],[765000,0.032484,0.032484],[785000,0.032484,0.032484],[805000,0.032484,0.032484],[825000,0.032484,0.032484],[845000,0.032484,0.032484],[865000,0.032484,0.032484],[885000,0.032484,0.032484],[905000,0.032484,0.032484],[925000,0.032484,0.032484],[945000,0.032484,0.032484],[965000,0.032484,0.032484],[985000,0.032484,0.032484],[1005000,0.032484,0.032484],[1025000,0.032484,0.032484],[1045000,0.032484,0.032484],[1065000,0.032484,0.032484],[1085000,0.032484,0.032484],[1105000,0.032484,0.032484],[1125000,0.032484,0.032484],[1145000,0.032484,0.032484],[1165000,0.032344,0.032484],[1185000,0.032344,0.032484],[1205000,0.032203,0.032484],[1225000,0.031922,0.032484],[1245000,0.031359,0.032484],[1265000,0.030516,0.032484],[1285000,0.02925,0.032484],[1305000,0.027844,0.032484],[1325000,0.026016,0.032484],[1345000,0.023906,0.032484],[1365000,0.021516,0.032484],[1385000,0.019125,0.032484],[1405000,0.016453,0.032484],[1425000,0.013922,0.032484],[1445000,0.011391,0.032484],[1465000,0.009,0.032484],[1485000,0.00675,0.032484],[1505000,0.004922,0.032484],[1525000,0.003375,0.032484],[1545000,0.002109,0.032484],[1565000,0.001125,0.032484],[1585000,0.000562,0.032484],[1605000,0.000141,0.032484],[1625000,0.0,0.032484],[1645000,0.0,0.032484],[1665000,0.0,0.032484],[1685000,0.0,0.032484],[1705000,0.0,0.032484],[1725000,0.0,0.032484],[1745000,0.0,0.032484],[1765000,0.0,0.032484],[1785000,0.0,0.032484],[1805000,0.0,0.032484],[1825000,0.0,0.032484],[1845000,0.0,0.032484],[1865000,0.0,0.032484],[1885000,0.0,0.032484],[1905000,0.0,0.032484],[1925000,0.0,0.032484],[1945000,0.0,0.032484],[1965000,0.0,0.032484],[1985000,0.0,0.032484],[2005000,0.0,0.032484],[2025000,0.0,0.032484],[2045000,0.0,0.032484]]},"5":{"old":[4145000,false],"newer":[4145000,false],"rows":[[5000,0.189844,0.189844],[10000,0.189844,0.189844],[15000,0.189844,0.189844],[25000,0.189844,0.189844],[45000,0.189844,0.189844],[65000,0.189844,0.189844],[85000,0.189844,0.189844],[105000,0.189844,0.189844],[125000,0.189844,0.189844],[145000,0.189844,0.189844],[165000,0.189844,0.189844],[185000,0.189844,0.189844],[205000,0.189844,0.189844],[225000,0.189844,0.189844],[245000,0.189844,0.189844],[265000,0.189844,0.189844],[285000,0.189844,0.189844],[305000,0.189844,0.189844],[325000,0.189844,0.189844],[345000,0.189844,0.189844],[365000,0.189844,0.189844],[385000,0.189844,0.189844],[405000,0.189844,0.189844],[425000,0.189844,0.189844],[445000,0.189844,0.189844],[465000,0.189844,0.189844],[485000,0.189844,0.189844],[505000,0.189844,0.189844],[525000,0.189844,0.189844],[545000,0.189844,0.189844],[565000,0.189844,0.189844],[585000,0.189844,0.189844],[605000,0.189844,0.189844],[625000,0.189844,0.189844],[645000,0.189844,0.189844],[665000,0.189844,0.189844],[685000,0.189844,0.189844],[705000,0.189844,0.189844],[725000,0.189844,0.189844],[745000,0.189844,0.189844],[765000,0.189844,0.189844],[785000,0.189844,0.189844],[805000,0.189844,0.189844],[825000,0.189844,0.189844],[845000,0.189844,0.189844],[865000,0.189844,0.189844],[885000,0.189844,0.189844],[905000,0.189844,0.189844],[925000,0.189844,0.189844],[945000,0.189844,0.189844],[965000,0.189844,0.189844],[985000,0.189844,0.189844],[1005000,0.189844,0.189844],[1025000,0.189844,0.189844],[1045000,0.189844,0.189844],[1065000,0.189844,0.189844],[1085000,0.189844,0.189844],[1105000,0.189844,0.189844],[1125000,0.189844,0.189844],[1145000,0.189844,0.189844],[1165000,0.189844,0.189844],[1185000,0.182812,0.189844],[1205000,0.182812,0.189844],[1225000,0.182812,0.189844],[1245000,0.182812,0.189844],[1265000,0.175781,0.189844],[1285000,0.16875,0.189844],[1305000,0.161719,0.189844],[1325000,0.154688,0.189844],[1345000,0.140625,0.189844],[1365000,0.126562,0.189844],[1385000,0.1125,0.189844],[1405000,0.098437,0.189844],[1425000,0.084375,0.189844],[1445000,0.063281,0.189844],[1465000,0.049219,0.189844],[1485000,0.042188,0.189844],[1505000,0.028125,0.189844],[1525000,0.021094,0.189844],[1545000,0.014063,0.189844],[1565000,0.007031,0.189844],[1585000,0.0,0.189844],[1605000,0.0,0.189844],[1625000,0.0,0.189844],[1645000,0.0,0.189844],[1665000,0.0,0.189844],[1685000,0.0,0.189844],[1705000,0.0,0.189844],[1725000,0.0,0.189844],[1745000,0.0,0.189844],[1765000,0.0,0.189844],[1785000,0.0,0.189844],[1805000,0.0,0.189844],[1825000,0.0,0.189844],[1845000,0.0,0.189844],[1865000,0.0,0.189844],[1885000,0.0,0.189844],[1905000,0.0,0.189844],[1925000,0.0,0.189844],[1945000,0.0,0.189844],[1965000,0.0,0.189844],[1985000,0.0,0.189844],[2005000,0.0,0.189844],[2025000,0.0,0.189844],[2045000,0.0,0.189844]]}};
+const plot=document.querySelector('#plot'),bar=document.querySelector('#scrub');
+let selected=3;
+const sec=us=>(us/1e6).toFixed(3)+' 秒';
+function render(){
+ const {old,newer,rows}=curves[selected],i=Number(bar.value),t=rows[i];
+ const w=Math.max(222,plot.clientWidth),h=plot.clientHeight;
+ const left=w<400?59:74,right=w-13,top=26,bottom=h-35;
+ const limit=rows[rows.length-1][0],peak=Math.max(...rows.map(x=>Math.max(x[1],x[2])))*1.10;
+ const fx=x=>left+(right-left)*x/limit,fy=y=>bottom-y*(bottom-top)/peak;
+ plot.setAttribute('viewBox','0 0 '+w+' '+h);
+ let html='';
+ for(let i=0;i<5;i++){
+    const v=peak*i/4, y=fy(v);
+    html+='<path d="M'+left+' '+y+'H'+right+'" stroke="#d5e1de"/><text x="'+(left-7)+'" y="'+(y+4)+'" text-anchor="end">'+v.toFixed(peak>.1?2:3)+'°</text>';
+ }
+ const labels=w<445?[0,.5,1,1.5,2]:[0,.25,.5,.75,1,1.25,1.5,1.75,2];
+ labels.forEach(z=>{
+  if(z*1e6>limit)return;
+  let x=fx(z*1e6);
+  html+='<text x="'+x+'" y="'+(bottom+23)+'" text-anchor="middle">'+z+' s</text>';
+ });
+ function path(k){return 'M'+rows.map(r=>fx(r[0]).toFixed(2)+','+fy(r[k]).toFixed(2)).join(' L')}
+ html+='<path d="'+path(1)+'" stroke="#00675d" stroke-width="3" fill="none"/><path d="'+path(2)+'" stroke="#af4b1e" stroke-width="2.5" stroke-dasharray="6 3" fill="none"/>';
+ html+='<path d="M'+fx(t[0])+' 15V'+bottom+'" stroke="#11363d"/>';
+ for(let j=1;j<=2;j++)html+='<circle cx="'+fx(t[0])+'" cy="'+fy(t[j])+'" r="'+(j===1?5:3.5)+'" fill="'+(j===1?'#00675d':'#af4b1e')+'" stroke="white" stroke-width="1"/>';
+ plot.innerHTML=html;
+ document.querySelector('#stamp').textContent=sec(t[0])+'　理想跟随 '+t[1].toFixed(5)+'°　冻结 '+t[2].toFixed(5)+'°';
+ document.querySelector('#explain').textContent='J'+(selected+1)+' 初始偏差 '+rows[0][2].toFixed(5)+'°';
+ document.querySelector('#old').textContent=(old[1]?'误判保持 · ':'锁定故障 · ')+sec(old[0]);
+ document.querySelector('#old').className=old[1]?'emph':'';
+ document.querySelector('#new').textContent='锁定故障 · '+sec(newer[0]);
+ document.querySelectorAll('[data-axis]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.axis)===selected));
+}
+function choose(axis){
+ selected=axis;bar.max=curves[axis].rows.length-1;
+ bar.value=curves[axis].rows.findIndex(r=>r[0]>=1850000);render();
+}
+bar.oninput=render;
+document.querySelectorAll('[data-axis]').forEach(b=>b.addEventListener('click',()=>choose(Number(b.dataset.axis))));
+window.addEventListener('resize',render);
+choose(3);
+</script></body></html>

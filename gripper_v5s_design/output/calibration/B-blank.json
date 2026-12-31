@@ -1,0 +1,46 @@
+{
+  "origin": "UNMEASURED",
+  "version": "B",
+  "unit": "",
+  "accepted": false,
+  "power_off_start_checked": false,
+  "wire_order_checked": false,
+  "current_tested": false,
+  "calibrated_no_wrap": false,
+  "travel_limits_checked": false,
+  "vdda_mV": null,
+  "zero_count": null,
+  "counts_per_A": null,
+  "max_mA": null,
+  "servo_current_mA": null,
+  "knots": [
+    [
+      0,
+      null
+    ],
+    [
+      1100,
+      null
+    ],
+    [
+      2200,
+      null
+    ],
+    [
+      3300,
+      null
+    ],
+    [
+      4400,
+      null
+    ],
+    [
+      5500,
+      null
+    ],
+    [
+      6600,
+      null
+    ]
+  ]
+}

@@ -1,0 +1,91 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>Dummy Dock D1 · 侧照量角</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#192d31;background:#f2f5f2;font:15px/1.65 'Microsoft YaHei',system-ui,sans-serif}
+header,main,footer{max-width:1480px;margin:auto;padding:20px 28px}header{display:flex;flex-wrap:wrap;align-items:center;gap:16px;border-bottom:1px solid #cbd4d0}
+h1{margin:0;font-size:24px;letter-spacing:-.6px}h2{font-size:21px;line-height:1.45;margin:8px 0}a{color:#09685b}
+nav{display:flex;align-items:center;gap:6px;margin-left:auto;flex-wrap:wrap}
+button,.load,select{font:inherit;background:white;border:1px solid #b7c3c1;border-radius:6px;cursor:pointer;padding:7px 13px;color:#1f3337}
+button:hover,.load:hover{box-shadow:0 2px 6px #b9c5c6}.load{background:#187468;color:#fff;border-color:#187468}
+main{display:grid;grid-template-columns:1fr minmax(318px,28%);gap:26px;align-items:start}
+#image{background:#e7ede9;position:relative;overflow:hidden;min-width:0}
+#photo{display:block;width:100%;touch-action:none;cursor:crosshair;max-height:76vh;object-fit:contain}#zoom{display:none;position:absolute;top:12px;right:12px;pointer-events:none;border-radius:50%;width:142px;background:#fff;border:3px solid #fff;box-shadow:0 5px 16px #122d4340}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+#name{background:#e6e5df;border-radius:4px;font-size:13px;padding:3px 8px;max-width:100%;word-break:break-all}
+.small,footer{color:#53676a;font-size:13px}
+aside{background:white;border-top:3px solid #254448;padding:19px 22px 22px}
+.badge{color:#125c57;font-size:14px;font-weight:600}
+ul{list-style:none;margin:12px 0 16px;padding:0}li{margin:6px 0}li:before{content:'';width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px;background:var(--c)}li.active{font-weight:700;text-decoration:underline;text-underline-offset:5px}
+.item{border-top:1px solid #d2dcda;padding:11px 0;display:flex;justify-content:space-between;align-items:center}
+.item b{font:600 22px Consolas;color:#006b60}
+.warn{color:#8d431c;font-size:14px;margin-top:13px}p{margin:8px 0 12px}.footnote{max-width:980px;margin-top:16px}
+footer{border-top:1px solid #cbd4d0}#error{color:#ac3721}
+@media(max-width:860px){main{grid-template-columns:1fr;gap:12px}header,main,footer{padding:14px 15px}nav{margin-left:0}button,.load,select{padding:6px 9px;font-size:14px}#zoom{width:90px}}
+</style>
+<header><h1>Dummy Dock　/　侧照量角</h1><nav><label class="load">载入本地侧照<input type=file id="upload" accept="image/png,image/jpeg,image/webp" hidden></label><button id="demo">示例</button><button id="undo">撤销一点</button><button id="clean">重新标点</button></nav></header>
+<main>
+<div><div class="line"><span id="name"></span><select id="direction" title="选择照片中夹爪的方向"><option value="1">夹爪朝右</option><option value="-1">夹爪朝左</option></select></div>
+<div id="image"><canvas id="photo"></canvas><canvas id="zoom" width="204" height="204"></canvas></div>
+<div class="small footnote"><b>怎么取点</b>　先选同一条与底座水平安装面平行的长直边。再点肘部 J3 和肩部 J2 的真实旋转中心，避开两轴之间的小同步轮。最后取平行于 J4 轴线的 J5A 长直边。可拖动任一点微调。</div>
+<p class="warn" id="error"></p></div>
+<aside><div class="badge" id="counter"></div><h2 id="prompt"></h2>
+<ul id="steps"><li style="--c:#2885dc">1、2　水平安装基准</li><li style="--c:#ffad29">3、4　肘轴中心与肩轴中心</li><li style="--c:#00ad85">5、6　前臂长直边</li></ul>
+<div class="item">大臂倾角 α<b id="alpha">—</b></div>
+<div class="item">前臂倾角 β<b id="beta">—</b></div>
+<div class="item">J2 投影估计<b id="j2">—</b></div>
+<div class="item">J3 投影估计<b id="j3">—</b></div>
+<p id="accuracy" class="small"></p>
+<p id="desc"></p>
+<p class="warn">只做几何排查。侧照不能证明承重，不能排除所有错圈，禁止用图上读数写零点、给定运动或直接加工。</p>
+</aside></main>
+<footer><b>适用条件</b>　选用已有正侧照片，光轴应平行 J2、J3 轴线，J1 与 J4 接近零位。参考边、两轴和前臂应尽可能共面。透视、镜头畸变、盖板偏心、相机倾斜均会影响结果。无可靠参照时改用独立量具。示例来自 D1 正投影，导入的图片仅在浏览器本地处理，刷新即清除。页面不连接设备。<br><a href="Dummy-Dock-D1.html">返回三维评审</a></footer>
+<script>
+const $=id=>document.getElementById(id),can=$('photo'),ctx=can.getContext('2d'),glass=$('zoom'),c2=glass.getContext('2d');
+const colors=['#2585dc','#f6a914','#00ab84'];const num=x=>x.toFixed(2)+'°';
+const pic=new Image();let points=[],selected=-1,example=true,W,H;
+function project(u,z){return [790+(u-17)*1050/302,525-(z-108)*1050/302]}
+function a(x){return project(x,149.243054+70.706535/Math.cos(Math.PI/12)-(x+105.344208)*Math.tan(Math.PI/12))}
+const original=[project(-48,-24.5),project(48,-24.5),project(-105.344208,149.243054),project(35,109),a(-58),a(24)];
+function demo(){example=true;points=original.map(t=>[...t]);$('direction').value='1';$('name').textContent='D1 候选姿态正投影　·　示例数据';pic.src='data:image/png;base64,@SIDE@'}
+function len(i){return Math.hypot(points[i][0]-points[i+1][0],points[i][1]-points[i+1][1])}
+function theta(i){let x=points[i+1][0]-points[i][0],y=points[i+1][1]-points[i][1];let v=(Math.atan2(y,x)*180/Math.PI+270)%180-90;return v*Number($('direction').value)}
+function normalize(a){return (a+270)%180-90}
+function out(){
+ let n=points.length;
+ $('counter').textContent=(example?'CAD 示例　':'本地照片　')+n+'/6';
+ $('prompt').innerText=['点基准边的第一点','点基准边的第二点','点 J3 肘轴中心','点 J2 肩轴中心','点前臂长边第一点','点前臂长边第二点','标点完成，可拖动修正'][n];
+ document.querySelectorAll('li').forEach((e,i)=>e.classList.toggle('active',Math.floor(n/2)===i));
+ ['j2','j3','alpha','beta'].forEach(k=>$(k).innerText='—');$('accuracy').textContent='';$('error').textContent='';
+ $('desc').innerText='J2 ≈ α − 90°\nJ3 ≈ 180° + β − α';
+ if(n<4)return;
+ let ok=true;for(let i=0;i+1<n;i+=2){if(len(i)<24)ok=false}
+ if(!ok){$('error').innerText='取点距离过短，请拖开两个端点。';return}
+ let alpha=normalize(theta(2)-theta(0)), j2=alpha-90;
+ $('alpha').textContent=num(alpha);$('j2').textContent=num(j2);
+ if(n<6)return;
+ let beta=normalize(theta(4)-theta(0)),j3=180+beta-alpha;
+ $('beta').textContent=num(beta);$('j3').textContent=num(j3);
+ let u=i=>Math.asin(Math.min(1,4/len(i)))*180/Math.PI;
+ $('accuracy').textContent='若每个点最多偏 2 个原图像素，仅由选点导致的角度误差估计上界约为 J2 ±'+num(u(0)+u(2))+'，J3 ±'+num(u(2)+u(4))+'。未计透视等系统误差。';
+ if(alpha<6||alpha>25||Math.abs(beta-alpha)>10)$('error').textContent='角度明显偏离停靠范围，先检查夹爪方向、轴心选取和照片视角。';
+}
+function draw(){if(!pic.complete||!pic.naturalWidth)return;let s=can.width/Math.max(1,can.getBoundingClientRect().width);
+ ctx.drawImage(pic,0,0,W,H);
+ for(let i=0;i<points.length;i++){
+  let [x,y]=points[i],c=colors[Math.floor(i/2)];
+  if(i%2){ctx.lineWidth=2.4*s;ctx.strokeStyle=c;ctx.beginPath();ctx.moveTo(...points[i-1]);ctx.lineTo(x,y);ctx.stroke()}
+  ctx.beginPath();ctx.arc(x,y,5*s,0,2*Math.PI);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.7*s;ctx.stroke();
+  let bx=x+(i%2?13:-13)*s,by=y-16*s;if(by<13*s)by=y+16*s;
+  ctx.beginPath();ctx.arc(bx,by,10*s,0,7);ctx.fillStyle='#1e3134';ctx.fill();ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='bold '+12*s+'px Arial';ctx.fillStyle='white';ctx.fillText((i+1)+'',bx,by);
+ }out()}
+function mouse(e){let r=can.getBoundingClientRect(),s=Math.min(r.width/W,r.height/H);let x=(e.clientX-r.left-(r.width-W*s)/2)/s,y=(e.clientY-r.top-(r.height-H*s)/2)/s;return [Math.max(0,Math.min(W,x)),Math.max(0,Math.min(H,y))]}
+can.onpointerdown=e=>{if(!W)return;let p=mouse(e);selected=points.findIndex(([x,y])=>Math.hypot(x-p[0],y-p[1])<14*W/can.clientWidth);if(selected<0&&points.length<6)selected=points.push(p)-1;can.setPointerCapture(e.pointerId);draw()};
+can.onpointermove=e=>{if(!pic.complete||!W)return;let p=mouse(e);if(selected>=0){points[selected]=p;draw()}
+ c2.fillStyle='#eee';c2.fillRect(0,0,204,204);c2.drawImage(pic,p[0]-27,p[1]-27,54,54,0,0,204,204);c2.strokeStyle='#e83619';c2.lineWidth=1.35;c2.beginPath();c2.moveTo(102,0);c2.lineTo(102,204);c2.moveTo(0,102);c2.lineTo(204,102);c2.stroke();
+ glass.style.display='block';glass.style.left=p[0]>W*.60?'12px':'auto';glass.style.right=p[0]>W*.60?'auto':'12px'};
+can.onpointerup=can.onpointercancel=()=>{selected=-1;glass.style.display='none'};can.onpointerleave=()=>glass.style.display='none';
+$('demo').onclick=demo;$('undo').onclick=()=>{points.pop();draw()};$('clean').onclick=()=>{points=[];draw()};$('direction').onchange=draw;
+$('upload').onchange=()=>{let f=$('upload').files[0];if(!f||!['image/png','image/jpeg','image/webp'].includes(f.type))return;let r=new FileReader();r.onload=()=>{points=[];example=false;$('name').textContent=f.name;pic.src=r.result};r.readAsDataURL(f);$('upload').value=''};
+pic.onload=()=>{can.width=W=pic.naturalWidth;can.height=H=pic.naturalHeight;draw()};
+pic.onerror=()=>{$('error').textContent='图片无法打开，请改用 PNG 或 JPEG。'};window.addEventListener('resize',draw);demo()
+</script></html>

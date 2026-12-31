@@ -62,7 +62,11 @@
 #define configUSE_PREEMPTION                     1
 #define configSUPPORT_STATIC_ALLOCATION          1
 #define configSUPPORT_DYNAMIC_ALLOCATION         1
+#ifdef DUMMY_STANDBY_POWER
+#define configUSE_IDLE_HOOK                      1
+#else
 #define configUSE_IDLE_HOOK                      0
+#endif
 #define configUSE_TICK_HOOK                      0
 #define configCPU_CLOCK_HZ                       ( SystemCoreClock )
 #define configTICK_RATE_HZ                       ((TickType_t)1000)

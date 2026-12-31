@@ -1,0 +1,137 @@
+{
+  "kind": "offline_recovery_gate",
+  "controller_only": true,
+  "execution_allowed": false,
+  "checked": 141,
+  "refused": 141,
+  "groups": [
+    100,
+    40,
+    1
+  ],
+  "at": "2026-12-31T04:53:24.019-08:00",
+  "traces": 369,
+  "peak_error_deg": 1.86264515e-08,
+  "axis": [
+    {
+      "axis": 1,
+      "lo": -0.1,
+      "hi": 0.1,
+      "min": -2.0077,
+      "max": -2.0077,
+      "latest": -2.0077,
+      "denied": 141,
+      "outside_model": 0
+    },
+    {
+      "axis": 2,
+      "lo": -78.2,
+      "hi": -74.95,
+      "min": -77.6841,
+      "max": -77.6841,
+      "latest": -77.6841,
+      "denied": 0,
+      "outside_model": 141
+    },
+    {
+      "axis": 3,
+      "lo": 179.95,
+      "hi": 183.1,
+      "min": 182.8097,
+      "max": 182.8097,
+      "latest": 182.8097,
+      "denied": 0,
+      "outside_model": 141
+    },
+    {
+      "axis": 4,
+      "lo": -0.15,
+      "hi": 0.15,
+      "min": 1.0439,
+      "max": 1.0439,
+      "latest": 1.0439,
+      "denied": 141,
+      "outside_model": 0
+    },
+    {
+      "axis": 5,
+      "lo": -0.15,
+      "hi": 0.15,
+      "min": 0.1669,
+      "max": 0.1669,
+      "latest": 0.1669,
+      "denied": 141,
+      "outside_model": 0
+    },
+    {
+      "axis": 6,
+      "lo": -0.5,
+      "hi": 0.5,
+      "min": -8.7117,
+      "max": -8.5641,
+      "latest": -8.5641,
+      "denied": 141,
+      "outside_model": 0
+    }
+  ],
+  "cases": [
+    {
+      "title": "J4 反馈过期",
+      "reason": "反馈过期",
+      "reason_id": 5,
+      "t": 0.2,
+      "valid": 39,
+      "latched": true
+    },
+    {
+      "title": "总线错误计数增加",
+      "reason": "遥测异常",
+      "reason_id": 4,
+      "t": 0.5,
+      "valid": 99,
+      "latched": true
+    },
+    {
+      "title": "控制周期延迟",
+      "reason": "控制周期间断",
+      "reason_id": 7,
+      "t": 0.625,
+      "valid": 119,
+      "latched": true
+    },
+    {
+      "title": "承重轴反馈冻结",
+      "reason": "承重轴无进展",
+      "reason_id": 19,
+      "t": 2.505,
+      "valid": 500,
+      "latched": true
+    },
+    {
+      "title": "J1 丢失反馈",
+      "reason": "关节反馈中断",
+      "reason_id": 25,
+      "t": 1.255,
+      "valid": 250,
+      "latched": true
+    },
+    {
+      "title": "保持阶段到位标志丢失",
+      "reason": "失去保持",
+      "reason_id": 23,
+      "t": 1.855,
+      "valid": 370,
+      "latched": true
+    }
+  ],
+  "sha256": {
+    "recovery_check.cpp": "aee7e1427732ae33e7d2945c1a6285001d3ec755cadcd550caaa1c957b3a66ba",
+    "return_planner.cpp": "6f896c42527856dcf50ee854ec410f3d9eb911b8590593f90a203feceb85f0ca",
+    "return_planner.hpp": "067215f0b146600d486d3b179f00633cb676b4f5c92deb1d402ae9e725720e75",
+    "rest_start.h": "9b43b50e8f6aecfc9f7eed272d25f100afe0176200ead966007e74f5fbfae42e",
+    "rest_hold.h": "f39999d1a622be4f8a3bf25ae93562d5f5fc5d2552595902c756aa15b4410b5e",
+    "measurement_20261231_010417_318688.json": "12d6a84303ff38711ee771fc4c27844792c945eb20c2af12cace727c21021146",
+    "last_read.json": "c2b6adcdca5cb979f511e27b6a04a21e855374441ec562189c136c6c3b73a8c6",
+    "bench_reference.json": "ce59669f64f117ed7872fa46bf41e7bcd1839967a84ffa3e7e84648b4f6aa476"
+  }
+}

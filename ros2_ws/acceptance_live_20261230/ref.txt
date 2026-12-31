@@ -1,0 +1,17 @@
+test_directory (__main__.TestDirect.test_directory) ... ok
+test_offline_default (__main__.TestDirect.test_offline_default) ... ok
+test_packet_format (__main__.TestDirect.test_packet_format) ... ok
+test_real_transport_adapter_against_fake_usb (__main__.TestDirect.test_real_transport_adapter_against_fake_usb) ... ok
+test_ros_diagnostic_publisher_with_fake_modules (__main__.TestDirect.test_ros_diagnostic_publisher_with_fake_modules) ... stream_power_rgb 目录校验通过，仅观察，不控制机械臂
+ok
+test_stale_filter_64_recorded_samples (__main__.TestDirect.test_stale_filter_64_recorded_samples) ... ok
+test_state_matches_firmware_golden_packet (__main__.TestDirect.test_state_matches_firmware_golden_packet) ... ok
+test_timeout_ack_short_data (__main__.TestDirect.test_timeout_ack_short_data) ... ok
+test_unexpected_usb_count (__main__.TestDirect.test_unexpected_usb_count) ... ok
+test_wrap_time_and_limits (__main__.TestDirect.test_wrap_time_and_limits) ... ok
+test_wrong_profile (__main__.TestDirect.test_wrong_profile) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.347s
+
+OK

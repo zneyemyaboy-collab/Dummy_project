@@ -1,0 +1,46 @@
+{
+  "clock_samples": 38,
+  "min_rtt_per_window_ms": {
+    "median_ms": 2.677,
+    "p95_ms": 7.764,
+    "max_ms": 17.697
+  },
+  "offset_span_ms": 9.576086,
+  "top": {
+    "windows_to_subscriber": {
+      "median_ms": 22.036,
+      "p95_ms": 37.802,
+      "max_ms": 245.424
+    },
+    "sender_to_subscriber_paired": {
+      "median_ms": 24.893,
+      "p95_ms": 38.641,
+      "max_ms": 206.976
+    },
+    "first_after_sync": true,
+    "last_before_sync": true,
+    "negative_samples": 1,
+    "over200": 5
+  },
+  "wrist": {
+    "windows_to_subscriber": {
+      "median_ms": 18.078,
+      "p95_ms": 50.902,
+      "max_ms": 230.479
+    },
+    "sender_to_subscriber_paired": {
+      "median_ms": 18.974,
+      "p95_ms": 51.377,
+      "max_ms": 232.036
+    },
+    "first_after_sync": true,
+    "last_before_sync": true,
+    "negative_samples": 0,
+    "over200": 7
+  },
+  "pairs_midpoint_to_callback": {
+    "median_ms": 28.16,
+    "p95_ms": 61.724,
+    "max_ms": 268.095
+  }
+}

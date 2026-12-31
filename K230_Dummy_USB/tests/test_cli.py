@@ -287,7 +287,15 @@ def test_command_parser_and_validation():
     assert parser.parse("debug on").payload.endswith("dc.debug(True)")
     assert parser.parse("rgb mode 0").payload.endswith("dc.rgb_mode(0)")
     assert parser.parse("rgb mode 5").payload.endswith("dc.rgb_mode(5)")
-    assert parser.parse("rgb mode 6").action == INVALID
+    assert parser.parse("rgb mode 6").payload.endswith("dc.rgb_mode(6)")
+    assert parser.parse("rgb mode 7").payload.endswith("dc.rgb_mode(7)")
+    assert parser.parse("rgb white").payload.endswith("dc.rgb_mode(7)")
+    assert parser.parse("rgb mode 8").action == INVALID
+    assert parser.parse("rgb brightness").payload.endswith("dc.rgb_brightness()")
+    for percent in (0, 30, 100):
+        assert parser.parse("rgb brightness %d" % percent).payload.endswith("dc.rgb_brightness(%d)" % percent)
+    for bad in ("101", "-1", "1.5", "True", "10 20"):
+        assert parser.parse("rgb brightness " + bad).action == INVALID
     assert parser.parse("motion unlock 301").payload.endswith(
         "dc.arm_motion('I_UNDERSTAND_MOTION', 301)")
     assert parser.parse("motion unlock 0").action == INVALID
@@ -461,7 +469,7 @@ def test_command_completion():
     assert unique.cursor == len(unique.text)
 
     mode = parser.complete("rgb mode ", 9)
-    assert mode.options == ("0", "1", "2", "3", "4", "5")
+    assert mode.options == ("0", "1", "2", "3", "4", "5", "6", "7")
 
     vision = parser.complete("vision st", 9)
     assert vision.text == "vision st"

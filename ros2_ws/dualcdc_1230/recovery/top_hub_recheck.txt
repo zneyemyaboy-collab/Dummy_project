@@ -1,0 +1,7 @@
+hub port 6&3036032f&0&4 3
+op 258 elapsed 0.0 ok 1 error 0 size 76
+hub port count 4 hub characteristics 224
+op 274 elapsed 0.0 ok 1 error 0 size 101
+cached id 0x1209 0xabd1 cfg speed isHub [1, 2, 0] devAddress,pipes,status (26, 6, 1) Serial string index 3
+op 260 elapsed 5.003 ok 0 error 995 size 0
+languages 

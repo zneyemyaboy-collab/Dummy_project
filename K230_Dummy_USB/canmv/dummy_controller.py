@@ -17,6 +17,7 @@ from dummy_fibre import (
     USBSerialTransport,
 )
 from dummy_interface import (
+    PROFILE_RING,
     RISK_MAINTENANCE,
     RISK_MOTION,
     RISK_READ,
@@ -780,9 +781,15 @@ class DummyController:
             failures_before = self.stats_data.failures
             try:
                 self.rgb.rgb_enable(enabled)
+                if getattr(self.protocol, "profile", None) == PROFILE_RING:
+                    self.rgb_enabled = self.rgb.rgb_brightness()["enabled"]
+                    if self.rgb_enabled != enabled:
+                        raise ValueError("主控未确认灯环开关，请检查休眠状态")
                 self.rgb_enabled = enabled
                 self.logger.ok("RGB", "RGB 开关=%d，ACK 已确认" %
                                (1 if enabled else 0))
+            except ValueError:
+                raise
             except Exception as error:
                 self._handle_error("RGB", error, failures_before)
                 raise
@@ -792,17 +799,45 @@ class DummyController:
     def rgb_mode(self, mode):
         if (not isinstance(mode, int) or isinstance(mode, bool) or
                 mode < 0 or mode >= len(RGB_MODE_NAMES)):
-            raise ValueError("mode 必须是 0～5 的整数")
+            raise ValueError("mode 必须是 0～7 的整数")
         self._acquire()
         try:
             self._require_ready()
             failures_before = self.stats_data.failures
             try:
                 self.rgb.rgb_mode(mode)
-                self.rgb_mode_value = mode
+                if getattr(self.protocol, "profile", None) == PROFILE_RING:
+                    status = self.rgb.rgb_brightness()
+                    self.rgb_mode_value, self.rgb_enabled = status["mode"], status["enabled"]
+                    if ((mode == 6 and self.rgb_enabled) or
+                            (mode != 6 and (self.rgb_mode_value != mode or status["power"])) or
+                            (mode == 7 and not self.rgb_enabled)):
+                        raise ValueError("主控未确认灯环模式，请检查休眠状态")
+                else:
+                    self.rgb_mode_value = mode
                 self.logger.ok(
                     "RGB", "灯环模式=%d（%s），ACK 已确认" %
                     (mode, RGB_MODE_NAMES[mode]))
+            except ValueError:
+                raise
+            except Exception as error:
+                self._handle_error("RGB", error, failures_before)
+                raise
+        finally:
+            self._release()
+
+    def rgb_brightness(self, percent=None):
+        self._acquire()
+        try:
+            self._require_ready()
+            failures_before = self.stats_data.failures
+            try:
+                status = self.rgb.rgb_brightness(percent)
+                self.rgb_enabled = status["enabled"]
+                self.rgb_mode_value = status["mode"]
+                return status
+            except ValueError:
+                raise
             except Exception as error:
                 self._handle_error("RGB", error, failures_before)
                 raise
@@ -877,7 +912,8 @@ def help(topic=None):
     print("  dc.joint_angles()                 # 只读 6 轴运动学角（可用于 FK/MoveJ）")
     print("  dc.motor_angles()                 # 只读电机相对零位角")
     print("  dc.rgb_enable(True) / dc.rgb_enable(False)")
-    print("  dc.rgb_mode(0..5)                # 彩色/渐变/闪动/红/绿/蓝")
+    print("  dc.rgb_mode(0..7)                # 彩色/渐变/闪动/红/绿/蓝/关闭/白色常亮")
+    print("  dc.rgb_brightness(0..100)        # 不带参数读取灯环状态")
     if topic is None:
         print("  dc.help('robot') / dc.help('joint') / dc.help('maintenance')")
         print("  所有运动与维护命令默认锁定；解锁后才会发送。")
@@ -932,6 +968,10 @@ def rgb_enable(enabled):
 
 def rgb_mode(mode):
     return get_controller().rgb_mode(mode)
+
+
+def rgb_brightness(percent=None):
+    return get_controller().rgb_brightness(percent)
 
 
 def stats():

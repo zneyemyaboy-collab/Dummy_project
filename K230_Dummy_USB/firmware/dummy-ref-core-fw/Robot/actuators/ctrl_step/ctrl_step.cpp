@@ -1,4 +1,7 @@
 #include "ctrl_step.hpp"
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+#include "instances/idle_can_poll.h"
+#endif
 #include "communication.hpp"
 #include "instances/stream_clock.h"
 
@@ -267,6 +270,14 @@ void CtrlStepMotor::SetAngleWithVelocityLimit(float _angle, float _vel)
 
 void CtrlStepMotor::UpdateAngle()
 {
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+    // joint_all.update_angle is asynchronous. The next sweep refreshes all
+    // joints. Do not reintroduce the broadcast storm via the USB endpoint.
+    if (nodeID == 0 && idle_can::diag.periodic) {
+        ++idle_can::diag.mergedRefreshes;
+        return;
+    }
+#endif
     uint8_t mode = 0x23;
     txHeader.StdId = nodeID << 7 | mode;
 

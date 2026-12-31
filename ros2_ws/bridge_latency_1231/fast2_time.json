@@ -1,0 +1,75 @@
+{
+  "clock_samples": 38,
+  "min_rtt_per_window_ms": {
+    "median_ms": 2.736,
+    "p95_ms": 5.577,
+    "max_ms": 8.116
+  },
+  "offset_span_ms": 4.776882,
+  "top": {
+    "windows_to_subscriber": {
+      "median_ms": 18.052,
+      "p95_ms": 42.454,
+      "max_ms": 118.785
+    },
+    "sender_to_subscriber_paired": {
+      "median_ms": 22.013,
+      "p95_ms": 46.719,
+      "max_ms": 123.809
+    },
+    "first_after_sync": true,
+    "last_before_sync": true,
+    "negative_samples": 0,
+    "over200": 0
+  },
+  "wrist": {
+    "windows_to_subscriber": {
+      "median_ms": 22.068,
+      "p95_ms": 36.825,
+      "max_ms": 100.334
+    },
+    "sender_to_subscriber_paired": {
+      "median_ms": 23.604,
+      "p95_ms": 38.31,
+      "max_ms": 101.58
+    },
+    "first_after_sync": true,
+    "last_before_sync": true,
+    "negative_samples": 0,
+    "over200": 0
+  },
+  "pairs_midpoint_to_callback": {
+    "median_ms": 26.777,
+    "p95_ms": 61.345,
+    "max_ms": 128.495
+  },
+  "pair_detail": {
+    "first_ms": 98.497,
+    "last_ms": 25.8,
+    "peak_index": 1213,
+    "count_over_200ms": 0,
+    "count_over_1000ms": 0,
+    "gap": {
+      "median_ms": 33.057,
+      "p95_ms": 60.669,
+      "max_ms": 122.949
+    }
+  },
+  "warm_ms": [
+    9.83,
+    16.572,
+    5.866
+  ],
+  "decode_ms": {
+    "cam_top": {
+      "median_ms": 21.734,
+      "p95_ms": 34.464,
+      "max_ms": 59.517
+    },
+    "cam_wrist": {
+      "median_ms": 11.419,
+      "p95_ms": 30.033,
+      "max_ms": 36.252
+    }
+  }
+}

@@ -1,0 +1,6 @@
+﻿{
+  "target": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\gripper_v5c_design\\simulation\\J6_Bus.plecs",
+  "tempDir": "C:\\Users\\LIAOLI~1\\AppData\\Local\\Temp\\plecs-cscript-D0jqOM",
+  "cscriptCount": 0,
+  "results": []
+}

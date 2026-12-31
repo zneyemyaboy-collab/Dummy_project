@@ -1,0 +1,199 @@
+{
+  "01-DirectHub": {
+    "bounds": [
+      -29.6,
+      29.6,
+      -16.45,
+      16.45,
+      -11.0,
+      4.0
+    ],
+    "mm3": 7083.541,
+    "step_readback": true,
+    "delta_mm3": 0.0340634
+  },
+  "02-ServoCage": {
+    "bounds": [
+      -41.5,
+      41.5,
+      -19.5,
+      16.5,
+      4.0,
+      40.0
+    ],
+    "mm3": 19120.205,
+    "step_readback": true,
+    "delta_mm3": -6.06e-05,
+    "mesh": {
+      "triangles": 14154,
+      "bad_directed_edges": 0,
+      "mm3": 19120.1141
+    }
+  },
+  "03-Collar": {
+    "bounds": [
+      -41.5,
+      41.5,
+      -27.2,
+      27.2,
+      40.0,
+      69.5
+    ],
+    "mm3": 16804.267,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 12388,
+      "bad_directed_edges": 0,
+      "mm3": 16803.1009
+    }
+  },
+  "04-RailBridge": {
+    "bounds": [
+      -62.9,
+      62.9,
+      -8.8,
+      8.8,
+      69.5,
+      81.1
+    ],
+    "mm3": 9447.59,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 6868,
+      "bad_directed_edges": 0,
+      "mm3": 9447.6659
+    }
+  },
+  "05-Rocker": {
+    "bounds": [
+      -11.2,
+      11.2,
+      -25.0,
+      25.0,
+      52.0,
+      55.0
+    ],
+    "mm3": 1677.817,
+    "step_readback": true,
+    "delta_mm3": 0.0
+  },
+  "06-Cup": {
+    "bounds": [
+      -6.3,
+      6.3,
+      -6.3,
+      6.3,
+      52.0,
+      65.35
+    ],
+    "mm3": 535.904,
+    "step_readback": true,
+    "delta_mm3": 0.0
+  },
+  "07-Carriage": {
+    "bounds": [
+      -38.0,
+      10.0,
+      -10.0,
+      26.9,
+      55.6,
+      99.8
+    ],
+    "mm3": 10102.218,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 8450,
+      "bad_directed_edges": 0,
+      "mm3": 10102.4263
+    }
+  },
+  "08-Finger": {
+    "bounds": [
+      -14.0,
+      7.8,
+      -9.4,
+      9.4,
+      88.5,
+      141.7
+    ],
+    "mm3": 6734.855,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 2680,
+      "bad_directed_edges": 0,
+      "mm3": 6734.7783
+    }
+  },
+  "09-ControllerLid": {
+    "bounds": [
+      -40.0,
+      40.0,
+      -36.7,
+      -18.9,
+      2.3,
+      39.7
+    ],
+    "mm3": 8210.903,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 16022,
+      "bad_directed_edges": 0,
+      "mm3": 8210.2609
+    }
+  },
+  "10-Pad": {
+    "bounds": [
+      -14.5,
+      -13.0,
+      -8.0,
+      8.0,
+      100.0,
+      140.0
+    ],
+    "mm3": 960.0,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 12,
+      "bad_directed_edges": 0,
+      "mm3": 960.0
+    }
+  },
+  "TEST-A-servo-ears": {
+    "mm3": 1941.313,
+    "mesh": {
+      "triangles": 3456,
+      "bad_directed_edges": 0,
+      "mm3": 1941.3641
+    }
+  },
+  "TEST-B-roller-fit": {
+    "mm3": 4991.281,
+    "mesh": {
+      "triangles": 4296,
+      "bad_directed_edges": 0,
+      "mm3": 4991.7888
+    }
+  },
+  "TEST-C-inserts": {
+    "mm3": 5261.171,
+    "mesh": {
+      "triangles": 5508,
+      "bad_directed_edges": 0,
+      "mm3": 5261.4002
+    }
+  },
+  "TEST-D-unpowered-hub": {
+    "mm3": 3774.5,
+    "mesh": {
+      "triangles": 1472,
+      "bad_directed_edges": 0,
+      "mm3": 3772.2119
+    }
+  }
+}

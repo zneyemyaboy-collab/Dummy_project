@@ -1,0 +1,9 @@
+{
+  "model": "illustrative, no measured refresh rates or force",
+  "log": "held-register false contact: dt=5 T=150 ph=64 stop=165 ack=195\noffline hold scenarios=50320 checks=12428502",
+  "patch_sha256": "e6a4588d56909e6f78342815b9340673b7a99ded4e75edc3aed34db813fd28a6",
+  "phases": 50320,
+  "rows": 280,
+  "sample_ms": 72,
+  "release_ms": 87
+}

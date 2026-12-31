@@ -1,0 +1,11 @@
+{
+  "host": "PASS 134585 assertions on host. 65536 encoder words, 4096 ADC codes, 0..66 mm x 2, frame assembly, timeouts, lockouts, replay. No hardware.",
+  "arm_activated_path": "compiled to object only; synthetic; no image",
+  "cross_language_valid": 10,
+  "crc_corrupted_rejected": 7,
+  "descriptor_length": 23634,
+  "descriptor_crc": "0x4e6d",
+  "descriptor_source": "offline fixture + new endpoint",
+  "usb_accessed": false,
+  "bench_verified": false
+}

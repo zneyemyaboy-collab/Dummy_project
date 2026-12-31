@@ -1,0 +1,59 @@
+{
+  "grams": {
+    "01-IndexSpacer": 10.753,
+    "02-OutputPlate": 14.472,
+    "03-ServoShell": 38.809,
+    "04-Guard": 17.338,
+    "05-RailBridge": 8.399,
+    "06-Rocker": 4.53,
+    "REF-Servo": 55.0,
+    "REF-25T": 2.724,
+    "REF-Rail": 26.4,
+    "07-Jaw-R": 13.585,
+    "08-Pad-R": 1.152,
+    "REF-Block-R": 10.0,
+    "REF-Roller-R": 1.017,
+    "REF-Washer-R": 0.05,
+    "07-Jaw-L": 13.585,
+    "08-Pad-L": 1.152,
+    "REF-Block-L": 10.0,
+    "REF-Roller-L": 1.017,
+    "REF-Washer-L": 0.05,
+    "fasteners_inserts": 20.0,
+    "cable": 7.0
+  },
+  "gripper_only": {
+    "0.55": {
+      "mass_g": 226.626,
+      "com": [
+        -1.836,
+        0.0,
+        46.191
+      ],
+      "moment_about_J5_Nm": 0.3151,
+      "worst_gravity_torsion_J6_Nm": 0.00408
+    },
+    "0.7": {
+      "mass_g": 246.28,
+      "com": [
+        -1.528,
+        0.0,
+        46.577
+      ],
+      "moment_about_J5_Nm": 0.3434,
+      "worst_gravity_torsion_J6_Nm": 0.00369
+    },
+    "1.0": {
+      "mass_g": 285.587,
+      "com": [
+        -1.039,
+        0.0,
+        47.19
+      ],
+      "moment_about_J5_Nm": 0.3999,
+      "worst_gravity_torsion_J6_Nm": 0.00291
+    }
+  },
+  "jaw_tcp_mm": 210.6,
+  "tip_mm": 232.79999999999998
+}

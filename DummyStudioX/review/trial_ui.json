@@ -1,0 +1,507 @@
+{
+  "checks": [
+    "default program is independently audited",
+    "in-app diagnostics",
+    "archived startup validation",
+    "latched return faults",
+    "peak seek",
+    "obstacle replay J4 is reported",
+    "retime works",
+    "cold buttons",
+    "confirmed success",
+    "JSON trace",
+    "CSV target and feedback",
+    "trace locks virtual start",
+    "stop ends run",
+    "frozen feedback trips",
+    "reset leaves model disabled",
+    "jog",
+    "gap invalidates previous start",
+    "locked out",
+    "preserve closeup across control cases",
+    "physics dual contact",
+    "open control group",
+    "slip control group",
+    "dynamic re-simulation",
+    "AprilTag validation",
+    "staged replay",
+    "policy comparison",
+    "MoveIt offline small motion",
+    "isolation",
+    "original view restored",
+    "project remained unchanged",
+    "no JS errors",
+    "layout physics-1202",
+    "layout physics-1280",
+    "layout physics-1010",
+    "layout physics-914",
+    "layout physics-780",
+    "layout physics-390",
+    "layout physics-1536"
+  ],
+  "errors": [],
+  "dims": {
+    "physics-1202": {
+      "list": {
+        "header": [
+          1202,
+          53,
+          0,
+          0
+        ],
+        "nav": [
+          414,
+          53,
+          0,
+          0
+        ],
+        ".bench-chart": [
+          846,
+          153,
+          0,
+          0
+        ],
+        ".bench-scroll": [
+          355,
+          601,
+          0,
+          138
+        ],
+        ".bench-foot": [
+          355,
+          56,
+          0,
+          0
+        ],
+        ".bench-transport": [
+          846,
+          43,
+          0,
+          0
+        ],
+        ".bench-tabs": [
+          325,
+          41,
+          0,
+          1
+        ],
+        ".bench-panel": [
+          355,
+          700,
+          0,
+          0
+        ],
+        ".bench-curve": [
+          805,
+          82,
+          0,
+          0
+        ],
+        ".bench-figures": [
+          325,
+          49,
+          0,
+          0
+        ]
+      },
+      "wide": 0,
+      "overlap": false
+    },
+    "physics-1280": {
+      "list": {
+        "header": [
+          1280,
+          53,
+          0,
+          0
+        ],
+        "nav": [
+          414,
+          53,
+          0,
+          0
+        ],
+        ".bench-chart": [
+          924,
+          153,
+          0,
+          0
+        ],
+        ".bench-scroll": [
+          355,
+          567,
+          0,
+          172
+        ],
+        ".bench-foot": [
+          355,
+          56,
+          0,
+          0
+        ],
+        ".bench-transport": [
+          924,
+          43,
+          0,
+          0
+        ],
+        ".bench-tabs": [
+          325,
+          41,
+          0,
+          1
+        ],
+        ".bench-panel": [
+          355,
+          666,
+          0,
+          0
+        ],
+        ".bench-curve": [
+          883,
+          82,
+          0,
+          0
+        ],
+        ".bench-figures": [
+          325,
+          49,
+          0,
+          0
+        ]
+      },
+      "wide": 0,
+      "overlap": false
+    },
+    "physics-1010": {
+      "list": {
+        "header": [
+          1010,
+          53,
+          0,
+          0
+        ],
+        "nav": [
+          256,
+          53,
+          0,
+          0
+        ],
+        ".bench-chart": [
+          686,
+          153,
+          0,
+          0
+        ],
+        ".bench-scroll": [
+          323,
+          542,
+          0,
+          190
+        ],
+        ".bench-foot": [
+          323,
+          56,
+          0,
+          0
+        ],
+        ".bench-transport": [
+          686,
+          43,
+          0,
+          0
+        ],
+        ".bench-tabs": [
+          303,
+          41,
+          0,
+          1
+        ],
+        ".bench-panel": [
+          323,
+          641,
+          0,
+          0
+        ],
+        ".bench-curve": [
+          657,
+          82,
+          0,
+          0
+        ],
+        ".bench-figures": [
+          299,
+          49,
+          0,
+          0
+        ]
+      },
+      "wide": 0,
+      "overlap": false
+    },
+    "physics-914": {
+      "list": {
+        "header": [
+          914,
+          53,
+          0,
+          0
+        ],
+        "nav": [
+          256,
+          53,
+          0,
+          0
+        ],
+        ".bench-chart": [
+          590,
+          153,
+          0,
+          0
+        ],
+        ".bench-scroll": [
+          323,
+          532,
+          0,
+          200
+        ],
+        ".bench-foot": [
+          323,
+          56,
+          0,
+          0
+        ],
+        ".bench-transport": [
+          590,
+          43,
+          0,
+          0
+        ],
+        ".bench-tabs": [
+          303,
+          41,
+          0,
+          1
+        ],
+        ".bench-panel": [
+          323,
+          631,
+          0,
+          0
+        ],
+        ".bench-curve": [
+          561,
+          82,
+          0,
+          0
+        ],
+        ".bench-figures": [
+          299,
+          49,
+          0,
+          0
+        ]
+      },
+      "wide": 0,
+      "overlap": false
+    },
+    "physics-780": {
+      "list": {
+        "header": [
+          780,
+          53,
+          0,
+          0
+        ],
+        "nav": [
+          244,
+          53,
+          0,
+          0
+        ],
+        ".bench-chart": [
+          456,
+          153,
+          0,
+          0
+        ],
+        ".bench-scroll": [
+          323,
+          527,
+          0,
+          205
+        ],
+        ".bench-foot": [
+          323,
+          56,
+          0,
+          0
+        ],
+        ".bench-transport": [
+          456,
+          43,
+          0,
+          0
+        ],
+        ".bench-tabs": [
+          303,
+          41,
+          0,
+          1
+        ],
+        ".bench-panel": [
+          323,
+          626,
+          0,
+          0
+        ],
+        ".bench-curve": [
+          427,
+          82,
+          0,
+          0
+        ],
+        ".bench-figures": [
+          299,
+          49,
+          0,
+          0
+        ]
+      },
+      "wide": 0,
+      "overlap": false
+    },
+    "physics-390": {
+      "list": {
+        "header": [
+          390,
+          93,
+          0,
+          0
+        ],
+        "nav": [
+          368,
+          36,
+          0,
+          0
+        ],
+        ".bench-chart": [
+          390,
+          148,
+          0,
+          0
+        ],
+        ".bench-scroll": [
+          390,
+          821,
+          0,
+          0
+        ],
+        ".bench-foot": [
+          390,
+          59,
+          0,
+          0
+        ],
+        ".bench-transport": [
+          390,
+          48,
+          0,
+          0
+        ],
+        ".bench-tabs": [
+          360,
+          45,
+          0,
+          1
+        ],
+        ".bench-panel": [
+          390,
+          927,
+          0,
+          0
+        ],
+        ".bench-curve": [
+          374,
+          72,
+          0,
+          0
+        ],
+        ".bench-figures": [
+          358,
+          56,
+          0,
+          0
+        ]
+      },
+      "wide": 0,
+      "overlap": false
+    },
+    "physics-1536": {
+      "list": {
+        "header": [
+          1536,
+          61,
+          0,
+          0
+        ],
+        "nav": [
+          592,
+          61,
+          0,
+          0
+        ],
+        ".bench-chart": [
+          1129,
+          191,
+          0,
+          0
+        ],
+        ".bench-scroll": [
+          406,
+          782,
+          0,
+          27
+        ],
+        ".bench-foot": [
+          406,
+          65,
+          0,
+          0
+        ],
+        ".bench-transport": [
+          1129,
+          54,
+          0,
+          0
+        ],
+        ".bench-tabs": [
+          376,
+          49,
+          0,
+          1
+        ],
+        ".bench-panel": [
+          406,
+          898,
+          0,
+          0
+        ],
+        ".bench-curve": [
+          1088,
+          109,
+          0,
+          0
+        ],
+        ".bench-figures": [
+          370,
+          59,
+          0,
+          0
+        ]
+      },
+      "wide": 0,
+      "overlap": false
+    }
+  }
+}

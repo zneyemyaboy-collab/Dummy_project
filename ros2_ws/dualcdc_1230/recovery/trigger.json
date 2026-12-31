@@ -1,0 +1,46 @@
+[
+  {
+    "time": "2026-12-30 05:39:33",
+    "level": "info",
+    "event": "daemon_start",
+    "message": "空闲休眠守护进程已启动",
+    "detail": {
+      "pid": 26952
+    }
+  },
+  {
+    "time": "2026-12-30 05:39:37",
+    "level": "info",
+    "event": "manual_resume",
+    "message": "用户已恢复空闲休眠守护并重置计时"
+  },
+  {
+    "time": "2026-12-30 05:39:39",
+    "level": "info",
+    "event": "timer_reset",
+    "message": "收到外部控制信号，已重置空闲计时"
+  },
+  {
+    "time": "2026-12-30 05:44:41",
+    "level": "info",
+    "event": "idle_threshold",
+    "message": "连续空闲已达 301 秒，触发自动休眠检查(USB_CDC=2)",
+    "detail": {
+      "idle_seconds": 301.9,
+      "usb_cdc_count": 2,
+      "usb_mode": "dual_cdc"
+    }
+  },
+  {
+    "time": "2026-12-30 05:44:46",
+    "level": "error",
+    "event": "auto_sleep_error",
+    "message": "CDC探测失败(COM15, timeout)，已进入冷却至 2026-12-30 05:45:46，禁止快速重试",
+    "detail": {
+      "cdc_error": {
+        "port": "COM15",
+        "category": "timeout"
+      }
+    }
+  }
+]

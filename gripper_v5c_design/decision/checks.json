@@ -1,0 +1,11 @@
+{
+  "desktop": true,
+  "mobile": true,
+  "respin": true,
+  "assembly": true,
+  "prices": true,
+  "csv": true,
+  "offline": true,
+  "errors": [],
+  "inputs": "excluded hardware and motor choices not ordered"
+}

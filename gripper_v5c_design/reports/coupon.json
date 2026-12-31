@@ -1,0 +1,18 @@
+{
+  "bounds": [
+    -12.0,
+    12.0,
+    -23.5,
+    23.5,
+    0.0,
+    11.0
+  ],
+  "mm3": 8921.8543,
+  "step_readback": true,
+  "delta_mm3": 0.0,
+  "mesh": {
+    "triangles": 3596,
+    "bad_directed_edges": 0,
+    "mm3": 8921.8212
+  }
+}

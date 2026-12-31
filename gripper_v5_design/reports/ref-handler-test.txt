@@ -1,0 +1,1 @@
+PASS real REF dispatcher and gv5_exchange with simulated timing and transport, all 2048 CAN IDs, queue expiry and standby checks.

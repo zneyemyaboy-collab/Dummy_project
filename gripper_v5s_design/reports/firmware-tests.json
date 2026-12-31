@@ -1,0 +1,10 @@
+{
+  "cpp": "offline checks: 19127",
+  "real_ref_source_mock": "PASS real REF dispatcher and s62_exchange with simulated timing and transport, all 2048 CAN IDs, queue expiry and standby checks.",
+  "PC_mock": true,
+  "USB_target_read": false,
+  "fixture_frame_count": 4,
+  "expected_endpoint": 353,
+  "expected_crc": "0x7b6d",
+  "installed_or_flashed": false
+}

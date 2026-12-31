@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>REF 分阶段回位 · 离线验收</title>
+<style>
+:root{--ink:#162f3b;--soft:#4c6670;--rule:#d4e1e2;--green:#046556;--rust:#ae4518;--paper:#fff;--band:#e9f3f1}
+*{box-sizing:border-box}body{margin:0;background:#eff3f2;color:var(--ink);font:16px/1.7 "Microsoft YaHei UI","PingFang SC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1110px;margin:26px auto;background:var(--paper);box-shadow:0 14px 44px #0528270b}
+header{padding:30px 46px;background:#103341;color:#fff;border-top:5px solid #48c8b2}
+header p{margin:0;color:#cee5e7}.meta{color:#8ce0d0;font:600 14px Consolas,monospace;letter-spacing:.1em}
+h1{font-size:32px;line-height:1.3;margin:13px 0 10px}h2{font-size:21px;line-height:1.5;margin:0 0 12px}
+p{margin:8px 0}section{margin:0 46px;border-bottom:1px solid var(--rule);padding:25px 0}
+.hold{background:#fcf2e9;color:#743217;padding:16px 46px}.hold strong{margin-right:14px}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);padding:24px 0;gap:18px}.metrics div+div{padding-left:24px;border-left:1px solid var(--rule)}
+.metrics strong{font-size:32px;line-height:1.2;display:block;color:#074c46}
+.metrics small{display:block;font-size:14px;color:#516870;margin-top:5px}
+.active{color:var(--green)}.id{color:var(--green);font:600 16px Consolas,monospace;margin-right:14px}
+small,.sub{color:var(--soft);font-size:14px}.sub{line-height:1.7}.timing{display:flex;justify-content:space-between;gap:8px;align-items:center}
+button,input{font:inherit;cursor:pointer}button{color:var(--ink);background:#fff;border:1px solid #b2caca;padding:5px 12px;border-radius:5px;font-size:14px}
+button:hover,button:focus-visible{border-color:#007065}button[aria-pressed=true]{background:#0c5f56;color:#fff;border-color:#0c5f56}
+.axes{display:flex;gap:6px;align-items:center;margin:18px 0 12px}.axes span{font-size:14px;color:var(--soft);margin-right:10px}
+.legend{display:flex;gap:21px;flex-wrap:wrap;color:var(--soft);font-size:14px}.legend label:before{content:"";display:inline-block;width:26px;height:3px;background:#006e63;vertical-align:middle;margin-right:6px}.legend label+label:before{background:repeating-linear-gradient(90deg,#be501f,#be501f 6px, #fff 6px,#fff 9px)}
+#plot{display:block;width:100%;height:244px;margin:6px 0 4px}#plot text{font-family:"Microsoft YaHei UI",sans-serif;font-size:12px;fill:var(--soft)}
+#axisState{font-weight:600;color:var(--ink);font-size:15px}
+#timeline{width:100%;accent-color:#096858;margin:0;height:22px}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin:11px 0}.stages button{flex:1;white-space:nowrap;min-width:114px}
+#pointReadout{padding:10px 15px;background:var(--band);border-left:4px solid var(--green);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:8px 12px;border-bottom:1px solid #e4ebeb;text-align:right}
+th{font-size:14px;color:var(--soft);font-weight:500}th:first-child,td:first-child{text-align:left;padding-left:4px}
+th:last-child,td:last-child{padding-right:4px}.focusRow{background:#eef6f3}#check td:last-child{color:#095e51;font-weight:600}
+footer{padding:23px 46px;color:var(--soft);font-size:14px}summary{cursor:pointer;color:#055e53;font-weight:600}
+@media(max-width:735px){main{margin:0}header{padding:24px 20px}h1{font-size:25px}
+.hold,footer{padding:15px 20px}section{margin:0 19px;padding:20px 0}h2{font-size:19px}.metrics{grid-template-columns:repeat(2,1fr);gap:18px 12px}
+.metrics strong{font-size:27px}.metrics div+div{padding-left:10px}.metrics div:nth-child(3){border:none;padding-left:0}
+.metrics small,th,.sub,.legend{font-size:13px}body{font-size:15px}.timing{align-items:flex-start;flex-direction:column;gap:5px}
+.axes span{display:none}.axes button{padding:5px 0;flex:1}.legend{gap:12px}.stages{display:grid;grid-template-columns:1fr 1fr}
+#plot{height:206px}#pointReadout{padding:10px;font-size:14px;display:block}#pointReadout span{display:block}
+table{font-size:13px}td,th{padding:6px 3px}#angleTable th:nth-child(4),#angleTable td:nth-child(4){display:none}
+#check td,#check th{text-align:left;vertical-align:top}#check td:first-child{width:29%}#check td:last-child{width:24%}
+}
+@media print{body{background:white}main{box-shadow:none;margin:0}header,.hold{padding:18px;color:#103341;background:white}
+header p,.meta{color:#45616d}section{margin:0 18px;break-inside:avoid}.axes,.stages,#timeline{display:none}}
+</style></head>
+<body><main>
+<header><div class="meta">DUMMY V2　 /　 REF　 ·　 2026-12-31</div>
+<h1>分阶段回位 · 测试固件验收</h1>
+<p>只回放已保存的模拟数据。没有连接机械臂、刷写固件或发送电机指令。</p></header>
+<div class="hold"><strong>实机仍需通过起始姿态检查</strong>此前 J1、J4、J5、J6 超出适用范围。把 140 组历史读数分别输入新控制器，全部被拒绝。</div>
+<section class="metrics">
+<div><strong>165</strong><small>合格起点的模拟回位</small></div>
+<div><strong>%%FAULT%%</strong><small>故障锁定场景</small></div>
+<div><strong>%%CALLS%%</strong><small>ARM 函数对照调用</small></div>
+<div><strong>0</strong><small>状态判断差异</small></div></section>
+<section>
+<h2><span class="id">01</span>观察第一帧和回位过程</h2>
+<p>示例取自上一次成功使能前的角度，后续反馈由电机规划器模拟。先让 J2、J3 的参考值落在 Resting 边界，其余四轴先保持，再按各自剩余角度的比例同时收敛。</p>
+<div class="axes" role="group" aria-label="选择观察关节"><span>观察关节</span><button data-a="0">J1</button><button data-a="1">J2</button><button data-a="2">J3</button><button data-a="3">J4</button><button data-a="4">J5</button><button data-a="5">J6</button></div>
+<div class="timing"><strong id="axisState"></strong><div class="legend"><label>固件计算目标</label><label>模拟关节反馈</label></div></div>
+<svg id="plot" role="img" aria-label="关节角度随模拟时间变化"></svg>
+<input type="range" id="timeline" min="0" max="368" step="1" value="0" aria-label="选择模拟帧">
+<div id="pointReadout" aria-live="polite"></div>
+<div class="stages"><button data-p="2">首帧 · 5 ms</button><button data-p="3">四轴收敛 · 1.145 s</button><button data-p="4">位置复核 · 1.640 s</button><button data-p="5">稳定保持 · 1.845 s</button></div>
+<table id="angleTable"><thead><tr><th>轴</th><th>虚拟目标 °</th><th>模拟反馈 °</th><th>两者差值 °</th><th>参考位 °</th></tr></thead><tbody id="angleRows"></tbody></table>
+<p class="sub">拖动滑块可查看 369 帧。示例的 J6 从 +0.1898° 开始。当前超出范围的实测起点没有进入这段回位流程。图中时间不代表实物完成时间。</p>
+</section>
+<section><h2><span class="id">02</span>失效时是否仍会输出</h2>
+<table id="check"><thead><tr><th>测试条件</th><th>判定依据</th><th>观察结果</th></tr></thead><tbody>
+<tr><td>反馈中断</td><td>任一关节年龄达到 25 ms</td><td>锁定故障</td></tr>
+<tr><td>主机中断</td><td>120 ms 没有有效状态读取</td><td>锁定故障</td></tr>
+<tr><td>位置卡住</td><td>承重阶段或最终复核持续 2.5 s 未满足条件</td><td>锁定故障</td></tr>
+<tr><td>重复使能</td><td>运动中连续重复请求</td><td>不重启</td></tr>
+<tr><td>到位标志提前</td><td>标志已亮但实测位置未稳定</td><td>不判成功</td></tr>
+<tr><td>停止或竞争指令</td><td>模拟停止、切模式或开始流式控制</td><td>输出失效</td></tr>
+</tbody></table>
+<p>锁定后，虚拟输出失效，即使恢复回包和再次请求也不会续跑。测试固件关闭了电机总线发送。上述结果不能证明真实驱动板已经制动或能够承重。</p>
+</section><section><h2><span class="id">03</span>哪些结论可以用于下一步</h2>
+<p>两种编译设置下各有 165 组正常模拟，覆盖此前合格起点、64 个边界附近组合和 100 个变化起点。其余四轴合成参考速率峰值不超过 0.8°/秒，J6 的示例规划速度峰值约为 0.9984°/秒。</p>
+<p>电脑模型与 Cortex-M4 指令模拟对照时，状态、拒绝和故障判断一致。进一步把模拟回包送入编译后的接收函数，整段 369 帧的状态一致。控制器只向内存写入计算结果。</p>
+<details><summary>构建信息及验证范围</summary>
+<p class="sub">隔离镜像大小 %%SIZE%% 字节。ARM 回放覆盖 %%CASES%% 个独立场景，浮点最大绝对差 %%DIFF%%。调用路径涉及主控接收、状态、启动请求和回位计算。时钟与调度条件由模型提供，没有在实体芯片上运行。</p>
+<p class="sub">下位机实际固件、负载和摩擦没有在本轮核实。实体台架还需核对驱动模式切换、首条位置指令、承载、断连行为和独立急停。当前版本不能用于驱动机械臂。</p></details>
+</section>
+<footer>数据来源为本项目的历史角度记录、V2 电机规划器与 REF 隔离构建。此页面没有 USB、串口、网络或运动控制功能。</footer></main>
+<script>
+const rows=%%ROWS%%;
+const reference=[0,-75,180,0,0,0], names=['','','承重轴回位','四轴收敛','位置复核','稳定保持'];
+const plot=document.getElementById('plot'), slider=document.getElementById('timeline');
+let a=5,n=0;
+const step=(p)=>rows.findIndex(r=>r[1]===p);
+const fmt=(x)=>Math.abs(x)<.00005?'0.0000':x.toFixed(4).replace('-','−');
+function update(){
+ const r=rows[n],stage=r[1],t=r[0];
+ document.getElementById('pointReadout').innerHTML='<span>第 '+(n+1)+' / 369 帧　'+(t/1000000).toFixed(3)+' 秒</span><span>'+names[stage]+'　·　'+(r[4]?'稳定已确认':'尚未确认稳定')+'</span>';
+ document.getElementById('angleRows').innerHTML=reference.map((v,j)=>'<tr class="'+(j===a?'focusRow':'')+'"><td>J'+(j+1)+'</td><td>'+fmt(r[2][j])+'</td><td>'+fmt(r[3][j])+'</td><td>'+fmt(r[2][j]-r[3][j])+'</td><td>'+v+'</td></tr>').join('');
+ document.getElementById('axisState').textContent='J'+(a+1)+'　目标 '+fmt(r[2][a])+'°　反馈 '+fmt(r[3][a])+'°';
+ document.querySelectorAll('[data-a]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.a)===a));
+ document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.p)===stage));
+ const width=Math.max(244,plot.clientWidth),height=plot.clientHeight;
+ const pad=width<500?63:74,top=25,right=17,bottom=height-34;
+ plot.setAttribute('viewBox','0 0 '+width+' '+height);
+ const data=rows.flatMap(s=>[s[2][a],s[3][a]]);
+ const hi=Math.max(...data),lo=Math.min(...data),margin=Math.max((hi-lo)*.08,.0003);
+ const px=u=>pad+(width-pad-right)*u/rows[rows.length-1][0], py=v=>top+(bottom-top)*(hi+margin-v)/(hi-lo+2*margin);
+ const time=x=>px(rows[step(x)][0]);
+ const line=(idx)=>'M'+rows.map(s=>px(s[0]).toFixed(2)+','+py(s[idx][a]).toFixed(2)).join(' L');
+ let content='<rect x="'+pad+'" y="'+top+'" width="'+(time(3)-pad)+'" height="'+(bottom-top)+'" fill="#f4f7f6"/><rect x="'+time(3)+'" y="'+top+'" width="'+(time(4)-time(3))+'" height="'+(bottom-top)+'" fill="#e4f4f1"/><rect x="'+time(4)+'" y="'+top+'" width="'+(time(5)-time(4))+'" height="'+(bottom-top)+'" fill="#f9f1e6"/>';
+ for(let j=0;j<5;j++){
+   const val=lo+(hi-lo)*j/4,y=py(val);
+   content+='<path d="M'+pad+' '+y+'H'+(width-right)+'" stroke="#dce6e6"/><text x="'+(pad-9)+'" y="'+(y+4)+'" text-anchor="end">'+val.toFixed(hi-lo<.01?4:3)+'°</text>';
+ }
+ for(const v of (width<480?[0,.5,1,1.845]:[0,.5,1,1.5,1.845])){
+   const x=px(v*1e6);
+   content+='<text x="'+x+'" y="'+(height-8)+'" text-anchor="'+(v===1.845?'end':'middle')+'">'+v+' s</text>';
+ }
+ for(const idx of [3,4]){
+   const x=time(idx);
+   content+='<path d="M'+x+' '+top+'V'+bottom+'" stroke="#b8c7c8" stroke-dasharray="3 4"/>';
+ }
+ const x=px(t);
+ content+='<path d="'+line(2)+'" fill="none" stroke="#006e63" stroke-width="2.9"/><path d="'+line(3)+'" fill="none" stroke="#bb4c1d" stroke-width="2.1" stroke-dasharray="6 4"/><path d="M'+x+' 13V'+bottom+'" stroke="#213e50" stroke-width="1.3"/>';
+ for(const idx of [2,3])content+='<circle cx="'+x+'" cy="'+py(r[idx][a])+'" r="'+(idx===2?5:3)+'" fill="'+(idx===2?'#006e63':'#be501f')+'" stroke="white" stroke-width="1.2"/>';
+ plot.innerHTML=content;
+}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{a=Number(b.dataset.a);update()});
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{n=step(Number(b.dataset.p));slider.value=n;update()});
+slider.oninput=()=>{n=Number(slider.value);update()};
+window.addEventListener('resize',update);
+update();
+</script></body></html>

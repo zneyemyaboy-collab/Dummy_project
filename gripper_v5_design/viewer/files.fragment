@@ -1,0 +1,29 @@
+<dialog id="files"><form method="dialog"><button aria-label="关闭资料目录">关闭 ×</button></form><h2>GV5 试配资料</h2>
+<div class="sections">
+<section><h3>先做无动力试配</h3><p>不拆有负载的关节。先核对原舵机和量规。</p>
+<a href="docs/GV5-review.pdf">装配与验收手册 · 12 页</a>
+<a href="GV5-orthographic.png">装配三视图</a>
+<a href="GV5-mechanical-BOM.csv">机械物料与紧固件</a>
+<a href="fit/TEST-A-servo-ears.stl">A　舵机耳座量规</a>
+<a href="fit/TEST-B-roller-fit.stl">B　滚轮槽量规</a>
+<a href="fit/TEST-C-inserts.stl">C　嵌件底孔量规</a>
+<a href="fit/TEST-D-unpowered-hub.stl">D　轴套净空量规</a>
+<a href="parts/">自制件 STEP</a> <a href="stl/">结构试印 STL</a>
+</section>
+<section><h3>主板和编码器板</h3>
+<a href="docs/GV5-electrical.pdf">电路原理与布局 · 8 页</a>
+<a href="pcb/A/GV5-A-R1c.eprj2">A　主板工程</a>
+<a href="pcb/B/GV5-B-R1c.eprj2">B　编码器板工程</a>
+<a href="GV5-electronic-BOM.csv">电子物料</a>
+<a href="../electronics/README.md">钢网和供电注意事项</a>
+<p class="warn">主板请使用单独核对的钢网层。默认导出会给测试点开窗。</p>
+</section>
+<section><h3>测量与标定</h3>
+<a href="GV5-log.html">查看实测开度和电流曲线</a>
+<a href="calibration/servo-fit.csv">开度标定空表</a>
+<a href="calibration/current-fit.csv">电流标定空表</a>
+<a href="../docs/bringup.md">台架验收说明</a>
+<a href="../firmware/PROTOCOL.md">通信与测量接口</a>
+<a href="../README.md">源码和核验入口</a>
+<p>固件未上机。没有标定时只显示原始角码，不估算开度。</p></section>
+</div></dialog>

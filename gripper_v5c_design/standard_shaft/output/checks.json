@@ -1,0 +1,895 @@
+{
+  "assemblies": [
+    {
+      "file": "B-Stock-00.step",
+      "count": 99,
+      "delta_mm3": 0.066503,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    {
+      "file": "B-Stock-33.step",
+      "count": 99,
+      "delta_mm3": 0.066503,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    {
+      "file": "B-Stock-66.step",
+      "count": 99,
+      "delta_mm3": 0.066503,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    {
+      "file": "B-Stock-K230.step",
+      "count": 157,
+      "delta_mm3": 0.06651,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    }
+  ],
+  "clearance": {
+    "local_assembly": true,
+    "sweep": {
+      "0": {
+        "pairs": 15,
+        "hits": [],
+        "angular_position": 157.5633936609764,
+        "left_edge_clearance": 0.5,
+        "right_edge_clearance": 33.5
+      },
+      "1": {
+        "pairs": 15,
+        "hits": [],
+        "angular_position": 152.78874536821954,
+        "left_edge_clearance": 1.0,
+        "right_edge_clearance": 33.0
+      },
+      "2": {
+        "pairs": 15,
+        "hits": [],
+        "angular_position": 148.01409707546267,
+        "left_edge_clearance": 1.5,
+        "right_edge_clearance": 32.5
+      },
+      "8": {
+        "pairs": 15,
+        "hits": [],
+        "angular_position": 119.36620731892151,
+        "left_edge_clearance": 4.5,
+        "right_edge_clearance": 29.5
+      },
+      "14.15044": {
+        "pairs": 17,
+        "hits": [],
+        "angular_position": 90.0,
+        "left_edge_clearance": 7.57522,
+        "right_edge_clearance": 26.42478
+      },
+      "33": {
+        "pairs": 105,
+        "hits": [],
+        "angular_position": 0.0,
+        "left_edge_clearance": 17.0,
+        "right_edge_clearance": 17.0
+      },
+      "51.84956": {
+        "pairs": 13,
+        "hits": [],
+        "angular_position": -90.0,
+        "left_edge_clearance": 26.42478,
+        "right_edge_clearance": 7.57522
+      },
+      "64": {
+        "pairs": 11,
+        "hits": [],
+        "angular_position": -148.01409707546267,
+        "left_edge_clearance": 32.5,
+        "right_edge_clearance": 1.5
+      },
+      "65": {
+        "pairs": 11,
+        "hits": [],
+        "angular_position": -152.78874536821954,
+        "left_edge_clearance": 33.0,
+        "right_edge_clearance": 1.0
+      },
+      "66": {
+        "pairs": 11,
+        "hits": [],
+        "angular_position": -157.5633936609764,
+        "left_edge_clearance": 33.5,
+        "right_edge_clearance": 0.5
+      }
+    },
+    "tolerance_samples": [
+      {
+        "gap": 0,
+        "shaft": 20.0,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 4.35,
+          "B09-Dual-L": 4.35,
+          "REF-MGN05C-R": 2.66245,
+          "REF-MGN05C-L": 2.66245
+        },
+        "tip_below_rail_top_mm": 1.95
+      },
+      {
+        "gap": 0,
+        "shaft": 20.5,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 3.85,
+          "B09-Dual-L": 3.85,
+          "REF-MGN05C-R": 2.51205,
+          "REF-MGN05C-L": 2.51205
+        },
+        "tip_below_rail_top_mm": 1.45
+      },
+      {
+        "gap": 0,
+        "shaft": 21.0,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 3.35,
+          "B09-Dual-L": 3.35,
+          "REF-MGN05C-R": 2.24508,
+          "REF-MGN05C-L": 2.24508
+        },
+        "tip_below_rail_top_mm": 0.95
+      },
+      {
+        "gap": 33,
+        "shaft": 20.0,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 15.19592,
+          "B09-Dual-L": 15.19592,
+          "REF-MGN05C-R": 18.60995,
+          "REF-MGN05C-L": 18.60995
+        },
+        "tip_below_rail_top_mm": 1.95
+      },
+      {
+        "gap": 33,
+        "shaft": 20.5,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 15.06042,
+          "B09-Dual-L": 15.06042,
+          "REF-MGN05C-R": 18.56234,
+          "REF-MGN05C-L": 18.56234
+        },
+        "tip_below_rail_top_mm": 1.45
+      },
+      {
+        "gap": 33,
+        "shaft": 21.0,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 14.94042,
+          "B09-Dual-L": 14.94042,
+          "REF-MGN05C-R": 18.5281,
+          "REF-MGN05C-L": 18.5281
+        },
+        "tip_below_rail_top_mm": 0.95
+      },
+      {
+        "gap": 66,
+        "shaft": 20.0,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 31.36313,
+          "B09-Dual-L": 31.36313,
+          "REF-MGN05C-R": 35.05824,
+          "REF-MGN05C-L": 35.05824
+        },
+        "tip_below_rail_top_mm": 1.95
+      },
+      {
+        "gap": 66,
+        "shaft": 20.5,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 31.2977,
+          "B09-Dual-L": 31.2977,
+          "REF-MGN05C-R": 35.03299,
+          "REF-MGN05C-L": 35.03299
+        },
+        "tip_below_rail_top_mm": 1.45
+      },
+      {
+        "gap": 66,
+        "shaft": 21.0,
+        "distances_mm": {
+          "B04-Seat": 2.7,
+          "B07-Dual": 0.75,
+          "REF-Rail5x50-R": 1.5,
+          "REF-Rail5x50-L": 1.5,
+          "B09-Dual-R": 31.24014,
+          "B09-Dual-L": 31.24014,
+          "REF-MGN05C-R": 35.01486,
+          "REF-MGN05C-L": 35.01486
+        },
+        "tip_below_rail_top_mm": 0.95
+      }
+    ],
+    "tool_access": [
+      {
+        "gap": 14.15,
+        "axis": "X-",
+        "tool_diameter": 2.1,
+        "intersections": []
+      },
+      {
+        "gap": 51.85,
+        "axis": "X+",
+        "tool_diameter": 2.1,
+        "intersections": []
+      }
+    ],
+    "stop_test": {
+      "66.0": [
+        0.0,
+        0.22
+      ],
+      "66.4": [
+        0.0,
+        0.02
+      ],
+      "66.5": [
+        0.0308954,
+        0.0
+      ]
+    },
+    "shaft_plane_to_grub": 12.07,
+    "min_flat_geometric_envelope_at_L21": 9.938,
+    "TCP_origin_to_tip_mm": 147.75,
+    "mass_change_cm3": {
+      "B07-Dual": 0.12935,
+      "B08-Dual-R": 0.27611,
+      "B09-Dual-R": 0.0
+    }
+  },
+  "camera": {
+    "openings": 67,
+    "rays": 670,
+    "minimum_pad_margins_px": [
+      39.56,
+      54.903
+    ],
+    "angle": 44.0,
+    "resolution": [
+      400,
+      240
+    ],
+    "blocked": [
+      [
+        "mouth",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "fine",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "threshold",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "face-1",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "tip-1",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "fine-1",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "face1",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "tip1",
+        0,
+        "B11-Pad-R"
+      ],
+      [
+        "fine1",
+        0,
+        "B11-Pad-R"
+      ]
+    ]
+  },
+  "tail_check": {
+    "pose_44": {
+      "candidates": 31,
+      "intersections": []
+    },
+    "pose_40": {
+      "candidates": 31,
+      "intersections": []
+    },
+    "pose_54": {
+      "candidates": 31,
+      "intersections": []
+    },
+    "bare_board_insert_only": [
+      [
+        "REF-28D-J1-Power",
+        -13,
+        0.0
+      ],
+      [
+        "REF-28D-J2-Motor",
+        -13,
+        0.0
+      ],
+      [
+        "REF-28D-J3-CAN",
+        -13,
+        0.0
+      ],
+      [
+        "REF-28D-CAN-PCB",
+        -13,
+        0.0
+      ],
+      [
+        "REF-28D-encoder",
+        -13,
+        0.0
+      ],
+      [
+        "REF-28D-J1-Power",
+        -9,
+        0.0
+      ],
+      [
+        "REF-28D-J2-Motor",
+        -9,
+        0.0
+      ],
+      [
+        "REF-28D-J3-CAN",
+        -9,
+        0.0
+      ],
+      [
+        "REF-28D-CAN-PCB",
+        -9,
+        0.0
+      ],
+      [
+        "REF-28D-encoder",
+        -9,
+        0.0
+      ],
+      [
+        "REF-28D-J1-Power",
+        -6,
+        0.0
+      ],
+      [
+        "REF-28D-J2-Motor",
+        -6,
+        0.0
+      ],
+      [
+        "REF-28D-J3-CAN",
+        -6,
+        0.0
+      ],
+      [
+        "REF-28D-CAN-PCB",
+        -6,
+        0.0
+      ],
+      [
+        "REF-28D-encoder",
+        -6,
+        0.0
+      ],
+      [
+        "REF-28D-J1-Power",
+        -3,
+        0.0
+      ],
+      [
+        "REF-28D-J2-Motor",
+        -3,
+        0.0
+      ],
+      [
+        "REF-28D-J3-CAN",
+        -3,
+        0.0
+      ],
+      [
+        "REF-28D-CAN-PCB",
+        -3,
+        0.0
+      ],
+      [
+        "REF-28D-encoder",
+        -3,
+        0.0
+      ],
+      [
+        "REF-28D-J1-Power",
+        -1,
+        0.0
+      ],
+      [
+        "REF-28D-J2-Motor",
+        -1,
+        0.0
+      ],
+      [
+        "REF-28D-J3-CAN",
+        -1,
+        0.0
+      ],
+      [
+        "REF-28D-CAN-PCB",
+        -1,
+        0.0
+      ],
+      [
+        "REF-28D-encoder",
+        -1,
+        0.0
+      ],
+      [
+        "REF-28D-J1-Power",
+        0,
+        0.0
+      ],
+      [
+        "REF-28D-J2-Motor",
+        0,
+        0.0
+      ],
+      [
+        "REF-28D-J3-CAN",
+        0,
+        0.0
+      ],
+      [
+        "REF-28D-CAN-PCB",
+        0,
+        0.0
+      ],
+      [
+        "REF-28D-encoder",
+        0,
+        0.0
+      ]
+    ]
+  },
+  "parts": {
+    "B07-Dual": {
+      "bounds": [
+        -0.0,
+        108.0,
+        -0.0,
+        32.56,
+        -0.0,
+        3.5
+      ],
+      "mm3": 4640.3442,
+      "step_readback": true,
+      "delta_mm3": -0.0,
+      "stl": {
+        "triangles": 12528,
+        "bad_directed_edges": 0,
+        "mm3": 4640.5092
+      }
+    },
+    "B08-Dual-R": {
+      "bounds": [
+        0.0,
+        53.2345,
+        0.0,
+        5.1,
+        0.0,
+        20.43
+      ],
+      "mm3": 1790.762,
+      "step_readback": true,
+      "delta_mm3": 0.0,
+      "stl": {
+        "triangles": 2164,
+        "bad_directed_edges": 0,
+        "mm3": 1790.7709
+      }
+    },
+    "B09-Dual-R": {
+      "bounds": [
+        -0.0,
+        17.54,
+        -0.0,
+        21.7,
+        0.0,
+        3.7
+      ],
+      "mm3": 1288.3667,
+      "step_readback": true,
+      "delta_mm3": -0.0,
+      "stl": {
+        "triangles": 8490,
+        "bad_directed_edges": 0,
+        "mm3": 1288.4368
+      }
+    },
+    "unloaded": {
+      "triangles": 6144,
+      "bad_directed_edges": 0,
+      "mm3": 4902.1312
+    }
+  },
+  "app": {
+    "mode": "webgl",
+    "parts": "337",
+    "drag": 5159.0,
+    "stroke": 1835.0,
+    "mobile": true,
+    "static": true,
+    "errors": [],
+    "external_requests": []
+  },
+  "whole": {
+    "instances_original": 180,
+    "instances_added": 157,
+    "anchor_bboxes_after_readback": {
+      "B05-Pinion": [
+        -6.6,
+        6.6,
+        -6.6,
+        6.6,
+        53.67,
+        64.3
+      ],
+      "B10-Blade-R": [
+        -34.5652,
+        -17.85,
+        -10.7,
+        10.7,
+        78.15,
+        114.65
+      ],
+      "REF-2830-Shaft": [
+        -2.5,
+        2.5,
+        -2.5,
+        2.5,
+        49.9,
+        70.6
+      ],
+      "B07-Dual": [
+        -54.0,
+        54.0,
+        -16.28,
+        16.28,
+        64.95,
+        68.45
+      ],
+      "REF-Rail5x50-R": [
+        -54.0,
+        -4.0,
+        -2.5,
+        2.5,
+        68.45,
+        72.05
+      ],
+      "REF-Rail5x50-L": [
+        4.0,
+        54.0,
+        -2.5,
+        2.5,
+        68.45,
+        72.05
+      ],
+      "B02-REF-CAN-Cap": [
+        -15.8,
+        15.8,
+        -15.8,
+        15.8,
+        4.0,
+        19.6
+      ],
+      "K-REF-Optic": [
+        -2.71,
+        2.71,
+        78.8144,
+        82.8175,
+        9.1726,
+        13.0455
+      ]
+    },
+    "jaw_checks": {
+      "0": {
+        "pairs": [
+          [
+            "00-Pilot56",
+            "142",
+            0.0
+          ],
+          [
+            "HW-J6-0",
+            "142",
+            0.0
+          ],
+          [
+            "HW-J6-1",
+            "142",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "143",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "144",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "147",
+            0.0
+          ],
+          [
+            "REF-Mini8-50",
+            "147",
+            0.0
+          ],
+          [
+            "HW-J6-0",
+            "147",
+            0.0
+          ],
+          [
+            "HW-J6-1",
+            "147",
+            0.0
+          ]
+        ],
+        "intersections": []
+      },
+      "33": {
+        "pairs": [
+          [
+            "00-Pilot56",
+            "142",
+            0.0
+          ],
+          [
+            "HW-J6-0",
+            "142",
+            0.0
+          ],
+          [
+            "HW-J6-1",
+            "142",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "143",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "144",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "147",
+            0.0
+          ],
+          [
+            "REF-Mini8-50",
+            "147",
+            0.0
+          ],
+          [
+            "HW-J6-0",
+            "147",
+            0.0
+          ],
+          [
+            "HW-J6-1",
+            "147",
+            0.0
+          ]
+        ],
+        "intersections": []
+      },
+      "66": {
+        "pairs": [
+          [
+            "00-Pilot56",
+            "142",
+            0.0
+          ],
+          [
+            "HW-J6-0",
+            "142",
+            0.0
+          ],
+          [
+            "HW-J6-1",
+            "142",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "143",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "144",
+            0.0
+          ],
+          [
+            "00-Pilot56",
+            "147",
+            0.0
+          ],
+          [
+            "REF-Mini8-50",
+            "147",
+            0.0
+          ],
+          [
+            "HW-J6-0",
+            "147",
+            0.0
+          ],
+          [
+            "HW-J6-1",
+            "147",
+            0.0
+          ]
+        ],
+        "intersections": []
+      }
+    },
+    "sha256": "030a97c91ba4d4908ae65c9a0eae89b1aae8544f9d6adfcbea29bc995e0db946"
+  },
+  "single": {
+    "bounds": [
+      -0.0,
+      30.5,
+      -0.0,
+      32.54,
+      -0.0,
+      10.15
+    ],
+    "mm3": 7645.4538,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "stl": {
+      "triangles": 10136,
+      "bad_directed_edges": 0,
+      "mm3": 7646.4326
+    },
+    "verified_pairs": 72,
+    "hits": [],
+    "shaft_check_gap_length_clearance": [
+      [
+        0,
+        20.0,
+        1.65
+      ],
+      [
+        0,
+        20.5,
+        1.15
+      ],
+      [
+        0,
+        21.0,
+        0.65
+      ],
+      [
+        33,
+        20.0,
+        1.65
+      ],
+      [
+        33,
+        20.5,
+        1.15
+      ],
+      [
+        33,
+        21.0,
+        0.65
+      ],
+      [
+        66,
+        20.0,
+        1.65
+      ],
+      [
+        66,
+        20.5,
+        1.15
+      ],
+      [
+        66,
+        21.0,
+        0.65
+      ]
+    ],
+    "effective_length": 154.55,
+    "grub_center": 12.5,
+    "step_33": {
+      "file": "B-Single-Stock-33.step",
+      "count": 99,
+      "delta_mm3": 0.066503,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    }
+  },
+  "tooth_check": {
+    "mesh_steps": 3301,
+    "step_mm": 0.02,
+    "sym_area_mm2": 8.662193242827495e-14,
+    "min_nominal_normal_mm": 0.05074340160547846,
+    "max_nominal_normal_mm": 0.05127867280156833,
+    "guide_mm": 50,
+    "block_mm": 16,
+    "stroke_mm_each": 33,
+    "min_end_mm": 0.5,
+    "min_2_to_64_mm": 1.5,
+    "stop_side_gap_full_mm": 0.22
+  },
+  "scope": "unpowered fit review only. Not approved for commerce, powered motion, load or manufacturing."
+}

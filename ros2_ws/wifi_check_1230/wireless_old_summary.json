@@ -1,0 +1,138 @@
+{
+  "counts": {
+    "cam_top": 1736,
+    "cam_wrist": 1694
+  },
+  "pairs": 1690,
+  "errors": [],
+  "decoded": {
+    "cam_top": 116,
+    "cam_wrist": 113
+  },
+  "frame_rates": {
+    "cam_top": 28.92,
+    "cam_wrist": 28.23
+  },
+  "cam_top": {
+    "gaps": {
+      "median_ms": 33.252,
+      "p95_ms": 34.814,
+      "max_ms": 1122.677
+    },
+    "over200": 2,
+    "paired_transport": {
+      "median_ms": 3.052,
+      "p95_ms": 4.216,
+      "max_ms": 16.996
+    },
+    "subscriber_extra_delay": {
+      "median_ms": 21.429,
+      "p95_ms": 168.501,
+      "max_ms": 1014.124
+    },
+    "subscriber_arrival_gaps": {
+      "median_ms": 31.666,
+      "p95_ms": 69.76,
+      "max_ms": 1321.311
+    },
+    "subscriber_over200": 3
+  },
+  "cam_wrist": {
+    "gaps": {
+      "median_ms": 33.275,
+      "p95_ms": 54.568,
+      "max_ms": 1198.995
+    },
+    "over200": 5,
+    "paired_transport": {
+      "median_ms": 14.664,
+      "p95_ms": 40.583,
+      "max_ms": 198.875
+    },
+    "subscriber_extra_delay": {
+      "median_ms": 25.444,
+      "p95_ms": 161.789,
+      "max_ms": 1080.28
+    },
+    "subscriber_arrival_gaps": {
+      "median_ms": 30.149,
+      "p95_ms": 86.258,
+      "max_ms": 1248.788
+    },
+    "subscriber_over200": 7
+  },
+  "interpolated": 1665,
+  "send_skew": {
+    "median_ms": 22.516,
+    "p95_ms": 24.77,
+    "max_ms": 25.933
+  },
+  "receive_skew": {
+    "median_ms": 16.04,
+    "p95_ms": 38.427,
+    "max_ms": 185.386
+  },
+  "windows_counts": {
+    "cam_top": 1797,
+    "cam_wrist": 1767
+  },
+  "windows_dropped": 0,
+  "published_counts": {
+    "cam_top": 1736,
+    "cam_wrist": 1694
+  },
+  "relay_dropped": 209,
+  "relay_peak_extra_ms": 527.282705,
+  "host_records": 5359,
+  "records_accounted_for": 5359,
+  "published_equals_subscribed": true,
+  "unaccounted": 0,
+  "peak_stdin_queue": 17,
+  "all_counts_match": false,
+  "windows": {
+    "wrist_skip": 1,
+    "wrist_transport": "udp",
+    "wrist_quality": 25,
+    "cam_top": {
+      "actual_fps": 29.95,
+      "avg_bytes": 23622.6,
+      "max_interval_ms": 71.056,
+      "intervals_over_200ms": 0,
+      "latency_ms": {
+        "p50": 3.062,
+        "p95": 4.285,
+        "max": 16.996
+      },
+      "valid_sent_ratio": 1.0,
+      "missed_seq": 3,
+      "client": {
+        "reconnects": 0,
+        "coalesced": 0,
+        "invalid_packets": 0,
+        "expired": null
+      }
+    },
+    "cam_wrist": {
+      "actual_fps": 29.45,
+      "avg_bytes": 14175.4,
+      "max_interval_ms": 276.565,
+      "intervals_over_200ms": 2,
+      "latency_ms": {
+        "p50": 14.566,
+        "p95": 39.628,
+        "max": 198.875
+      },
+      "valid_sent_ratio": 1.0,
+      "missed_seq": 9,
+      "client": {
+        "reconnects": 0,
+        "coalesced": 0,
+        "invalid_packets": 0,
+        "expired": 5,
+        "udp_incomplete": 0,
+        "udp_missing": 0,
+        "udp_reordered": 0
+      }
+    }
+  }
+}

@@ -1,0 +1,148 @@
+{
+ "unit": "mm, mm3",
+ "threshold": 0.001,
+ "scope": "first pose includes all pairs except original-original. Following samples remove pairs with invariant relative transforms. No cable, tool loads or elastic motion.",
+ "poses": {
+  "33": {
+   "bodies": 182,
+   "bbox_pairs": 315,
+   "overlaps": []
+  },
+  "0": {
+   "bodies": 182,
+   "bbox_pairs": 98,
+   "overlaps": []
+  },
+  "66": {
+   "bodies": 182,
+   "bbox_pairs": 43,
+   "overlaps": []
+  },
+  "25": {
+   "bodies": 182,
+   "bbox_pairs": 72,
+   "overlaps": []
+  },
+  "1": {
+   "bodies": 182,
+   "bbox_pairs": 98,
+   "overlaps": []
+  },
+  "2": {
+   "bodies": 182,
+   "bbox_pairs": 96,
+   "overlaps": []
+  },
+  "5": {
+   "bodies": 182,
+   "bbox_pairs": 92,
+   "overlaps": []
+  },
+  "8": {
+   "bodies": 182,
+   "bbox_pairs": 86,
+   "overlaps": []
+  },
+  "11": {
+   "bodies": 182,
+   "bbox_pairs": 86,
+   "overlaps": []
+  },
+  "14": {
+   "bodies": 182,
+   "bbox_pairs": 84,
+   "overlaps": []
+  },
+  "17": {
+   "bodies": 182,
+   "bbox_pairs": 80,
+   "overlaps": []
+  },
+  "20": {
+   "bodies": 182,
+   "bbox_pairs": 74,
+   "overlaps": []
+  },
+  "23": {
+   "bodies": 182,
+   "bbox_pairs": 72,
+   "overlaps": []
+  },
+  "26": {
+   "bodies": 182,
+   "bbox_pairs": 72,
+   "overlaps": []
+  },
+  "29": {
+   "bodies": 182,
+   "bbox_pairs": 72,
+   "overlaps": []
+  },
+  "32": {
+   "bodies": 182,
+   "bbox_pairs": 72,
+   "overlaps": []
+  },
+  "34": {
+   "bodies": 182,
+   "bbox_pairs": 72,
+   "overlaps": []
+  },
+  "37": {
+   "bodies": 182,
+   "bbox_pairs": 70,
+   "overlaps": []
+  },
+  "40": {
+   "bodies": 182,
+   "bbox_pairs": 63,
+   "overlaps": []
+  },
+  "43": {
+   "bodies": 182,
+   "bbox_pairs": 61,
+   "overlaps": []
+  },
+  "46": {
+   "bodies": 182,
+   "bbox_pairs": 61,
+   "overlaps": []
+  },
+  "49": {
+   "bodies": 182,
+   "bbox_pairs": 58,
+   "overlaps": []
+  },
+  "52": {
+   "bodies": 182,
+   "bbox_pairs": 60,
+   "overlaps": []
+  },
+  "55": {
+   "bodies": 182,
+   "bbox_pairs": 58,
+   "overlaps": []
+  },
+  "58": {
+   "bodies": 182,
+   "bbox_pairs": 54,
+   "overlaps": []
+  },
+  "61": {
+   "bodies": 182,
+   "bbox_pairs": 51,
+   "overlaps": []
+  },
+  "64": {
+   "bodies": 182,
+   "bbox_pairs": 45,
+   "overlaps": []
+  },
+  "65": {
+   "bodies": 182,
+   "bbox_pairs": 45,
+   "overlaps": []
+  }
+ },
+ "preexisting_motor_body_overlap_mm3": 0.0024736591900774737
+}

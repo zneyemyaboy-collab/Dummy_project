@@ -1,0 +1,23 @@
+{
+  "hardware": false,
+  "source": {
+    "K230_Dummy_USB/firmware/dummy-ref-core-fw/Robot/instances/stream_controller.cpp": "ff1da71140172e085f20deada8c1cf8fbedfe04ea65b2b0d92065b238a6ffc7d",
+    "K230_Dummy_USB/firmware/dummy-ref-core-fw/Robot/instances/stream_controller.h": "869c81b34ffc878eefc9232dfe5d0e75ae61cb5e193e98ab2a52ea9f7717a00e",
+    "ros2_ws/native_ref/model.cpp": "5ec1fb5bc32379d79a26a011d131ba78cd66dc0ba2697657c6da05165ef423a1",
+    "ros2_ws/src/dummy_driver/dummy_driver/checks.py": "c911fce5e6185cf4c7974e313fe75225b4fe988c2b2a0801c55323753dd6007b",
+    "ros2_ws/src/dummy_driver/dummy_driver/ref_motion.py": "a8aceea33c08dd86ac6b09210a5cdfc5d161e5ffac678b7c0984b4a6034fe628",
+    "ros2_ws/src/dummy_driver/dummy_driver/ref_native.py": "1b0c07952cf99895f1814487972a29a5e84b1260f3f066b2064ab0ef97f4c82a",
+    "K230_Dummy_USB/build/can_idle_fix_20261228/offline_descriptor.json": "1375ecf6760d1b7dbfe346d44575fadd16464add0cf0b88c8ad12fe8d0bc1c1d",
+    "ros2_ws/native_ref/native_motion.json": "ed8a5a2d4675109fcca89b54c6c52706ac2f9b2282916e176399e0491128c68e"
+  },
+  "files": {
+    "stream_controller.cpp": "ff1da71140172e085f20deada8c1cf8fbedfe04ea65b2b0d92065b238a6ffc7d",
+    "stream_controller.h": "869c81b34ffc878eefc9232dfe5d0e75ae61cb5e193e98ab2a52ea9f7717a00e",
+    "model.cpp": "5ec1fb5bc32379d79a26a011d131ba78cd66dc0ba2697657c6da05165ef423a1",
+    "checks.py": "c911fce5e6185cf4c7974e313fe75225b4fe988c2b2a0801c55323753dd6007b",
+    "ref_motion.py": "a8aceea33c08dd86ac6b09210a5cdfc5d161e5ffac678b7c0984b4a6034fe628",
+    "ref_native.py": "ee167a687bd3d1d692e24131e9fde9183717e7d5c5836992cf0d004d663f841b",
+    "offline_descriptor.json": "1375ecf6760d1b7dbfe346d44575fadd16464add0cf0b88c8ad12fe8d0bc1c1d",
+    "moveit_fixture.json": "fb1dbe5e689d2f8a0e15e5df36728cf380d98df278f36a25e6cef478f5fdbe32"
+  }
+}

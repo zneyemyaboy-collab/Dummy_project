@@ -1,0 +1,24 @@
+{
+ "elapsed_s": 5.36,
+ "return_code": 1,
+ "usb_or_boards_touched": false,
+ "result": {
+  "time": "2026-12-30 05:34:04",
+  "error": "CDC探测失败(COM15, timeout)",
+  "cdc_error": {
+   "port": "COM15",
+   "category": "timeout"
+  },
+  "devices": {
+   "all_present": true,
+   "ref": true,
+   "ch342_5C38089142": true,
+   "ch342_5C78108979": true,
+   "aux_abd1_count": 2,
+   "aux_abd1_unique": false,
+   "aux_abd1_valid": true,
+   "usb_cdc_count": 2,
+   "usb_mode": "dual_cdc"
+  }
+ }
+}

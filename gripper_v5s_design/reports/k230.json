@@ -1,0 +1,172 @@
+{
+  "url": "https://download.kendryte.com/developer/k230/HDK/CanMV-K230%E5%B7%A5%E7%A8%8B%E8%AE%BE%E8%AE%A1%E6%96%87%E4%BB%B6/ProDocument_CanMV-K230-LP4-V3.0-20240509.epro",
+  "sha256": "14d25ec39c6fa5e6cb9624edbdaffb0b659b82daddfd18a91ecab601d5258555",
+  "board_mm": [
+    85.0,
+    56.0
+  ],
+  "origin": "PCB bounding box top left, component view. X right, Y down. PCB coordinates in mm. Footprint location does not establish the optical entrance pupil.",
+  "holes": [
+    [
+      "ie184",
+      3.5,
+      52.5,
+      3.1
+    ],
+    [
+      "ie185",
+      3.5,
+      3.5,
+      3.1
+    ],
+    [
+      "ie188",
+      81.5,
+      3.5,
+      3.1
+    ],
+    [
+      "ie189",
+      81.5,
+      52.5,
+      3.1
+    ],
+    [
+      "e4987",
+      67.5,
+      12.5,
+      2.6
+    ],
+    [
+      "e4989",
+      19.5,
+      12.5,
+      2.6
+    ],
+    [
+      "e4990",
+      19.5,
+      45.5,
+      2.6
+    ],
+    [
+      "e4992",
+      67.5,
+      45.5,
+      2.6
+    ]
+  ],
+  "components": {
+    "J1": [
+      9.5,
+      15.0,
+      2,
+      0,
+      "FPC0.3-FH26W-31S-0.3SHW"
+    ],
+    "J2": [
+      80.5,
+      12.0,
+      1,
+      90,
+      "USB_TYPE_C"
+    ],
+    "J3": [
+      80.5,
+      44.0,
+      1,
+      90,
+      "USB_TYPE_C"
+    ],
+    "SW1": [
+      81.28,
+      36.696,
+      1,
+      180,
+      "SW-SMD_L4.0-W3.0-LS5.0"
+    ],
+    "SW3": [
+      12.5,
+      2.5,
+      1,
+      180,
+      "SW-SMD_SHOU_TS36CA-0.6"
+    ],
+    "JP1": [
+      52.5,
+      52.5,
+      1,
+      -90,
+      "HEADER_2x20_H_F_2.54MM"
+    ],
+    "HDMI1": [
+      8.5,
+      15.0,
+      1,
+      0,
+      "HDMI"
+    ],
+    "U15": [
+      74.5,
+      28.0,
+      2,
+      180,
+      "TF2"
+    ],
+    "FPC1": [
+      57.5,
+      5.0,
+      1,
+      180,
+      "fpc-smd_22p-p0.50_fpc-05f-22ph20"
+    ],
+    "FPC2": [
+      27.5,
+      5.0,
+      1,
+      180,
+      "fpc-smd_22p-p0.50_fpc-05f-22ph20"
+    ],
+    "SW2": [
+      72.5,
+      2.5,
+      1,
+      180,
+      "SW-SMD_SHOU_TS36CA-0.6"
+    ],
+    "U2": [
+      42.499,
+      4.039,
+      1,
+      0,
+      "CAM_OV5647"
+    ],
+    "U20": [
+      12.0,
+      32.0,
+      1,
+      90,
+      "RJ45_RC01812"
+    ],
+    "U22": [
+      57.74,
+      28.0,
+      1,
+      180,
+      "K230"
+    ],
+    "U23": [
+      39.96,
+      28.0,
+      1,
+      0,
+      "BGA-200_L15.0-W10.0_K4F8E304HB-MGCJ"
+    ]
+  },
+  "lens_xy": [
+    42.499,
+    4.039
+  ],
+  "assumed_lens_height": 6.0,
+  "assumed_pcb_thickness": 1.6
+}

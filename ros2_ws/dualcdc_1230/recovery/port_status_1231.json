@@ -1,0 +1,26 @@
+[
+ {
+  "port": 1,
+  "vid": "0x5ac",
+  "pid": "0x24f",
+  "status": 1
+ },
+ {
+  "port": 2,
+  "vid": "0x0",
+  "pid": "0x0",
+  "status": 0
+ },
+ {
+  "port": 3,
+  "vid": "0x0",
+  "pid": "0x0",
+  "status": 0
+ },
+ {
+  "port": 4,
+  "vid": "0x5e3",
+  "pid": "0x610",
+  "status": 1
+ }
+]

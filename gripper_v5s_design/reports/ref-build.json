@@ -1,0 +1,13 @@
+{
+  "length": 337060,
+  "sha256": "515eccb6243152135bdbd6f39e23099a32712539f3118a9a071fd0668985e2bc",
+  "arm_writes_blocked": true,
+  "J6_review_ratio": 50,
+  "origin_mm": 95.6,
+  "verified": [
+    "HEX roundtrip",
+    "new endpoint literal",
+    "stream_state and RGB strings"
+  ],
+  "physical_test": false
+}

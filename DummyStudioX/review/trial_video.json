@@ -1,0 +1,38 @@
+{
+  "pixels": [
+    1440,
+    900
+  ],
+  "captures": 2382,
+  "duration_s": 88.766667,
+  "audio": false,
+  "bytes": 15531007,
+  "chapters": [
+    {
+      "start": 0,
+      "title": "轨迹预检"
+    },
+    {
+      "start": 19.204,
+      "title": "六轴往返与跟随误差"
+    },
+    {
+      "start": 30.235,
+      "title": "故障注入与锁定"
+    },
+    {
+      "start": 37.586,
+      "title": "接触抓取与分组对照"
+    },
+    {
+      "start": 62.934,
+      "title": "复核标记与策略"
+    },
+    {
+      "start": 77.167,
+      "title": "历史起点与回位限制"
+    }
+  ],
+  "decoded": true,
+  "frames": 2663
+}

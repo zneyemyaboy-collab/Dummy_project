@@ -1,0 +1,21 @@
+{
+  "attempted_camera_or_ref": false,
+  "stdout_bytes": 0,
+  "summary": {
+    "status": "error",
+    "error": "cdc_check_failed",
+    "dry_run": false,
+    "cam_top_frames": 0,
+    "cam_wrist_frames": 0,
+    "joint_samples": 0,
+    "dropped": 0,
+    "stop_error": false,
+    "elapsed_s": 5.37,
+    "diagnostics": {
+      "cdc_error": {
+        "port": "COM15",
+        "category": "timeout"
+      }
+    }
+  }
+}

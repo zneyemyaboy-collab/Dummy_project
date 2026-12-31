@@ -1,0 +1,20 @@
+{
+  "size": 334896,
+  "initial_sp": "0x20020000",
+  "entry": "0x80208cd",
+  "elf_bin_equal": true,
+  "ihex_bin_equal": true,
+  "independent_hex_validation": true,
+  "files": {
+    "K230_Dummy_USB/build/rearm_1231/candidate/Core-STM32F4-fw.elf": "862bb1bf4c5559d80fae9e3a0634f6d4d29b200a096b3c2ad14805680e678874",
+    "K230_Dummy_USB/build/rearm_1231/candidate/Core-STM32F4-fw.bin": "82ae6112bb042584eaf81c32e05bd25705a90613c729671adfda1f0be7ae3a96",
+    "K230_Dummy_USB/build/rearm_1231/candidate/Core-STM32F4-fw.hex": "27d30aafc09151d4d40caafc09f2a695cea333a9950013fc1933e35ea429829a",
+    "K230_Dummy_USB/firmware/dummy-ref-core-fw/Robot/instances/dummy_robot.cpp": "0a5ac4c2189e60ccb8ebc215ba378c0b19fdcf2ce9f10f97a8b5ddd79e4c0ce4",
+    "K230_Dummy_USB/firmware/dummy-ref-core-fw/Robot/instances/rest_hold.h": "f39999d1a622be4f8a3bf25ae93562d5f5fc5d2552595902c756aa15b4410b5e",
+    "K230_Dummy_USB/firmware/dummy-ref-core-fw/host_tests/test_rest_hold.py": "32de8799285b847e3325c65c5b1f5c8cff0601b384ebede1ce90bc9ffe53fb1c",
+    "ros2_ws/src/dummy_driver/dummy_driver/ref_switch.py": "cbbf04435a3c171a10cf6e8557446ff4b3c22eb91c47bf9261ee1852eabe3254",
+    "ros2_ws/src/dummy_driver/dummy_driver/ref_native.py": "1b0c07952cf99895f1814487972a29a5e84b1260f3f066b2064ab0ef97f4c82a",
+    "ros2_ws/native_ref/motion_check_1231/rearm/offline.txt": "3ca420188006b653d84d3eded1dc7fcdb95f7d78b57242a04faa2f205c244b20",
+    "ros2_ws/native_ref/motion_check_1231/rearm/REF-before-1MiB.bin": "00ea6ee36c483e34933d9969b743e2c3dc905451f084c2ec90da03f6cc647077"
+  }
+}

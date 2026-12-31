@@ -1,0 +1,1009 @@
+Plecs {
+  Name "Phase_A"
+  Version "4.8"
+  CircuitModel "ContStateSpace"
+  StartTime "0"
+  TimeSpan "0.006"
+  Solver "auto"
+  MaxStep "1e-06"
+  RelTol "1e-7"
+  InitializationCommands "Vs=17.3; Ron=0.03; Rs=0.05; Rcoil=5.6; Lcoil=0.004; F=20000; D=0.2; Dead=1.2e-07; Pos=1; I0=0;"
+  Terminal {
+    Type Output
+    Index "1"
+  }
+  Schematic {
+    Location [55, 65; 1315, 785]
+    ZoomFactor 1
+    SliderPosition [0, 0]
+    Component {
+      Type DCVoltageSource
+      Name "VM"
+      Show on
+      Position [80, 255]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "V"
+        Value "Vs"
+        Show off
+      }
+    }
+    Component {
+      Type Ammeter
+      Name "M_Idc"
+      Show off
+      Position [175, 105]
+      Direction left
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_Idc"
+      Show off
+      Position [230, 60]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Idc"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type MosfetWithDiode
+      Name "Q1_H"
+      Show on
+      Position [335, 180]
+      Direction up
+      Flipped off
+      LabelPosition east
+      Parameter {
+        Variable "Ron"
+        Value "Ron"
+        Show off
+      }
+      Parameter {
+        Variable "s_init"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "thermal"
+        Value ""
+        Show off
+      }
+      Parameter {
+        Variable "Rth"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "T_init"
+        Value "0"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_AH"
+      Show off
+      Position [270, 180]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "AH"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type MosfetWithDiode
+      Name "Q1_L"
+      Show on
+      Position [335, 350]
+      Direction up
+      Flipped off
+      LabelPosition east
+      Parameter {
+        Variable "Ron"
+        Value "Ron"
+        Show off
+      }
+      Parameter {
+        Variable "s_init"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "thermal"
+        Value ""
+        Show off
+      }
+      Parameter {
+        Variable "Rth"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "T_init"
+        Value "0"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_AL"
+      Show off
+      Position [270, 350]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "AL"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type MosfetWithDiode
+      Name "Q2_H"
+      Show on
+      Position [895, 180]
+      Direction up
+      Flipped off
+      LabelPosition east
+      Parameter {
+        Variable "Ron"
+        Value "Ron"
+        Show off
+      }
+      Parameter {
+        Variable "s_init"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "thermal"
+        Value ""
+        Show off
+      }
+      Parameter {
+        Variable "Rth"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "T_init"
+        Value "0"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_BH"
+      Show off
+      Position [830, 180]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "BH"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type MosfetWithDiode
+      Name "Q2_L"
+      Show on
+      Position [895, 350]
+      Direction up
+      Flipped off
+      LabelPosition east
+      Parameter {
+        Variable "Ron"
+        Value "Ron"
+        Show off
+      }
+      Parameter {
+        Variable "s_init"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "thermal"
+        Value ""
+        Show off
+      }
+      Parameter {
+        Variable "Rth"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "T_init"
+        Value "0"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_BL"
+      Show off
+      Position [830, 350]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "BL"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "RA"
+      Show on
+      Position [470, 265]
+      Direction left
+      Flipped off
+      LabelPosition north
+      Parameter {
+        Variable "R"
+        Value "Rcoil"
+        Show off
+      }
+    }
+    Component {
+      Type Inductor
+      Name "LA"
+      Show on
+      Position [590, 265]
+      Direction left
+      Flipped off
+      LabelPosition north
+      Parameter {
+        Variable "L"
+        Value "Lcoil"
+        Show off
+      }
+      Parameter {
+        Variable "i_init"
+        Value "I0"
+        Show off
+      }
+    }
+    Component {
+      Type Ammeter
+      Name "M_Iph"
+      Show off
+      Position [715, 265]
+      Direction left
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_Iph"
+      Show off
+      Position [770, 220]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Iph"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Resistor
+      Name "R9"
+      Show on
+      Position [335, 430]
+      Direction up
+      Flipped off
+      LabelPosition west
+      Parameter {
+        Variable "R"
+        Value "Rs"
+        Show off
+      }
+    }
+    Component {
+      Type Voltmeter
+      Name "M_Vsh"
+      Show off
+      Position [460, 430]
+      Direction up
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_Vsh"
+      Show off
+      Position [520, 430]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Vsh"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type Voltmeter
+      Name "M_Vab"
+      Show off
+      Position [1030, 265]
+      Direction up
+      Flipped off
+      LabelPosition south
+    }
+    Component {
+      Type Goto
+      Name "G_Vab"
+      Show off
+      Position [1090, 265]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Vab"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type PulseGenerator
+      Name "A_upper"
+      Show on
+      Position [115, 565]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Hi"
+        Value "Pos"
+        Show off
+      }
+      Parameter {
+        Variable "Lo"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "f"
+        Value "F"
+        Show off
+      }
+      Parameter {
+        Variable "DutyCycle"
+        Value "D"
+        Show off
+      }
+      Parameter {
+        Variable "Delay"
+        Value "Dead"
+        Show off
+      }
+      Parameter {
+        Variable "DataType"
+        Value "10"
+        Show off
+      }
+    }
+    Component {
+      Type Goto
+      Name "G_AH"
+      Show off
+      Position [200, 565]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "AH"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type PulseGenerator
+      Name "A_lower"
+      Show on
+      Position [115, 645]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Hi"
+        Value "1"
+        Show off
+      }
+      Parameter {
+        Variable "Lo"
+        Value "1-Pos"
+        Show off
+      }
+      Parameter {
+        Variable "f"
+        Value "F"
+        Show off
+      }
+      Parameter {
+        Variable "DutyCycle"
+        Value "1-D-2*Dead*F"
+        Show off
+      }
+      Parameter {
+        Variable "Delay"
+        Value "D/F+2*Dead"
+        Show off
+      }
+      Parameter {
+        Variable "DataType"
+        Value "10"
+        Show off
+      }
+    }
+    Component {
+      Type Goto
+      Name "G_AL"
+      Show off
+      Position [200, 645]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "AL"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type PulseGenerator
+      Name "B_upper"
+      Show on
+      Position [400, 565]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Hi"
+        Value "(1-Pos)"
+        Show off
+      }
+      Parameter {
+        Variable "Lo"
+        Value "0"
+        Show off
+      }
+      Parameter {
+        Variable "f"
+        Value "F"
+        Show off
+      }
+      Parameter {
+        Variable "DutyCycle"
+        Value "D"
+        Show off
+      }
+      Parameter {
+        Variable "Delay"
+        Value "Dead"
+        Show off
+      }
+      Parameter {
+        Variable "DataType"
+        Value "10"
+        Show off
+      }
+    }
+    Component {
+      Type Goto
+      Name "G_BH"
+      Show off
+      Position [485, 565]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "BH"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type PulseGenerator
+      Name "B_lower"
+      Show on
+      Position [400, 645]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Hi"
+        Value "1"
+        Show off
+      }
+      Parameter {
+        Variable "Lo"
+        Value "1-(1-Pos)"
+        Show off
+      }
+      Parameter {
+        Variable "f"
+        Value "F"
+        Show off
+      }
+      Parameter {
+        Variable "DutyCycle"
+        Value "1-D-2*Dead*F"
+        Show off
+      }
+      Parameter {
+        Variable "Delay"
+        Value "D/F+2*Dead"
+        Show off
+      }
+      Parameter {
+        Variable "DataType"
+        Value "10"
+        Show off
+      }
+    }
+    Component {
+      Type Goto
+      Name "G_BL"
+      Show off
+      Position [485, 645]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "BL"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type SignalMux
+      Name "Vector"
+      Show off
+      Position [1000, 625]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Width"
+        Value "4"
+        Show off
+      }
+    }
+    Component {
+      Type Output
+      Name "Samples"
+      Show on
+      Position [1100, 625]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Index"
+        Value "1"
+        Show off
+      }
+      Parameter {
+        Variable "Width"
+        Value "4"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_Idc"
+      Show off
+      Position [845, 565]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Idc"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_Iph"
+      Show off
+      Position [845, 605]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Iph"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_Vsh"
+      Show off
+      Position [845, 645]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Vsh"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Component {
+      Type From
+      Name "F_Vab"
+      Show off
+      Position [845, 685]
+      Direction right
+      Flipped off
+      LabelPosition south
+      Parameter {
+        Variable "Tag"
+        Value "Vab"
+        Show off
+      }
+      Parameter {
+        Variable "Visibility"
+        Value "1"
+        Show off
+      }
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_Idc"
+      SrcTerminal 3
+      Points [175, 60]
+      DstComponent "G_Idc"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_AH"
+      SrcTerminal 1
+      DstComponent "Q1_H"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_AL"
+      SrcTerminal 1
+      DstComponent "Q1_L"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_BH"
+      SrcTerminal 1
+      DstComponent "Q2_H"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_BL"
+      SrcTerminal 1
+      DstComponent "Q2_L"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_Iph"
+      SrcTerminal 3
+      Points [715, 220]
+      DstComponent "G_Iph"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_Vsh"
+      SrcTerminal 3
+      DstComponent "G_Vsh"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "M_Vab"
+      SrcTerminal 3
+      DstComponent "G_Vab"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "VM"
+      SrcTerminal 1
+      Points [80, 105]
+      DstComponent "M_Idc"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "M_Idc"
+      SrcTerminal 2
+      Points [335, 105]
+      Branch {
+        DstComponent "Q1_H"
+        DstTerminal 1
+      }
+      Branch {
+        Points [895, 105]
+        DstComponent "Q2_H"
+        DstTerminal 1
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Q1_H"
+      SrcTerminal 2
+      Points [335, 265]
+      Branch {
+        DstComponent "Q1_L"
+        DstTerminal 1
+      }
+      Branch {
+        Points [395, 265]
+        Branch {
+          DstComponent "RA"
+          DstTerminal 1
+        }
+        Branch {
+          Points [395, 135; 1030, 135]
+          DstComponent "M_Vab"
+          DstTerminal 1
+        }
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "RA"
+      SrcTerminal 2
+      DstComponent "LA"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "LA"
+      SrcTerminal 2
+      DstComponent "M_Iph"
+      DstTerminal 1
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Q2_H"
+      SrcTerminal 2
+      Points [895, 265]
+      Branch {
+        DstComponent "M_Iph"
+        DstTerminal 2
+      }
+      Branch {
+        Points [895, 300]
+        Branch {
+          DstComponent "Q2_L"
+          DstTerminal 1
+        }
+        Branch {
+          Points [1030, 300]
+          DstComponent "M_Vab"
+          DstTerminal 2
+        }
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "Q1_L"
+      SrcTerminal 2
+      Points [335, 390]
+      Branch {
+        DstComponent "R9"
+        DstTerminal 1
+      }
+      Branch {
+        Points [460, 390]
+        DstComponent "M_Vsh"
+        DstTerminal 1
+      }
+    }
+    Connection {
+      Type Wire
+      SrcComponent "VM"
+      SrcTerminal 2
+      Points [80, 490; 335, 490]
+      Branch {
+        DstComponent "R9"
+        DstTerminal 2
+      }
+      Branch {
+        Points [460, 490]
+        Branch {
+          DstComponent "M_Vsh"
+          DstTerminal 2
+        }
+        Branch {
+          Points [895, 490]
+          DstComponent "Q2_L"
+          DstTerminal 2
+        }
+      }
+    }
+    Connection {
+      Type Signal
+      SrcComponent "A_upper"
+      SrcTerminal 1
+      DstComponent "G_AH"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "A_lower"
+      SrcTerminal 1
+      DstComponent "G_AL"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "B_upper"
+      SrcTerminal 1
+      DstComponent "G_BH"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "B_lower"
+      SrcTerminal 1
+      DstComponent "G_BL"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "Vector"
+      SrcTerminal 1
+      DstComponent "Samples"
+      DstTerminal 1
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_Idc"
+      SrcTerminal 1
+      Points [960, 565; 960, 610]
+      DstComponent "Vector"
+      DstTerminal 2
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_Iph"
+      SrcTerminal 1
+      Points [940, 605; 940, 620]
+      DstComponent "Vector"
+      DstTerminal 3
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_Vsh"
+      SrcTerminal 1
+      Points [940, 645; 940, 630]
+      DstComponent "Vector"
+      DstTerminal 4
+    }
+    Connection {
+      Type Signal
+      SrcComponent "F_Vab"
+      SrcTerminal 1
+      Points [960, 685; 960, 640]
+      DstComponent "Vector"
+      DstTerminal 5
+    }
+    Annotation {
+      Name "<html><body><p><b>02    SERVO28D phase A    |    four switches, series winding, low-side R9</b></p></body></html>"
+      Position [630, 30]
+    }
+    Annotation {
+      Name "<html><body><p><b>Standstill PWM fixture</b></p></body></html>"
+      Position [690, 390]
+    }
+    Annotation {
+      Name "<html><body><p>Pos = 1 or 0 reverses winding current.</p></body></html>"
+      Position [690, 420]
+    }
+    Annotation {
+      Name "<html><body><p>One leg chops. Opposite lower FET stays on.</p></body></html>"
+      Position [690, 447]
+    }
+    Annotation {
+      Name "<html><body><p><b>Idc [A], Iph [A], Vsh [V], Vab [V]</b></p></body></html>"
+      Position [960, 542]
+    }
+  }
+}

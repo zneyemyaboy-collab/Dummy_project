@@ -1,0 +1,14 @@
+﻿[
+    {
+        "cn":  "2026-12-30 23:17:57.730",
+        "event":  1010,
+        "record":  55448,
+        "message":  "Device USB\\VID_1209\u0026PID_ABD1\\6\u00263036032f\u00260\u00262 has been surprise removed as it is reported as missing on the bus.\r\nCount of devices removed: 3"
+    },
+    {
+        "cn":  "2026-12-30 23:17:57.655",
+        "event":  1010,
+        "record":  55447,
+        "message":  "Device USB\\VID_1A86\u0026PID_55D2\\5C38089142 has been surprise removed as it is reported as missing on the bus.\r\nCount of devices removed: 3"
+    }
+]

@@ -1,0 +1,38 @@
+{
+  "simulated": true,
+  "source": "commission/j1-result3.json",
+  "accepted_commands": 256,
+  "ticks": 1041,
+  "identical_active_ticks": 1040,
+  "targets_unchanged": true,
+  "last_target_deg": [
+    6.59821017e-05,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "old_hold_rps": [
+    0.694444478,
+    0.694444478,
+    0.694444478,
+    0.694444478,
+    0.694444478,
+    0.013888889
+  ],
+  "new_hold_rps": [
+    0.5,
+    0.5,
+    0.5,
+    0.694444478,
+    0.694444478,
+    0.013888889
+  ],
+  "peak_reference_j1_deg": 0.999999762,
+  "only_changed_axes": [
+    "J1",
+    "J2",
+    "J3"
+  ]
+}

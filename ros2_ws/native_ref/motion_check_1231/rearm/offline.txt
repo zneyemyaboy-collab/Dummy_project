@@ -1,0 +1,34 @@
+PASS real control loop, CAN TX/RX, USB refresh, timeout and age serialization
+PASS actual StreamTick and MoveJoints, 35 transitions, fault, invalid data, 10000 cap sets
+PASS actual StreamTick and MoveJoints, 35 transitions, fault, invalid data, 10000 cap sets
+PASS RGB: 12 pixels, 101 brightness values, GRB, black, sleep, DMA error/timeout
+84 passed in 21.27s
+
+idle_can_poll 0 PASS idle CAN: 3000 phase/loss cases, busy, mode transitions, wrap, disconnection
+
+standby_power 0 PASS power interlocks, three acknowledgements, repeated sleep/wake
+
+stream_controller 0 打包与解析
+无指令保持 → 看门狗
+阶跃：限速、限加速度、不超调
+匀速跟随：速度前馈，稳态滞后小
+跳变拒绝、乱序、序号回绕
+休息位贴着硬限位：不被拉动，不越界，可往回
+中间位置：软限位 = 硬限位往里 2°，提前刹车
+运动中断流：超时后按加速度上限减速停下
+电机掉线、跟踪偏差
+结束请求：减速到停后回 IDLE
+输出：目标超前量与限速
+时刻竞态：指令时刻晚于本拍 now 时不误报看门狗
+故障锁存后：参考停稳前不能重新开始
+
+共 2970 项检查，失败 0 项
+
+i2c_bus_recover 0 空闲总线：照常打 9 个时钟、发 STOP，不产生 START
+从机在发：任意字节、任意位、SCL 初始高低，都能放开
+从机在收：已收 0～8 位、正在应答，都能放开（应答恰好落在 STOP 时要再来一轮）
+  （其中 2 种情形用到了第二轮）
+总线上一个在发、一个空闲（MPU6050 与其他从机共线的情形）
+硬件故障：SDA 或 SCL 一直被拉低，有限步内返回失败、不死等
+
+共 965 项检查，失败 0 项

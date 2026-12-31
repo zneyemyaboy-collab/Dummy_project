@@ -1,0 +1,22 @@
+--- original/dummy_robot.cpp
++++ Robot/instances/dummy_robot.cpp
+@@ -1,6 +1,7 @@
+ #include "communication.hpp"
+ #include "dummy_robot.h"
+ #include "instances/stream_clock.h"
++#include "instances/rest_hold.h"
+ #ifdef DUMMY_DIRECTED_IDLE_CAN
+ #include "instances/idle_can_poll.h"
+ #endif
+@@ -764,6 +765,11 @@
+     streamRejected = stats.rejected;
+     streamWatchdog = stats.watchdog;
+     streamClamped = stats.clamped;
++    // A stationary stream still carries a nonzero catch-up allowance.
++    // Cap only the saved Resting hold, without changing the tracking loop.
++    if (!active && commandMode == COMMAND_STREAM && isEnabled &&
++        streamCtrl.GetState() == stream::STATE_IDLE && streamFault == stream::FAULT_NONE)
++        rest_hold::limitSpeeds(reference, REST_POSE.a, dynamicJointSpeeds.a);
+     taskEXIT_CRITICAL();
+     streamTickUs = now;
+ 

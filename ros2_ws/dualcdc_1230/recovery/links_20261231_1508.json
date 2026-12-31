@@ -1,0 +1,27 @@
+﻿[
+    {
+        "dev":  "USB\\VID_1209\u0026PID_ABD1\\001000000",
+        "event":  "DEVPKEY_Device_LastArrivalDate",
+        "cn":  "2026-12-30 13:10:35.762"
+    },
+    {
+        "dev":  "USB\\VID_1209\u0026PID_0D32\\315934803433",
+        "event":  "DEVPKEY_Device_LastArrivalDate",
+        "cn":  "2026-12-31 15:00:25.493"
+    },
+    {
+        "dev":  "USB\\VID_1209\u0026PID_ABD1\\6\u00263036032F\u00260\u00262",
+        "event":  "DEVPKEY_Device_LastArrivalDate",
+        "cn":  "2026-12-30 20:42:37.321"
+    },
+    {
+        "dev":  "USB\\VID_1209\u0026PID_ABD1\\6\u00263036032F\u00260\u00262",
+        "event":  "DEVPKEY_Device_LastRemovalDate",
+        "cn":  "2026-12-30 23:17:57.739"
+    },
+    {
+        "dev":  "USB\\VID_1A86\u0026PID_55D2\\5C38089142",
+        "event":  "DEVPKEY_Device_LastArrivalDate",
+        "cn":  "2026-12-31 15:08:59.764"
+    }
+]

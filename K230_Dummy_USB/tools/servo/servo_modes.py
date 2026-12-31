@@ -313,7 +313,8 @@ def move_to_start(runner, port, start, profile, board, label="移到主观察位
     return np.asarray(ag._stable_joints(port), float)
 
 
-def run_hold(port, settings, *, emit=print, on_event=None, on_stage=None, record_dir=None):
+def run_hold(port, settings, *, emit=print, on_event=None, on_stage=None, record_dir=None,
+             measured_only=False):
     """模式 B 保持距离追踪一整轮（会动臂；夹爪只在开始时确认张开，全程不闭合）。返回记录 dict（也写到 record_dir）。
 
     前置：Dummy READY、无脱机动作、流式固件、夹爪张开（没张开先张开）→ 移到主观察位 → 跟踪前检查 →
@@ -333,7 +334,7 @@ def run_hold(port, settings, *, emit=print, on_event=None, on_stage=None, record
     record = {"time": time.strftime("%Y-%m-%d %H:%M:%S"), "mode": MODE_HOLD, "color": color, "status": "started",
               "settings": settings.to_dict(), "gripper_commands": 0, "events": []}
     ag.require_no_board_alignment_hold()
-    profile = ag.require_operator_override_evidence()
+    profile = (ag.require_execution_evidence() if measured_only else ag.require_operator_override_evidence())
     runner = ag.GraspRunner(port, emit=emit)
     board = ts.load_board_transform()
     start = np.asarray(ag.BOARD_OBSERVATION_POSES[0], float)

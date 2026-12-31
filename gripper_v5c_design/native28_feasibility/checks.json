@@ -1,0 +1,38 @@
+{
+  "target": "N32L403KBQ7 / Cortex-M4F",
+  "compiler": "arm-none-eabi-gcc.exe (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626",
+  "source": "https://www.nsing.com.sg/public/uploads/armpacks/NSING.N32L40x_DFP.1.0.2.pack",
+  "sha256": "25aad277443ce25cb908852f40ddbdf4bb70ca7ef320a40e7b5e0b205ea15259",
+  "host": "36892 pass",
+  "arm_objects_text_data_bss": {
+    "sample28": [
+      "456",
+      "0",
+      "0"
+    ],
+    "n32l403_check": [
+      "31",
+      "0",
+      "0"
+    ]
+  },
+  "compiled_driver_sources": [
+    "adc",
+    "tim",
+    "spi",
+    "can",
+    "gpio",
+    "rcc"
+  ],
+  "linked_firmware": false,
+  "flash_access": false,
+  "hardware_IO": false,
+  "real_measurements": false,
+  "file_sha256": {
+    "check_host.c": "82ad1b970d122ead932f309dd4d1fe5faedb26f4ba741547c02d69f2eea7dca2",
+    "n32l403_check.c": "02ce8cdb0c247cc5ef10529ac6f8f8f1fe8a9d3e7e395047a5dba94e86848d0a",
+    "sample28.c": "39e95dcf739d4a9001a936d28654db3868433dc420422eb872e2fc503d187331",
+    "sample28.h": "9a655f95b3022cbc6202ab18831a87d81e20bce4a8014bd5d602ba45e4ea3daa",
+    "verify.py": "70fa3c012f6c97f6fdd089fbc21cd6e63bee876c195ec55ed844a3ef6da0bcc2"
+  }
+}

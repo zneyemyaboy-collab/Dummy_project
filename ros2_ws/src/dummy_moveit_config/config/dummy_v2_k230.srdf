@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Dummy V2 + K230 的 MoveIt 语义配置。规划组 dummy_arm 为 base → link6 的链，
      tip 取 link6（tcp/gripper_center 只是记录用的固定坐标系）。 -->
-<robot name="dummy_v2_k230">
+<robot name="dummy_v2b_k230">
   <group name="dummy_arm">
     <chain base_link="base" tip_link="link6"/>
   </group>
 
   <!-- 观察位：j3 取限位中点，其他关节回零 -->
-  <group_state name="home" group="dummy_arm">
+  <group_state name="observation" group="dummy_arm">
     <joint name="j1" value="0"/>
     <joint name="j2" value="0"/>
     <joint name="j3" value="1.876228946"/>
@@ -16,11 +16,20 @@
     <joint name="j6" value="0"/>
   </group_state>
 
-  <!-- resting：参考固件 dummy_robot 的休息姿态（仅用于规划预览） -->
+  <!-- 与 REF Homing 和 REST_POSE 对齐，弧度。命名位姿本身不授权执行。 -->
+  <group_state name="home" group="dummy_arm">
+    <joint name="j1" value="0"/>
+    <joint name="j2" value="0"/>
+    <joint name="j3" value="1.5707963267948966"/>
+    <joint name="j4" value="0"/>
+    <joint name="j5" value="0"/>
+    <joint name="j6" value="0"/>
+  </group_state>
+
   <group_state name="resting" group="dummy_arm">
     <joint name="j1" value="0"/>
-    <joint name="j2" value="-1.1276"/>
-    <joint name="j3" value="1.4052"/>
+    <joint name="j2" value="-1.3089969389957472"/>
+    <joint name="j3" value="3.141592653589793"/>
     <joint name="j4" value="0"/>
     <joint name="j5" value="0"/>
     <joint name="j6" value="0"/>

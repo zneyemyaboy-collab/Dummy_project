@@ -1,0 +1,123 @@
+{
+  "01-IndexSpacer": {
+    "bounds": [
+      -16.6,
+      16.6,
+      -16.6,
+      16.6,
+      -34.75,
+      -27.5
+    ],
+    "mm3": 3982.545,
+    "valid_STEP": true
+  },
+  "02-OutputPlate": {
+    "bounds": [
+      -37.0,
+      37.0,
+      -19.0,
+      19.0,
+      -2.4,
+      4.0
+    ],
+    "mm3": 7688.446,
+    "valid_STEP": true
+  },
+  "03-ServoShell": {
+    "bounds": [
+      -45.0,
+      45.0,
+      -19.0,
+      19.0,
+      4.0,
+      40.0
+    ],
+    "mm3": 38390.264,
+    "valid_STEP": true,
+    "triangles_badDirectedEdges_volume": [
+      13198,
+      0,
+      38389.897
+    ]
+  },
+  "04-Guard": {
+    "bounds": [
+      -65.0,
+      65.0,
+      -30.0,
+      30.0,
+      40.0,
+      65.0
+    ],
+    "mm3": 50834.393,
+    "valid_STEP": true,
+    "triangles_badDirectedEdges_volume": [
+      10000,
+      0,
+      50835.36
+    ]
+  },
+  "05-RailBridge": {
+    "bounds": [
+      -65.0,
+      65.0,
+      -24.0,
+      24.0,
+      65.0,
+      77.0
+    ],
+    "mm3": 14944.491,
+    "valid_STEP": true,
+    "triangles_badDirectedEdges_volume": [
+      9004,
+      0,
+      14944.714
+    ]
+  },
+  "06-Rocker": {
+    "bounds": [
+      -11.2,
+      11.2,
+      -25.0,
+      25.0,
+      52.0,
+      55.0
+    ],
+    "mm3": 1677.817,
+    "valid_STEP": true
+  },
+  "07-Jaw": {
+    "bounds": [
+      -7.0,
+      41.0,
+      -10.0,
+      26.9,
+      55.6,
+      137.2
+    ],
+    "mm3": 17412.594,
+    "valid_STEP": true,
+    "triangles_badDirectedEdges_volume": [
+      6644,
+      0,
+      17412.757
+    ]
+  },
+  "08-Pad": {
+    "bounds": [
+      16.5,
+      18.0,
+      -8.0,
+      8.0,
+      95.0,
+      135.0
+    ],
+    "mm3": 960.0,
+    "valid_STEP": true,
+    "triangles_badDirectedEdges_volume": [
+      12,
+      0,
+      960.0
+    ]
+  }
+}

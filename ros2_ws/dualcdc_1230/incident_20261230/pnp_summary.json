@@ -1,0 +1,153 @@
+﻿[
+    {
+        "log":  "System",
+        "records":  127,
+        "matches":  [
+                        {
+                            "at":  "2026-12-30T04:42:38.4165404-08:00",
+                            "record":  1550743,
+                            "id":  24578,
+                            "provider":  "Microsoft-Windows-WPDClassInstaller",
+                            "tag":  "generic"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:38.4090591-08:00",
+                            "record":  1550742,
+                            "id":  24577,
+                            "provider":  "Microsoft-Windows-WPDClassInstaller",
+                            "tag":  "generic"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:38.2687376-08:00",
+                            "record":  1550741,
+                            "id":  20003,
+                            "provider":  "Microsoft-Windows-UserPnp",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:38.2590125-08:00",
+                            "record":  1550740,
+                            "id":  20003,
+                            "provider":  "Microsoft-Windows-UserPnp",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:38.1785438-08:00",
+                            "record":  1550737,
+                            "id":  10000,
+                            "provider":  "Microsoft-Windows-DriverFrameworks-UserMode",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:37.8333739-08:00",
+                            "record":  1550736,
+                            "id":  20003,
+                            "provider":  "Microsoft-Windows-UserPnp",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:38.3188188-08:00",
+                            "record":  1550734,
+                            "id":  24576,
+                            "provider":  "Microsoft-Windows-WPDClassInstaller",
+                            "tag":  "generic"
+                        }
+                    ]
+    },
+    {
+        "log":  "Application",
+        "records":  351,
+        "matches":  [
+
+                    ]
+    },
+    {
+        "log":  "Microsoft-Windows-Kernel-PnP/Configuration",
+        "records":  5,
+        "matches":  [
+                        {
+                            "at":  "2026-12-30T04:42:37.3587755-08:00",
+                            "record":  7816,
+                            "id":  430,
+                            "provider":  "Microsoft-Windows-Kernel-PnP",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:37.3558135-08:00",
+                            "record":  7815,
+                            "id":  430,
+                            "provider":  "Microsoft-Windows-Kernel-PnP",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:37.3505486-08:00",
+                            "record":  7814,
+                            "id":  410,
+                            "provider":  "Microsoft-Windows-Kernel-PnP",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:37.3425409-08:00",
+                            "record":  7813,
+                            "id":  400,
+                            "provider":  "Microsoft-Windows-Kernel-PnP",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:42:37.3411563-08:00",
+                            "record":  7812,
+                            "id":  442,
+                            "provider":  "Microsoft-Windows-Kernel-PnP",
+                            "tag":  "wrist"
+                        }
+                    ]
+    },
+    {
+        "log":  "Microsoft-Windows-Kernel-PnP/Device Management",
+        "records":  1,
+        "matches":  [
+
+                    ]
+    },
+    {
+        "log":  "Microsoft-Windows-Kernel-PnP/Driver Watchdog",
+        "records":  0,
+        "matches":  [
+
+                    ]
+    },
+    {
+        "log":  "Microsoft-Windows-DeviceSetupManager/Admin",
+        "records":  12,
+        "matches":  [
+                        {
+                            "at":  "2026-12-30T04:43:10.5287555-08:00",
+                            "record":  26343,
+                            "id":  127,
+                            "provider":  "Microsoft-Windows-DeviceSetupManager",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:43:10.5287065-08:00",
+                            "record":  26342,
+                            "id":  127,
+                            "provider":  "Microsoft-Windows-DeviceSetupManager",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:43:10.5236843-08:00",
+                            "record":  26341,
+                            "id":  127,
+                            "provider":  "Microsoft-Windows-DeviceSetupManager",
+                            "tag":  "wrist"
+                        },
+                        {
+                            "at":  "2026-12-30T04:43:10.5235416-08:00",
+                            "record":  26340,
+                            "id":  127,
+                            "provider":  "Microsoft-Windows-DeviceSetupManager",
+                            "tag":  "wrist"
+                        }
+                    ]
+    }
+]

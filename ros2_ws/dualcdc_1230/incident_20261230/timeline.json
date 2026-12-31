@@ -1,0 +1,287 @@
+[
+ {
+  "pst": "2026-12-30 02:33:08-08:00",
+  "beijing": "2026-12-30T18:33:08+08:00",
+  "type": "camera_test_restore",
+  "top": {
+   "board": "top",
+   "port": "COM15",
+   "op": "status",
+   "time": "2026-12-30T02:33:06-08:00",
+   "low": true,
+   "cpu_hz": 200000000,
+   "kpu_hz": 100000000,
+   "clocks": [
+    [
+     5,
+     0,
+     200000000
+    ],
+    [
+     3,
+     0,
+     100000000
+    ]
+   ],
+   "auth": null,
+   "camera_closed": true
+  },
+  "wrist": {
+   "board": "wrist",
+   "port": "COM11",
+   "op": "status",
+   "time": "2026-12-30T02:33:07-08:00",
+   "low": true,
+   "cpu_hz": 200000000,
+   "kpu_hz": 100000000,
+   "clocks": [
+    [
+     5,
+     0,
+     200000000
+    ],
+    [
+     3,
+     0,
+     100000000
+    ]
+   ],
+   "auth": [
+    false,
+    false
+   ],
+   "camera_closed": true
+  },
+  "message": "腕部图传验收后恢复原三机低功耗，电机保持失能"
+ },
+ {
+  "pst": "2026-12-30 02:55:59-08:00",
+  "beijing": "2026-12-30T18:55:59+08:00",
+  "type": "manual_pause",
+  "top": null,
+  "wrist": null,
+  "message": "用户已暂停空闲休眠守护（持久生效，直到手动恢复）"
+ },
+ {
+  "pst": "2026-12-30 02:56:00-08:00",
+  "beijing": "2026-12-30T18:56:00+08:00",
+  "type": "timer_reset",
+  "top": null,
+  "wrist": null,
+  "message": "收到外部控制信号，已重置空闲计时"
+ },
+ {
+  "pst": "2026-12-30 04:42:01-08:00",
+  "beijing": "2026-12-30T20:42:01+08:00",
+  "type": "manual_stop",
+  "top": null,
+  "wrist": null,
+  "message": "已发送停止信号给空闲休眠守护进程"
+ },
+ {
+  "pst": "2026-12-30 04:42:02-08:00",
+  "beijing": "2026-12-30T20:42:02+08:00",
+  "type": "daemon_stop",
+  "top": null,
+  "wrist": null,
+  "message": "收到停止信号，守护进程正常退出"
+ },
+ {
+  "pst": "2026-12-30 04:42:03-08:00",
+  "beijing": "2026-12-30T20:42:03+08:00",
+  "type": "daemon_start",
+  "top": null,
+  "wrist": null,
+  "message": "空闲休眠守护进程已启动"
+ },
+ {
+  "pst": "2026-12-30 04:42:31-08:00",
+  "beijing": "2026-12-30T20:42:31+08:00",
+  "type": "wrist_flashed",
+  "details": {
+   "medium": "SDCARD",
+   "verified": true,
+   "sha256": "a6a3675e299bc3a4d4937d20f70eedf20847ed09000a337d0bcca80fde9c7258",
+   "length": 650117120,
+   "port": "2-2.2",
+   "time": "2026-12-30 04:42:31"
+  }
+ },
+ {
+  "pst": "2026-12-30 04:44:10-08:00",
+  "beijing": "2026-12-30T20:44:10+08:00",
+  "type": "ports_bound",
+  "details": {
+   "cam_top_otg": "COM15",
+   "cam_wrist_otg": "COM18",
+   "cam_top_ctrl": "COM10",
+   "cam_wrist_ctrl": "COM9",
+   "cam_wrist_repl": "COM11"
+  }
+ },
+ {
+  "pst": "2026-12-30 04:44:22-08:00",
+  "beijing": "2026-12-30T20:44:22+08:00",
+  "type": "timer_reset",
+  "top": null,
+  "wrist": null,
+  "message": "收到外部控制信号，已重置空闲计时"
+ },
+ {
+  "pst": "2026-12-30 04:44:29-08:00",
+  "beijing": "2026-12-30T20:44:29+08:00",
+  "type": "manual_wake_ok",
+  "top": {
+   "board": "top",
+   "port": "COM15",
+   "op": "status",
+   "time": "2026-12-30T04:44:28-08:00",
+   "low": false,
+   "cpu_hz": 1600000000,
+   "kpu_hz": 800000000,
+   "clocks": [
+    [
+     0,
+     0,
+     1600000000
+    ],
+    [
+     0,
+     0,
+     800000000
+    ]
+   ],
+   "auth": null,
+   "camera_only": false,
+   "camera_closed": true
+  },
+  "wrist": {
+   "board": "wrist",
+   "port": "COM18",
+   "op": "status",
+   "time": "2026-12-30T04:44:29-08:00",
+   "low": false,
+   "cpu_hz": 1600000000,
+   "kpu_hz": 800000000,
+   "clocks": [
+    [
+     0,
+     0,
+     1600000000
+    ],
+    [
+     0,
+     0,
+     800000000
+    ]
+   ],
+   "auth": "camera_only",
+   "camera_only": true,
+   "camera_closed": true
+  },
+  "message": "手动唤醒三设备成功"
+ },
+ {
+  "pst": "2026-12-30 04:45:05-08:00",
+  "beijing": "2026-12-30T20:45:05+08:00",
+  "type": "first_dual_capture",
+  "details": {
+   "status": "error",
+   "error": "camera_start_failed",
+   "dry_run": false,
+   "cam_top_frames": 0,
+   "cam_wrist_frames": 0,
+   "joint_samples": 0,
+   "dropped": 0,
+   "stop_error": false,
+   "elapsed_s": 29.278,
+   "diagnostics": {
+    "wrist_skip": 1,
+    "wrist_transport": "usb",
+    "wrist_quality": null,
+    "cam_top": {
+     "actual_fps": 0.0,
+     "avg_bytes": null,
+     "max_interval_ms": null,
+     "intervals_over_200ms": 0,
+     "latency_ms": {
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "valid_sent_ratio": null,
+     "missed_seq": 0,
+     "client": {
+      "reconnects": null,
+      "coalesced": null,
+      "invalid_packets": null,
+      "expired": null
+     }
+    },
+    "cam_wrist": {
+     "actual_fps": 0.0,
+     "avg_bytes": null,
+     "max_interval_ms": null,
+     "intervals_over_200ms": 0,
+     "latency_ms": {
+      "p50": null,
+      "p95": null,
+      "max": null
+     },
+     "valid_sent_ratio": null,
+     "missed_seq": 0,
+     "client": {
+      "reconnects": null,
+      "coalesced": null,
+      "invalid_packets": null,
+      "expired": null
+     }
+    }
+   }
+  }
+ },
+ {
+  "pst": "2026-12-30 04:58:13-08:00",
+  "beijing": "2026-12-30T20:58:13+08:00",
+  "type": "manual_resume",
+  "top": null,
+  "wrist": null,
+  "message": "用户已恢复空闲休眠守护并重置计时"
+ },
+ {
+  "pst": "2026-12-30 04:58:14-08:00",
+  "beijing": "2026-12-30T20:58:14+08:00",
+  "type": "timer_reset",
+  "top": null,
+  "wrist": null,
+  "message": "收到外部控制信号，已重置空闲计时"
+ },
+ {
+  "pst": "2026-12-30 05:03:16-08:00",
+  "beijing": "2026-12-30T21:03:16+08:00",
+  "type": "idle_threshold",
+  "top": null,
+  "wrist": null,
+  "message": "连续空闲已达 302 秒，触发自动休眠检查(USB_CDC=2)"
+ },
+ {
+  "pst": "2026-12-30 05:06:56-08:00",
+  "beijing": "2026-12-30T21:06:56+08:00",
+  "type": "auto_sleep_error",
+  "top": null,
+  "wrist": null,
+  "message": "自动休眠切换异常(SerialException)，已进入冷却至 2026-12-30 05:07:56，禁止快速重试"
+ },
+ {
+  "pst": "2026-12-30 06:07:56-08:00",
+  "beijing": "2026-12-30T22:07:56+08:00",
+  "type": "manual_power_readback",
+  "top": null,
+  "wrist": {
+   "cpu_hz": 200000000,
+   "kpu_hz": 100000000,
+   "low": true
+  },
+  "message": "已独立核验主控及腕部低功耗，俯视板无回读"
+ }
+]

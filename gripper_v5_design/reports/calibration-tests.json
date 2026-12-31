@@ -1,0 +1,33 @@
+{
+  "scope": "synthetic calibration tests only; NOT measured accuracy",
+  "rejections": [
+    "blank form",
+    "approval missing",
+    "simulation marker",
+    "encoder_ticks invalid 65535",
+    "pulse_us invalid 400",
+    "opening_mm invalid nan",
+    "opening_mm invalid 20",
+    "repeat invalid 2",
+    "non-monotonic encoder",
+    "vdda_mV invalid",
+    "adc_average invalid",
+    "reference_mA invalid",
+    "too few positions",
+    "too few amps",
+    "current above limit",
+    "overwrite existing record"
+  ],
+  "synthetic_points_mm": [
+    1.0,
+    7.5,
+    18.0,
+    33.0,
+    48.0,
+    58.5,
+    65.0
+  ],
+  "ideal_kinematic_interpolation_max_mm": 0.2419,
+  "servo_records": 42,
+  "current_records": 15
+}

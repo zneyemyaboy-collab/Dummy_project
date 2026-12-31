@@ -1,0 +1,25 @@
+{
+  "checks": [
+    "No access at boot or opening tab",
+    "Recorded joints",
+    "History progresses",
+    "Raw limit flags",
+    "No simulated motion from sleep",
+    "Dual images",
+    "Synchronized display",
+    "Enlarge",
+    "Paired pose via SDK",
+    "JPEG + SDK",
+    "Raw SDK values",
+    "Reference frame",
+    "Shared single stream",
+    "Expired images removed",
+    "All sessions released",
+    "SDK defaults to REF reads",
+    "Standalone observation script",
+    "Export releases both cameras",
+    "No console exceptions"
+  ],
+  "images": "synthetic only",
+  "errors": []
+}

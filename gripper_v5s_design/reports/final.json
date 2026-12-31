@@ -1,0 +1,21 @@
+{
+  "files_excluding_manifest": 134,
+  "types": {
+    ".csv": 14,
+    ".step": 47,
+    ".stl": 34,
+    ".png": 22,
+    ".json": 3,
+    ".pdf": 2,
+    ".html": 2,
+    ".bin": 2,
+    ".elf": 2,
+    ".hex": 2,
+    ".gtp": 2,
+    ".eprj2": 1,
+    ".epro2": 1
+  },
+  "bytes": 384093514,
+  "broken_local_links": [],
+  "review_only": true
+}

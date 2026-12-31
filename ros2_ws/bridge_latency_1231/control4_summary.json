@@ -1,0 +1,147 @@
+{
+  "counts": {
+    "cam_top": 1801,
+    "cam_wrist": 1801
+  },
+  "pairs": 1797,
+  "errors": [],
+  "decoded": {
+    "cam_top": 121,
+    "cam_wrist": 121
+  },
+  "frame_rates": {
+    "cam_top": 30.01,
+    "cam_wrist": 30.01
+  },
+  "cam_top": {
+    "gaps": {
+      "median_ms": 33.106,
+      "p95_ms": 35.121,
+      "max_ms": 48.361
+    },
+    "over200": 0,
+    "paired_transport": {
+      "median_ms": 3.403,
+      "p95_ms": 4.779,
+      "max_ms": 16.65
+    },
+    "subscriber_extra_delay": {
+      "median_ms": 13.995,
+      "p95_ms": 36.757,
+      "max_ms": 110.453
+    },
+    "subscriber_arrival_gaps": {
+      "median_ms": 32.903,
+      "p95_ms": 49.034,
+      "max_ms": 89.187
+    },
+    "subscriber_over200": 0
+  },
+  "cam_wrist": {
+    "gaps": {
+      "median_ms": 33.326,
+      "p95_ms": 34.308,
+      "max_ms": 46.697
+    },
+    "over200": 0,
+    "paired_transport": {
+      "median_ms": 1.081,
+      "p95_ms": 2.312,
+      "max_ms": 15.347
+    },
+    "subscriber_extra_delay": {
+      "median_ms": 12.739,
+      "p95_ms": 35.849,
+      "max_ms": 156.686
+    },
+    "subscriber_arrival_gaps": {
+      "median_ms": 32.889,
+      "p95_ms": 52.993,
+      "max_ms": 99.909
+    },
+    "subscriber_over200": 0
+  },
+  "interpolated": 1795,
+  "send_skew": {
+    "median_ms": 9.626,
+    "p95_ms": 10.913,
+    "max_ms": 12.665
+  },
+  "receive_skew": {
+    "median_ms": 11.97,
+    "p95_ms": 13.418,
+    "max_ms": 26.286
+  },
+  "windows_counts": {
+    "cam_top": 1801,
+    "cam_wrist": 1801
+  },
+  "windows_dropped": 0,
+  "published_counts": {
+    "cam_top": 1801,
+    "cam_wrist": 1801
+  },
+  "relay_dropped": 0,
+  "relay_peak_extra_ms": 98.998533,
+  "host_records": 5402,
+  "records_accounted_for": 5402,
+  "published_equals_subscribed": true,
+  "unaccounted": 0,
+  "peak_stdin_queue": 6,
+  "all_counts_match": true,
+  "windows": {
+    "wire_format": "binary",
+    "wrist_skip": 1,
+    "wrist_transport": "usb",
+    "wrist_quality": null,
+    "cam_top": {
+      "actual_fps": 30.015,
+      "avg_bytes": 27208.9,
+      "max_interval_ms": 48.361,
+      "intervals_over_200ms": 0,
+      "latency_ms": {
+        "p50": 3.403,
+        "p95": 4.777,
+        "max": 16.65
+      },
+      "valid_sent_ratio": 1.0,
+      "missed_seq": 0,
+      "recovered_from_history": 0,
+      "client": {
+        "reconnects": 0,
+        "coalesced": 0,
+        "invalid_packets": 0,
+        "expired": null
+      }
+    },
+    "cam_wrist": {
+      "actual_fps": 30.015,
+      "avg_bytes": 21297.8,
+      "max_interval_ms": 46.697,
+      "intervals_over_200ms": 0,
+      "latency_ms": {
+        "p50": 1.081,
+        "p95": 2.312,
+        "max": 15.347
+      },
+      "valid_sent_ratio": 0.9978,
+      "missed_seq": 0,
+      "recovered_from_history": 0,
+      "client": {
+        "reconnects": 0,
+        "coalesced": 0,
+        "invalid_packets": 0,
+        "expired": null
+      }
+    }
+  },
+  "closer_later_top_in_known_pairs": 0,
+  "top_all_paired": false,
+  "early_pairs": 0,
+  "stale_pairs": 0,
+  "uninterpolated_reasons": {
+    "joint_no_left_sample": 1,
+    "joint_no_right_sample": 1
+  },
+  "wire_format": "binary"
+}

@@ -1,0 +1,70 @@
+{
+  "updated_at": "2026-12-30 01:59:06",
+  "state": "已自动休眠",
+  "summary": "三设备已处于自动休眠状态，等待活动或手动唤醒",
+  "paused": false,
+  "auto_slept": true,
+  "idle_seconds": 300.0,
+  "idle_threshold_seconds": 300.0,
+  "devices": {
+    "all_present": true,
+    "ref": true,
+    "ch342_5C38089142": true,
+    "ch342_5C78108979": true,
+    "aux_abd1_count": 1,
+    "aux_abd1_unique": true
+  },
+  "pid": 22604,
+  "last_switch_result": {
+    "main": 1,
+    "top": {
+      "board": "top",
+      "port": "COM15",
+      "op": "status",
+      "time": "2026-12-30T01:58:47-08:00",
+      "low": true,
+      "cpu_hz": 200000000,
+      "kpu_hz": 100000000,
+      "clocks": [
+        [
+          5,
+          0,
+          200000000
+        ],
+        [
+          3,
+          0,
+          100000000
+        ]
+      ],
+      "auth": null,
+      "camera_closed": true
+    },
+    "wrist": {
+      "board": "wrist",
+      "port": "COM11",
+      "op": "status",
+      "time": "2026-12-30T01:58:48-08:00",
+      "low": true,
+      "cpu_hz": 200000000,
+      "kpu_hz": 100000000,
+      "clocks": [
+        [
+          5,
+          0,
+          200000000
+        ],
+        [
+          3,
+          0,
+          100000000
+        ]
+      ],
+      "auth": [
+        false,
+        false
+      ],
+      "camera_closed": true
+    }
+  }
+}

@@ -1,0 +1,28 @@
+﻿{
+  "target": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\gripper_v5c_design\\simulation\\Phase_A.plecs",
+  "componentCount": 34,
+  "connectionCount": 25,
+  "componentTypes": {
+    "Ammeter": 2,
+    "DCVoltageSource": 1,
+    "From": 8,
+    "Goto": 8,
+    "Inductor": 1,
+    "MosfetWithDiode": 4,
+    "Output": 1,
+    "PulseGenerator": 4,
+    "Resistor": 2,
+    "SignalMux": 1,
+    "Voltmeter": 2
+  },
+  "missingReferences": [],
+  "duplicateTerminals": [],
+  "missingRequired": [],
+  "forbiddenStillPresent": [],
+  "dcVoltageSourceCount": 1,
+  "cscriptCount": 0,
+  "gotoCount": 8,
+  "fromCount": 8,
+  "outputTerminalPresent": true,
+  "braceBalance": 0
+}

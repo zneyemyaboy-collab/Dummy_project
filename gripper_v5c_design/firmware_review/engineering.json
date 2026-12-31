@@ -1,0 +1,122 @@
+{
+  "original": {
+    "FLASH_bytes": 350192,
+    "RAM_bytes": 47048,
+    "CCMRAM_reservation": "65536 bytes, ucHeap",
+    "heap_high_water": null,
+    "whole_image_sha256": "b1605e8e268a85f0a92ebe7be74fb2d959498fd582bde1e35610039849f52f7d"
+  },
+  "observer_candidate": {
+    "FLASH_bytes": 351408,
+    "RAM_bytes": 47064,
+    "CCMRAM_reservation": "65536 bytes, ucHeap",
+    "heap_high_water": null,
+    "whole_image_sha256": "98c2220e137f6887d6e15a2e33e4a182925c0e41b323ac680e1d89d4bc275ea1"
+  },
+  "old_info_matches": true,
+  "FLASH_bytes_delta": 1216,
+  "RAM_bytes_delta": 16,
+  "board_assets": [
+    {
+      "note": "CAN V1.0 front and back",
+      "url": "https://ae-pic-a1.aliexpress-media.com/kf/Sbb967bd5450e4f57892dc02864c554bdN.png",
+      "sha256": "b4ecb7528d9d93e66024108a9a08574fd2f2d549f181311bed303681572269bb"
+    },
+    {
+      "note": "Product parameters, not CAN refresh",
+      "url": "https://ae-pic-a1.aliexpress-media.com/kf/S7da9c430ba8b40819937e2c87001d8a2L.jpg",
+      "sha256": "a37645825717bc25d718b82e2d472b89b146262724bf95da6bba65deafe5c189"
+    },
+    {
+      "note": "CAN multiaxis diagram",
+      "url": "https://ae-pic-a1.aliexpress-media.com/kf/S2deac9c719d542e3b7b40c195c358390q.jpg",
+      "sha256": "5a24e05b0c957c17762d0cc0cdca5cf87eabf21f2568483e9edf6b86d8c9870a"
+    },
+    {
+      "note": "CAN MT sample, coil loop",
+      "url": "https://ae-pic-a1.aliexpress-media.com/kf/Sba967c55e1b54970b53cae2020695c3cy.png",
+      "sha256": "71277a7a9d2c470fbb071b379dd867263b317fd67ebe56bc58b2381f939c91ea"
+    }
+  ],
+  "source_limit": "Public product pictures on a separate listing. They do not identify a Taobao shipment.",
+  "pinion": {
+    "module_mm": 0.6,
+    "teeth": 20,
+    "pitch_radius_mm": 6.0
+  },
+  "drive": {
+    "mm_per_rev": 75.39822368615503,
+    "mm_per_tick": 0.0046019423636569235,
+    "tolerance_38_ticks_mm": 0.17487380981896308,
+    "fine_64_ticks_mm": 0.2945243112740431,
+    "normal_240_ticks_mm": 1.1044661672776617,
+    "hold_deadline_ms": 1500,
+    "true_force_or_mass_rating": null
+  },
+  "geometry": {
+    "shaft_plane_to_grub": 12.07,
+    "min_flat_geometric_envelope_at_L21": 9.938,
+    "TCP_origin_to_tip_mm": 147.75,
+    "sweep_positions": 10,
+    "mesh_steps": 3301
+  },
+  "grip_cases": 640,
+  "example": [
+    [
+      50,
+      0.4,
+      0.8,
+      0.0,
+      2.0,
+      1.22583,
+      18.38747
+    ],
+    [
+      50,
+      0.4,
+      0.8,
+      2.0,
+      2.0,
+      1.47583,
+      22.13747
+    ],
+    [
+      100,
+      0.4,
+      0.8,
+      0.0,
+      2.0,
+      2.45166,
+      36.77494
+    ],
+    [
+      100,
+      0.4,
+      0.8,
+      2.0,
+      2.0,
+      2.95166,
+      44.27494
+    ],
+    [
+      200,
+      0.4,
+      0.8,
+      0.0,
+      2.0,
+      4.90332,
+      73.54988
+    ],
+    [
+      200,
+      0.4,
+      0.8,
+      2.0,
+      2.0,
+      5.90332,
+      88.54988
+    ]
+  ],
+  "nominal_mechanical_equation": "N_per_finger=S*m*(g+a)/(2*mu), T_mNm=2*N_per_finger*6mm/eff, no offset moment",
+  "limits": "No measured friction, motor torque, deflection, load rating, thermal limit, payload or safe operating profile."
+}

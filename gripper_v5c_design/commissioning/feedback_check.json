@@ -1,0 +1,34 @@
+{
+  "evidence": "Makerbase CAN v1.0.9 p.40 payloads with checksum adjusted in memory to the test address; angle and profile simulated.",
+  "hardware_tested": false,
+  "force_calibrated": false,
+  "real_response_rows": 0,
+  "summary": "PASS checks=14080 Angle=200 Power=200 period_ms=30 offset_ms=5",
+  "samples": [
+    {
+      "input_signed_angle": -16,
+      "raw_tick": 16368,
+      "calibrated_gap_mm": null,
+      "reported_mA": 10,
+      "configured_mA": 600,
+      "reported_mV": 22403
+    },
+    {
+      "input_signed_angle": 32752,
+      "raw_tick": 16368,
+      "calibrated_gap_mm": null,
+      "reported_mA": 397,
+      "configured_mA": 600,
+      "reported_mV": 22365
+    }
+  ],
+  "mode": "READY, 5 ms service, immediate replies, 6000 ms; observation mode only runs one explicit probe.",
+  "sha256": {
+    "firmware\\bcan_wire.hpp": "fa4db6b0e5d7f01a87828a374c03ec148a437015b309a02f702e9a4c0a706245",
+    "firmware\\bcan_controller.hpp": "fe6b5258c0ee4872af192ec6209eac0240d02d2a364d9ddd871b94efc375991d",
+    "ref\\host.py": "5b2f3a42de73bf9cabfe2954ab758e5435cdc1b6a7d40d23c94e45c2f3d4da0d",
+    "commissioning\\feedback_check.cpp": "ad07bf1c30b6c99d0fd04afbd20043e8bfae3218e5a72936ba264ff0f67ac54e",
+    "work\\supplier\\canbook.pdf": "7342b712165a1cb63d753682fea34b010372b1611f41c7c3a5fec6c0713cdcd1",
+    "work\\supplier\\can28.pdf": "5679e62b5ab915eea259b8695129ea0462777bd79df79f254e1d965795e2242c"
+  }
+}

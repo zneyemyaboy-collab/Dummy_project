@@ -1,0 +1,15 @@
+F                                                                        [100%]
+================================== FAILURES ===================================
+______________ test_after_reset_can_manually_wake_but_not_sleep _______________
+K230_Dummy_USB\build\dualcdc_1230\incident\test_cold_top.py:100: in test_after_reset_can_manually_wake_but_not_sleep
+    top=top_status(monkeypatch)
+        ^^^^^^^^^^^^^^^^^^^^^^^
+K230_Dummy_USB\build\dualcdc_1230\incident\test_cold_top.py:85: in top_status
+    return boards.read('top','status')
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+K230_Dummy_USB\tools\imitation\direct_boards.py:290: in read
+    raise RuntimeError(f"{which} {op} 未通过检查 {str(res)[:80]}")
+E   RuntimeError: top status 未通过检查 NOT_READY camera not released
+=========================== short test summary info ===========================
+FAILED K230_Dummy_USB/build/dualcdc_1230/incident/test_cold_top.py::test_after_reset_can_manually_wake_but_not_sleep
+1 failed, 24 deselected in 0.94s

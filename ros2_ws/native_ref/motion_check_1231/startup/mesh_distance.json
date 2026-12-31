@@ -1,0 +1,46 @@
+{
+  "meshes": [
+    "link2.0",
+    "link5.0"
+  ],
+  "unit": "mm",
+  "runs": {
+    "shared_trace": {
+      "samples": 641,
+      "initial_projection_mm": 0.20629,
+      "minimum_sampled_mesh_distance_mm": 3.72374,
+      "time_at_min_s": 0.0,
+      "triangle_pairs_evaluated": 7434,
+      "unresolved": 0,
+      "refined_samples": 27
+    },
+    "simulation_trace": {
+      "samples": 898,
+      "initial_projection_mm": 0.20629,
+      "minimum_sampled_mesh_distance_mm": 3.72374,
+      "time_at_min_s": 0.0,
+      "triangle_pairs_evaluated": 7434,
+      "unresolved": 0,
+      "refined_samples": 27
+    },
+    "existing_counterfactual": {
+      "samples": 102,
+      "initial_projection_mm": 0.20629,
+      "minimum_sampled_mesh_distance_mm": 3.72374,
+      "time_at_min_s": 0.0,
+      "triangle_pairs_evaluated": 9497,
+      "unresolved": 0,
+      "refined_samples": 44
+    },
+    "limit_counterfactual": {
+      "samples": 874,
+      "initial_projection_mm": 0.20629,
+      "minimum_sampled_mesh_distance_mm": 3.72374,
+      "time_at_min_s": 0.0,
+      "triangle_pairs_evaluated": 10403,
+      "unresolved": 0,
+      "refined_samples": 48
+    }
+  },
+  "limits": "Static models at discrete times. Does not check fixtures, external contacts, manufacturing or calibration tolerances."
+}

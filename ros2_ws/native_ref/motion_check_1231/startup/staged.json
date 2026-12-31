@@ -1,0 +1,165 @@
+{
+  "offline": true,
+  "actual_start_allowed": false,
+  "approved_for_equipment": false,
+  "source_pose": [
+    -2.0077,
+    -77.6841,
+    182.8097,
+    1.0439,
+    0.1669,
+    -8.7117
+  ],
+  "model_inputs": "20kHz position tracker, 200Hz hypothetical reference, logged jitter and synthetic delay",
+  "default": {
+    "id": 0,
+    "fault": 0,
+    "outcome": "MODEL_COMPLETE",
+    "elapsed": 17.94,
+    "max_moving_after_sag": 1,
+    "max_command_rate": 0.8,
+    "leg_done_s": [
+      1.045,
+      4.05,
+      5.85,
+      6.555,
+      17.94
+    ],
+    "peak_velocity": [
+      0.86934371,
+      3.59999985,
+      3.59999985,
+      0.88917184,
+      0.81351559,
+      0.99843747
+    ],
+    "peak_error": [
+      0.0048625,
+      2.6841,
+      2.8097,
+      0.0034125,
+      0.00267012,
+      0.00701273
+    ],
+    "overshoot": [
+      3.04e-06,
+      9.26e-06,
+      0.0,
+      0.0,
+      2.187e-05,
+      1.852e-05
+    ],
+    "last": [
+      0.0,
+      -75.0,
+      180.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "clean_scenarios": 111,
+  "fault_scenarios": 16,
+  "duration_s": [
+    17.94,
+    17.96
+  ],
+  "max_driver_reference": [
+    0.86934371,
+    3.59999985,
+    3.59999985,
+    0.88917184,
+    0.81351559,
+    0.99843747
+  ],
+  "max_tracking_residual": [
+    0.02086249,
+    2.6841,
+    2.8097,
+    0.01941249,
+    0.0171318,
+    0.02811273
+  ],
+  "rejected_cases": [
+    {
+      "id": 301,
+      "reason": "STALE",
+      "at": 0.375
+    },
+    {
+      "id": 302,
+      "reason": "DISCONNECTED",
+      "at": 0.4
+    },
+    {
+      "id": 303,
+      "reason": "DRIVE_FAULT",
+      "at": 0.45
+    },
+    {
+      "id": 304,
+      "reason": "STOP_SIGNAL",
+      "at": 0.65
+    },
+    {
+      "id": 305,
+      "reason": "TRACKING",
+      "at": 0.2
+    },
+    {
+      "id": 306,
+      "reason": "INVALID",
+      "at": 0.2
+    },
+    {
+      "id": 307,
+      "reason": "TRACKING",
+      "at": 1.315
+    },
+    {
+      "id": 308,
+      "reason": "NO_PROGRESS",
+      "at": 2.505
+    },
+    {
+      "id": 309,
+      "reason": "MODE_CHANGED",
+      "at": 0.275
+    },
+    {
+      "id": 310,
+      "reason": "CORRIDOR",
+      "at": 0.2
+    },
+    {
+      "id": 311,
+      "reason": "TRACKING",
+      "at": 0.2
+    },
+    {
+      "id": 312,
+      "reason": "TRACKING",
+      "at": 0.2
+    },
+    {
+      "id": 313,
+      "reason": "CORRIDOR",
+      "at": 0.2
+    },
+    {
+      "id": 314,
+      "reason": "NO_PROGRESS",
+      "at": 20.2
+    },
+    {
+      "id": 400,
+      "reason": "STALE",
+      "at": 0.025
+    },
+    {
+      "id": 401,
+      "reason": "DEADLINE",
+      "at": 23.995
+    }
+  ]
+}

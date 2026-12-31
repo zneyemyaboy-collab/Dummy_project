@@ -1,0 +1,31 @@
+﻿{
+  "target": "C:\\Users\\liaoliusheng\\Desktop\\Dummy project\\gripper_v5c_design\\simulation\\Buck_5V.plecs",
+  "componentCount": 28,
+  "connectionCount": 21,
+  "componentTypes": {
+    "Ammeter": 2,
+    "Capacitor": 1,
+    "CurrentSource": 1,
+    "DCVoltageSource": 1,
+    "From": 6,
+    "Goto": 6,
+    "Inductor": 1,
+    "MosfetWithDiode": 2,
+    "Output": 1,
+    "PulseGenerator": 2,
+    "Resistor": 2,
+    "SignalMux": 1,
+    "Step": 1,
+    "Voltmeter": 1
+  },
+  "missingReferences": [],
+  "duplicateTerminals": [],
+  "missingRequired": [],
+  "forbiddenStillPresent": [],
+  "dcVoltageSourceCount": 1,
+  "cscriptCount": 0,
+  "gotoCount": 6,
+  "fromCount": 6,
+  "outputTerminalPresent": true,
+  "braceBalance": 0
+}

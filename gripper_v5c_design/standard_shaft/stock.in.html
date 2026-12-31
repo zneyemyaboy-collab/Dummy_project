@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Dummy V2 · B 版标准轴装配评审</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6f7;--fg:#192d37;--line:#c9d7db;--soft:#526875;--green:#06665e;--blue:#166383;--hot:#a64216;--num:Consolas,"SFMono-Regular",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 "Microsoft YaHei","PingFang SC",sans-serif}header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding:14px 3vw 13px;gap:20px}header b{font:700 16px var(--num);letter-spacing:.08em}header b em{font-style:normal;color:var(--green)}header small{font-size:14px;color:var(--soft)}body{min-height:100dvh;display:flex;flex-direction:column}main{display:grid;grid-template-columns:minmax(0,1fr) 347px;flex:1}#show{position:relative;display:flex;min-height:0;flex-direction:column;isolation:isolate}#stage{position:relative;flex:1;overflow:hidden;min-height:440px;touch-action:none;user-select:none}#stage canvas,#still{display:block;position:absolute;inset:0;width:100%;height:100%;cursor:grab;object-fit:contain}#stage canvas:active{cursor:grabbing}#still{cursor:auto;mix-blend-mode:multiply}#stage [hidden]{display:none!important}nav,.row,.buttons{display:flex;align-items:center;gap:6px}nav{padding:20px 24px 4px;flex-wrap:wrap}button{cursor:pointer;font:inherit;font-size:14px;line-height:1.45;padding:8px 12px;background:transparent;border:1px solid #b9cacd;color:var(--fg);border-radius:5px;white-space:nowrap}button:hover{background:#e4eeef}button:focus-visible,input:focus-visible{outline:3px solid #58a4b9;outline-offset:2px}button[aria-pressed=true]{background:#153d49;border-color:#153d49;color:#fff}button:disabled{cursor:default;opacity:.48}#hud{display:flex;align-items:center;justify-content:space-between;margin:0 26px 17px;gap:8px;font-size:14px;color:var(--soft)}#hud button{min-width:33px;padding:6px 9px}#hud .buttons{flex-shrink:0}
+aside{background:#fff;border-left:1px solid var(--line);padding:27px 23px 20px}h1{font-size:28px;line-height:1.32;margin:0 0 11px;letter-spacing:-1px}small.eyebrow{color:var(--green);font:700 14px var(--num);display:block;margin-bottom:10px}.lead{font-size:15px;margin-top:4px;color:var(--soft);min-height:63px}.row{justify-content:space-between;gap:9px}.rule{border-block:1px solid var(--line);margin:16px 0;padding:12px 0}#value{font:700 33px var(--num);color:#0b6261}#value small{font-size:17px}input[type=range]{accent-color:#006e65;width:100%;margin:13px 0}.stops{display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.stops button{padding:4px;font:15px var(--num)}.stops button[aria-pressed=true]{background:var(--green);border-color:var(--green)}dl{margin:10px 0}dl>div{display:flex;justify-content:space-between;align-items:center;margin:8px 0;font-size:14px}dd{margin:0;font:700 17px var(--num)}dd.tight{color:var(--hot)}#note{font-size:14px;line-height:1.62;color:var(--soft);margin:10px 0 15px}#note b{color:var(--hot)}.footerbuttons{display:grid;grid-template-columns:1fr 1fr;gap:8px}.legend{display:flex;padding:5px 26px 12px;font-size:13px;gap:16px;flex-wrap:wrap}.legend span::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;background:var(--c);border-radius:2px}.marker{font-size:13px;color:#627b83}.hint{font-size:13px;color:var(--soft)}
+dialog{max-height:90dvh;overflow:auto;max-width:min(888px,94vw);width:865px;padding:22px;border:none;border-radius:10px;color:var(--fg);box-shadow:0 14px 65px #10262c40}dialog::backdrop{background:#1e303b82}dialog h2{font-size:22px;margin:0}dialog img{max-width:100%;display:block;margin:16px auto}dialog p,dialog li{font-size:15px;line-height:1.65}dialog input[type=number]{width:105px;background:#f4f7f8;color:var(--fg);padding:6px;border:1px solid var(--line);border-radius:4px;font:16px var(--num)}.measures{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px;margin-bottom:18px}#result{border-top:1px solid var(--line);padding-top:14px}#result b{color:var(--hot)}.photos{display:grid;gap:10px;grid-template-columns:repeat(3,1fr);margin-top:10px}#frontmin{color:var(--green)}#msg{position:absolute;text-align:center;bottom:5%;left:0;right:0;font-size:13px;color:#436270}
+@media(max-width:960px){aside{padding:20px 17px}main{grid-template-columns:minmax(0,1fr) 308px}nav{padding:13px 13px 0;gap:4px}nav button{padding:6px 9px;font-size:13px}.legend{padding-left:15px}#hud{margin:4px 15px 10px}.desktop{display:none}}
+@media(max-width:740px){header{gap:6px;padding:10px 12px}header b{font-size:12px}header small{font-size:12px}main{display:block}#stage{flex:none;height:min(40dvh,430px);min-height:255px}nav{display:grid;grid-template-columns:repeat(5,1fr);padding:10px 9px 0}nav button{padding:7px 0;font-size:13px}.legend{font-size:12px;gap:11px;padding:4px 13px 8px}#hud{font-size:12px;margin:1px 10px 9px}aside{border-left:none;border-top:1px solid var(--line);padding:15px 16px}h1{font-size:23px}.lead{min-height:0;margin:3px 0 8px;font-size:14px}small.eyebrow{display:none}.rule{margin:9px 0;padding:7px 0 10px}#value{font-size:26px}dl>div{margin:5px 0}input[type=range]{margin:8px 0 9px}.footerbuttons{position:relative}.measures,.photos{grid-template-columns:1fr}dialog{padding:15px}#note{font-size:14px}.hint{font-size:12px}}
+</style></head><body><header><b>DUMMY V2 <em>/</em> B · 28D CAN</b><small>20.5 mm 标准轴　·　试配版</small></header>
+<main><section id="show"><nav id="modes"><button data-pose="guide">双短轨</button><button data-pose="top">轴端</button><button data-pose="layers">分解</button><button data-pose="hand">夹爪</button><button data-pose="all">整机</button></nav>
+<div id="stage"><img id="still" alt="装配模型"><span id="msg">正在读取本地模型…</span></div>
+<div class="legend" id="legend"><span style="--c:#08a4a6">两根短轨</span><span style="--c:#f18b1c">电机轴</span><span style="--c:#b7803c">小齿轮</span><span style="--c:#263642">滑块</span></div>
+<div id="hud"><div id="hint">拖动旋转 · 滚轮或双指缩放</div><div class="buttons"><button id="minus" aria-label="缩小">−</button><button id="plus" aria-label="放大">＋</button><button id="reset">复位</button></div></div></section>
+<aside><small class="eyebrow">B　/　STANDARD SHAFT</small><h1 id="modeTitle">让轴从两轨中间穿过</h1>
+<div id="desc" class="lead">两根 50 mm 导轨各管一侧夹指。齿轮与两条齿条仍然同步，电机轴不需要截短。</div>
+<div class="rule"><div class="row"><label for="gap">夹指净开度</label><output id="value"></output></div><input type="range" min="0" max="66" value="33" step=".1" id="gap">
+<div class="stops"><button data-gap="0">0</button><button data-gap="2">2</button><button data-gap="33">33</button><button data-gap="64">64</button><button data-gap="66">66</button></div></div>
+<dl><div><dt>滑块离最近轨端</dt><dd id="margin"></dd></div><div><dt>两段导轨内端间距</dt><dd>8.00 mm</dd></div><div><dt>轴与横梁孔单边间隙</dt><dd>0.75 mm</dd></div><div><dt>J6 安装面至指尖</dt><dd>147.75 mm</dd></div></dl>
+<p id="note"></p>
+<div class="footerbuttons"><button id="trial">试配尺寸</button><button id="optics">K230 视角</button></div>
+<p class="hint">离线几何演示，不连接设备。嵌件、实物端子、线环与承载能力待核。</p></aside></main>
+<dialog id="panel"><div class="row"><h2 id="detailTitle"></h2><button id="close">关闭</button></div><section id="content"></section></dialog>
+<script id="cad" type="application/json">@DATA@</script><script type="module">
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)];
+let mode='guide',gap=33,drag=false,renderer,cam,root,T,world,shadow,canvas,active=false,turn=0,wrist,yaw=0,elevation=0,size=418,panx=0,pany=0,scale=1,origin,box,redraw=false;
+const stage=$('#stage'),store=JSON.parse($('#cad').textContent),model={},parts=[],pointers=new Map(),D=Math.PI/180,cut=v=>Math.max(.38,Math.min(9,v)),thumb=$('#still');
+const titles={
+guide:['让轴从两轨中间穿过','每侧一根 50 mm 短轨，夹指仍由同一个齿轮同步驱动。隐藏夹指，露出轴端和滑块。'],
+top:['轴端居中，两轨分开','沿电机轴线观察。中心取消导轨螺钉，横梁留直径 6.5 mm 通孔，轴与两侧轨端各留 1.5 mm。'],
+layers:['看清上下关系','导轨与滑块整体上移 18 mm，横梁上移 10 mm。这是分解示意，间隙数字均按实际装配计算。'],
+hand:['一块驱动板，一台电机','夹指和指垫沿用原版。电机机身按 30.5 mm 计算，尾部端子和接线只按参考外廓显示。'],
+all:['装上 Dummy V2','K230 按上置方案展示。J6 加独立 Mini8-50，原 J5 保持不变。整机为固定关节姿态预览。']};
+function labels(){
+ all('[data-pose]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pose===mode));
+ all('[data-gap]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.gap)===gap));
+ $('#gap').value=gap;$('#value').innerHTML=(Number.isInteger(gap)?gap:gap.toFixed(1))+' <small>mm</small>';
+ $('#modeTitle').textContent=titles[mode][0];$('#desc').textContent=titles[mode][1];
+ const margin=.5+Math.min(gap,66-gap)/2;
+ $('#margin').textContent=margin.toFixed(2)+' mm';$('#margin').classList.toggle('tight',margin<1.49999);
+ $('#note').innerHTML=margin<1.49999?'<b>接近轨端。</b> 这是几何极限区，暂不作为实机动作目标。':'建议首次断电试配先核 2 至 64 mm。两段导轨要共用一条定位基准，避免指尖错位。';
+ $('#legend').style.visibility=mode==='all'||mode==='hand'?'hidden':'visible';
+}
+function photo(){
+ let k=mode==='all'?'whole':mode==='top'?'rail'+gap:mode;
+ if(!store.img[k])k='guide';
+ thumb.src='data:image/jpeg;base64,'+store.img[k];thumb.hidden=false;
+}
+function move(){
+ labels();if(!active){photo();return}
+ root.rotation.x=mode==='all'?105*D:0;wrist.rotation.z=mode==='all'?Math.PI:0;
+ for(const name in model)model[name].visible=name==='B'||mode==='all';
+ const reveal=mode!=='all'&&mode!=='hand';
+ for(const {obj,k,n,g}of parts){
+   if(k!=='B')continue;
+   obj.visible=!reveal||/^(B07-|REF-Rail5|REF-2830-Shaft|HW-Stop|HW-Rail|REF-MGN05C|HW-Stem-)/.test(n)||
+     (mode!=='top'&&/^(B04-|B05-|B06-|B08-|HW-Grub|HW-Face-|REF-2830-Nose)/.test(n));
+   obj.position.set(0,0,0);obj.rotation.set(0,0,0);
+   if(g.startsWith('jaw'))obj.position.x=(gap-33)*.5*(g.endsWith('-L')?-1:1);
+   if(g==='pinion')obj.rotation.z=-(gap-33)/12;
+   if(mode==='layers')obj.position.z=/^(REF-Rail5|REF-MGN|HW-Rail)/.test(n)?18:/^(B07-|HW-Stem-|HW-Stop)/.test(n)?10:0;
+   let alt=n==='REF-2830-Shaft'?0xf68b16:n.startsWith('REF-Rail5')?0x159ca2:n.startsWith('B05-')?0xbc873e:n.startsWith('B07-')?0x93a8af:null;
+   obj.material.color.copy(obj.userData.home);if(reveal&&alt)obj.material.color.setHex(alt);
+ }
+ shadow.visible=mode==='all';root.updateMatrixWorld(true);request()
+}
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
+@ENGINE@
+function reset(){if(active)frame(true)}
+all('[data-pose]').forEach(b=>b.onclick=()=>{mode=b.dataset.pose;move();reset()})
+all('[data-gap]').forEach(b=>b.onclick=()=>{gap=Number(b.dataset.gap);move()})
+$('#gap').oninput=e=>{gap=+e.target.value;move()}
+$('#reset').onclick=reset;$('#minus').onclick=()=>zoom(.8);$('#plus').onclick=()=>zoom(1.25)
+$('#close').onclick=()=>$('#panel').close()
+function dialog(name,text){$('#detailTitle').textContent=name;$('#content').innerHTML=text;$('#panel').showModal()}
+$('#optics').onclick=()=>dialog('K230 上置 · 44°','<p>采用已有 400 × 240 内参的离线投影。图像放大显示，未做真实手眼标定。</p><div class="photos">'+[0,33,66].map(g=>'<div><b>'+g+' mm</b><img alt="镜头视角" src="data:image/jpeg;base64,'+store.img['cam'+g]+'"></div>').join('')+'</div><p>完全闭合时两片指垫遮住接触线。开度 1 至 66 mm 的抽样中，设定观察点未见遮挡。线环、实际外壳和工件可能影响视野。</p>')
+const form=[['len','轴伸（安装面起）',20.5],['flat','D 面有效长度',10.2],['rail','单根导轨长',50],['carriage','单滑块长',16],['hole','导轨靠中心端首孔距',10],['pitch','导轨孔距',15]];
+$('#trial').onclick=()=>{
+ dialog('实物尺寸初筛','<p>单位均为 mm，初始值是建模假设。D 面按从轴端延伸的平面计算，4.50 mm 的横截尺寸不能填到有效长度栏。这里的输入只做尺寸核算，不会改变三维零件。</p><div class="measures">'+form.map(([k,n,v])=>'<label class="row">'+n+'<input type="number" inputmode="decimal" min="0.01" max="200" step="any" id="v_'+k+'" value="'+v+'"></label>').join('')+'</div><div id="result"></div><p class="hint">还要核对滑块孔向、宽度 12、安装高 6、前止口、金属螺孔有效深度和插头高度。本页不对可加工性或安全性作认证。</p>');
+ function update(){
+   const nodes=form.map(([k])=>$('#v_'+k));if(nodes.some(e=>!e.value||!e.validity.valid)){$('#result').textContent='请填入完整的正数。';return}
+   const [L,F,R,C,E,P]=nodes.map(x=>Number(x.value));let r=[];
+   const m=Math.min(12.5-C/2-4,4+R-(45.5+C/2));
+   const flat=L-F,edge=Math.min(L-13.078,11.062-flat);
+   r.push('D 面对紧定螺钉包络的最小余量 '+edge.toFixed(2)+' mm。'+(edge<0||F>L?'<b>不能按当前锁紧位置装配。</b>':edge<.5?'<b>余量偏小，先核对实际平面起点。</b>':'仍需复核平面过渡和装配方向。'));
+   r.push('轴端比滑座下表面低 '+(24.35-L).toFixed(2)+' mm。'+(L<20||L>21?'<b>超出本次轴伸验证区间。</b>':''));
+   r.push('0 至 66 mm 时，最小轨端余量 '+m.toFixed(2)+' mm。'+(m<.499?'<b>当前短轨布置需修改。</b>':''));
+   r.push((Math.abs(E-10)>.0001||Math.abs(P-15)>.0001||Math.abs(R-50)>.0001)?'<b>孔位或长度与图纸不符，请按实购尺寸重排。</b>':'基准导轨每根 3 个安装孔，孔距 15，两端各留 10。');
+   $('#result').innerHTML=r.map(t=>'<p>'+t+'</p>').join('')
+ }
+ all('.measures input').forEach(e=>e.oninput=update);update()
+}
+function fallback(){
+ active=false;gap=33;if(canvas)canvas.hidden=true;$('#gap').disabled=true;
+ for(const e of all('[data-gap]'))e.disabled=[2,64].includes(+e.dataset.gap)
+ for(const n of ['#plus','#minus','#reset'])$(n).disabled=true;
+ $('#msg').hidden=true;$('#hint').textContent='静态预览 · 轴端图可切换 0 / 33 / 66';document.body.dataset.ready='static';
+ function fv(){
+  if(mode!=='top')gap=33;labels();photo();
+  for(const el of all('[data-gap]'))el.disabled=mode!=='top'||[2,64].includes(+el.dataset.gap);
+ }
+ for(const e of all('[data-pose]'))e.onclick=()=>{mode=e.dataset.pose;fv()};
+ fv()
+}
+function start(){
+ labels();photo();run().then(()=>{if(active){thumb.hidden=true;$('#msg').hidden=true}}).catch(e=>{console.warn(e.message);fallback()});
+}
+start();
+</script><!-- @LICENSE@ --></body></html>

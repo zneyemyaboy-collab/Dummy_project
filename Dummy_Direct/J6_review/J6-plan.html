@@ -1,0 +1,66 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><title>Dummy Direct · J6 原板舵机接入评审</title>
+<style>
+@page{size:297mm 210mm;margin:0}*{box-sizing:border-box}body{margin:0;background:#edf1f2;color:#182f39;font:3.93mm/1.6 "Microsoft YaHei",sans-serif;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+section{width:297mm;height:209.8mm;position:relative;margin:auto;padding:10mm 14mm 14mm;background:white;break-after:page}section:last-child{break-after:auto}
+header,footer{display:flex;justify-content:space-between;align-items:center;font-size:3.45mm;letter-spacing:.04mm}header{border-bottom:.5mm solid #194151;padding-bottom:2.8mm}header b{font:700 4.4mm Consolas;color:#12695d;letter-spacing:.2mm}header span,footer b{color:#903c1e}footer{border-top:.2mm solid #9db5b3;position:absolute;left:14mm;right:14mm;bottom:6mm;padding-top:2mm;color:#52666d}
+h1{font-size:7.9mm;letter-spacing:-.28mm;line-height:1.28;margin:4.5mm 0 2.5mm}h2{margin:0 0 1.3mm;font-size:4.95mm;line-height:1.5}h3{font-size:4.4mm;margin:2.2mm 0 1mm;color:#00685d}p{margin:0 0 2.2mm}.lead{color:#455c65;font-size:4.2mm;margin-bottom:4mm}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:8mm;align-items:start}.minor{font-size:3.4mm;color:#536b73}.note{margin-top:3mm;padding-left:3.2mm;border-left:1.1mm solid #ca6229;color:#883816;font-size:3.9mm;font-weight:600}
+figure{margin:0}img{display:block;width:100%}figcaption{font-size:3.25mm;color:#597073;line-height:1.55;margin-top:1.5mm}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:3.72mm;margin:1.2mm 0 2.6mm}td,th{text-align:left;padding:1.9mm 1mm;border-bottom:.22mm solid #d2dcdd;vertical-align:middle}
+th{color:#38616a;border-top:.4mm solid #33606b}td:first-child{font-weight:650}.focus{color:#006e60;font-weight:700}
+a{color:#11645c;text-underline-offset:.65mm}svg{width:100%;display:block}svg text{font:15px "Microsoft YaHei",sans-serif;fill:#254756}svg text.hl{font-weight:bold;fill:#007364}
+@media screen{section{margin:12px auto;box-shadow:0 2px 12px #21343c16}}
+</style>
+<section>
+<header><b>DUMMY DIRECT　/　J6　　01</b><span>接口复核　·　原板方案　·　尚未上机</span></header>
+<main><h1>J6 可以借用一个串口引脚，不必增加控制板</h1>
+<p class="lead">保留 Motor-35、底座 REF、现有舵机和独立电源。前提是实物 P3 已装、可触及，允许改固件并改接现有信号线。</p>
+<div class="columns" style="grid-template-columns:131mm 1fr">
+<div>
+<figure><img src="Motor35-ports.png"><figcaption>图源为本机视频款配套资料《Pins definations》第 3 页。图中左侧是 P3。侧视图与插头线端观察方向可能相反，以实物焊盘编号和断电通断复核为准。</figcaption></figure>
+<h3>三个插座的用途</h3>
+<p>P1、P2 是同一组电机电源与 CAN 总线的贯通口。即使末端空着一个插座，也没有多出 PWM 信号。P3 是六针调试口，板上另有 T2 逻辑电源测试点。</p>
+<p class="minor">U3 的 18、19 脚虽标 NC，但没有引到可插接接口。按不改板、不飞线的约束排除。</p>
+</div>
+<div><h2>Motor-35 上的 P3</h2>
+<table><thead><tr><th>针脚</th><th>当前用途</th><th>建议处理</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>GND</td><td>保留调试参考地</td></tr>
+<tr><td>2</td><td>SWCLK</td><td>保留 SWD 下载</td></tr>
+<tr><td>3</td><td>SWDIO</td><td>保留 SWD 下载</td></tr>
+<tr><td>4</td><td>GND</td><td>候选信号参考地</td></tr>
+<tr><td>5</td><td>PB6 · USART1_TX</td><td>可保留发送日志</td></tr>
+<tr class="focus"><td>6</td><td>PB7 · USART1_RX</td><td>候选 TIM4_CH2 输出</td></tr>
+</tbody></table>
+<p>已从 PCB 核到 P3-6 与 U3 第 43 脚直连。参考固件已启用串口接收、空闲中断和 DMA，必须先让出该功能。调试器的串口 TX 不能同时驱动这根线。</p>
+<div class="note">P3 没有舵机电源。保留原独立供电，信号地不能代替舵机的动力回流。禁止用电机母线、调试口或 MCU 引脚给舵机供电。</div>
+<p class="minor" style="margin-top:3mm">当前只能确认本地设计。实物接口是否空置、线束是否匹配、地线与信号电平是否兼容，都没有现场确认。</p></div></div></main>
+<footer><span>任同学版 Motor-35　·　STM32F103CBT6　·　J6 直驱</span><b>改线前必须先完成无动力复核　　1 / 2</b></footer></section>
+<section>
+<header><b>DUMMY DIRECT　/　J6　　02</b><span>控制方案　·　只做离线计算　·　未刷写</span></header>
+<main><h1>保留 20 kHz 电机闭环，分时合成 50 Hz 舵机信号</h1>
+<p class="lead">电脑 ROS 2 → USB Fibre → 底座 STM32F405 → 原 CAN 总线 → J6 节点 6 → P3-6 → 现用舵机</p>
+<div class="columns"><div><h2>定时器保持原周期</h2>
+<p>本地配置给出 TIM4 时钟 72 MHz，PSC = 71，ARR = 49。每计数 1 µs，每个控制周期 50 µs。400 个周期合成一帧 20 ms 的舵机信号。</p>
+<svg viewBox="0 0 490 168" xmlns="http://www.w3.org/2000/svg">
+<path d="M18 118H468M22 33V123M450 33V123" fill="none" stroke="#9caeb2" stroke-dasharray="4 4"/>
+<path d="M10 100H22V49H64.8V100H450V49H477" stroke-width="3.4" stroke="#007466" fill="none"/>
+<path d="M22 124V137H450V124M22 33V27H64.8V33" stroke="#254756" fill="none" stroke-width="1.4"/>
+<text x="76" y="33" class="hl">示例高电平 2 ms = 40 个周期</text>
+<text x="130" y="89">低电平 18 ms = 360 个周期</text>
+<text x="236" y="159" text-anchor="middle" class="hl">20 ms　/　400 个电机周期</text></svg>
+<p>优先评估 TIM4 更新请求经 DMA1 通道 7 写 CCR2 预装载。有限脉冲块以零结尾，避免循环重放旧夹爪请求。保留原 TIM4 更新中断、TIM2 两相电流控制与编码器采样。</p>
+<p class="minor">通道 7 在参考源码中未见占用。这里使用 TIM4_UP 请求。TIM4_CH2 比较事件属于另一条 DMA 请求，不能混用。已验证 1,301 种理想脉宽及四组换帧序列，设备时序仍待测。</p>
+</div>
+<div><h2>按四个阶段推进</h2>
+<h3>01　确认原板和插头</h3>
+<p>核实 J6 板号、P3 的 4/6 脚和调试线占用，确认原电源、电平、接地与掉电回灌风险。缺少合适现成线束时暂停接线，不剪线、不焊板。</p>
+<h3>02　设计专用夹爪消息</h3>
+<p>底座只向 J6 的 6 号节点发送专用命令，拒绝广播、旧序号和失效请求。保留原关节控制。旧 hand 发给节点 7，不能简单把节点改为 6，原指令 0x02 会触发编码器校准。</p>
+<h3>03　先验信号，后接舵机</h3>
+<p>在可靠支撑、独立急停和动力隔离的台架上先核波形。验证复位、断连、关节过期和 DMA 异常，不得自行输出旧命令。再检查原电机环是否漏拍。夹持期间的异常处置需另验。</p>
+<h3>04　接入 ROS 2</h3>
+<p>保留底座本地看门狗。电脑侧单进程独占 USB，六轴和夹爪独立授权。先只读复核反馈时效，夹爪命令不得顺带使能整臂。命令回执不代表实际抓住。</p>
+</div></div>
+<p class="minor" style="margin-top:2.8mm">依据　<a href="https://www.st.com/resource/en/datasheet/stm32f103cb.pdf#page=32">ST 数据手册 · 引脚复用</a>　<a href="https://www.st.com/resource/en/reference_manual/rm0008-stm32f103xx-advanced-armbased-32bit-mcus-stmicroelectronics.pdf#page=282">RM0008 · DMA 映射</a>　<a href="https://www.st.com/resource/en/reference_manual/cd00171190.pdf#page=441">RM0008 · PWM</a>　|　波形仅作原理示意，未确认实机输出或脉宽限值。</p></main>
+<footer><span>不增加控制板　·　不改 PCB　·　需要调整固件及可拔插信号线</span><b>现场核验前请勿接入舵机　　2 / 2</b></footer></section></html>

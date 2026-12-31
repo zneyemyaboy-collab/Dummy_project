@@ -1,0 +1,15 @@
+[
+  {
+    "port": "COM18",
+    "ok": true,
+    "category": "ok",
+    "code": 0,
+    "duration_s": 0.363
+  },
+  {
+    "port": "COM15",
+    "ok": false,
+    "category": "timeout",
+    "duration_s": 5.277
+  }
+]

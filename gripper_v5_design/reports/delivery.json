@@ -1,0 +1,173 @@
+{
+  "scope": "offline checks; no hardware",
+  "verified_links": 60,
+  "pages": {
+    "GV5-review": 12,
+    "GV5-electrical": 8
+  },
+  "mesh": {
+    "02-ServoCage": {
+      "bed_mm2": 487.27,
+      "solid_mm3": 19120.114,
+      "tris": 14154,
+      "watertight": true
+    },
+    "03-Collar": {
+      "bed_mm2": 1658.88,
+      "solid_mm3": 16803.101,
+      "tris": 12388,
+      "watertight": true
+    },
+    "04-RailBridge": {
+      "bed_mm2": 1544.77,
+      "solid_mm3": 9447.666,
+      "tris": 6868,
+      "watertight": true
+    },
+    "07-Carriage": {
+      "bed_mm2": 595.85,
+      "solid_mm3": 10102.426,
+      "tris": 8450,
+      "watertight": true
+    },
+    "08-Finger": {
+      "bed_mm2": 250.95,
+      "solid_mm3": 6734.779,
+      "tris": 2680,
+      "watertight": true
+    },
+    "09-ControllerLid": {
+      "bed_mm2": 2147.18,
+      "solid_mm3": 8210.261,
+      "tris": 16022,
+      "watertight": true
+    },
+    "10-Pad": {
+      "bed_mm2": 640.0,
+      "solid_mm3": 960.0,
+      "tris": 12,
+      "watertight": true
+    },
+    "TEST-A-servo-ears": {
+      "bed_mm2": 776.55,
+      "solid_mm3": 1941.364,
+      "tris": 3456,
+      "watertight": true
+    },
+    "TEST-B-roller-fit": {
+      "bed_mm2": 924.41,
+      "solid_mm3": 4991.789,
+      "tris": 4296,
+      "watertight": true
+    },
+    "TEST-C-inserts": {
+      "bed_mm2": 752.5,
+      "solid_mm3": 5261.4,
+      "tris": 5508,
+      "watertight": true
+    },
+    "TEST-D-unpowered-hub": {
+      "bed_mm2": 349.5,
+      "solid_mm3": 3772.212,
+      "tris": 1472,
+      "watertight": true
+    }
+  },
+  "native": {
+    "A": {
+      "pcb_archive": true,
+      "epro2_pin_count": 291,
+      "SHA256": "d01c8dec802d40a21425025943dc05ef0953bbd9a023fbc904c8ca417013ea01"
+    },
+    "B": {
+      "pcb_archive": true,
+      "epro2_pin_count": 22,
+      "SHA256": "bde768702e70a8055dad7b48e7ec5b89e1f5b864e6dd53e864d1866771f42914"
+    }
+  },
+  "original_ref_inputs": {
+    "Robot/instances/dummy_robot.h": true,
+    "Robot/instances/dummy_robot.cpp": true,
+    "UserApp/protocols/can_protocol.cpp": true,
+    "Bsp/communication/interface_can.cpp": true,
+    "UserApp/main.cpp": true,
+    "UserApp/protocols/ascii_protocol.cpp": true,
+    "STM32F405RGTx_FLASH.ld": true
+  },
+  "files": {
+    "output/calibration/current-fit.csv": "da46958c126ca40737ac1db5bb8aad34f1035153b7b727818b91b2459662a9c8",
+    "output/calibration/servo-fit.csv": "bafbd3e1d4e7d87c25d5494fbeb9f7157b8846a5303385cbec53d4d09a854c66",
+    "output/docs/GV5-electrical.pdf": "9546ad789c580ff7b395b3c7353e2e6c839139c6331a47e2c5721ac6132ec1b1",
+    "output/docs/GV5-review.pdf": "a633586e0d9b3cca221cf6d14887ce41a3fcbfa6a7ac643ffc6d982d8fc42520",
+    "output/Dummy-B-GV5-review.step": "94dbfe4605d8528cfa61811903c746e504a874416ab11db37da75d7a09a16a2f",
+    "output/firmware/GV5-F103-monitor.bin": "c394bc628053f30074d986faddd1d19ffc6c2a5c45cdf559a181f1b09f1c9b61",
+    "output/firmware/GV5-F103-monitor.elf": "d3c41171c93f4d6e70af70a8cf6f37f51beb829a5d3f913372c6f8eee63fcbda",
+    "output/firmware/GV5-F103-monitor.hex": "e8188e0e9bd65062f3b5e4c2461c8c1aa909f85990ef589a157dbe399b35f341",
+    "output/firmware/GV5-REF-F405-review.bin": "2523c26a0bfa1eff018176a9e0926c77ce7a1d4f19a07cb42eae64c890311c72",
+    "output/firmware/GV5-REF-F405-review.elf": "81221c3c3ba477d7893ee49a9ca73712458c4c3b4aa0479afe1e700d08bbf3ea",
+    "output/firmware/GV5-REF-F405-review.hex": "2703fd54bdafb2a50c8703744ed9c0e863848ce0ef2ea4f63336172d8e5d4bbb",
+    "output/fit/TEST-A-servo-ears.stl": "379a651c75b9042dc0404c2bebccc99233aa653b10bf2cb7a1cef43b28789543",
+    "output/fit/TEST-B-roller-fit.stl": "525a072ee429f5f3ae9582b7c11ed6d068ed70167e7f44b1b5a7b28dc6862a51",
+    "output/fit/TEST-C-inserts.stl": "a8ce5229865635b902068b687c2c8b0258594880252ef0b25e568e0bc49619e6",
+    "output/fit/TEST-D-unpowered-hub.stl": "5334bf27c8645ffa699e17642901abdfa27555fc259cf3f0b54e1d05e214888b",
+    "output/GV5-cover.png": "2f912cba1c6113a44c5c602149e603818b2b7a8a650536ba67681c9d17b23b3b",
+    "output/GV5-electronic-BOM.csv": "d4ce6e94359e6ea9f229e04772744dc3e20854db9c5f1dbdcd8ed5065593490e",
+    "output/GV5-hand-33.step": "bf411aecbac90b20c6957d8697fae41dc38f62cd1ae586d4128d04a7a42e7edb",
+    "output/GV5-log.html": "0e831bab86cad285073442beb7ed4a1fca8ec76da30a335c1579e635081ea526",
+    "output/GV5-mechanical-BOM.csv": "fef0aaff577e8324b19c767d4afe2b379352c8b3b86829ba45585f8358efcdc6",
+    "output/GV5-orthographic.png": "04e5353186286c0de6f9a3eeaf2ccda2f78b3a04b1d5101c1e353a8548fb1cf6",
+    "output/GV5.html": "1bf57a68a8cac24a96869ed765a4cf3fc1e5166609e7eafe82fd19c9afa3be1c",
+    "output/parts/01-DirectHub.step": "90b472780838668b01799333678ff3426e9e69cf1dfd7aed39dfe9dc0a49dcde",
+    "output/parts/02-ServoCage.step": "5a33585e954882a709f75fd077260cf9192ef7823526ac31fd9f35f9769b6d9f",
+    "output/parts/03-Collar.step": "249eb8f50b5952c33801bb19e89a5723be8d906fb7b3050435e6df4f73407b84",
+    "output/parts/04-RailBridge.step": "7cfed108bb13221e1a258bc7d7dcec3c2646d201aa747334bfba732628528ba4",
+    "output/parts/05-Rocker.step": "23dc1f3ade29060b4783cdf9bde70a2a4c1bd9f0b4f3feb55fd9740a7e13d10a",
+    "output/parts/06-Cup.step": "d2f5f1c9e1b70e54028798fa29c7004102347e1f1acf38d710e85164f4781cb3",
+    "output/parts/07-Carriage.step": "ffafad91d161770ae6bbf049f26ba0cdd7d49dcb5c665de0ec6b00f56ff36169",
+    "output/parts/08-Finger.step": "607129d89b4bb1bdf624e09929757d2d59f5d47e912af98de708f1dceda52009",
+    "output/parts/09-ControllerLid.step": "a69e41814177f84ef15e23b4e7ccfacb790d21051db795359ae8c4c507d1f76e",
+    "output/parts/10-Pad.step": "3708c519fdd01c3ad841a3346b3863f300b7f42425f0dca6c5073f35637c55ba",
+    "output/pcb/A/BOM.csv": "e6c1c81fd015fe19263d5e6ac994fa3f678828510376cf33409affc38cc5ac3f",
+    "output/pcb/A/design.json": "27cc6d77f00637f963aeea545e00831b253d2b7b762a97f9431045fb82b7e143",
+    "output/pcb/A/GV5-A-envelope.step": "aee2ef42854a2c9209a57049e66cd90fe572aafaf7b287cc053007c61fe0de44",
+    "output/pcb/A/GV5-A-R1c-TopPaste.GTP": "9eefa87b6e1f5d68d8bb1f57ef5d6804befe3bdbc6a0a34844da34e744d89ece",
+    "output/pcb/A/GV5-A-R1c.eprj2": "74ca97cd09d47d0d6a626e420d586b65992b9b06a674528b47b82196a36d1665",
+    "output/pcb/A/GV5-A-R1c.epro2": "d01c8dec802d40a21425025943dc05ef0953bbd9a023fbc904c8ca417013ea01",
+    "output/pcb/A/pins.csv": "569eb3327bff4bca44216d7b3db81a95b2d1b7afbd6145bb1901ab80b1740865",
+    "output/pcb/B/BOM.csv": "3907dee9ca29ca77b700f396fee9fe87db8fb8169ff3c5dd05ebd738e837db04",
+    "output/pcb/B/design.json": "b05c1405df53568a6cb1dfd08bd0a47a0ec8b44fcfed506889288c693233b5c6",
+    "output/pcb/B/GV5-B-envelope.step": "c7a230945c69fdc4661cfb36681d5988c2bfdead1852530962653447f41b6645",
+    "output/pcb/B/GV5-B-R1c-TopPaste.GTP": "2be15f231007e0661e54c6cf6dac493b8b7b215658a83cca12fa86ab4e080f5c",
+    "output/pcb/B/GV5-B-R1c.eprj2": "e1e8359f5bdb31de84f9e7b3e5f8c4bc5a4e23ab299043695d235d9e75f77177",
+    "output/pcb/B/GV5-B-R1c.epro2": "bde768702e70a8055dad7b48e7ec5b89e1f5b864e6dd53e864d1866771f42914",
+    "output/pcb/B/pins.csv": "2341a9ad4a186764f3cde100f5587c6520189a982c7990fbbae7d9476db31491",
+    "output/stl/02-ServoCage.stl": "25e41f862ec419cbd8d5739ca365c3d521a7d9544885269adc7a1193a6f86e38",
+    "output/stl/03-Collar.stl": "342c47cbf278a9cb0418d2ca76dd852869beec253e1d29ec51a678862dc9f9cd",
+    "output/stl/04-RailBridge.stl": "327b263e80b6d50c181c64047c3e0cd6826715334294991f65c2ba7b74fea329",
+    "output/stl/07-Carriage.stl": "83c3d7d1c8f5a085d98c2577701c076c122aecae0a2d7d42c75f841df8a6bd1e",
+    "output/stl/08-Finger.stl": "0437a46818b6cf7e73cd91772a06713db3707715efd18ab9fbe91647c0efd347",
+    "output/stl/09-ControllerLid.stl": "40be6230c151ed577bf2c91327c0ab2602e6bf613e1051e2f1f656d5d344baa3",
+    "output/stl/10-Pad.stl": "c3eecaaeafedde1ddd5dda7b5fa4a165c6c84b9b1ce3c12a041f936a7426781b",
+    "output/views/arm.png": "fd11cf7ed9dcb1e652cff5e927d7b9a17606948518150429bd09ca1bd91801c1",
+    "output/views/assembly.png": "dd5784f433c0cfdfbf553f55e1bdf999bcadec778a1a4e5e1b6bb1652ba8e05a",
+    "output/views/back.png": "09bd374667da0b454949716afb26da14b1032088cacebec2355f87fa089a3713",
+    "output/views/closed.png": "df5d85595bf8fabe2c428eb3392690e20861d1db64ae7be08801a2eb62082572",
+    "output/views/coupler.png": "ea72eb190370d1849d4c6d2be9459a9d2cdd15e4783fcfeb293a0be81a7cdf4e",
+    "output/views/crank.png": "9689dcab720d89c9b3a2575d57ae22a4e761df5523a7d12b24b25be6cd121630",
+    "output/views/cup-top.png": "41965fbf3f89538e169b4344e09ca6de08f534deb79fe196e534cc05d8ee4cf1",
+    "output/views/cup.png": "8a6a5b96259b2f731ddb446f5c775cc8c581d34af64e1ce8ad3d831e0c9772b8",
+    "output/views/electronics.png": "cb52ef35e3b55467acb0a99877c837494761052cc3ce92fab8781e4dfbd0d5ef",
+    "output/views/exploded.png": "2096855fb21f9c67ef1132904c55dfd8dcc774ff88c1f597e8213e476600c1ed",
+    "output/views/feedback.png": "426d1d7766fc9362fdcb36f54567a53628b1efa763cbdd9e3a53b383d93e7099",
+    "output/views/fit.png": "3c528fb73e835bb6cd18e318a6c2be37223cb47f632d1c43ee5f968a6b119172",
+    "output/views/front.png": "a86f86e079ae1249a1b4cecb590b7b05f648d59ba207fe97a3769587d597b9dc",
+    "output/views/hub-end.png": "42e8a91ba0db2ea4f7904a31631cce7cad8a403b0b21e353da5d43126e6ded04",
+    "output/views/hub-side.png": "4662cac5a66581565dbd155efd54bc507922ca705e3082dee7f66670e7770405",
+    "output/views/left.png": "d86e683f3760a30a4f70396367fe86b5ec3cb1c3c73066ee300786f22f2824a4",
+    "output/views/open.png": "3986bcd62c0db568a36360d418dfa7e97d1d575bf66434913337ba755029adf9",
+    "output/views/servo-mg-top.png": "7e0fa13ea349f20b79760719710917353efd7a4effe28fbf0a4ebcb7d9c6e76f",
+    "output/views/servo-mg.png": "0c4795560400706350e733227509670ae66e504ce9162cb9f4ed4798cd708524",
+    "output/views/top.png": "edc6a797c16b6518425d3b60be783002902c2d29b773648dffb4c5ed0e2f8049",
+    "output/views/transmission.png": "f30689a7410b477d926ea86c10fba1412c450ea282cc9ba9e756de765f5ba7f7"
+  }
+}

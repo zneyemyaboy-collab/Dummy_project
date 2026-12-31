@@ -1,0 +1,53 @@
+{
+  "commit": "84453f1391c4442b5387a799571b7f67418afa2d",
+  "files": [
+    {
+      "file": "1.Hardware/HandModule/.gitignore",
+      "gitblob": "6b936cf15bcbd05c3f53f2a4264f11be35296426",
+      "verified": true,
+      "source": "local matched upstream",
+      "length": 57,
+      "sha256": "0bb444274c1b946e12e5db56bbd7c47e27c95869e62ffabf9fc7e6b68d85aec7"
+    },
+    {
+      "file": "1.Hardware/HandModule/HandModule.PcbDoc",
+      "gitblob": "30ae08c0c75e14a7fc089c8312882d2db0324fb1",
+      "verified": true,
+      "source": "raw.githubusercontent.com",
+      "length": 4239872,
+      "sha256": "84c9c63c56ea4e2b4a08a57ba0ae74eac2fa28a77cd44797580411b2b9359bde"
+    },
+    {
+      "file": "1.Hardware/HandModule/HandModule.PrjPCB",
+      "gitblob": "67dda88bf591a5c3305ba74850c2865d63fcd4e9",
+      "verified": true,
+      "source": "raw.githubusercontent.com",
+      "length": 45359,
+      "sha256": "e381aafaf528955e644e3e6d929c4be839ea3ede31fc240bf2e6fa9762364001"
+    },
+    {
+      "file": "1.Hardware/HandModule/HandModule.PrjPCBStructure",
+      "gitblob": "15e648d3e28ba39c9d35fda816021c1b2c3870ba",
+      "verified": true,
+      "source": "raw.githubusercontent.com",
+      "length": 59,
+      "sha256": "e062d73df3b0efe0aa6d95b7a4d3e5b8a8f7aa12b0cc254e796b13138890aa66"
+    },
+    {
+      "file": "1.Hardware/HandModule/Main.SchDoc",
+      "gitblob": "bf15ccb7443c28085d999ff89601f0a2627959e4",
+      "verified": true,
+      "source": "local matched upstream",
+      "length": 272896,
+      "sha256": "37d1d93270494683212f9b13fc08f0b36e58abb19039af1bf3b878453b9b3dbd"
+    },
+    {
+      "file": "4.Model/Dummy v164.step",
+      "gitblob": "4c0a5622f9003ddabdc38ca625d0c5be5527841b",
+      "verified": true,
+      "source": "local matched upstream",
+      "length": 33748825,
+      "sha256": "b32b785f59bc9cc7898c6fac28e43bf39f4fa7fd27e7bbdb32d0dc7b73ee30ab"
+    }
+  ]
+}

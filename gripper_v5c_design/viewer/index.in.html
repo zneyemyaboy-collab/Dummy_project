@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light"><title>Dummy V2 · B 型单板夹爪</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#f3f5f6;color:#1b2126;font:15px/1.5 "Microsoft YaHei UI","PingFang SC",system-ui,sans-serif;overflow:hidden}
+:root{--red:#cc3436;--muted:#58646d;--stroke:#d5dade;--mono:"Cascadia Mono","SFMono-Regular",Consolas,monospace;--soft:#ebeff1}
+button,a,input{font:inherit;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:.55em;min-height:40px;border-radius:7px;padding:0 15px;font-size:14px;font-weight:580;white-space:nowrap}
+button:hover{background:#e7ecef}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #bb4748;outline-offset:3px}
+body{display:grid;grid-template-rows:68px 1fr;overscroll-behavior:none}header{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:0 2.3vw;border-bottom:1px solid var(--stroke);z-index:3}
+.brand{display:flex;align-items:center;gap:14px;font-size:21px;font-weight:750;letter-spacing:-.3px}.brand em{font-style:normal;color:var(--red)}
+.brand small{font-size:14px;font-weight:500;border-left:1px solid var(--stroke);padding-left:16px;color:var(--muted);letter-spacing:1px}.badge{font:12px var(--mono);letter-spacing:1px;color:var(--muted)}
+#info{border:1px solid var(--stroke)}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.brand svg{height:34px;width:37px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 324px;min-height:0;min-width:0}
+aside{background:#fff;border-left:1px solid var(--stroke);padding:25px 23px 21px;overflow:auto;position:relative;z-index:3;scrollbar-width:thin}
+.stage{position:relative;min-height:0;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse 63% 69% at 51% 45%,#fefefe 0%,#f6f8f9 60%,#edf0f2 100%)}
+canvas,.busy,#still{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none;cursor:grab}
+canvas:active{cursor:grabbing}canvas{user-select:none}
+.busy{z-index:4;display:grid;place-items:center;background:#f6f7f8;pointer-events:none}.busy div{display:grid;text-align:center;gap:16px;place-items:center;color:var(--muted);font-size:14px}
+.bars{width:170px;height:3px;border-radius:2px;overflow:hidden;background:#e1e5e7}.bars:after{display:block;content:'';height:100%;width:38%;background:var(--red);animation:load 1.25s ease-in-out infinite alternate}@keyframes load{from{transform:translateX(-15%)}to{transform:translateX(180%)}}
+.pillbox{display:flex;padding:4px;background:rgba(255,255,255,.9);box-shadow:0 1px 5px #202b350c;border:1px solid #d1d7da;border-radius:10px}
+#presets{position:absolute;left:24px;top:21px;z-index:2}.pillbox button{min-height:35px}.pillbox button[aria-pressed=true]{background:#232a30;color:white}
+#uptools{position:absolute;right:22px;top:21px;display:flex;gap:7px}#uptools button,.zoom{background:#ffffffeb;border:1px solid var(--stroke);border-radius:9px}
+#uptools button{padding:0 12px}#uptools button:hover{background:#e8ecee}
+.zoom{position:absolute;right:24px;bottom:58px;display:grid;border-radius:10px}.zoom button{width:41px;min-height:42px;padding:0}
+.zoom button+button{border-top:1px solid var(--stroke);border-radius:0 0 10px 10px}
+.hint,.credit{position:absolute;bottom:20px;color:#52606a;pointer-events:none;font-size:13px}.hint{left:24px}.credit{right:25px;bottom:22px;font:11px var(--mono);letter-spacing:.9px}
+h1,h2,h3,p{margin:0}.eyebrow{display:flex;align-items:center;justify-content:space-between;color:#66737d;font-size:12px;letter-spacing:1.25px;font-weight:600;margin-bottom:13px}.eyebrow span{font:11px var(--mono);letter-spacing:.7px}
+.pick{display:flex;align-items:center;gap:12px;border-radius:10px;width:100%;justify-content:flex-start;min-height:60px;margin-bottom:9px;border:1px solid var(--stroke);padding:9px 13px;text-align:left;background:#fff;font-size:15px}
+.pick b{display:grid;align-items:center;justify-content:center;width:30px;height:30px;border-radius:7px;background:#eff2f3;color:#45505a;font:700 18px var(--mono)}
+.pick i{font-style:normal}.pick small{font:11px var(--mono);color:var(--muted);display:block;font-weight:400;margin-top:4px}
+.pick[aria-pressed=true]{border-color:#a4232b;box-shadow:inset 0 0 0 .6px #a4232b;background:#fffafa}
+.pick[aria-pressed=true] b{background:var(--red);color:#fff}
+.ind{margin-left:auto;border:1px solid var(--stroke);border-radius:10px;width:14px;height:14px}.pick[aria-pressed=true] .ind{border:4px solid var(--red);background:#fff}
+.panel{border-top:1px solid #e1e5e8;margin-top:21px;padding-top:19px}
+.readout{display:flex;justify-content:space-between;align-items:center;font-size:15px;font-weight:600}
+#gapout{font:600 25px var(--mono)}#gapout span{font-size:13px;color:var(--muted)}
+input[type=range]{appearance:none;display:block;height:24px;margin:13px 0 2px;width:100%;background:transparent;cursor:pointer;--v:50%}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:3px;background:linear-gradient(90deg,var(--red) 0,var(--red) var(--v),#dbe1e4 var(--v))}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:18px;height:18px;border-radius:50%;background:white;border:5px solid var(--red);margin-top:-6px;box-shadow:0 1px 5px #0003}
+input[type=range]::-moz-range-thumb{border-radius:50%;border:4px solid var(--red);background:white;width:12px;height:12px}input[type=range]::-moz-range-track{background:var(--stroke);height:4px}
+.steps{display:flex;justify-content:space-between}.steps button{font:13px var(--mono);padding:0 6px;min-height:26px;color:#55616b}
+.row{display:flex;align-items:center;justify-content:space-between;min-height:32px;font-weight:550}
+.sw{display:block;border-radius:18px;width:42px;height:24px;min-height:24px;background:#c1c9ce;position:relative}
+.sw:before{position:absolute;top:3px;left:3px;background:white;border-radius:50%;content:'';width:18px;height:18px;box-shadow:0 1px 2px #0001}
+.sw[aria-checked=true]{background:#263238}.sw[aria-checked=true]:before{transform:translateX(18px)}
+#fov{margin:12px 0 0;border:1px solid var(--stroke);width:100%}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:13px}td,th{text-align:left;padding:6px 0}
+td:last-child,th:last-child{text-align:right;font-family:var(--mono)}aside td:first-child{color:#65717a}
+#note,.foot{font-size:13px;color:var(--muted);line-height:1.75;margin-top:12px}
+.link{display:inline-flex;align-items:center;color:#a42f30;font-weight:600;text-decoration:none;font-size:14px;margin-top:15px;padding:4px 0}
+#bottomlinks{display:flex;justify-content:space-between}
+dialog{border:1px solid var(--stroke);border-radius:16px;padding:26px;width:min(980px,94vw);max-height:89dvh;overflow:auto;color:inherit;box-shadow:0 18px 64px #1323332b}
+dialog::backdrop{background:#1b27305e;backdrop-filter:blur(3px)}dialog h2{font-size:23px}dialog table{margin:19px 0;font-size:15px}dialog td,dialog th{border-bottom:1px solid #e1e5e8;padding:11px 6px;line-height:1.65}
+dialog td:last-child,dialog th:last-child{text-align:left;font-family:inherit}dialog td:first-child{font-weight:bold;color:var(--muted)}dialog p{line-height:1.8;margin:11px 0;font-size:15px}dialog img{display:block;width:100%;margin-top:12px}dialog a{color:#a42f30;text-decoration:none;margin-right:20px}
+#still{object-fit:contain;cursor:ew-resize}.close{border:1px solid var(--stroke);min-width:39px;padding:0 9px}
+[hidden]{display:none!important}button:disabled{opacity:.4;cursor:default}
+@media(max-width:1050px){main{grid-template-columns:minmax(0,1fr) 287px}aside{padding:19px 16px}.credit{display:none}#presets{left:15px}#uptools{right:16px}.badge{font-size:11px}}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+ body{grid-template-rows:55px minmax(0,1fr)}main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}aside{padding:12px 15px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--stroke);border-left:none;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px 10px;overflow:visible}
+ header{padding:0 15px}.brand{font-size:18px;gap:9px}.brand svg{width:26px;height:26px}.brand small,.badge,aside>.eyebrow,.metrics,.ind,.credit,#reset span{display:none}
+ #presets{top:12px;left:13px}.pillbox button{font-size:13px;min-height:32px;padding:0 11px}
+ #uptools{right:13px;top:12px;gap:4px}#uptools button,#info{font-size:13px;min-height:36px;padding:0 10px}
+ .pick{font-size:14px;min-height:48px;padding:7px 9px;margin:0;gap:8px}.pick b{font-size:16px;width:25px;height:25px;flex-shrink:0}.pick small{font-size:10px}
+ .panel{margin:0;padding:0;border:0}.motion{grid-column:1/-1;display:grid;grid-template-columns:110px minmax(0,1fr);column-gap:12px;align-items:center}.motion .readout{grid-row:1/3;display:flex;align-items:start;flex-direction:column;font-size:12px;color:#65717a}
+ #gapout{font-size:23px;color:var(--ink,#151a20)}input[type=range]{margin:3px 0 0;height:26px}.steps button{min-height:22px;font-size:12px}
+ .camctrl{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--stroke);padding-top:8px}.camctrl .row{gap:10px;font-size:14px}#fov{margin:0;width:auto;padding:0 13px;font-size:13px;min-height:34px}
+ .zoom{right:12px;bottom:13px}.zoom button{width:35px;min-height:37px}
+ .hint{left:12px;bottom:13px;font-size:11px}dialog{padding:17px}dialog td,dialog th{font-size:12px;padding:6px}dialog table td:first-child{min-width:66px}dialog h2{font-size:18px}dialog p{font-size:14px}
+}
+@media(max-width:430px){.brand small,.pick small{display:none}.pick{font-size:13px;min-height:41px}#fit span{display:none}.hint{max-width:80%}}
+@media(max-height:570px) and (orientation:landscape){body{grid-template-rows:46px 1fr}main{grid-template-columns:minmax(0,1fr) 235px;grid-template-rows:1fr}aside{display:block;padding:9px 12px;overflow:auto}.panel{padding-top:8px;margin-top:9px}.camctrl{display:block}.pick{margin-bottom:5px;min-height:34px;padding:5px 7px}.motion{display:block}.motion .readout{flex-direction:row;align-items:center}#fov{margin-top:8px}.zoom{bottom:20px}}
+.ud{display:flex;gap:3px;padding:3px;background:#edf0f2;border-radius:8px;margin:10px 0 0}
+.ud button{flex:1;font-size:13px;min-height:30px;padding:0 7px;color:#5f6971}
+.ud [aria-pressed=true]{background:white;box-shadow:0 1px 4px #2222;color:#1b242c}
+#fov{margin-top:9px}
+@media(max-width:800px),(max-aspect-ratio:1/1){.ud{margin:0}.camctrl{gap:7px}.camctrl .row{font-size:13px;gap:5px}#fov{margin:0;font-size:12px;padding:0 8px}.ud button{font-size:12px;min-height:28px;padding:0 9px}}
+@media(max-width:410px){#fov svg{display:none}.camctrl .row{font-size:12px}.ud button{padding:0 7px}}
+@media(max-width:340px){.camctrl{display:grid;grid-template-columns:1fr auto}.ud{order:1;grid-column:1/-1}}
+@media(max-height:570px) and (orientation:landscape){#fov{margin-top:8px}.ud{margin-top:4px}} 
+.sights{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.sights img{margin:5px 0}.sights b{font:600 14px var(--mono)}
+@media(max-width:640px){.sights{grid-template-columns:1fr}#presets button{padding:0 10px}.hint{max-width:80%;font-size:10px}#reset span,#fit span{display:none}}
+@media(max-width:375px){#presets button{padding:0 7px}#uptools{right:7px}#presets{left:7px}}
+#choice{display:flex;align-items:center;justify-content:space-between;gap:6px;grid-column:1/-1;margin-top:14px}
+#fingers{flex:1;margin:0}#detailsTip{padding:0 10px;min-height:33px;border:1px solid var(--stroke);color:#9e222b}
+#fingers button{font-variant-numeric:tabular-nums}aside .metrics{margin-top:14px;padding-top:14px}.panel.motion{margin-top:14px;padding-top:14px}
+@media(max-width:800px),(max-aspect-ratio:1/1){#choice,.panel.motion{margin-top:0;padding-top:0}aside{row-gap:7px}#fingers button{min-height:27px}}
+@media(max-height:560px)and (orientation:landscape){#choice{margin:9px 0}#fingers button{font-size:11px;padding:0 4px}}
+</style></head><body>
+<header><div class="brand"><svg viewBox="0 0 38 38" style="stroke:#c83138;stroke-width:3"><path d="M7 4v11l6 6v10h12V21l6-6V4M13 5v8h12V5M9 32h20"/></svg><strong>Dummy <em>V2</em></strong><small>B 型单板夹爪</small></div>
+<div style="display:flex;align-items:center;gap:24px"><span class="badge">NEMA 11　/　CAN1</span><button id="info">接线与验收 <svg viewBox="0 0 24 24"><path d="M6 18 18 6M7 6h11v11"/></svg></button></div></header>
+<main>
+<section class="stage" id="stage">
+<div class="busy" id="busy"><div>正在载入整机几何<div class="bars"></div></div></div>
+<img id="still" hidden alt="整机装配" draggable="false">
+<div id="presets" class="pillbox"><button data-pose="all" aria-pressed="true">整机</button><button data-pose="wrist">腕部</button><button data-pose="hand">裸爪</button><button data-pose="tail">尾板</button></div>
+<div id="uptools"><button id="fit" title="适应窗口"><svg viewBox="0 0 24 24"><path d="M3 10V4h6m6 0h6v6m0 5v6h-6m-6 0H3v-6"/></svg><span>适应</span></button><button id="reset" title="恢复默认视角"><svg viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 6M3 4v6h6"/></svg><span>复位</span></button></div>
+<div class="zoom"><button id="plus" aria-label="放大"><svg viewBox="0 0 24 24"><path d="M4 12h16M12 4v16"/></svg></button><button id="minus" aria-label="缩小"><svg viewBox="0 0 24 24"><path d="M4 12h16"/></svg></button></div>
+<div id="hint" class="hint">拖动旋转　·　滚轮或双指缩放　·　右键平移</div><div class="credit" id="credit">OFFLINE CAD　/　mm</div>
+</section>
+<aside>
+<div class="eyebrow">夹爪控制<span>CAN · 0x3F0</span></div>
+<button class="pick" id="peek" aria-pressed="false"><b>1</b><i>查看驱动板<small>MKS SERVO28D CAN</small></i></button>
+<button class="pick" id="wire"><b>⌁</b><i>查看转接线<small>Motor-35 P2　/　J1 + J3</small></i></button>
+<div id="choice"><div class="ud" id="fingers" aria-label="指型"><button id="sharp" aria-pressed="true">细指 36.5</button><button id="short">短指 30.5</button></div><button id="detailsTip" aria-label="查看尺寸对比">对比</button></div>
+<section class="panel motion">
+<label class="readout" for="gap">夹爪开度<span id="gapout">33 <span>mm</span></span></label>
+<input id="gap" type="range" min="0" max="66" value="33" step="0.5" aria-label="开度，毫米">
+<div class="steps"><button data-gap="0">0</button><button data-gap="33">33</button><button data-gap="66">66</button></div>
+</section>
+<section class="panel camctrl">
+<div class="row"><label for="cam">K230 支架</label><button class="sw" role="switch" aria-checked="true" aria-label="相机及支架" id="cam"></button></div>
+<div class="ud" aria-label="模拟腕部朝向"><button id="under" title="原始装配姿态" aria-pressed="true">下置</button><button id="above" title="模拟整个工具绕 J6 转 180°">上置</button></div><button id="fov"><svg viewBox="0 0 24 24"><rect x="2.5" y="6.5" width="19" height="14" rx="3"/><circle cx="12" cy="13.5" r="4"/><path d="m7 6.5 2-3h6l2 3"/></svg>看镜头视角</button>
+</section>
+<section class="panel metrics">
+<div class="eyebrow">模型数据<span>mm</span></div><table>
+<tr><td>J6 端面到指尖</td><td id="length"></td></tr><tr><td>导轨全长</td><td id="width"></td></tr><tr><td>指腹参考距腕心</td><td id="tcp"></td></tr><tr><td>精细区距腕心</td><td id="enddist"></td></tr><tr><td>镜头安装角</td><td id="tilt"></td></tr></table>
+<p id="note"></p><div id="bottomlinks"><a id="step" class="link">整机 STEP ↗</a><button id="more" class="link">资料与验证</button></div>
+</section></aside></main>
+<dialog id="details"><div class="row"><h2 id="title">两种夹爪怎么选</h2><button id="close" class="close" aria-label="关闭">✕</button></div><div id="body"></div></dialog>
+<script id="cad" type="application/json">@DATA@</script>
+<script type="module">
+const $=s=>document.querySelector(s),all=s=>[...document.querySelectorAll(s)]
+let type='B',mode='all',precision=true,upper=true,withCam=true,gap=33,drag=false,wasReady=false,renderer,cam,root,T,world,shadow,canvas,active=false,turn=0
+let wrist,yaw=0,elevation=0,size=418,panx=0,pany=0,scale=1,origin,box,redraw=false
+const stage=$('#stage'),store=JSON.parse($('#cad').textContent),model={},groups={},positions=[],parts=[],pointers=new Map(),angles={A:47,B:44}
+const D=Math.PI/180,cut=v=>Math.max(.25,Math.min(9,v))
+const thumb=$('#still')
+function unpack(s){const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+function label(){
+ all('[data-pose]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pose===mode))
+ $('#cam').setAttribute('aria-checked',withCam)
+ $('#under').setAttribute('aria-pressed',!upper);$('#above').setAttribute('aria-pressed',upper)
+ for(const id of ['#above','#under'])$(id).disabled=!withCam||['tail','hand'].includes(mode)
+ $('#peek').setAttribute('aria-pressed',mode==='tail')
+ $('#cam').disabled=['hand','tail'].includes(mode);$('#gap').disabled=mode==='tail'
+ all('[data-gap]').forEach(b=>b.disabled=mode==='tail')
+ $('#gap').value=gap;$('#gap').style.setProperty('--v',(gap/66*100)+'%')
+ $('#gapout').innerHTML=gap+' <span>mm</span>'
+ $('#length').textContent=precision?'147.25':'141.25'
+ $('#sharp').setAttribute('aria-pressed',precision);$('#short').setAttribute('aria-pressed',!precision)
+ for(let id of ['#sharp','#short'])$(id).disabled=mode==='tail'
+ $('#enddist').textContent=precision?'207.20':'—'
+ $('#width').textContent='108.0'
+ $('#tcp').textContent='192.25'
+ $('#tilt').textContent=!withCam?'已拆下':'44°'
+ $('#step').textContent=mode==='tail'?'尾部 STEP ↗':(!precision?'短指备件 ↗':(mode==='hand'||!withCam?'裸爪 STEP ↗':(upper?'上置整机 STEP ↗':'下置整机 STEP ↗')))
+ $('#step').href=mode==='tail'?'./B/CAN28D-tail.step':(!precision?'./短指备件/':(mode==='hand'||!withCam?'./B/GV5C-B-33.step':(upper?'./B/Dummy-V2-B-CAN-Top.step':'./B/Dummy-V2-B-CAN-K230.step')))
+ $('#note').textContent=mode==='tail'?'分解示意。驱动板、编码器和接头按包络建模。端子位置须以实物复核。':'J5 保留原后盖。新增的唯一驱动板藏在 28 电机尾盖内，独立接入 CAN1。'
+ if(active)$('#hint').textContent=mode==='tail'?'尾板分解视图　·　拖动旋转':(upper&&withCam?'上置预览　·　拖动旋转，双指缩放':'拖动旋转　·　双指或滚轮缩放')
+}
+function popup(s,html){$('#title').textContent=s;$('#body').innerHTML=html;$('#details').showModal()}
+$('#close').onclick=()=>$('#details').close()
+$('#details').onclick=e=>{if(e.target===e.currentTarget&&!e.target.getBoundingClientRect().contains){const r=e.target.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.target.close()}}
+const diagram=()=>popup('zRed 版接线与验收','<img alt="zRed v1.3 的 J6 P2 焊盘和 28D 转接图" src="data:image/jpeg;base64,'+store.wire+'"><p><b>仅适用于 zRed v1.3 对应线序。</b>正看拨码开关，P1 在上，右侧 P2 从上向下数。3 接 J3.1 CAN_L，4 接 J3.2 CAN_H。若 3、4 与电源负极直通，请停用此图。左侧调试口勿接。</p><p><b>供电待实测。</b>1、2 正极经保护接 J1.1，5、6 电源地接 J1.2。先断电核极性并确认端子、电流余量及实际峰谷。28D 暂按 12 至 24 V 校核。禁止六芯直插，J3.5 禁接母线。</p><p>先在独立台架确认 1 Mbit/s、标准 ID 0x3F0 和组地址 0x3F1。核对 REF 端、J6 的 S1 第四位及 28D 的 SW1。仅总线两端各保留 120 Ω。页面离线展示，不连接机械臂。</p>')
+$('#sharp').onclick=()=>{precision=true;move();if(mode==='hand')frame(false)}
+$('#short').onclick=()=>{precision=false;move();if(mode==='hand')frame(false)}
+$('#detailsTip').onclick=()=>popup('两套指型共用三孔安装位','<img alt="细指和短指" src="data:image/jpeg;base64,'+store.tips+'"><p>新细指适合探入窄槽，原短指保留较宽的接触面。可达范围变大，定位重复性和实际夹持力仍取决于标定与实测。</p>')
+$('#info').onclick=diagram;$('#wire').onclick=diagram
+$('#fov').onclick=()=>popup('细指的 K230 视角 · 44°','<p>按 400 × 240 内参投影，使用新分辨率前重新标定。</p><div class="sights">'+[0,33,66].map(g=>'<div><b>'+g+' mm</b><img src="data:image/jpeg;base64,'+store['cam'+g]+'"></div>').join('')+'</div><p>上置和下置有独立装配文件。上置为 J6 输出端绕轴旋转半周的几何预览，需要实际确认线缆、软限位和手眼标定。</p>')
+$('#more').onclick=()=>popup('当前版本的评审资料','<p>STEP 均为细指版。当前方案保留机械臂原有主控与六轴驱动，在夹爪电机尾部新增一块 28D CAN 闭环板。编码器与相电流采集在板内，REF 负责开度、接触判定与异常处理。没有夹持力实测值。</p><p>以下相对链接需保留输出目录。模型、接线图和镜头视角均可在单文件中离线查看。</p><p><a href="./B/Dummy-V2-B-CAN-K230.step">下置 STEP</a><a href="./B/Dummy-V2-B-CAN-Top.step">上置 STEP</a><a href="./B/GV5C-B-K230.step">带相机夹爪</a><a href="./B/CAN28D-tail.step">电机尾板</a><a href="./B/GV5C-B-33.step">裸爪</a></p><p><a href="./docs/B-CAN-评审手册.pdf">评审手册</a><a href="./接口/B-CAN-线束表.csv">线束清单</a><a href="./fit/06-Fine-slot-8-10-12.stl">试配槽</a><a href="./B/parts/">自制件</a><a href="./B-CAN-三视图.png">三视图</a></p>')
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z)
+function move(){
+ label()
+ if(!active){photo();return}
+ const solo=(mode==='hand'||mode==='tail')
+ root.rotation.x=solo?0:105*D;wrist.rotation.z=upper&&withCam&&!solo?Math.PI:0
+ for(let name in model)model[name].visible=name==='B'||(name==='Pair'&&!precision&&mode!=='tail')||(name==='KB'&&withCam&&!solo)||(!solo&&name==='arm')
+ for(const t of parts){
+  const obj=t.obj,g=t.g,k=t.k,n=t.n
+  if(k!=='B'&&k!=='Pair')continue
+  obj.position.set(0,0,0);obj.rotation.set(0,0,0);obj.visible=true
+  if(k==='B'&&!precision&&/^(B10|B11)/.test(n)){obj.visible=false;continue}
+  if(mode==='tail'){
+   obj.visible=/^(B01-|B02-|REF-28D-|REF-2830-|BC-)/.test(n)
+   obj.position.z=n.startsWith('B01')?0:n.startsWith('B02')?12:n.startsWith('REF-2830')?50:34
+   continue
+  }
+  let sign=g.endsWith('-L')?-1:1
+  if(g.startsWith('jaw'))obj.position.x=(gap-33)*.5*sign
+  if(g==='pinion')obj.rotation.z=-(gap-33)/12
+ }
+ shadow.visible=mode==='all'
+ root.updateMatrixWorld(true)
+ request()
+}
+const getDir=()=>V(Math.cos(elevation)*Math.cos(yaw),Math.cos(elevation)*Math.sin(yaw),Math.sin(elevation))
+function basis(){
+ const z=getDir(),x=V(0,0,1).cross(z).normalize(),y=z.clone().cross(x).normalize()
+ return {x,y,z}
+}
+function viewport(){
+ return {w:Math.max(1,stage.clientWidth),h:Math.max(1,stage.clientHeight)}
+}
+function frame(reset){
+ if(!active){if(reset)turn=0;photo();return}
+ if(reset){
+  const dir=mode==='all'?V(-1,-.70,.41):mode==='tail'?V(1.1,1.25,.32):mode==='wrist'?V(1.12,-.95,(upper?.52:-.46)):V(.63,-1.72,.73)
+  yaw=Math.atan2(dir.y,dir.x);elevation=Math.asin(dir.z/dir.length())
+ }
+ const {x,y,z}=basis(),{w,h}=viewport()
+ const matrix=new T.Matrix4().makeBasis(x,y,z).transpose()
+ const inv=matrix.clone().transpose(),m=new T.Matrix4()
+ const b=new T.Box3()
+ root.updateMatrixWorld(true)
+ for(const item of parts){
+  let t=item.obj
+  if(!t.visible||!model[item.k].visible)continue
+  if(mode!=='all'&&item.k==='arm')continue
+  m.multiplyMatrices(matrix,t.matrixWorld)
+  const box=t.geometry.boundingBox.clone().applyMatrix4(m)
+  b.union(box)
+ }
+ if(!isFinite(b.min.x))return
+ const d=b.getSize(V())
+ origin=b.getCenter(V()).applyMatrix4(inv)
+ if(mode==='wrist')origin.add(V(0,26,7))
+ let extra=mode==='wrist'?1.38:1.055
+ size=extra*Math.max(d.y/(1-Math.min(.30,102/h)),d.x/((w/h)*.90))
+ scale=1;panx=pany=0
+ request()
+}
+function request(){
+ if(!active||redraw)return;redraw=true
+ requestAnimationFrame(()=>{redraw=false;paint()})
+}
+function paint(){
+ if(!active||!origin)return
+ let {w,h}=viewport(),{x,y,z}=basis(),hh=size/scale/2,ww=hh*w/h
+ cam.left=-ww;cam.right=ww;cam.top=hh;cam.bottom=-hh;cam.updateProjectionMatrix()
+ let o=origin.clone().addScaledVector(x,panx).addScaledVector(y,pany+16*size/h/scale)
+ cam.position.copy(o).addScaledVector(z,1200);cam.up.set(0,0,1);cam.lookAt(o)
+ renderer.render(world,cam)
+}
+function setPose(s){mode=s;move();frame(true)}
+$('#peek').onclick=()=>{if(active)setPose(mode==='tail'?'all':'tail');else popup('单板布局','<img src="data:image/jpeg;base64,'+store.picture+'">')}
+all('[data-pose]').forEach(b=>b.onclick=()=>setPose(b.dataset.pose))
+$('#cam').onclick=()=>{withCam=!withCam;if(!withCam){upper=false;if(active)$('#hint').textContent='拖动旋转　·　滚轮或双指缩放'}move();if(mode==='hand'&&(scale<1.08&&scale>.95))frame(false)}
+function orient(top){upper=top;move();if(active&&Math.abs(scale-1)<.09)frame(false);if(!active)$('#hint').textContent='左右拖动环视　·　双指缩放'}
+$('#above').onclick=()=>orient(true);$('#under').onclick=()=>orient(false)
+$('#gap').oninput=e=>{gap=Number(e.target.value);move()}
+all('[data-gap]').forEach(b=>b.onclick=()=>{gap=Number(b.dataset.gap);move()})
+$('#fit').onclick=()=>frame(false);$('#reset').onclick=()=>frame(true)
+function zoom(f){scale=cut(scale*f);if(active)request();else photo()}
+$('#plus').onclick=()=>zoom(1.25);$('#minus').onclick=()=>zoom(.8)
+function events(c){
+ const pos=e=>[e.clientX,e.clientY],len=()=>{let a=[...pointers.values()];return Math.hypot(a[1][0]-a[0][0],a[1][1]-a[0][1])}
+ c.addEventListener('contextmenu',e=>e.preventDefault())
+ c.addEventListener('pointerdown',e=>{c.setPointerCapture(e.pointerId);pointers.set(e.pointerId,pos(e));drag=true})
+ const remove=e=>{pointers.delete(e.pointerId);drag=!!pointers.size}
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])c.addEventListener(t,remove)
+ c.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId))return
+  const a=pointers.get(e.pointerId),b=pos(e),dx=b[0]-a[0],dy=b[1]-a[1],pair=pointers.size===2
+  let r=pair?len():0;pointers.set(e.pointerId,b)
+  if(pair&&r>0)zoom(len()/r)
+  if(!active){if(!pair){turn-=dx/viewport().w*2;photo()}return}
+  if(pair||(e.buttons&6)||e.shiftKey){
+   const step=size/scale/viewport().h*(pair?.5:1);panx-=dx*step;pany+=dy*step
+  }else{
+   yaw-=dx*.009;elevation=Math.min(1.55,Math.max(-1.55,elevation+dy*.008))
+  }
+  request()
+ })
+ c.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0011))},{passive:false})
+ c.addEventListener('dblclick',()=>frame(true))
+}
+window.addEventListener('keydown',e=>{
+ if($('#details').open||e.target.tagName==='INPUT')return
+ if(e.key==='1'||e.key==='2'){orient(e.key==='2')}
+ if(e.key==='r'||e.key==='R')frame(true)
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight'){yaw+=e.key==='ArrowLeft'?.2:-.2;request()}
+})
+function photo(){
+ let name=withCam?(upper?'2':'1'):'0',a=store.photos[name]
+ if(!a?.length)return
+ const idx=((Math.round(turn*a.length)%a.length)+a.length)%a.length
+ thumb.src='data:image/jpeg;base64,'+a[idx];thumb.style.transform='scale('+scale+')'
+}
+function fallback(){
+ active=false;mode='all';gap=33;scale=1;turn=0
+ if(canvas)canvas.hidden=true;thumb.hidden=false;$('#busy').hidden=true
+ $('#presets').hidden=true;$('#fingers').hidden=true;$('#detailsTip').textContent='查看细指和原短指对比';$('#detailsTip').style.width='100%';$('.motion').hidden=true
+ $('#hint').textContent='左右拖动看环视图　·　双指缩放'
+ $('#credit').textContent='33 mm　/　离线环视'
+ document.body.dataset.ready='frames';events(thumb);move()
+}
+async function decode(k){
+ const q=new Blob([unpack(store.mesh[k])]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const data=await new Response(q).json()
+ let node=new T.Group();node.name=k;root.add(node);model[k]=node
+ let deck=new T.Group();wrist.add(deck)
+ Object.defineProperty(node,'visible',{get:()=>node._shown!==false,set:v=>{node._shown=v;deck.visible=v},configurable:true})
+ for(const part of data){
+  
+  const pos=new Int16Array(unpack(part.v).buffer)
+  const ids=new (part.wide?Uint32Array:Uint16Array)(unpack(part.i).buffer)
+  const geom=new T.BufferGeometry()
+  geom.setAttribute('position',new T.BufferAttribute(Float32Array.from(pos,x=>x/part.den),3))
+  geom.setIndex(new T.BufferAttribute(ids,1));geom.computeVertexNormals();geom.computeBoundingBox()
+  const c=new T.Color().setRGB(...part.c.map(v=>v/255),T.SRGBColorSpace)
+  let bright=part.m==='bright',soft=part.m==='poly'||part.m==='grip',finish=bright?.31:soft?.70:.44
+  const mat=new T.MeshStandardMaterial({color:c,metalness:bright?.60:(soft?.05:.31),roughness:finish,envMapIntensity:bright?1.0:.77,side:T.DoubleSide})
+  const obj=new T.Mesh(geom,mat);obj.name=part.n
+  obj.userData.component=k
+  const rotor=k!=='arm'&&!part.n.startsWith('00-')&&!part.n.startsWith('HW-J6')&&part.n!=='REF-Mini8-50'
+  ;(rotor?deck:node).add(obj)
+  parts.push({k,n:part.n,g:part.g,obj,tie:k==='A'&&part.n.startsWith('HW-Tie-F')})
+ }
+ store.mesh[k]=null
+}
+function lighting(){
+ world.add(new T.HemisphereLight(0xf1f6ff,0xb6c0c6,1.70))
+ for(const [x,y,z,c,intensity] of [[.1,-.46,1,0xfffcf7,2.18],[-.8,.3,.52,0xd6e8ff,1.61],[.6,.94,.68,0xffffff,1.10],[.9,-.88,-.3,0xe0ebff,.50]]){
+  let light=new T.DirectionalLight(c,intensity);light.position.set(x*500,y*500,z*500);world.add(light)
+ }
+ const w=128,h=64,values=new Float32Array(w*h*4)
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  let u=x/w,v=y/h,bright=.12+.20*v
+  if(v>.635&&v<.82&&u<.55)bright+=1.5
+  if(u>.63&&u<.79&&v>.27&&v<.59)bright+=1.3
+  if(u>.18&&u<.22&&v>.21&&v<.68)bright+=1.45
+  if(v>.94)bright+=2.45
+  if(v<.1)bright*=.52
+  values.set([bright*.94,bright*.97,bright,1],4*(y*w+x))
+ }
+ const env=new T.DataTexture(values,w,h,T.RGBAFormat,T.FloatType)
+ env.mapping=T.EquirectangularReflectionMapping;env.needsUpdate=true
+ const gen=new T.PMREMGenerator(renderer);world.environment=gen.fromEquirectangular(env).texture;gen.dispose();env.dispose()
+ const mask=document.createElement('canvas');mask.width=mask.height=384
+ let ctx=mask.getContext('2d'),v=ctx.createRadialGradient(192,192,40,192,192,190)
+ v.addColorStop(0,'rgba(12,23,32,.39)');v.addColorStop(.28,'rgba(16,28,36,.21)');v.addColorStop(.62,'rgba(18,28,36,.075)');v.addColorStop(1,'rgba(20,32,41,0)')
+ ctx.fillStyle=v;ctx.fillRect(0,0,384,384)
+ let texture=new T.CanvasTexture(mask);texture.colorSpace=T.SRGBColorSpace
+ shadow=new T.Mesh(new T.PlaneGeometry(245,245),new T.MeshBasicMaterial({map:texture,transparent:true,depthWrite:false,side:T.FrontSide}))
+ shadow.position.set(.67,110.82,-167.28);world.add(shadow)
+}
+function resize(){
+ if(!active)return
+ const {w,h}=viewport()
+ renderer.setPixelRatio(Math.min(2,devicePixelRatio,Math.sqrt(2400000/(w*h))))
+ renderer.setSize(w,h,false);frame(false)
+}
+async function run(){
+ label()
+ if(!window.DecompressionStream||location.search.includes('photo')||!Object.keys(store.mesh).length){fallback();return}
+ canvas=document.createElement('canvas')
+ canvas.setAttribute('aria-label','三维装配体。拖动旋转或用滚轮缩放')
+ const context=canvas.getContext('webgl2',{alpha:true,antialias:true,powerPreference:'low-power'})
+ if(!context){fallback();return}
+ T=await import('data:text/javascript;base64,@THREE@')
+ renderer=new T.WebGLRenderer({canvas,context,alpha:true,antialias:true})
+ renderer.outputColorSpace=T.SRGBColorSpace
+ world=new T.Scene();root=new T.Group();world.add(root);wrist=new T.Group();root.add(wrist)
+ cam=new T.OrthographicCamera(-240,240,240,-240,.5,3800)
+ stage.insertBefore(canvas,thumb)
+ lighting()
+ for(const k of ['arm','B','Pair','KB'])if(store.mesh[k])await decode(k)
+ active=true;events(canvas);move();resize();frame(true)
+ new ResizeObserver(()=>{const s=viewport(),skey=s.w+'x'+s.h;if(box!==skey){box=skey;resize()}}).observe(stage)
+ canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();fallback()})
+ document.body.dataset.parts=parts.length;document.body.dataset.activeParts=parts.filter(t=>t.obj.visible&&model[t.k].visible).length;document.body.dataset.ready='webgl'
+ document.body.dataset.readycount=Object.keys(model).length
+ requestAnimationFrame(()=>{$('#busy').hidden=true})
+}
+run().catch(e=>{console.error(e);fallback()})
+</script>
+<!-- @LICENSE@ -->
+</body></html>

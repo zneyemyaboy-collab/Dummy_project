@@ -1,0 +1,1600 @@
+{
+  "devices": {
+    "timestamp": "2026-12-31T02:49:11.5890664-08:00",
+    "ref": 1,
+    "debug": 1,
+    "k230": 2,
+    "ch342": 2,
+    "independent_drive_bench": "not_identified",
+    "can_recorder": "not_identified",
+    "limitation": "Windows 枚举不能排除电脑未连接的仪器或自定义设备。"
+  },
+  "physical": {
+    "samples": 300,
+    "start": "2026-12-31T02:48:21.754-08:00",
+    "end": "2026-12-31T02:48:54.336-08:00",
+    "seconds": 32.582,
+    "ref_serial": "315934803433",
+    "disabled": true,
+    "max_age_plus_rtt_ms": 22.2454,
+    "within_trajectory_limits": false,
+    "axes": [
+      {
+        "axis": "J1",
+        "angle": -2.0077,
+        "resting": 0.0,
+        "low": -0.1,
+        "high": 0.1,
+        "offset": -2.0077,
+        "inside": false,
+        "excess": 1.9077,
+        "minimum": -2.0077,
+        "maximum": -2.0077,
+        "span": 0.0,
+        "outside_samples": 300
+      },
+      {
+        "axis": "J2",
+        "angle": -77.6841,
+        "resting": -75.0,
+        "low": -78.2,
+        "high": -74.95,
+        "offset": -2.6841,
+        "inside": true,
+        "excess": 0.0,
+        "minimum": -77.6841,
+        "maximum": -77.6841,
+        "span": 0.0,
+        "outside_samples": 0
+      },
+      {
+        "axis": "J3",
+        "angle": 182.8097,
+        "resting": 180.0,
+        "low": 179.95,
+        "high": 183.1,
+        "offset": 2.8097,
+        "inside": true,
+        "excess": 0.0,
+        "minimum": 182.8097,
+        "maximum": 182.8097,
+        "span": 0.0,
+        "outside_samples": 0
+      },
+      {
+        "axis": "J4",
+        "angle": 1.0439,
+        "resting": 0.0,
+        "low": -0.15,
+        "high": 0.15,
+        "offset": 1.0439,
+        "inside": false,
+        "excess": 0.8939,
+        "minimum": 1.0439,
+        "maximum": 1.0439,
+        "span": 0.0,
+        "outside_samples": 300
+      },
+      {
+        "axis": "J5",
+        "angle": 0.1669,
+        "resting": 0.0,
+        "low": -0.15,
+        "high": 0.15,
+        "offset": 0.1669,
+        "inside": false,
+        "excess": 0.0169,
+        "minimum": 0.1669,
+        "maximum": 0.1669,
+        "span": 0.0,
+        "outside_samples": 300
+      },
+      {
+        "axis": "J6",
+        "angle": -8.5641,
+        "resting": 0.0,
+        "low": -0.5,
+        "high": 0.5,
+        "offset": -8.5641,
+        "inside": false,
+        "excess": 8.0641,
+        "minimum": -8.5641,
+        "maximum": -8.5641,
+        "span": 0.0,
+        "outside_samples": 300
+      }
+    ],
+    "outside": [
+      "J1",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "observation_only": true,
+    "file": "ref_20261231_024816_298670.json",
+    "sha256": "85200c0687a970e89746c9131cad8740fdf2b01a9bff8f91152a62465f17280a",
+    "median_sample_gap_ms": 109.0238,
+    "longest_sample_gap_ms": 167.3911,
+    "largest_age_plus_rtt_ms": 22.2454,
+    "observed_no_fault": true,
+    "signals_change_over_sample_deg": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "stable_outside": [
+      "J1",
+      "J4",
+      "J5",
+      "J6"
+    ],
+    "wire_timing_confirmed": false,
+    "individual_board_binary_checked": false,
+    "physical_load_checked": false,
+    "independent_estop_checked": false
+  },
+  "history": {
+    "kind": "previous_controller_feedback_only",
+    "enable_sha256": "f620dc2bccebc706088da90450c22d80a6eed33e5fd6191240f3cd298d1b0b85",
+    "j1_sha256": "aae1fd319d5cabcccc6d1474d32539da6e22889ad8dcaee5436792355fa0773e",
+    "enable": {
+      "samples": 242,
+      "seconds": 10.988,
+      "median_period_ms": 43.557,
+      "max_gap_ms": 73.0,
+      "max_abs_interval_dps": [
+        0.01299,
+        4.00481,
+        4.09767,
+        0.59784,
+        0.28605,
+        1.14419
+      ],
+      "range_deg": [
+        0.0006,
+        2.8537,
+        2.69,
+        0.0343,
+        0.0346,
+        0.0914
+      ]
+    },
+    "prior_j1": {
+      "samples": 257,
+      "seconds": 5.242004,
+      "median_period_ms": 20.125,
+      "max_gap_ms": 53.004,
+      "max_abs_interval_dps": [
+        1.09783,
+        0.02,
+        0.0,
+        0.0,
+        0.0,
+        1.05511
+      ],
+      "range_deg": [
+        1.0003,
+        0.0004,
+        0.0,
+        0.0,
+        0.0,
+        0.0211
+      ]
+    },
+    "first_all_flags_s": 0.935,
+    "wrist_at_first_flag_deg": 0.1688,
+    "first_6_stable_s": 10.988,
+    "has_raw_CAN": false,
+    "has_independent_sensor": false,
+    "limits": "Controller report intervals only, not peak physical velocity. No fresh approval."
+  },
+  "models": {
+    "cpu_cases": 92,
+    "axis_replays": 48,
+    "profiles": {
+      "35": {
+        "latency": {
+          "cold": [
+            {
+              "gap_ms": 0.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.05,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.25,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 1.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 2.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 5.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 10.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 20.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 25.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 50.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 100.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            }
+          ],
+          "positive_memory": [
+            {
+              "gap_ms": 0.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.05,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.25,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 1.0,
+              "computed_before_position": 2,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 2.0,
+              "computed_before_position": 5,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 5.0,
+              "computed_before_position": 15,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 10.0,
+              "computed_before_position": 39,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 20.0,
+              "computed_before_position": 68,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 25.0,
+              "computed_before_position": 83,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 50.0,
+              "computed_before_position": 156,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 100.0,
+              "computed_before_position": 303,
+              "nonzero_before_position": true
+            }
+          ],
+          "negative_memory": [
+            {
+              "gap_ms": 0.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.05,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.25,
+              "computed_before_position": 1,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 1.0,
+              "computed_before_position": 3,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 2.0,
+              "computed_before_position": 6,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 5.0,
+              "computed_before_position": 16,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 10.0,
+              "computed_before_position": 40,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 20.0,
+              "computed_before_position": 69,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 25.0,
+              "computed_before_position": 84,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 50.0,
+              "computed_before_position": 157,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 100.0,
+              "computed_before_position": 304,
+              "nonzero_before_position": true
+            }
+          ]
+        },
+        "old_velocity_mode": true,
+        "prior_target_carryover": true,
+        "position_alone_selects_position_mode": true,
+        "post_stop_returned_to_position": true,
+        "post_stop_nonzero": true,
+        "no_change_after_stop_case": true,
+        "stale_output_after_3000ms": true,
+        "repeated_switch_left_position_mode": true,
+        "first_response_flag": 1,
+        "sensor_steps_off_target_at_done": 27,
+        "finished_with_locked_encoder": true,
+        "stalled_test_overload": true,
+        "no_calibration_no_output": true
+      },
+      "42": {
+        "latency": {
+          "cold": [
+            {
+              "gap_ms": 0.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.05,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.25,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 1.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 2.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 5.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 10.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 20.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 25.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 50.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 100.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            }
+          ],
+          "positive_memory": [
+            {
+              "gap_ms": 0.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.05,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.25,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 1.0,
+              "computed_before_position": 1,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 2.0,
+              "computed_before_position": 4,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 5.0,
+              "computed_before_position": 11,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 10.0,
+              "computed_before_position": 29,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 20.0,
+              "computed_before_position": 63,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 25.0,
+              "computed_before_position": 78,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 50.0,
+              "computed_before_position": 151,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 100.0,
+              "computed_before_position": 298,
+              "nonzero_before_position": true
+            }
+          ],
+          "negative_memory": [
+            {
+              "gap_ms": 0.0,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.05,
+              "computed_before_position": 0,
+              "nonzero_before_position": false
+            },
+            {
+              "gap_ms": 0.25,
+              "computed_before_position": 1,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 1.0,
+              "computed_before_position": 2,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 2.0,
+              "computed_before_position": 5,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 5.0,
+              "computed_before_position": 12,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 10.0,
+              "computed_before_position": 30,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 20.0,
+              "computed_before_position": 64,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 25.0,
+              "computed_before_position": 79,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 50.0,
+              "computed_before_position": 152,
+              "nonzero_before_position": true
+            },
+            {
+              "gap_ms": 100.0,
+              "computed_before_position": 299,
+              "nonzero_before_position": true
+            }
+          ]
+        },
+        "old_velocity_mode": true,
+        "prior_target_carryover": true,
+        "position_alone_selects_position_mode": true,
+        "post_stop_returned_to_position": true,
+        "post_stop_nonzero": true,
+        "no_change_after_stop_case": true,
+        "stale_output_after_3000ms": true,
+        "repeated_switch_left_position_mode": true,
+        "first_response_flag": 1,
+        "sensor_steps_off_target_at_done": 4,
+        "finished_with_locked_encoder": true,
+        "stalled_test_overload": true,
+        "no_calibration_no_output": true
+      }
+    },
+    "summary": {
+      "nominal_sensor_replay": {
+        "after_first_inhibit_tick": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "false_finish_frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          279,
+          279,
+          279,
+          279,
+          279,
+          279
+        ],
+        "peaks_dps": [
+          0.1241719,
+          3.6,
+          3.6,
+          0.2446875,
+          0.2446875,
+          0.9984375
+        ],
+        "trip_ticks": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "sleep_ticks_from_trip": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "immobile_sensor": {
+        "after_first_inhibit_tick": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "false_finish_frames": [
+          0,
+          37,
+          53,
+          0,
+          0,
+          77
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          279,
+          279,
+          279,
+          279,
+          279,
+          279
+        ],
+        "peaks_dps": [
+          0.1241719,
+          3.6,
+          3.6,
+          0.2446875,
+          0.2446875,
+          0.9984375
+        ],
+        "trip_ticks": [
+          -1,
+          -1,
+          -1,
+          -1,
+          -1,
+          -1
+        ],
+        "sleep_ticks_from_trip": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "no_updates": {
+        "after_first_inhibit_tick": [
+          0,
+          27499,
+          27499,
+          0,
+          0,
+          27499
+        ],
+        "false_finish_frames": [
+          0,
+          119,
+          138,
+          0,
+          0,
+          0
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peaks_dps": [
+          0.0,
+          3.6,
+          3.6,
+          0.0,
+          0.0,
+          0.9984375
+        ],
+        "trip_ticks": [
+          9500,
+          9500,
+          9500,
+          9500,
+          9500,
+          9500
+        ],
+        "sleep_ticks_from_trip": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "stop_then_late": {
+        "after_first_inhibit_tick": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "false_finish_frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peaks_dps": [
+          0.0,
+          3.6,
+          3.6,
+          0.0,
+          0.0,
+          0.9984375
+        ],
+        "trip_ticks": [
+          9100,
+          9100,
+          9100,
+          9100,
+          9100,
+          9100
+        ],
+        "sleep_ticks_from_trip": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "repeated_enable": {
+        "after_first_inhibit_tick": [
+          0,
+          27898,
+          27899,
+          0,
+          0,
+          27899
+        ],
+        "false_finish_frames": [
+          0,
+          119,
+          138,
+          0,
+          0,
+          0
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peaks_dps": [
+          0.0,
+          3.6,
+          3.6,
+          0.0,
+          0.0,
+          0.9984375
+        ],
+        "trip_ticks": [
+          9100,
+          9100,
+          9100,
+          9100,
+          9100,
+          9100
+        ],
+        "sleep_ticks_from_trip": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mock_local_inhibit_on_loss": {
+        "after_first_inhibit_tick": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "false_finish_frames": [
+          0,
+          192,
+          211,
+          0,
+          0,
+          0
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peaks_dps": [
+          0.0,
+          3.6,
+          3.6,
+          0.0,
+          0.0,
+          0.9984375
+        ],
+        "trip_ticks": [
+          9500,
+          9500,
+          9500,
+          9500,
+          9500,
+          9500
+        ],
+        "sleep_ticks_from_trip": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mock_local_inhibit_on_stop": {
+        "after_first_inhibit_tick": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "false_finish_frames": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peaks_dps": [
+          0.0,
+          3.6,
+          3.6,
+          0.0,
+          0.0,
+          0.9984375
+        ],
+        "trip_ticks": [
+          9100,
+          9100,
+          9100,
+          9100,
+          9100,
+          9100
+        ],
+        "sleep_ticks_from_trip": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "mock_local_inhibit_on_duplicate": {
+        "after_first_inhibit_tick": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "false_finish_frames": [
+          0,
+          192,
+          211,
+          0,
+          0,
+          0
+        ],
+        "first_errors": [
+          0.0,
+          2.848078,
+          2.686922,
+          0.0,
+          0.0,
+          0.007031
+        ],
+        "late_references": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "peaks_dps": [
+          0.0,
+          3.6,
+          3.6,
+          0.0,
+          0.0,
+          0.9984375
+        ],
+        "trip_ticks": [
+          9100,
+          9100,
+          9100,
+          9100,
+          9100,
+          9100
+        ],
+        "sleep_ticks_from_trip": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ],
+        "nonzero_after_sleep": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "paired": [
+    {
+      "mode": "normal",
+      "tick_count": 410,
+      "hold_us": 1850000,
+      "fault_us": null,
+      "ref_reason": null,
+      "initial_sensor_deg": [
+        -0.0005625,
+        -77.848078125,
+        182.686921875,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "first_reference_deg": [
+        -0.0005624999757856131,
+        -75.0,
+        180.0,
+        0.032484374940395355,
+        0.03375000134110451,
+        0.18984375894069672
+      ],
+      "last_encoder_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "encoder_span_from_start": [
+        0.0005625,
+        2.8480781250000007,
+        2.686921874999996,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "drive_flags_at_end": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "peaks_dps": [
+        0.124171875,
+        3.6,
+        3.6,
+        0.2446875,
+        0.2446875,
+        0.9984375
+      ],
+      "blocked_output_periods": 0,
+      "simulated_nonzero_after_inhibit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drive_alarms": []
+    },
+    {
+      "mode": "fixed_J2",
+      "tick_count": 541,
+      "hold_us": null,
+      "fault_us": 2505000,
+      "ref_reason": 19,
+      "initial_sensor_deg": [
+        -0.0005625,
+        -77.848078125,
+        182.686921875,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "first_reference_deg": [
+        -0.0005624999757856131,
+        -75.0,
+        180.0,
+        0.032484374940395355,
+        0.03375000134110451,
+        0.18984375894069672
+      ],
+      "last_encoder_deg": [
+        -0.0005625,
+        -77.848078125,
+        180.0,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "encoder_span_from_start": [
+        0.0,
+        0.0,
+        2.686921874999996,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "drive_flags_at_end": [
+        1,
+        3,
+        1,
+        1,
+        1,
+        1
+      ],
+      "peaks_dps": [
+        0.0,
+        3.6,
+        3.6,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocked_output_periods": 41,
+      "simulated_nonzero_after_inhibit": [
+        0,
+        3699,
+        3699,
+        0,
+        0,
+        0
+      ],
+      "drive_alarms": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "mode": "fixed_J6",
+      "tick_count": 869,
+      "hold_us": null,
+      "fault_us": 4145000,
+      "ref_reason": 19,
+      "initial_sensor_deg": [
+        -0.0005625,
+        -77.848078125,
+        182.686921875,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "first_reference_deg": [
+        -0.0005624999757856131,
+        -75.0,
+        180.0,
+        0.032484374940395355,
+        0.03375000134110451,
+        0.18984375894069672
+      ],
+      "last_encoder_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.0,
+        0.0,
+        0.18984375
+      ],
+      "encoder_span_from_start": [
+        0.0005625,
+        2.8480781250000007,
+        2.686921874999996,
+        0.032484375,
+        0.03375,
+        0.0
+      ],
+      "drive_flags_at_end": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        3
+      ],
+      "peaks_dps": [
+        0.124171875,
+        3.6,
+        3.6,
+        0.2446875,
+        0.2446875,
+        0.9984375
+      ],
+      "blocked_output_periods": 41,
+      "simulated_nonzero_after_inhibit": [
+        3699,
+        3699,
+        3699,
+        3699,
+        3699,
+        3699
+      ],
+      "drive_alarms": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "mode": "lost_link_with_fixture_inhibit",
+      "tick_count": 135,
+      "hold_us": null,
+      "fault_us": 475000,
+      "ref_reason": 5,
+      "initial_sensor_deg": [
+        -0.0005625,
+        -77.848078125,
+        182.686921875,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "first_reference_deg": [
+        -0.0005624999757856131,
+        -75.0,
+        180.0,
+        0.032484374940395355,
+        0.03375000134110451,
+        0.18984375894069672
+      ],
+      "last_encoder_deg": [
+        -0.0005625,
+        -76.33621875,
+        181.0850625,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "encoder_span_from_start": [
+        0.0,
+        1.5118593750000002,
+        1.6018593750000036,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "drive_flags_at_end": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "peaks_dps": [
+        0.0,
+        3.6,
+        3.6,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocked_output_periods": 45,
+      "simulated_nonzero_after_inhibit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drive_alarms": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "mode": "lost_link_observer_only",
+      "tick_count": 135,
+      "hold_us": null,
+      "fault_us": 475000,
+      "ref_reason": 5,
+      "initial_sensor_deg": [
+        -0.0005625,
+        -77.848078125,
+        182.686921875,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "first_reference_deg": [
+        -0.0005624999757856131,
+        -75.0,
+        180.0,
+        0.032484374940395355,
+        0.03375000134110451,
+        0.18984375894069672
+      ],
+      "last_encoder_deg": [
+        -0.0005625,
+        -75.59821875,
+        180.3470625,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "encoder_span_from_start": [
+        0.0,
+        2.2498593749999998,
+        2.339859375000003,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "drive_flags_at_end": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "peaks_dps": [
+        0.0,
+        3.6,
+        3.6,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocked_output_periods": 45,
+      "simulated_nonzero_after_inhibit": [
+        0,
+        4099,
+        4099,
+        0,
+        0,
+        0
+      ],
+      "drive_alarms": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "mode": "lost_peer_with_fixture_inhibit",
+      "tick_count": 153,
+      "hold_us": null,
+      "fault_us": 565000,
+      "ref_reason": 25,
+      "initial_sensor_deg": [
+        -0.0005625,
+        -77.848078125,
+        182.686921875,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "first_reference_deg": [
+        -0.0005624999757856131,
+        -75.0,
+        180.0,
+        0.032484374940395355,
+        0.03375000134110451,
+        0.18984375894069672
+      ],
+      "last_encoder_deg": [
+        -0.0005625,
+        -75.94021875,
+        180.6890625,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "encoder_span_from_start": [
+        0.0,
+        1.907859375000001,
+        1.9978593749999902,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "drive_flags_at_end": [
+        1,
+        2,
+        2,
+        1,
+        1,
+        1
+      ],
+      "peaks_dps": [
+        0.0,
+        3.6,
+        3.6,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "blocked_output_periods": 41,
+      "simulated_nonzero_after_inhibit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drive_alarms": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "mode": "fixed_J4",
+      "tick_count": 410,
+      "hold_us": 1850000,
+      "fault_us": null,
+      "ref_reason": null,
+      "initial_sensor_deg": [
+        -0.0005625,
+        -77.848078125,
+        182.686921875,
+        0.032484375,
+        0.03375,
+        0.18984375
+      ],
+      "first_reference_deg": [
+        -0.0005624999757856131,
+        -75.0,
+        180.0,
+        0.032484374940395355,
+        0.03375000134110451,
+        0.18984375894069672
+      ],
+      "last_encoder_deg": [
+        0.0,
+        -75.0,
+        180.0,
+        0.032484375,
+        0.0,
+        0.0
+      ],
+      "encoder_span_from_start": [
+        0.0005625,
+        2.8480781250000007,
+        2.686921874999996,
+        0.0,
+        0.03375,
+        0.18984375
+      ],
+      "drive_flags_at_end": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "peaks_dps": [
+        0.124171875,
+        3.6,
+        3.6,
+        0.2446875,
+        0.2446875,
+        0.9984375
+      ],
+      "blocked_output_periods": 0,
+      "simulated_nonzero_after_inhibit": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "drive_alarms": []
+    }
+  ],
+  "hardware_release": false,
+  "reason": "缺独立台架实测，原有角度准入仍拒绝。"
+}

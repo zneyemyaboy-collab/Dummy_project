@@ -1,0 +1,167 @@
+{
+  "scope": "host-side simulation only",
+  "observed_image_sha256": "b1605e8e268a85f0a92ebe7be74fb2d959498fd582bde1e35610039849f52f7d",
+  "approved_for_motion": false,
+  "review_sha256": "ca4f2e82eb1886dcfcb77bc5870830a3b1aab072d2c3bbe0ff8030514b75863e",
+  "stock_files": {
+    "checked": 81,
+    "matched": 81,
+    "mismatch": []
+  },
+  "standard_shaft": {
+    "checked": 34,
+    "matched": 34,
+    "mismatch": []
+  },
+  "load": {
+    "scenarios": 30,
+    "replays_per_version": 4320,
+    "rows_per_type": 144,
+    "misleading_incoming_proxies": 576,
+    "post_stop_faults": 1296,
+    "late_current_moves_before": 120,
+    "late_current_moves_after": 0,
+    "frozen_false_contact": 144,
+    "twin_observations_equal_in_model": true
+  },
+  "timing_ms": {
+    "5": {
+      "original": 99,
+      "candidate": 69,
+      "post_scan_range": [
+        104,
+        108
+      ]
+    },
+    "6": {
+      "original": 126,
+      "candidate": 90,
+      "post_scan_range": [
+        126,
+        136
+      ]
+    },
+    "8": {
+      "original": 132,
+      "candidate": 132,
+      "post_scan_range": [
+        180,
+        192
+      ]
+    },
+    "10": {
+      "original": 174,
+      "candidate": 174,
+      "post_scan_range": [
+        234,
+        238
+      ]
+    }
+  },
+  "dense": {
+    "scope": "one physical signal model, no real hardware, no lab or force claims",
+    "compiled": "offline hold scenarios=49700 checks=10253285",
+    "patch_sha256": "ca4f2e82eb1886dcfcb77bc5870830a3b1aab072d2c3bbe0ff8030514b75863e",
+    "sustained": {
+      "phases": 24850,
+      "contact": 20546,
+      "locked": 4304,
+      "advanced": 0,
+      "unfinished": 0,
+      "age_denied": 0,
+      "min_stop_ms_on_detection": 93,
+      "max_stop_ms_on_detection": 258,
+      "max_contact_ms_on_detection": 388,
+      "all_fields_5ms": {
+        "phases": 2485,
+        "contact": 2215,
+        "locked": 270
+      }
+    },
+    "temporary_15ms": {
+      "phases": 24850,
+      "contact": 0,
+      "locked": 0,
+      "advanced": 24850,
+      "unfinished": 0,
+      "age_denied": 0
+    }
+  },
+  "motion": {
+    "scope": "offline, no motor connection or firmware download",
+    "hash": "ca4f2e82eb1886dcfcb77bc5870830a3b1aab072d2c3bbe0ff8030514b75863e",
+    "model": "offline time-domain tests complete. checks 181227",
+    "estimate": "6500 -> 3300: 11748 ms budget, 6952 counts\n6500 -> 100: 22188 ms budget, 13905 counts\n3300 -> 100: 11748 ms budget, 6953 counts",
+    "stress": {
+      "tested": 9744,
+      "accepted": 6096,
+      "completed": 6096,
+      "denied": 3648,
+      "faults": 0,
+      "moved_on_denial": 0,
+      "max_ms": 11996
+    },
+    "motion": {
+      "samples": 144,
+      "completed": 136,
+      "denied": 8,
+      "extra_ms_max": 0,
+      "max_abs_error_mm": 0.13,
+      "max_interval_ms": 70
+    },
+    "segmented": {
+      "authorized": 8,
+      "blocked": 40,
+      "range_ms_excludes_operator": [
+        12528,
+        16100
+      ],
+      "first_contact": {
+        "OK": 5,
+        "Unexpected": 3
+      }
+    },
+    "faults": {
+      "samples": 60,
+      "unchanged": 54,
+      "updated_pre_motion_high_current": 6
+    }
+  },
+  "gates": {
+    "patch_sha256": "ca4f2e82eb1886dcfcb77bc5870830a3b1aab072d2c3bbe0ff8030514b75863e",
+    "source_candidate_sha256": "e6a4588d56909e6f78342815b9340673b7a99ded4e75edc3aed34db813fd28a6",
+    "profile_source_age_ms": 0,
+    "live_hardware": false,
+    "motion_image": false,
+    "arm": "arm-none-eabi-g++.exe (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626 object only",
+    "hold": "offline hold scenarios=50320 checks=2319615",
+    "load_faults": "replays=4320 checks=621637",
+    "extra_tick_after_stop": {
+      "contact_state_ms": 216,
+      "fault_seen_ms": 288,
+      "mock_disable_ms": 288
+    },
+    "admission": "PASS protocol cases=56 checks=1793",
+    "ambiguous_40H": "DLC 6 kept as bytes only, no identity validation or write permission",
+    "explicit_regression": "PASS checks=17515",
+    "age_bound": "age sweep allowed=140 rejected=1864 deadline from initial stop ACK checks=314596",
+    "sustained": {
+      "phases": 25160,
+      "contact": 974,
+      "locked": 186,
+      "advanced": 0,
+      "unfinished": 0,
+      "age_denied": 24000,
+      "before_contact": 18508
+    },
+    "temporary_15ms": {
+      "phases": 25160,
+      "contact": 0,
+      "locked": 0,
+      "advanced": 1160,
+      "unfinished": 0,
+      "age_denied": 24000,
+      "before_contact": 104
+    }
+  }
+}

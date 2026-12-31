@@ -1,0 +1,20 @@
+{
+  "scope": "offline only, logic and electrical models, hardware release is false",
+  "hardware_release": false,
+  "engine": "PLECS Standalone 4.8.2 via localhost XML-RPC",
+  "python": "3.11.6",
+  "model_counts": {
+    "J6_Bus": 20,
+    "Phase_A": 17,
+    "Buck_5V": 15
+  },
+  "points": 444302,
+  "trace_hash_comparisons": 52,
+  "numeric_matches": 105,
+  "step_halving_comparisons": 12,
+  "unreached_90": 20,
+  "one_step_motion_timeouts": 5,
+  "confirmed_retests": 48,
+  "bus_faults_and_contact": 60,
+  "files_checked": true
+}

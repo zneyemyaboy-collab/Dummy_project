@@ -1,0 +1,139 @@
+{
+  "version": "1.2.0",
+  "offline": true,
+  "bytes": 211411664,
+  "app.js": "f5ef4f4f7bc779710996d751e2829386d6c557fb5eba1ba8708eb85164d3950d",
+  "app.css": "39c9e5b74350fa959b3a20c42ef37d0a65ddff4b9c3a37e7900c4333a8a93546",
+  "sc.woff2": "a0f6c966c3c79b4c4fb860626c360951bf98dc34cb30dc16490eeb0d9292b0e8",
+  "simulated_ref": {
+    "name": "MoveIt 六轴小行程",
+    "status": "success",
+    "reason": "连续到位且已退出流式",
+    "confirmed": true,
+    "commands": 48,
+    "stop_requests": 1,
+    "peak": 0.2602,
+    "final": [
+      1.4994,
+      -73.996,
+      178.9978,
+      0.5027,
+      -0.4946,
+      0.4988
+    ],
+    "summary": {
+      "commands": 48,
+      "final_deg": [
+        1.4994,
+        -73.996,
+        178.9978,
+        0.5027,
+        -0.4946,
+        0.4988
+      ],
+      "peak_error_deg": 0.2602,
+      "max_gap_ms": 20.0,
+      "max_rtt_ms": 0.3,
+      "watchdog_ms": 250,
+      "stream_idle": true
+    },
+    "counters": [
+      0,
+      0
+    ],
+    "scenario": "none",
+    "injected": false,
+    "duration": 0.94,
+    "simulated": true,
+    "execution_allowed": false
+  },
+  "policy_frames": 1630,
+  "plane_points": 224,
+  "recovery_frames": 369,
+  "checks": {
+    "simulated": true,
+    "execution_allowed": false,
+    "scope": "local-only",
+    "version": "1.2.0",
+    "ran_at": "2026-12-31T09:55:36-08:00",
+    "passed": 10,
+    "count": 10,
+    "items": [
+      {
+        "name": "模拟库校验",
+        "ok": true,
+        "detail": "本机控制器、描述与小行程记录一致",
+        "ms": 5
+      },
+      {
+        "name": "轨迹约束",
+        "ok": true,
+        "detail": "拦住 11 项，降速副本峰速 4.994°/s",
+        "ms": 563
+      },
+      {
+        "name": "六轴往返",
+        "ok": true,
+        "detail": "232 帧 · 峰差 0.266° · 退出已确认",
+        "ms": 683
+      },
+      {
+        "name": "MoveIt 存档",
+        "ok": true,
+        "detail": "48 帧 · 峰差 0.260° · 退出已确认",
+        "ms": 152
+      },
+      {
+        "name": "反馈冻结",
+        "ok": true,
+        "detail": "第 11 帧中止 · 退出已确认",
+        "ms": 256
+      },
+      {
+        "name": "确认延迟",
+        "ok": true,
+        "detail": "第 6 帧中止 · 退出已确认",
+        "ms": 260
+      },
+      {
+        "name": "反馈过期",
+        "ok": true,
+        "detail": "第 7 帧中止 · 未确认退出，保持锁定",
+        "ms": 263
+      },
+      {
+        "name": "错误应答",
+        "ok": true,
+        "detail": "第 7 帧中止 · 未确认退出，保持锁定",
+        "ms": 237
+      },
+      {
+        "name": "看门狗",
+        "ok": true,
+        "detail": "第 6 帧中止 · 未确认退出，保持锁定",
+        "ms": 241
+      },
+      {
+        "name": "实验记录",
+        "ok": true,
+        "detail": "5 组接触、8 张标定、9 段策略及回位数据",
+        "ms": 102
+      }
+    ],
+    "elapsed": 2.764
+  },
+  "physics": {
+    "version": "3.17.0",
+    "grams": 42.0,
+    "metrics": {
+      "placed": true,
+      "lift": 80.0671,
+      "error": 0.2606,
+      "peak": 0.804,
+      "peak_N": 3.6101,
+      "bilateral_ms": 5626,
+      "unexpected": []
+    }
+  },
+  "control_lift_mm": 0.01
+}

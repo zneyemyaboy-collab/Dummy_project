@@ -274,14 +274,18 @@ def _tl_escape_ok(m0, m1, idx, need_gain):
         gain += m1[idx] - m0[idx]
     return (gain > .01) if need_gain else True
 
-def _tl_recover(p, q, to, idx, m0, axes):
+def _tl_recover(p, q, to, idx, m0, axes, keepalive=None):
     # 当前位姿已略微侵入软边界（或贴在包络采样薄层）时，放行严格朝安全区退出的一步，防止死锁
+    if keepalive is not None:
+        keepalive()
     ok1, m1 = _tl_margins(p, to)
     if ok1 and _tl_escape_ok(m0, m1, idx, True):
         return to
     x, mx = list(q), m0
     for i in axes:
-        if to[i] != x[i]:
+        if abs(to[i] - x[i]) > 1e-4:
+            if keepalive is not None:
+                keepalive()
             y = list(x)
             y[i] = to[i]
             ok1, m1 = _tl_margins(p, y)
@@ -289,28 +293,34 @@ def _tl_recover(p, q, to, idx, m0, axes):
                 x, mx = y, m1
     return x
 
-def _tl_safe(p, q, to, v, acc):
+def _tl_safe(p, q, to, v, acc, keepalive=None):
     # 整步过不了就逐个关节走：贴着边界滑。11-05 用实录回放：整步一挡就原地保持时，臂卡在边界上，
     # 要等手退到“直线走得通”才恢复，120 s 里 78% 的步被挡。J1、J6 这类不改高度的关节先走。
     # 仅在滑动全被挡住时才评估软几何余量，严格朝安全区退出一步以消除边界卡顿与死锁。返回 (目标, 原因或 None)
+    # 12-08 实机：低空擦过 clearance 边界时 6 轴试探 + _tl_recover 最多调 ~20 次 check_pose（耗时 472~1680 ms），
+    # 超过主控 300 ms 看门狗导致搬运中途误停（故障码 1）；传入 keepalive 每 80 ms 原地零速续命，零放宽安全校验。
     why = _tl_ok(p, q, to, v, acc)
     if why is None:
         return to, None
     x = list(q)
     for i in (0, 5, 3, 4, 1, 2):
-        if to[i] != x[i]:
+        if abs(to[i] - x[i]) > 1e-4:
+            if keepalive is not None:
+                keepalive()
             y = list(x)
             y[i] = to[i]
             if _tl_ok(p, q, y, v, acc) is None:
                 x = y
     if x == q:
         idx = _TL_SOFT.get(why)
+        if keepalive is not None:
+            keepalive()
         ok0, m0 = _tl_margins(p, q) if idx is not None else (False, None)
         if ok0:
             if min(m0) < 0.0:
-                return _tl_recover(p, q, to, idx, m0, (1, 2, 4, 3, 0, 5)), why
+                return _tl_recover(p, q, to, idx, m0, (1, 2, 4, 3, 0, 5), keepalive), why
             if why == 'clearance' and m0[3] < 6.0:
-                return _tl_recover(p, q, to, idx, m0, (1, 2, 4)), why
+                return _tl_recover(p, q, to, idx, m0, (1, 2, 4), keepalive), why
     return x, why
 
 def _tl_time(r, key, d):
@@ -341,6 +351,12 @@ def _tl_loop(p, io):
          'max_lead': 0.0, 'grips': 0, 'read_us': 0, 'read_us_max': 0, 'check_us': 0, 'check_us_max': 0,
          'x_us': 0, 'x_us_max': 0, 'grip_us': 0, 'grip_us_max': 0, 'ev_us': 0, 'ev_us_max': 0,
          'tick_us': 0, 'tick_us_max': 0}
+    ka_us = [io.us()]
+    def _ka():
+        u = io.us()
+        if u - ka_us[0] >= 80000:
+            io.exchange(q, zero)
+            ka_us[0] = io.us()
     _tl_ev(io, 0, seq, mode, st)
     while end is None:
         a = io.us()
@@ -439,7 +455,7 @@ def _tl_loop(p, io):
             if nxt_c != nxt:
                 n_dt = max(.001, min(dt, .05))
                 vc = [max(-vmax, min(vmax, (nxt_c[i] - q[i]) / n_dt)) if nxt_c[i] != nxt[i] else vc[i] for i in range(6)]
-            nxt, lim = _tl_safe(p, q, nxt_c, vc, acc)
+            nxt, lim = _tl_safe(p, q, nxt_c, vc, acc, _ka)
             if lim is not None:
                 vc = [vc[i] if nxt[i] != q[i] else 0.0 for i in range(6)]
                 r['limits'][lim] = r['limits'].get(lim, 0) + 1
@@ -447,11 +463,13 @@ def _tl_loop(p, io):
         c = io.us()
         _tl_time(r, 'check_us', c - b)
         st = io.exchange(nxt, vel)
+        ka_us[0] = io.us()
         if st.rejected:
             # 被拒不喂看门狗（10-24 实机：连续 3 帧被拒 → 300 ms 后停机）：立刻补一包保持，J1～J5 取实测
             r['rejects'] += 1
             nxt, vc = _tl_clamp(p, [st.joints[i] if i < 5 else q[i] for i in range(6)]), zero
             st = io.exchange(nxt, zero)
+            ka_us[0] = io.us()
         q = nxt
         _tl_time(r, 'x_us', io.us() - c)
         r['ticks'] += 1
@@ -663,8 +681,10 @@ class _TlBBGrip:
                         and self._wr1(0xFE, 121) and self._wr1(0x00, 0x20)):
                     return False
                 self.t.sleep_ms(1)
-                if not (self._wr1(0x00, 0xA0) and self._wr1(0x01, 0x04) and self._wr1(0xFD, 0x00)):
+                if not (self._wr1(0x00, 0xA0) and self._wr1(0x01, 0x04)
+                        and self._wr4(0x06, 0, 0, off_l, off_h) and self._wr1(0xFD, 0x00)):
                     return False
+                return True
             elif not (mode1 & 0x20):
                 if not self._wr1(0x00, (mode1 & 0x7F) | 0x20):
                     return False
@@ -789,6 +809,7 @@ class _TlIO:
                 self._grip_ai_ready = True
                 self._grip_bb_cnt = cnt + 1
                 self._grip_mute_until = 0
+                self._grip_fails = 0
                 try:
                     lg = __import__('local_gripper')
                     lg._last_pulse_us = int(us)
@@ -802,7 +823,11 @@ class _TlIO:
                     pass
                 return True
             self._grip_ai_ready = False
-            self._grip_mute_until = now + 500
+            fails = getattr(self, '_grip_fails', 0) + 1
+            self._grip_fails = fails
+            # 退避冷却（0.5s -> 2s -> 5s）：偶发松线秒恢复，持续断电/欠压时绝不每 0.5s 拖顿机械臂
+            backoff = 500 if fails == 1 else (2000 if fails == 2 else 5000)
+            self._grip_mute_until = now + backoff
             return False
         try:
             __import__('local_gripper')._write_pulse(us)

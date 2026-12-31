@@ -1,0 +1,812 @@
+case,t_ms,request_bytes,reply_bytes,position,drive_ma,rpm,mode,fault
+true_contact,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+true_contact,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+true_contact,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+true_contact,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+true_contact,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+true_contact,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+true_contact,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+true_contact,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+true_contact,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+true_contact,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+true_contact,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+true_contact,60,32 22,32 00 00 22,8157,380,0,5,OK
+true_contact,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+true_contact,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+true_contact,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+true_contact,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+true_contact,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+true_contact,90,32 22,32 00 00 22,8156,380,0,5,OK
+true_contact,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+true_contact,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+true_contact,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+true_contact,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+true_contact,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+true_contact,120,32 22,32 00 00 22,8156,380,0,5,OK
+true_contact,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+true_contact,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+true_contact,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+true_contact,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+moving_rpm_frozen_zero,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+moving_rpm_frozen_zero,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+moving_rpm_frozen_zero,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+moving_rpm_frozen_zero,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+moving_rpm_frozen_zero,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+moving_rpm_frozen_zero,30,32 22,32 00 00 22,8187,120,0,5,OK
+moving_rpm_frozen_zero,35,F1 E1,F1 01 E2,8187,120,0,5,OK
+moving_rpm_frozen_zero,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,0,5,OK
+moving_rpm_frozen_zero,45,38 28,38 56 90 01 7C 8B,8157,380,0,5,OK
+moving_rpm_frozen_zero,50,3A 2A,3A 01 2B,8157,380,0,5,OK
+moving_rpm_frozen_zero,55,3E 2E,3E 00 2E,8157,380,0,5,OK
+moving_rpm_frozen_zero,60,32 22,32 00 00 22,8157,380,0,5,OK
+moving_rpm_frozen_zero,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+moving_rpm_frozen_zero,70,31 21,31 00 00 00 00 1F BF FF,8127,380,0,5,OK
+moving_rpm_frozen_zero,75,38 28,38 56 90 01 7C 8B,8127,380,0,5,OK
+moving_rpm_frozen_zero,80,3A 2A,3A 01 2B,8127,380,0,5,OK
+moving_rpm_frozen_zero,85,3E 2E,3E 00 2E,8127,380,0,5,OK
+moving_rpm_frozen_zero,90,32 22,32 00 00 22,8127,380,0,5,OK
+moving_rpm_frozen_zero,95,F1 E1,F1 01 E2,8127,380,0,5,OK
+moving_rpm_frozen_zero,100,31 21,31 00 00 00 00 1F A1 E1,8097,380,0,5,OK
+moving_rpm_frozen_zero,105,38 28,38 56 90 01 7C 8B,8097,380,0,6,OK
+moving_rpm_frozen_zero,110,F4 00 00 00 00 00 00 E4,F4 01 E5,8097,380,0,7,OK
+moving_truthful_speed,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+moving_truthful_speed,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+moving_truthful_speed,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+moving_truthful_speed,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+moving_truthful_speed,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+moving_truthful_speed,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+moving_truthful_speed,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+moving_truthful_speed,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+moving_truthful_speed,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+moving_truthful_speed,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+moving_truthful_speed,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+moving_truthful_speed,60,32 22,32 FF FC 1D,8157,380,-4,5,OK
+moving_truthful_speed,65,F1 E1,F1 03 E4,8157,380,-4,5,OK
+moving_truthful_speed,70,31 21,31 00 00 00 00 1F BF FF,8127,380,-4,5,OK
+moving_truthful_speed,75,38 28,38 56 90 01 7C 8B,8127,380,-4,5,OK
+moving_truthful_speed,80,3A 2A,3A 01 2B,8127,380,-4,5,OK
+moving_truthful_speed,85,3E 2E,3E 00 2E,8127,380,-4,5,OK
+moving_truthful_speed,90,32 22,32 FF FC 1D,8127,380,-4,5,OK
+moving_truthful_speed,95,F1 E1,F1 03 E4,8127,380,-4,5,OK
+moving_truthful_speed,100,31 21,31 00 00 00 00 1F A1 E1,8097,380,-4,5,OK
+moving_truthful_speed,105,38 28,38 56 90 01 7C 8B,8097,380,-4,5,OK
+moving_truthful_speed,110,3A 2A,3A 01 2B,8097,380,-4,5,OK
+moving_truthful_speed,115,3E 2E,3E 00 2E,8097,380,-4,5,OK
+moving_truthful_speed,120,32 22,32 FF FC 1D,8097,380,-4,5,OK
+moving_truthful_speed,125,F1 E1,F1 03 E4,8097,380,-4,5,OK
+moving_truthful_speed,130,31 21,31 00 00 00 00 1F 83 C3,8067,380,-4,5,OK
+moving_truthful_speed,135,38 28,38 56 90 01 7C 8B,8067,380,-4,5,OK
+moving_truthful_speed,140,3A 2A,3A 01 2B,8067,380,-4,5,OK
+moving_truthful_speed,145,3E 2E,3E 00 2E,8067,380,-4,5,OK
+moving_truthful_speed,150,32 22,32 FF FC 1D,8067,380,-4,5,OK
+moving_truthful_speed,155,F1 E1,F1 03 E4,8067,380,-4,5,OK
+moving_truthful_speed,160,31 21,31 00 00 00 00 1F 65 A5,8037,380,-4,5,OK
+moving_truthful_speed,165,38 28,38 56 90 01 7C 8B,8037,380,-4,5,OK
+moving_truthful_speed,170,3A 2A,3A 01 2B,8037,380,-4,5,OK
+moving_truthful_speed,175,3E 2E,3E 00 2E,8037,380,-4,5,OK
+moving_truthful_speed,180,32 22,32 FF FC 1D,8037,380,-4,5,OK
+moving_truthful_speed,185,F1 E1,F1 03 E4,8037,380,-4,5,OK
+moving_truthful_speed,190,31 21,31 00 00 00 00 1F 47 87,8007,380,-4,5,OK
+moving_truthful_speed,195,38 28,38 56 90 01 7C 8B,8007,380,-4,5,OK
+moving_truthful_speed,200,3A 2A,3A 01 2B,8007,380,-4,5,OK
+moving_truthful_speed,205,3E 2E,3E 00 2E,8007,380,-4,5,OK
+moving_truthful_speed,210,32 22,32 FF FC 1D,8007,380,-4,5,OK
+moving_truthful_speed,215,F1 E1,F1 03 E4,8007,380,-4,5,OK
+moving_truthful_speed,220,31 21,31 00 00 00 00 1F 29 69,7977,380,-4,5,OK
+moving_truthful_speed,225,38 28,38 56 90 01 7C 8B,7977,380,-4,5,OK
+moving_truthful_speed,230,3A 2A,3A 01 2B,7977,380,-4,5,OK
+moving_truthful_speed,235,3E 2E,3E 00 2E,7977,380,-4,5,OK
+moving_truthful_speed,240,32 22,32 FF FC 1D,7977,380,-4,5,OK
+moving_truthful_speed,245,F1 E1,F1 01 E2,7977,380,-4,5,OK
+moving_truthful_speed,250,31 21,31 00 00 00 00 1F 10 50,7952,380,-4,5,OK
+quiet_no_progress,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+quiet_no_progress,10,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,15,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,20,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,25,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,30,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,35,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,40,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,45,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,50,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,55,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,60,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,65,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,70,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,75,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,80,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,85,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,90,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,95,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,100,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,105,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,110,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,115,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,120,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,125,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,130,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,135,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,140,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,145,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,150,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,155,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,160,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,165,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,170,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,175,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,180,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,185,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,190,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,195,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,200,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,205,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,210,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,215,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,220,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+quiet_no_progress,225,38 28,38 56 90 00 78 86,8192,120,0,5,OK
+quiet_no_progress,230,3A 2A,3A 01 2B,8192,120,0,5,OK
+quiet_no_progress,235,3E 2E,3E 00 2E,8192,120,0,5,OK
+quiet_no_progress,240,32 22,32 00 00 22,8192,120,0,5,OK
+quiet_no_progress,245,F1 E1,F1 01 E2,8192,120,0,5,OK
+quiet_no_progress,250,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+contact_rpm_frozen_high,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+contact_rpm_frozen_high,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+contact_rpm_frozen_high,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+contact_rpm_frozen_high,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+contact_rpm_frozen_high,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+contact_rpm_frozen_high,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+contact_rpm_frozen_high,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+contact_rpm_frozen_high,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+contact_rpm_frozen_high,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+contact_rpm_frozen_high,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+contact_rpm_frozen_high,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+contact_rpm_frozen_high,60,32 22,32 FF FB 1C,8157,380,-5,5,OK
+contact_rpm_frozen_high,65,F1 E1,F1 03 E4,8157,380,-5,5,OK
+contact_rpm_frozen_high,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,75,38 28,38 56 90 01 7C 8B,8156,380,-5,5,OK
+contact_rpm_frozen_high,80,3A 2A,3A 01 2B,8156,380,-5,5,OK
+contact_rpm_frozen_high,85,3E 2E,3E 00 2E,8156,380,-5,5,OK
+contact_rpm_frozen_high,90,32 22,32 FF FB 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,95,F1 E1,F1 03 E4,8156,380,-5,5,OK
+contact_rpm_frozen_high,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,105,38 28,38 56 90 01 7C 8B,8156,380,-5,5,OK
+contact_rpm_frozen_high,110,3A 2A,3A 01 2B,8156,380,-5,5,OK
+contact_rpm_frozen_high,115,3E 2E,3E 00 2E,8156,380,-5,5,OK
+contact_rpm_frozen_high,120,32 22,32 FF FB 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,125,F1 E1,F1 03 E4,8156,380,-5,5,OK
+contact_rpm_frozen_high,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,135,38 28,38 56 90 01 7C 8B,8156,380,-5,5,OK
+contact_rpm_frozen_high,140,3A 2A,3A 01 2B,8156,380,-5,5,OK
+contact_rpm_frozen_high,145,3E 2E,3E 00 2E,8156,380,-5,5,OK
+contact_rpm_frozen_high,150,32 22,32 FF FB 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,155,F1 E1,F1 03 E4,8156,380,-5,5,OK
+contact_rpm_frozen_high,160,31 21,31 00 00 00 00 1F DC 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,165,38 28,38 56 90 01 7C 8B,8156,380,-5,5,OK
+contact_rpm_frozen_high,170,3A 2A,3A 01 2B,8156,380,-5,5,OK
+contact_rpm_frozen_high,175,3E 2E,3E 00 2E,8156,380,-5,5,OK
+contact_rpm_frozen_high,180,32 22,32 FF FB 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,185,F1 E1,F1 03 E4,8156,380,-5,5,OK
+contact_rpm_frozen_high,190,31 21,31 00 00 00 00 1F DC 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,195,38 28,38 56 90 01 7C 8B,8156,380,-5,5,OK
+contact_rpm_frozen_high,200,3A 2A,3A 01 2B,8156,380,-5,5,OK
+contact_rpm_frozen_high,205,3E 2E,3E 00 2E,8156,380,-5,5,OK
+contact_rpm_frozen_high,210,32 22,32 FF FB 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,215,F1 E1,F1 03 E4,8156,380,-5,5,OK
+contact_rpm_frozen_high,220,31 21,31 00 00 00 00 1F DC 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,225,38 28,38 56 90 01 7C 8B,8156,380,-5,5,OK
+contact_rpm_frozen_high,230,3A 2A,3A 01 2B,8156,380,-5,5,OK
+contact_rpm_frozen_high,235,3E 2E,3E 00 2E,8156,380,-5,5,OK
+contact_rpm_frozen_high,240,32 22,32 FF FB 1C,8156,380,-5,5,OK
+contact_rpm_frozen_high,245,F1 E1,F1 03 E4,8156,380,-5,5,OK
+contact_rpm_frozen_high,250,31 21,31 00 00 00 00 1F DC 1C,8156,380,-5,5,OK
+fully_frozen_after_progress,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+fully_frozen_after_progress,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+fully_frozen_after_progress,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+fully_frozen_after_progress,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+fully_frozen_after_progress,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+fully_frozen_after_progress,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+fully_frozen_after_progress,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+fully_frozen_after_progress,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+fully_frozen_after_progress,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+fully_frozen_after_progress,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+fully_frozen_after_progress,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+fully_frozen_after_progress,60,32 22,32 00 00 22,8157,380,0,5,OK
+fully_frozen_after_progress,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+fully_frozen_after_progress,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+fully_frozen_after_progress,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+fully_frozen_after_progress,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+fully_frozen_after_progress,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+fully_frozen_after_progress,90,32 22,32 00 00 22,8156,380,0,5,OK
+fully_frozen_after_progress,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+fully_frozen_after_progress,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+fully_frozen_after_progress,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+fully_frozen_after_progress,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+fully_frozen_after_progress,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+fully_frozen_after_progress,120,32 22,32 00 00 22,8156,380,0,5,OK
+fully_frozen_after_progress,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+fully_frozen_after_progress,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+fully_frozen_after_progress,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+fully_frozen_after_progress,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+normal_finish,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+normal_finish,10,31 21,31 00 00 00 00 1F F6 36,8182,120,0,5,OK
+normal_finish,15,38 28,38 56 90 00 78 86,8182,120,0,5,OK
+normal_finish,20,3A 2A,3A 01 2B,8182,120,0,5,OK
+normal_finish,25,3E 2E,3E 00 2E,8182,120,0,5,OK
+normal_finish,30,32 22,32 FF FB 1C,8182,120,-5,5,OK
+normal_finish,35,F1 E1,F1 03 E4,8182,120,-5,5,OK
+normal_finish,40,31 21,31 00 00 00 00 1F BA FA,8122,120,-5,5,OK
+normal_finish,45,38 28,38 56 90 00 78 86,8122,120,-5,5,OK
+normal_finish,50,3A 2A,3A 01 2B,8122,120,-5,5,OK
+normal_finish,55,3E 2E,3E 00 2E,8122,120,-5,5,OK
+normal_finish,60,32 22,32 FF FB 1C,8122,120,-5,5,OK
+normal_finish,65,F1 E1,F1 03 E4,8122,120,-5,5,OK
+normal_finish,70,31 21,31 00 00 00 00 1F 7E BE,8062,120,-5,5,OK
+normal_finish,75,38 28,38 56 90 00 78 86,8062,120,-5,5,OK
+normal_finish,80,3A 2A,3A 01 2B,8062,120,-5,5,OK
+normal_finish,85,3E 2E,3E 00 2E,8062,120,-5,5,OK
+normal_finish,90,32 22,32 FF FB 1C,8062,120,-5,5,OK
+normal_finish,95,F1 E1,F1 03 E4,8062,120,-5,5,OK
+normal_finish,100,31 21,31 00 00 00 00 1F 42 82,8002,120,-5,5,OK
+normal_finish,105,38 28,38 56 90 00 78 86,8002,120,-5,5,OK
+normal_finish,110,3A 2A,3A 01 2B,8002,120,-5,5,OK
+normal_finish,115,3E 2E,3E 00 2E,8002,120,-5,5,OK
+normal_finish,120,32 22,32 FF FB 1C,8002,120,-5,5,OK
+normal_finish,125,F1 E1,F1 01 E2,8002,120,-5,5,OK
+normal_finish,130,31 21,31 00 00 00 00 1F 10 50,7952,120,-5,5,OK
+normal_finish,135,38 28,38 56 90 00 78 86,7952,120,-5,5,OK
+normal_finish,140,3A 2A,3A 01 2B,7952,120,-5,5,OK
+normal_finish,145,3E 2E,3E 00 2E,7952,120,-5,5,OK
+normal_finish,150,32 22,32 00 00 22,7952,120,0,5,OK
+normal_finish,155,F1 E1,F1 01 E2,7952,120,0,5,OK
+false_high_at_start,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+false_high_at_start,10,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+false_high_at_start,15,38 28,38 56 90 01 7C 8B,8192,380,0,5,OK
+false_high_at_start,20,3A 2A,3A 01 2B,8192,380,0,5,OK
+false_high_at_start,25,3E 2E,3E 00 2E,8192,380,0,5,OK
+false_high_at_start,30,32 22,32 00 00 22,8192,380,0,5,OK
+false_high_at_start,35,F1 E1,F1 01 E2,8192,380,0,5,OK
+false_high_at_start,40,31 21,31 00 00 00 00 20 00 41,8192,380,0,5,OK
+false_high_at_start,45,38 28,38 56 90 01 7C 8B,8192,380,0,5,OK
+false_high_at_start,50,3A 2A,3A 01 2B,8192,380,0,5,OK
+false_high_at_start,55,3E 2E,3E 00 2E,8192,380,0,5,OK
+false_high_at_start,60,32 22,32 00 00 22,8192,380,0,5,OK
+false_high_at_start,65,F1 E1,F1 01 E2,8192,380,0,5,OK
+false_high_at_start,70,31 21,31 00 00 00 00 20 00 41,8192,380,0,5,OK
+false_high_at_start,75,38 28,38 56 90 01 7C 8B,8192,380,0,6,OK
+false_high_at_start,80,F4 00 00 00 00 00 00 E4,F4 01 E5,8192,380,0,7,OK
+shock_one_sample,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+shock_one_sample,10,31 21,31 00 00 00 00 1F F6 36,8182,120,0,5,OK
+shock_one_sample,15,38 28,38 56 90 00 78 86,8182,120,0,5,OK
+shock_one_sample,20,3A 2A,3A 01 2B,8182,120,0,5,OK
+shock_one_sample,25,3E 2E,3E 00 2E,8182,120,0,5,OK
+shock_one_sample,30,32 22,32 FF FB 1C,8182,120,-5,5,OK
+shock_one_sample,35,F1 E1,F1 03 E4,8182,120,-5,5,OK
+shock_one_sample,40,31 21,31 00 00 00 00 1F BA FA,8122,120,-5,5,OK
+shock_one_sample,45,38 28,38 56 90 00 78 86,8122,120,-5,5,OK
+shock_one_sample,50,3A 2A,3A 01 2B,8122,120,-5,5,OK
+shock_one_sample,55,3E 2E,3E 00 2E,8122,120,-5,5,OK
+shock_one_sample,60,32 22,32 FF FB 1C,8122,120,-5,5,OK
+shock_one_sample,65,F1 E1,F1 03 E4,8122,120,-5,5,OK
+shock_one_sample,70,31 21,31 00 00 00 00 1F 7E BE,8062,120,-5,5,OK
+shock_one_sample,75,38 28,38 56 90 01 7C 8B,8062,380,-5,5,OK
+shock_one_sample,80,3A 2A,3A 01 2B,8062,380,-5,5,OK
+shock_one_sample,85,3E 2E,3E 00 2E,8062,380,-5,5,OK
+shock_one_sample,90,32 22,32 FF FB 1C,8062,380,-5,5,OK
+shock_one_sample,95,F1 E1,F1 03 E4,8062,380,-5,5,OK
+shock_one_sample,100,31 21,31 00 00 00 00 1F 42 82,8002,380,-5,5,OK
+shock_one_sample,105,38 28,38 56 90 00 78 86,8002,120,-5,5,OK
+shock_one_sample,110,3A 2A,3A 01 2B,8002,120,-5,5,OK
+shock_one_sample,115,3E 2E,3E 00 2E,8002,120,-5,5,OK
+shock_one_sample,120,32 22,32 FF FB 1C,8002,120,-5,5,OK
+shock_one_sample,125,F1 E1,F1 01 E2,8002,120,-5,5,OK
+shock_one_sample,130,31 21,31 00 00 00 00 1F 10 50,7952,120,-5,5,OK
+shock_one_sample,135,38 28,38 56 90 00 78 86,7952,120,-5,5,OK
+shock_one_sample,140,3A 2A,3A 01 2B,7952,120,-5,5,OK
+shock_one_sample,145,3E 2E,3E 00 2E,7952,120,-5,5,OK
+shock_one_sample,150,32 22,32 00 00 22,7952,120,0,5,OK
+shock_one_sample,155,F1 E1,F1 01 E2,7952,120,0,5,OK
+over_current,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+over_current,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+over_current,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+over_current,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+over_current,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+over_current,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+over_current,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+over_current,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+over_current,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+over_current,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+over_current,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+over_current,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+over_current,65,F1 E1,F1 03 E4,8157,120,-4,5,OK
+over_current,70,31 21,31 00 00 00 00 1F BF FF,8127,120,-4,5,OK
+over_current,75,38 28,38 56 90 02 30 40,8127,560,-4,8,Overcurrent
+over_current,80,F4 00 00 00 00 00 00 E4,F4 01 E5,8127,560,-4,8,Overcurrent
+over_current,85,F3 00 E3,F3 01 E4,8127,560,-4,8,Overcurrent
+over_current,90,3A 2A,3A 00 2A,8127,560,-4,9,Overcurrent
+stall_bit,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+stall_bit,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+stall_bit,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+stall_bit,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+stall_bit,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+stall_bit,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+stall_bit,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+stall_bit,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+stall_bit,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+stall_bit,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+stall_bit,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+stall_bit,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+stall_bit,65,F1 E1,F1 01 E2,8157,120,-4,5,OK
+stall_bit,70,31 21,31 00 00 00 00 1F BF FF,8127,120,-4,5,OK
+stall_bit,75,38 28,38 56 90 00 78 86,8127,120,-4,5,OK
+stall_bit,80,3A 2A,3A 01 2B,8127,120,-4,5,OK
+stall_bit,85,3E 2E,3E 01 2F,8127,120,-4,8,Stall
+stall_bit,90,F4 00 00 00 00 00 00 E4,F4 01 E5,8127,120,-4,8,Stall
+stall_bit,95,F3 00 E3,F3 01 E4,8127,120,-4,8,Stall
+stall_bit,100,3A 2A,3A 00 2A,8127,120,-4,9,Stall
+out_of_range_voltage,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+out_of_range_voltage,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+out_of_range_voltage,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+out_of_range_voltage,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+out_of_range_voltage,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+out_of_range_voltage,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+out_of_range_voltage,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+out_of_range_voltage,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+out_of_range_voltage,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+out_of_range_voltage,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+out_of_range_voltage,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+out_of_range_voltage,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+out_of_range_voltage,65,F1 E1,F1 03 E4,8157,120,-4,5,OK
+out_of_range_voltage,70,31 21,31 00 00 00 00 1F BF FF,8127,120,-4,5,OK
+out_of_range_voltage,75,38 28,38 60 18 00 78 18,8127,120,-4,8,Supply
+out_of_range_voltage,80,F4 00 00 00 00 00 00 E4,F4 01 E5,8127,120,-4,8,Supply
+out_of_range_voltage,85,F3 00 E3,F3 01 E4,8127,120,-4,8,Supply
+out_of_range_voltage,90,3A 2A,3A 00 2A,8127,120,-4,9,Supply
+power_reply_lost,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+power_reply_lost,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+power_reply_lost,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+power_reply_lost,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+power_reply_lost,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+power_reply_lost,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+power_reply_lost,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+power_reply_lost,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+power_reply_lost,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+power_reply_lost,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+power_reply_lost,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+power_reply_lost,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+power_reply_lost,65,F1 E1,F1 03 E4,8157,120,-4,5,OK
+power_reply_lost,70,31 21,31 00 00 00 00 1F BF FF,8127,120,-4,5,OK
+power_reply_lost,75,38 28,,8127,120,-4,5,OK
+power_reply_lost,100,F4 00 00 00 00 00 00 E4,F4 01 E5,8127,120,-4,8,Missing
+power_reply_lost,105,F3 00 E3,F3 01 E4,8127,120,-4,8,Missing
+power_reply_lost,110,3A 2A,3A 00 2A,8127,120,-4,9,Missing
+encoder_reply_lost,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+encoder_reply_lost,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+encoder_reply_lost,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+encoder_reply_lost,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+encoder_reply_lost,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+encoder_reply_lost,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+encoder_reply_lost,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+encoder_reply_lost,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+encoder_reply_lost,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+encoder_reply_lost,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+encoder_reply_lost,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+encoder_reply_lost,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+encoder_reply_lost,65,F1 E1,F1 03 E4,8157,120,-4,5,OK
+encoder_reply_lost,70,31 21,,8157,120,-4,5,OK
+encoder_reply_lost,95,F4 00 00 00 00 00 00 E4,F4 01 E5,8157,120,-4,8,Missing
+encoder_reply_lost,100,F3 00 E3,F3 01 E4,8157,120,-4,8,Missing
+encoder_reply_lost,105,3A 2A,3A 00 2A,8157,120,-4,9,Missing
+bus_lost,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+bus_lost,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+bus_lost,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+bus_lost,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+bus_lost,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+bus_lost,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+bus_lost,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+bus_lost,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+bus_lost,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+bus_lost,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+bus_lost,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+bus_lost,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+status_wrong,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+status_wrong,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+status_wrong,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+status_wrong,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+status_wrong,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+status_wrong,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+status_wrong,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+status_wrong,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+status_wrong,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+status_wrong,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+status_wrong,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+status_wrong,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+status_wrong,65,F1 E1,F1 00 E1,8157,120,-4,8,Unexpected
+status_wrong,70,F4 00 00 00 00 00 00 E4,F4 01 E5,8157,120,-4,8,Unexpected
+status_wrong,75,F3 00 E3,F3 01 E4,8157,120,-4,8,Unexpected
+status_wrong,80,3A 2A,3A 00 2A,8157,120,-4,9,Unexpected
+stale_current_before_step,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+stale_current_before_step,10,31 21,31 00 00 00 00 20 00 41,8192,120,0,5,OK
+stale_current_before_step,15,38 28,38 56 90 01 7C 8B,8192,380,0,5,OK
+stale_current_before_step,20,3A 2A,3A 01 2B,8192,380,0,5,OK
+stale_current_before_step,25,3E 2E,3E 00 2E,8192,380,0,5,OK
+stale_current_before_step,30,32 22,32 00 00 22,8192,380,0,5,OK
+stale_current_before_step,35,F1 E1,F1 01 E2,8192,380,0,5,OK
+stale_current_before_step,40,31 21,31 00 00 00 00 20 00 41,8192,380,0,5,OK
+stale_current_before_step,45,38 28,38 56 90 01 7C 8B,8192,380,0,5,OK
+stale_current_before_step,50,3A 2A,3A 01 2B,8192,380,0,5,OK
+stale_current_before_step,55,3E 2E,3E 00 2E,8192,380,0,5,OK
+stale_current_before_step,60,32 22,32 00 00 22,8192,380,0,5,OK
+stale_current_before_step,65,F1 E1,F1 01 E2,8192,380,0,5,OK
+stale_current_before_step,70,31 21,31 00 00 00 00 20 00 41,8192,380,0,5,OK
+stale_current_before_step,75,38 28,38 56 90 01 7C 8B,8192,380,0,6,OK
+stale_current_before_step,80,F4 00 00 00 00 00 00 E4,F4 01 E5,8192,380,0,7,OK
+low_rpm_moving,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+low_rpm_moving,10,31 21,31 00 00 00 00 1F FE 3E,8190,120,0,5,OK
+low_rpm_moving,15,38 28,38 56 90 00 78 86,8190,120,0,5,OK
+low_rpm_moving,20,3A 2A,3A 01 2B,8190,120,0,5,OK
+low_rpm_moving,25,3E 2E,3E 00 2E,8190,120,0,5,OK
+low_rpm_moving,30,32 22,32 FF FE 1F,8190,120,-2,5,OK
+low_rpm_moving,35,F1 E1,F1 03 E4,8190,120,-2,5,OK
+low_rpm_moving,40,31 21,31 00 00 00 00 1F EF 2F,8175,120,-2,5,OK
+low_rpm_moving,45,38 28,38 56 90 01 7C 8B,8175,380,-2,5,OK
+low_rpm_moving,50,3A 2A,3A 01 2B,8175,380,-2,5,OK
+low_rpm_moving,55,3E 2E,3E 00 2E,8175,380,-2,5,OK
+low_rpm_moving,60,32 22,32 FF FE 1F,8175,380,-2,5,OK
+low_rpm_moving,65,F1 E1,F1 03 E4,8175,380,-2,5,OK
+low_rpm_moving,70,31 21,31 00 00 00 00 1F E0 20,8160,380,-2,5,OK
+low_rpm_moving,75,38 28,38 56 90 01 7C 8B,8160,380,-2,5,OK
+low_rpm_moving,80,3A 2A,3A 01 2B,8160,380,-2,5,OK
+low_rpm_moving,85,3E 2E,3E 00 2E,8160,380,-2,5,OK
+low_rpm_moving,90,32 22,32 FF FE 1F,8160,380,-2,5,OK
+low_rpm_moving,95,F1 E1,F1 03 E4,8160,380,-2,5,OK
+low_rpm_moving,100,31 21,31 00 00 00 00 1F D1 11,8145,380,-2,5,OK
+low_rpm_moving,105,38 28,38 56 90 01 7C 8B,8145,380,-2,6,OK
+low_rpm_moving,110,F4 00 00 00 00 00 00 E4,F4 01 E5,8145,380,-2,7,OK
+power_unsupported,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+power_unsupported,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+power_unsupported,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+power_unsupported,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+power_unsupported,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+power_unsupported,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+power_unsupported,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+power_unsupported,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+power_unsupported,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+power_unsupported,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+power_unsupported,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+power_unsupported,60,32 22,32 FF FC 1D,8157,120,-4,5,OK
+power_unsupported,65,F1 E1,F1 03 E4,8157,120,-4,5,OK
+power_unsupported,70,31 21,31 00 00 00 00 1F BF FF,8127,120,-4,5,OK
+power_unsupported,75,38 28,38 FF FF 26,8127,120,-4,8,Protocol
+power_unsupported,80,F4 00 00 00 00 00 00 E4,F4 01 E5,8127,120,-4,8,Protocol
+power_unsupported,85,F3 00 E3,F3 01 E4,8127,120,-4,8,Protocol
+power_unsupported,90,3A 2A,3A 00 2A,8127,120,-4,9,Protocol
+encoder_motion_then_stuck,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+encoder_motion_then_stuck,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+encoder_motion_then_stuck,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+encoder_motion_then_stuck,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+encoder_motion_then_stuck,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+encoder_motion_then_stuck,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+encoder_motion_then_stuck,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+encoder_motion_then_stuck,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+encoder_motion_then_stuck,45,38 28,38 56 90 00 78 86,8157,120,-4,5,OK
+encoder_motion_then_stuck,50,3A 2A,3A 01 2B,8157,120,-4,5,OK
+encoder_motion_then_stuck,55,3E 2E,3E 00 2E,8157,120,-4,5,OK
+encoder_motion_then_stuck,60,32 22,32 00 00 22,8157,120,0,5,OK
+encoder_motion_then_stuck,65,F1 E1,F1 01 E2,8157,120,0,5,OK
+encoder_motion_then_stuck,70,31 21,31 00 00 00 00 1F DC 1C,8156,120,0,5,OK
+encoder_motion_then_stuck,75,38 28,38 56 90 00 78 86,8156,120,0,5,OK
+encoder_motion_then_stuck,80,3A 2A,3A 01 2B,8156,120,0,5,OK
+encoder_motion_then_stuck,85,3E 2E,3E 00 2E,8156,120,0,5,OK
+encoder_motion_then_stuck,90,32 22,32 00 00 22,8156,120,0,5,OK
+encoder_motion_then_stuck,95,F1 E1,F1 01 E2,8156,120,0,5,OK
+encoder_motion_then_stuck,100,31 21,31 00 00 00 00 1F DC 1C,8156,120,0,5,OK
+encoder_motion_then_stuck,105,38 28,38 56 90 00 78 86,8156,120,0,5,OK
+encoder_motion_then_stuck,110,3A 2A,3A 01 2B,8156,120,0,5,OK
+encoder_motion_then_stuck,115,3E 2E,3E 00 2E,8156,120,0,5,OK
+encoder_motion_then_stuck,120,32 22,32 00 00 22,8156,120,0,5,OK
+encoder_motion_then_stuck,125,F1 E1,F1 01 E2,8156,120,0,5,OK
+encoder_motion_then_stuck,130,31 21,31 00 00 00 00 1F DC 1C,8156,120,0,5,OK
+encoder_motion_then_stuck,135,38 28,38 56 90 00 78 86,8156,120,0,5,OK
+encoder_motion_then_stuck,140,3A 2A,3A 01 2B,8156,120,0,5,OK
+encoder_motion_then_stuck,145,3E 2E,3E 00 2E,8156,120,0,5,OK
+encoder_motion_then_stuck,150,32 22,32 00 00 22,8156,120,0,5,OK
+encoder_motion_then_stuck,155,F1 E1,F1 01 E2,8156,120,0,5,OK
+encoder_motion_then_stuck,160,31 21,31 00 00 00 00 1F DC 1C,8156,120,0,5,OK
+encoder_motion_then_stuck,165,38 28,38 56 90 00 78 86,8156,120,0,5,OK
+encoder_motion_then_stuck,170,3A 2A,3A 01 2B,8156,120,0,5,OK
+encoder_motion_then_stuck,175,3E 2E,3E 00 2E,8156,120,0,5,OK
+encoder_motion_then_stuck,180,32 22,32 00 00 22,8156,120,0,5,OK
+encoder_motion_then_stuck,185,F1 E1,F1 01 E2,8156,120,0,5,OK
+encoder_motion_then_stuck,190,31 21,31 00 00 00 00 1F DC 1C,8156,120,0,5,OK
+encoder_motion_then_stuck,195,38 28,38 56 90 00 78 86,8156,120,0,5,OK
+encoder_motion_then_stuck,200,3A 2A,3A 01 2B,8156,120,0,5,OK
+encoder_motion_then_stuck,205,3E 2E,3E 00 2E,8156,120,0,5,OK
+encoder_motion_then_stuck,210,32 22,32 00 00 22,8156,120,0,5,OK
+encoder_motion_then_stuck,215,F1 E1,F1 01 E2,8156,120,0,5,OK
+encoder_motion_then_stuck,220,31 21,31 00 00 00 00 1F DC 1C,8156,120,0,5,OK
+encoder_motion_then_stuck,225,38 28,38 56 90 00 78 86,8156,120,0,5,OK
+encoder_motion_then_stuck,230,3A 2A,3A 01 2B,8156,120,0,5,OK
+encoder_motion_then_stuck,235,3E 2E,3E 00 2E,8156,120,0,5,OK
+encoder_motion_then_stuck,240,32 22,32 00 00 22,8156,120,0,5,OK
+encoder_motion_then_stuck,245,F1 E1,F1 01 E2,8156,120,0,5,OK
+encoder_motion_then_stuck,250,31 21,31 00 00 00 00 1F DC 1C,8156,120,0,5,OK
+post_ack_travel,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_travel,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_travel,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_travel,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_travel,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_travel,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_travel,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_travel,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_travel,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_travel,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_travel,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_travel,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_travel,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_travel,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_travel,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_travel,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_travel,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_travel,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_travel,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_travel,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_travel,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_travel,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_travel,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_travel,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_travel,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_travel,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_travel,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_travel,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_speed,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_speed,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_speed,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_speed,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_speed,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_speed,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_speed,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_speed,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_speed,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_speed,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_speed,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_speed,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_speed,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_speed,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_speed,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_speed,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_speed,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_speed,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_speed,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_speed,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_speed,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_speed,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_speed,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_speed,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_speed,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_speed,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_speed,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_speed,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_state,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_state,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_state,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_state,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_state,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_state,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_state,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_state,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_state,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_state,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_state,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_state,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_state,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_state,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_state,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_state,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_state,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_state,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_state,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_state,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_state,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_state,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_state,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_state,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_state,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_state,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_state,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_state,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_lost_position,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_lost_position,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_lost_position,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_lost_position,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_lost_position,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_lost_position,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_lost_position,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_lost_position,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_lost_position,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_lost_position,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_lost_position,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_lost_position,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_lost_position,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_lost_position,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_lost_position,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_lost_position,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_lost_position,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_lost_position,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_lost_position,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_lost_position,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_lost_position,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_lost_position,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_lost_position,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_lost_position,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_lost_position,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_lost_position,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_lost_position,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_lost_position,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_drop_current,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_drop_current,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_drop_current,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_drop_current,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_drop_current,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_drop_current,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_drop_current,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_drop_current,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_drop_current,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_drop_current,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_drop_current,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_drop_current,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_drop_current,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_drop_current,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_drop_current,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_drop_current,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_drop_current,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_drop_current,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_drop_current,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_drop_current,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_drop_current,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_drop_current,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_drop_current,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_drop_current,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_drop_current,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_drop_current,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_drop_current,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_drop_current,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_cutcurrent,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_cutcurrent,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_cutcurrent,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_cutcurrent,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_cutcurrent,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_cutcurrent,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_cutcurrent,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_cutcurrent,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_cutcurrent,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_cutcurrent,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_cutcurrent,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_cutcurrent,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_cutcurrent,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_cutcurrent,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_cutcurrent,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_cutcurrent,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_cutcurrent,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_cutcurrent,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_cutcurrent,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_cutcurrent,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_cutcurrent,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_cutcurrent,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_cutcurrent,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_cutcurrent,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_cutcurrent,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_cutcurrent,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_cutcurrent,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_cutcurrent,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_stall,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_stall,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_stall,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_stall,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_stall,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_stall,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_stall,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_stall,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_stall,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_stall,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_stall,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_stall,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_stall,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_stall,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_stall,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_stall,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_stall,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_stall,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_stall,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_stall,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_stall,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_stall,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_stall,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_stall,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_stall,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_stall,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_stall,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_stall,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_disabled,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_disabled,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_disabled,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_disabled,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_disabled,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_disabled,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_disabled,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_disabled,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_disabled,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_disabled,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_disabled,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_disabled,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_disabled,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_disabled,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_disabled,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_disabled,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_disabled,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_disabled,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_disabled,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_disabled,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_disabled,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_disabled,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_disabled,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_disabled,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_disabled,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_disabled,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_disabled,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_disabled,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+post_ack_bus_loss,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+post_ack_bus_loss,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+post_ack_bus_loss,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+post_ack_bus_loss,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+post_ack_bus_loss,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+post_ack_bus_loss,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+post_ack_bus_loss,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+post_ack_bus_loss,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+post_ack_bus_loss,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+post_ack_bus_loss,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+post_ack_bus_loss,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+post_ack_bus_loss,60,32 22,32 00 00 22,8157,380,0,5,OK
+post_ack_bus_loss,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+post_ack_bus_loss,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_bus_loss,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_bus_loss,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_bus_loss,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_bus_loss,90,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_bus_loss,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_bus_loss,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_bus_loss,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+post_ack_bus_loss,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+post_ack_bus_loss,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+post_ack_bus_loss,120,32 22,32 00 00 22,8156,380,0,5,OK
+post_ack_bus_loss,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+post_ack_bus_loss,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+post_ack_bus_loss,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+post_ack_bus_loss,140,F4 00 00 00 00 00 00 E4,F4 01 E5,8156,380,0,7,OK
+ack_completed,5,F4 00 05 02 FF FF 10 F9,F4 01 E5,8192,120,0,5,OK
+ack_completed,10,31 21,31 00 00 00 00 1F FB 3B,8187,120,0,5,OK
+ack_completed,15,38 28,38 56 90 00 78 86,8187,120,0,5,OK
+ack_completed,20,3A 2A,3A 01 2B,8187,120,0,5,OK
+ack_completed,25,3E 2E,3E 00 2E,8187,120,0,5,OK
+ack_completed,30,32 22,32 FF FC 1D,8187,120,-4,5,OK
+ack_completed,35,F1 E1,F1 03 E4,8187,120,-4,5,OK
+ack_completed,40,31 21,31 00 00 00 00 1F DD 1D,8157,120,-4,5,OK
+ack_completed,45,38 28,38 56 90 01 7C 8B,8157,380,-4,5,OK
+ack_completed,50,3A 2A,3A 01 2B,8157,380,-4,5,OK
+ack_completed,55,3E 2E,3E 00 2E,8157,380,-4,5,OK
+ack_completed,60,32 22,32 00 00 22,8157,380,0,5,OK
+ack_completed,65,F1 E1,F1 01 E2,8157,380,0,5,OK
+ack_completed,70,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+ack_completed,75,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+ack_completed,80,3A 2A,3A 01 2B,8156,380,0,5,OK
+ack_completed,85,3E 2E,3E 00 2E,8156,380,0,5,OK
+ack_completed,90,32 22,32 00 00 22,8156,380,0,5,OK
+ack_completed,95,F1 E1,F1 01 E2,8156,380,0,5,OK
+ack_completed,100,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+ack_completed,105,38 28,38 56 90 01 7C 8B,8156,380,0,5,OK
+ack_completed,110,3A 2A,3A 01 2B,8156,380,0,5,OK
+ack_completed,115,3E 2E,3E 00 2E,8156,380,0,5,OK
+ack_completed,120,32 22,32 00 00 22,8156,380,0,5,OK
+ack_completed,125,F1 E1,F1 01 E2,8156,380,0,5,OK
+ack_completed,130,31 21,31 00 00 00 00 1F DC 1C,8156,380,0,5,OK
+ack_completed,135,38 28,38 56 90 01 7C 8B,8156,380,0,6,OK
+ack_completed,140,F4 00 00 00 00 00 00 E4,F4 02 E6,8156,380,0,7,OK

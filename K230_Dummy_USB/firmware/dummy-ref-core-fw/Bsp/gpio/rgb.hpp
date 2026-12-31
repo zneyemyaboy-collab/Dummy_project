@@ -1,5 +1,8 @@
 #ifndef REF_STM32F4_RGB_H
 #define REF_STM32F4_RGB_H
+#ifdef DUMMY_RGB_RING
+#include "rgb_ring.hpp"
+#else
 
 #include <cstdint>
 #include <tim.h>
@@ -267,5 +270,6 @@ public:
 
 };
 
+#endif // DUMMY_RGB_RING
 #endif //REF_STM32F4_RGB_H
 

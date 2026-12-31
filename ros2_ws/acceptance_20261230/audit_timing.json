@@ -1,0 +1,35 @@
+{
+  "guest-timing": {
+    "count": 2394,
+    "rtt_median": 10.1805,
+    "rtt_p99": 21.134,
+    "rtt_max": 39.417,
+    "max_gap_ms": 207.989,
+    "over_25ms": 95,
+    "over_120ms_gap": 14,
+    "out_of_order": 0,
+    "faults": 0
+  },
+  "windows-timing": {
+    "count": 1106,
+    "rtt_median": 1.451,
+    "rtt_p99": 30.374,
+    "rtt_max": 80.671,
+    "max_gap_ms": 82.011,
+    "over_25ms": 22,
+    "over_120ms_gap": 0,
+    "out_of_order": 0,
+    "faults": 0
+  },
+  "hold": {
+    "count": 500,
+    "rtt_median": 1.6275499947369099,
+    "rtt_p99": 10.970300005283207,
+    "rtt_max": 16.643999988446012,
+    "max_gap_ms": 38.001,
+    "over_25ms": 0,
+    "over_120ms_gap": 0,
+    "out_of_order": 0,
+    "faults": 0
+  }
+}

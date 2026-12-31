@@ -4,6 +4,20 @@
 
 ---
 
+## 2026 年 12 月进展入口
+
+| 模块 | 当前进展与入口 |
+| --- | --- |
+| [Dummy Studio X](DummyStudioX/README.md) | Windows 三维调姿、点位示教、轨迹预演和离线试验台。[电脑与手机同步演示](DummyStudioX/review/手机与电脑同步演示.mp4) · [横屏界面](DummyStudioX/review/手机横屏.png) · [配对与验收](DummyStudioX/review/手机同步与验收.md) |
+| [主控和双相机](K230_Dummy_USB/docs/THREE_DEVICE_SLEEP.md) | 三机休眠管理、双 USB 采集、相机标定工具与 REF 固件更新。[现场复核](K230_Dummy_USB/docs/THREE_DEVICE_FIELD_20261227.md) |
+| [ROS 2 与 MoveIt 2](ros2_ws/README.md) | [REF 直连与离线驱动验收](ros2_ws/native_ref/README.md) · [图传延迟测量](ros2_ws/bridge_latency_1231/README.md) · [PyBullet 静态检查](rl_sim/README.md) |
+| [夹爪设计](gripper_v5c_design/README.md) | [标准轴双短导轨](gripper_v5c_design/standard_shaft/README.md) · [28D CAN 评审](gripper_v5c_design/firmware_review/README.md) · 早期方案 [GV4](gripper_v4_design/README.md)、[GV4S](gripper_v4s_design/README.md)、[GV5](gripper_v5_design/README.md)、[GV5S](gripper_v5s_design/README.md) |
+| [停靠架](Dummy_Dock/README.md) 与 [直连接入](Dummy_Direct/README.md) | 空爪支撑、试配图纸和接口评估 |
+
+在 Windows 上运行 [启动 Dummy Studio X 手机同步.cmd](启动%20Dummy%20Studio%20X%20手机同步.cmd)，选择可信局域网中的网卡，开启配对后用手机扫码横屏使用。手机端支持仿真、示教、历史回放和共享只读观测，不向电机发指令。
+
+仓库保留可直接加载的 Studio X 界面、模型和离线仿真库。开发环境、虚拟机磁盘、私有配置、现场原片、编译中间文件与外部资料压缩包留在本机。历史 GV2、GV3 与 Motor-42 改版按原有忽略规则管理，部分 CAD 再生成脚本需要本机 GV3 工具。各版本的接线、限位和标定不可混用，离线验收不能代替实物验证。
+
 ## 核心能力与最新进展
 
 1. **K230 原生 USB Host → Dummy V2 完整 Fibre 协议（336 端点）**

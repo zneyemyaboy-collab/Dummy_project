@@ -19,6 +19,8 @@ from dummy_interface import (
     ALL_ENDPOINTS,
     DESCRIPTOR_PROFILES,
     EP_JSON,
+    EP_RGB_BRIGHTNESS,
+    PROFILE_RING,
     EP_SERIAL_NUMBER,
     LEGACY_FINGERPRINT_CHUNK_SIZE_V1,
     LEGACY_FINGERPRINT_OFFSETS_V1,
@@ -59,7 +61,7 @@ EP_RGB_ENABLE_ARGUMENT = 306
 EP_RGB_MODE_TRIGGER = 307
 EP_RGB_MODE_ARGUMENT = 308
 RGB_MODE_NAMES = (
-    "彩色流动", "白色渐变", "白色闪动", "红色", "绿色", "蓝色")
+    "彩色流动", "白色渐变", "白色闪动", "红色", "绿色", "蓝色", "关闭", "白色常亮")
 ALLOWED_ENDPOINTS = ALL_ENDPOINTS
 
 # Verified against the real Dummy V2 REF descriptor on 2026-09-26.
@@ -622,8 +624,23 @@ class DummyRGB:
     def rgb_mode(self, mode):
         if (not isinstance(mode, int) or isinstance(mode, bool) or
                 mode < 0 or mode >= len(RGB_MODE_NAMES)):
-            raise ValueError("mode 必须是 0～5 的整数")
+            raise ValueError("mode 必须是 0～7 的整数")
+        if mode >= 6 and getattr(self.protocol, "profile", None) != PROFILE_RING:
+            raise ValueError("当前固件仅支持模式 0～5，请用 rgb off 关闭灯环")
         _log(self.logger, "RGB", "INFO", "设置灯环模式=%d（%s）" %
              (mode, RGB_MODE_NAMES[mode]))
         self.protocol.call(EP_RGB_MODE_ARGUMENT, _u32(mode))
         self.protocol.call(EP_RGB_MODE_TRIGGER)
+
+    def rgb_brightness(self, percent=None):
+        if getattr(self.protocol, "profile", None) != PROFILE_RING:
+            raise ValueError("当前固件没有灯环亮度接口")
+        if percent is not None and (type(percent) is not int or not 0 <= percent <= 100):
+            raise ValueError("亮度必须是 0～100 的整数")
+        payload = b"" if percent is None else bytes((percent,))
+        data = self.protocol.call(EP_RGB_BRIGHTNESS, payload, 4)
+        if len(data) != 4 or data[0] > 100 or data[1] > 7 or data[2] > 1 or data[3] > 2:
+            raise ProtocolError("灯环状态回读无效")
+        if percent is not None and (data[3] or data[0] != percent):
+            raise ValueError("灯环未确认亮度设置，请检查休眠状态")
+        return {"brightness": data[0], "mode": data[1], "enabled": bool(data[2]), "power": data[3]}

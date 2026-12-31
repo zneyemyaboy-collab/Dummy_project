@@ -1,0 +1,149 @@
+{
+  "nominal_trim_kOhm": 742.2,
+  "raw6V_by_trim_tolerance": [
+    5.999548743708965,
+    5.999996454846083,
+    6.000443363291406
+  ],
+  "raw_if_trim_open": 6.4985337243401755,
+  "tps_rising_UVLO_V": [
+    5.0675441408391615,
+    5.184,
+    5.300800475495494
+  ],
+  "tps_rising_OVP_V": [
+    6.239695990489512,
+    6.384,
+    6.528752425945945
+  ],
+  "tps_rising_PG_V": [
+    4.973771992867134,
+    5.088,
+    5.202564319459458
+  ],
+  "limit_A_nominal": 2.0,
+  "limit_A_datasheet_at_9k": [
+    1.84,
+    2.16
+  ],
+  "shdn_off_upper_V": 0.1,
+  "ramp_ms_nominal": 2.64,
+  "output_cap_uF_nominal_excl_servo": 126.2,
+  "capacity_max_uF": 330,
+  "thermal_W_and_drop_V": {
+    "0.0A": {
+      "shunt": 0.0,
+      "efuse_max_53mOhm": 0.0,
+      "v_terminal_before_wires": 6.0,
+      "v_terminal_at_example_005ohm_cable": 6.0,
+      "input_A_at_24": 0.030165912518853703,
+      "input_A_at_20": 0.03638568829593694,
+      "module_loss_85pct": 0.10588235294117651
+    },
+    "0.6A": {
+      "shunt": 0.009,
+      "efuse_max_53mOhm": 0.01908,
+      "v_terminal_before_wires": 5.9532,
+      "v_terminal_at_example_005ohm_cable": 5.9232,
+      "input_A_at_24": 0.21116138763197587,
+      "input_A_at_20": 0.2546998180715585,
+      "module_loss_85pct": 0.7411764705882353
+    },
+    "1.4A": {
+      "shunt": 0.048999999999999995,
+      "efuse_max_53mOhm": 0.10387999999999999,
+      "v_terminal_before_wires": 5.8908,
+      "v_terminal_at_example_005ohm_cable": 5.8208,
+      "input_A_at_24": 0.4524886877828055,
+      "input_A_at_20": 0.545785324439054,
+      "module_loss_85pct": 1.5882352941176474
+    },
+    "1.8A": {
+      "shunt": 0.08100000000000002,
+      "efuse_max_53mOhm": 0.17172,
+      "v_terminal_before_wires": 5.8596,
+      "v_terminal_at_example_005ohm_cable": 5.7696,
+      "input_A_at_24": 0.5731523378582203,
+      "input_A_at_20": 0.6913280776228018,
+      "module_loss_85pct": 2.0117647058823533
+    },
+    "2.0A": {
+      "shunt": 0.1,
+      "efuse_max_53mOhm": 0.212,
+      "v_terminal_before_wires": 5.844,
+      "v_terminal_at_example_005ohm_cable": 5.744,
+      "input_A_at_24": 0.6334841628959278,
+      "input_A_at_20": 0.7640994542146757,
+      "module_loss_85pct": 2.2235294117647064
+    },
+    "2.2A": {
+      "shunt": 0.11664000000000002,
+      "efuse_max_53mOhm": 0.24727680000000002,
+      "v_terminal_before_wires": 5.83152,
+      "v_terminal_at_example_005ohm_cable": 5.72352,
+      "input_A_at_24": 0.6817496229260938,
+      "input_A_at_20": 0.8223165554881748,
+      "module_loss_85pct": 2.3929411764705892
+    }
+  },
+  "main_current_adc_mA_per_count": 1.6117216117216118,
+  "monitor_V_per_A": 0.47151,
+  "sample_rate_Hz": 8000.0,
+  "scan_time_us_4chan": 28.0,
+  "RC_fc_Hz": 1591.5494309189537,
+  "current_examples": [
+    {
+      "I_mA": -2000,
+      "V": 0.6499999999999999,
+      "adc": 807
+    },
+    {
+      "I_mA": -500,
+      "V": 1.4,
+      "adc": 1737
+    },
+    {
+      "I_mA": 0,
+      "V": 1.65,
+      "adc": 2048
+    },
+    {
+      "I_mA": 100,
+      "V": 1.7,
+      "adc": 2110
+    },
+    {
+      "I_mA": 500,
+      "V": 1.9,
+      "adc": 2358
+    },
+    {
+      "I_mA": 1000,
+      "V": 2.15,
+      "adc": 2668
+    },
+    {
+      "I_mA": 1400,
+      "V": 2.3499999999999996,
+      "adc": 2916
+    },
+    {
+      "I_mA": 1800,
+      "V": 2.55,
+      "adc": 3164
+    },
+    {
+      "I_mA": 2000,
+      "V": 2.65,
+      "adc": 3288
+    }
+  ],
+  "motion": {
+    "swing_deg": 111.1769826604611,
+    "at_mid_mm_per_tick": 0.015339807878856412,
+    "at_mid_1p5deg_inl_mm": 1.047077932314926,
+    "raw_backlash_full_gap_mm": 0.25,
+    "rail_margin_mm": 1.25
+  },
+  "risk": "No full-stack guarantee: 6V accuracy + temperature + 4% typical transient can cross OVP. IMON is not specified below 0.6A. Measure rail and phase on the bench; do not increase limits to hide a trip."
+}

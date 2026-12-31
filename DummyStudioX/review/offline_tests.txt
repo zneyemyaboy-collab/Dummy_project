@@ -1,0 +1,32 @@
+test_aligned_only_uses_bracket (test_observation.Measurements.test_aligned_only_uses_bracket) ... ok
+test_clocks (test_observation.Measurements.test_clocks) ... ok
+test_lease (test_observation.Measurements.test_lease) ... ok
+test_no_hardware_in_simulation (test_observation.Measurements.test_no_hardware_in_simulation) ... ok
+test_pair_validation (test_observation.Measurements.test_pair_validation) ... ok
+test_rejections (test_observation.Measurements.test_rejections) ... ok
+test_unclamped (test_observation.Measurements.test_unclamped) ... ok
+test_allowlist (test_observation.Transport.test_allowlist) ... ok
+test_binary_headers (test_observation.Transport.test_binary_headers) ... ok
+test_sample_policy (test_observation.Transport.test_sample_policy) ... ok
+test_session (test_observation.Transport.test_session) ... ok
+test_asset_slices (test_offline.GeometryTest.test_asset_slices) ... ok
+test_collisions (test_offline.GeometryTest.test_collisions) ... ok
+test_double_check_between_points (test_offline.GeometryTest.test_double_check_between_points) ... ok
+test_firmware_equivalence (test_offline.GeometryTest.test_firmware_equivalence) ... ok
+test_frames (test_offline.GeometryTest.test_frames) ... ok
+test_gaps_and_invalid_obstacles (test_offline.GeometryTest.test_gaps_and_invalid_obstacles) ... ok
+test_ik_drag (test_offline.GeometryTest.test_ik_drag) ... ok
+test_ik_roundtrip (test_offline.GeometryTest.test_ik_roundtrip) ... ok
+test_joint_limits (test_offline.GeometryTest.test_joint_limits) ... ok
+test_ros_result_validation (test_offline.GeometryTest.test_ros_result_validation) ... ok
+test_trajectory (test_offline.GeometryTest.test_trajectory) ... ok
+test_vm_rules (test_offline.GeometryTest.test_vm_rules) ... ok
+test_api_deny (test_offline.LocalTest.test_api_deny) ... ok
+test_invalid_pose (test_offline.LocalTest.test_invalid_pose) ... ok
+test_move_l (test_offline.LocalTest.test_move_l) ... ok
+test_offline (test_offline.LocalTest.test_offline) ... ok
+
+----------------------------------------------------------------------
+Ran 27 tests in 4.088s
+
+OK

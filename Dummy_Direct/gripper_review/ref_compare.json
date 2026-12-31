@@ -1,0 +1,20 @@
+[
+  {
+    "file": "稚晖君版本\\Dummy-Robot-main\\2.Firmware\\Core-STM32F4-fw\\Robot\\instances\\dummy_robot.cpp",
+    "J6": "motorJ[6] = new CtrlStepMotor(_hcan, 6, true, 50, -720, 720);",
+    "source_start": 315,
+    "hand_hash": "b7523ee7439a68a3f32c96fa8adf20ce3728f74913179e571750225e59e3e57d"
+  },
+  {
+    "file": "1.Dummy V2任同学整理\\1.Dummy V2任同学整理\\2.Firmware\\dummy-ref-core-fw\\Robot\\instances\\dummy_robot.cpp",
+    "J6": "motorJ[6] = new CtrlStepMotor(_hcan, 6, true, 50, -720, 720);",
+    "source_start": 333,
+    "hand_hash": "b7523ee7439a68a3f32c96fa8adf20ce3728f74913179e571750225e59e3e57d"
+  },
+  {
+    "file": "K230_Dummy_USB\\firmware\\dummy-ref-core-fw\\Robot\\instances\\dummy_robot.cpp",
+    "J6": "motorJ[6] = new CtrlStepMotor(_hcan, 6, false, 1, -720, 720);",
+    "source_start": 429,
+    "hand_hash": "b7523ee7439a68a3f32c96fa8adf20ce3728f74913179e571750225e59e3e57d"
+  }
+]

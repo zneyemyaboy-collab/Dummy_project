@@ -1,0 +1,4 @@
+{
+  "-O2": "PASS active veto, previous pose, per-axis bounds, fresh data, faults, stop, 10000 speed sets",
+  "-Ofast": "PASS active veto, previous pose, per-axis bounds, fresh data, faults, stop, 10000 speed sets"
+}

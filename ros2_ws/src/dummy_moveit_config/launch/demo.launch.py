@@ -1,21 +1,58 @@
-"""MoveIt 2 demo： robot_state_publisher + move_group（可选 RViz / 假关节状态）。
+"""默认只规划。模拟、只读观测与明确授权的执行互斥。"""
 
-真机用法：
-  ros2 launch dummy_driver board.launch.py            # /joint_states ← 真机
-  ros2 launch dummy_moveit_config demo.launch.py      # 只规划，rviz:=true 看画面
-
-离线预览（没有硬件时）：
-  ros2 launch dummy_moveit_config demo.launch.py fake_joints:=true rviz:=true
-"""
-
+import os
+from pathlib import Path
+from xml.etree import ElementTree
+from ament_index_python.packages import get_package_prefix
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument
+from launch.actions import DeclareLaunchArgument, OpaqueFunction
 from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
 from moveit_configs_utils import MoveItConfigsBuilder
+
+
+def _check(context):
+    def active(name):
+        return IfCondition(LaunchConfiguration(name)).evaluate(context)
+    if active("fake_joints") and active("board"):
+        raise RuntimeError("模拟状态和硬件互斥")
+    if active("allow_motion") and not active("board"):
+        raise RuntimeError("没有实机桥，禁止运动")
+    if active("allow_gripper") and not active("allow_motion"):
+        raise RuntimeError("夹爪需使用已授权的共享轨迹桥")
+    return []
+
+
+def _move_group(context, config):
+    execute = IfCondition(LaunchConfiguration("allow_motion")).evaluate(context)
+    params = config.to_dict()
+    if not execute:
+        # 仅登记模拟动作名，规划模式不暴露实际执行服务。
+        controllers = params["moveit_simple_controller_manager"]
+        controllers["controller_names"] = ["dummy_sim_controller"]
+        controllers["dummy_sim_controller"] = controllers.pop("dummy_arm_controller")
+        params["disable_capabilities"] = "move_group/MoveGroupExecuteTrajectoryAction"
+    params.update({
+        "moveit_controller_manager": "moveit_simple_controller_manager/MoveItSimpleControllerManager",
+        "moveit_manage_controllers": False,
+        "allow_trajectory_execution": execute,
+        "trajectory_execution.allowed_execution_duration_scaling": 1.2,
+        "trajectory_execution.allowed_goal_duration_margin": 2.5,
+        "trajectory_execution.allowed_start_tolerance": 0.00872664626,
+    })
+    # Humble 2.5.10 上退出时插件可能先于回调卸载。只延长此进程内已安装插件的生命周期。
+    env = {}
+    package = "moveit_simple_controller_manager"
+    prefix = Path(get_package_prefix(package))
+    lib = prefix / "lib" / "libmoveit_simple_controller_manager.so"
+    version = ElementTree.parse(prefix/"share"/package/"package.xml").findtext("version")
+    if os.environ.get("ROS_DISTRO") == "humble" and version == "2.5.10" and lib.is_file():
+        env["LD_PRELOAD"] = (str(lib)+" "+os.environ.get("LD_PRELOAD","")).strip()
+    return [Node(package="moveit_ros_move_group",executable="move_group",
+                 additional_env=env,output="screen",parameters=[params])]
 
 
 def generate_launch_description() -> LaunchDescription:
@@ -37,11 +74,15 @@ def generate_launch_description() -> LaunchDescription:
         DeclareLaunchArgument("allow_motion", default_value="false",
                               description="board:=true 时是否真的允许动臂"),
 
+        DeclareLaunchArgument("port", default_value="auto"),
+        DeclareLaunchArgument("allow_gripper", default_value="false"),
+        OpaqueFunction(function=_check),
+
         # world → base 的固定变换：RViz 打开时 move_group 还没发布也能定位
         Node(
             package="tf2_ros",
             executable="static_transform_publisher",
-            arguments=["0", "0", "0", "0", "0", "0", "world", "base"],
+            arguments=["--frame-id", "world", "--child-frame-id", "base"],
             output="screen",
         ),
         Node(
@@ -62,26 +103,15 @@ def generate_launch_description() -> LaunchDescription:
             output="screen",
             parameters=[{
                 "dry_run": False,
+                "port": LaunchConfiguration("port"),
+                "with_gripper": ParameterValue(LaunchConfiguration("allow_gripper"),value_type=bool),
+                "allow_gripper": ParameterValue(LaunchConfiguration("allow_gripper"),value_type=bool),
                 "allow_motion": ParameterValue(
                     LaunchConfiguration("allow_motion"), value_type=bool),
             }],
             condition=IfCondition(LaunchConfiguration("board")),
         ),
-        Node(
-            package="moveit_ros_move_group",
-            executable="move_group",
-            output="screen",
-            parameters=[
-                moveit_config.to_dict(),
-                # PC 侧 20 Hz 喂流式接口，实际节奏比 MoveIt 的时间轴慢；
-                # 放宽执行时长上限，否则会在轨迹跑完前被判 TIMED_OUT
-                {
-                    "trajectory_execution.allowed_execution_duration_scaling": 3.0,
-                    "trajectory_execution.allowed_goal_duration_margin": 2.0,
-                    "trajectory_execution.allowed_start_tolerance": 0.05,
-                },
-            ],
-        ),
+        OpaqueFunction(function=_move_group, args=[moveit_config]),
         Node(
             package="rviz2",
             executable="rviz2",

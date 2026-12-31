@@ -1,0 +1,74 @@
+{
+ "A2": {
+  "received": {
+   "n": 233,
+   "joint_ok": 231,
+   "median_ms": 49.637,
+   "p95_ms": 85.637,
+   "max_ms": 184.637,
+   "over30": 125
+  },
+  "sent": {
+   "n": 247,
+   "joint_ok": 244,
+   "median_ms": 15.363,
+   "p95_ms": 16.863,
+   "max_ms": 17.492,
+   "over30": 0
+  }
+ },
+ "B1": {
+  "received": {
+   "n": 514,
+   "joint_ok": 509,
+   "median_ms": 30.625,
+   "p95_ms": 97.629,
+   "max_ms": 198.141,
+   "over30": 428
+  },
+  "sent": {
+   "n": 537,
+   "joint_ok": 531,
+   "median_ms": 2.871,
+   "p95_ms": 12.129,
+   "max_ms": 29.629,
+   "over30": 0
+  }
+ },
+ "C30": {
+  "received": {
+   "n": 486,
+   "joint_ok": 482,
+   "median_ms": 14.33,
+   "p95_ms": 79.91,
+   "max_ms": 191.028,
+   "over30": 170
+  },
+  "sent": {
+   "n": 624,
+   "joint_ok": 619,
+   "median_ms": 13.792,
+   "p95_ms": 14.83,
+   "max_ms": 16.33,
+   "over30": 0
+  }
+ },
+ "U4": {
+  "received": {
+   "n": 742,
+   "joint_ok": 737,
+   "median_ms": 26.977,
+   "p95_ms": 30.294,
+   "max_ms": 195.696,
+   "over30": 38
+  },
+  "sent": {
+   "n": 904,
+   "joint_ok": 900,
+   "median_ms": 6.882,
+   "p95_ms": 28.294,
+   "max_ms": 29.893,
+   "over30": 0
+  }
+ }
+}

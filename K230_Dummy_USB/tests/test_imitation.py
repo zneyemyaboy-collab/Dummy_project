@@ -348,7 +348,7 @@ def test_act_v2_dual_camera_layer3_2dpe_tray_aug_and_e2e_train(tmp_path):
     worker_body = cam_mod.CAM_WRIST_START_SCRIPT.split("def _worker():", 1)[1]
     assert "SOCK_STREAM" in cam_mod.CAM_WRIST_START_SCRIPT and "SOCK_DGRAM" not in cam_mod.CAM_WRIST_START_SCRIPT
     assert "bytearray(131072)" in worker_body and "conn.setblocking(False)" in worker_body
-    assert "conn.send(mv[sent:end_len])" in worker_body and "conn.sendall" not in worker_body
+    assert "conn.send(mv[sent:chunk_end])" in worker_body and "conn.sendall" not in worker_body
     assert "time.sleep_ms(4)" in worker_body and "gc.collect()" not in worker_body
 
     # 1b. 验证 CamWristWifiClient 本地 TCP 端到端正常收帧

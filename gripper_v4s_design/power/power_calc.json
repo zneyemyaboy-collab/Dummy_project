@@ -1,0 +1,30 @@
+{
+  "Rtrim_kohm": 742.205882,
+  "selected_kohm": 742.2,
+  "Vout_nominal_V": 5.999996,
+  "Vout_for_trim_tolerance_only_V": [
+    5.999549,
+    6.000443
+  ],
+  "Vout_trim_open_V": 6.49853,
+  "outcap_nom_uF": 123,
+  "U1_cap_ceiling_uF": 330,
+  "Ibus_A_at_eta_0.85_and_diode_Vf_0.6": {
+    "20V_in_1.4A_out": 0.509,
+    "20V_in_2A_out": 0.728,
+    "20V_in_3A_out": 1.092,
+    "24V_in_1.4A_out": 0.422,
+    "24V_in_2A_out": 0.603,
+    "24V_in_3A_out": 0.905,
+    "28V_in_1.4A_out": 0.361,
+    "28V_in_2A_out": 0.515,
+    "28V_in_3A_out": 0.773
+  },
+  "loss_U1_18W_85pct_W": 3.18,
+  "V_drop_for_loop_ohms_at_3A": {
+    "0.03": 0.09,
+    "0.05": 0.15,
+    "0.1": 0.3,
+    "0.15": 0.45
+  }
+}

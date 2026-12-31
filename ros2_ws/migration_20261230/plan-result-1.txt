@@ -1,0 +1,3 @@
+planning code 1 points 27 ['j1', 'j2', 'j3', 'j4', 'j5', 'j6']
+PLAN_ONLY_OK
+PLAN_SHUTDOWN_OK

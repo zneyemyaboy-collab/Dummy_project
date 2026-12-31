@@ -1,0 +1,226 @@
+{
+  "B": {
+    "check": "B",
+    "pairs": 115,
+    "arm_pairs": 20,
+    "hits": [
+      [
+        "106",
+        "HS-35-0",
+        77.62071
+      ],
+      [
+        "106",
+        "HS-35-1",
+        77.62071
+      ],
+      [
+        "106",
+        "HS-35-2",
+        77.62071
+      ],
+      [
+        "106",
+        "HS-35-3",
+        77.62071
+      ]
+    ],
+    "replaced": [
+      131,
+      132,
+      133,
+      134
+    ],
+    "old_screw_motor_mm3_then_new_then_increment": [
+      [
+        131,
+        120.16592,
+        77.62071,
+        0.0
+      ],
+      [
+        133,
+        120.16592,
+        77.62071,
+        0.0
+      ],
+      [
+        134,
+        120.16592,
+        77.62071,
+        0.0
+      ],
+      [
+        132,
+        120.16592,
+        77.62071,
+        0.0
+      ]
+    ],
+    "new_additional_overlap_mm3": 0.0,
+    "carrier_screw_protrusion_vs_source_mm": -1.5,
+    "endcap": {
+      "file": "S62-B-installed.step",
+      "count": 103,
+      "delta_mm3": -0.0,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    "board": {
+      "file": "S62-B-board.step",
+      "count": 94,
+      "delta_mm3": 0.0,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    "j5": {
+      "file": "S62-J5-fit.step",
+      "count": 142,
+      "delta_mm3": 0.267432,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    "S01-Vented-tray": {
+      "bounds": [
+        -2.0,
+        64.0,
+        -3.3,
+        31.3,
+        -4.7,
+        2.28
+      ],
+      "mm3": 4265.4234,
+      "step_readback": true,
+      "delta_mm3": -1e-07,
+      "mesh": {
+        "triangles": 16436,
+        "bad_directed_edges": 0,
+        "mm3": 4265.5005
+      }
+    },
+    "S02-Shoulder": {
+      "bounds": [
+        -4.02,
+        4.02,
+        -4.02,
+        4.02,
+        -1.6,
+        7.7
+      ],
+      "mm3": 169.9219,
+      "step_readback": true,
+      "delta_mm3": 0.0
+    }
+  },
+  "A": {
+    "check": "A",
+    "pairs": 116,
+    "arm_pairs": 20,
+    "hits": [
+      [
+        "106",
+        "HS-35-0",
+        77.62071
+      ],
+      [
+        "106",
+        "HS-35-1",
+        77.62071
+      ],
+      [
+        "106",
+        "HS-35-2",
+        77.62071
+      ],
+      [
+        "106",
+        "HS-35-3",
+        77.62071
+      ]
+    ],
+    "replaced": [
+      131,
+      132,
+      133,
+      134
+    ],
+    "old_screw_motor_mm3_then_new_then_increment": [
+      [
+        131,
+        120.16592,
+        77.62071,
+        0.0
+      ],
+      [
+        133,
+        120.16592,
+        77.62071,
+        0.0
+      ],
+      [
+        134,
+        120.16592,
+        77.62071,
+        0.0
+      ],
+      [
+        132,
+        120.16592,
+        77.62071,
+        0.0
+      ]
+    ],
+    "new_additional_overlap_mm3": 0.0,
+    "carrier_screw_protrusion_vs_source_mm": -1.5,
+    "endcap": {
+      "file": "S62-A-installed.step",
+      "count": 104,
+      "delta_mm3": -0.0,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    "board": {
+      "file": "S62-A-board.step",
+      "count": 95,
+      "delta_mm3": 0.0,
+      "names_match": true,
+      "all_valid": true,
+      "passed": true
+    },
+    "S01-Vented-tray": {
+      "bounds": [
+        -2.0,
+        64.0,
+        -3.3,
+        31.3,
+        -4.7,
+        2.28
+      ],
+      "mm3": 4265.4234,
+      "step_readback": true,
+      "delta_mm3": -1e-07,
+      "mesh": {
+        "triangles": 16436,
+        "bad_directed_edges": 0,
+        "mm3": 4265.5005
+      }
+    },
+    "S02-Shoulder": {
+      "bounds": [
+        -4.02,
+        4.02,
+        -4.02,
+        4.02,
+        -1.6,
+        7.7
+      ],
+      "mm3": 169.9219,
+      "step_readback": true,
+      "delta_mm3": 0.0
+    }
+  }
+}

@@ -45,6 +45,7 @@ class SimulatedK230Serial:
         self._enabled = True
         self._gripper = "pulse=2000us"
         self._vision = "STOPPED"
+        self._ring = dict(brightness=30, mode=0, enabled=True, power=0)
         self.commands = []
 
     # ---------------------------------------------------------------- pyserial
@@ -153,6 +154,20 @@ class SimulatedK230Serial:
 
     def _evaluate(self, expression):
         numbers = [float(value) for value in _NUMBERS_RE.findall(expression)]
+        if expression.startswith("dc.rgb_enable("):
+            self._ring["enabled"] = "True" in expression
+            return True
+        if expression.startswith("dc.rgb_mode("):
+            mode = int(numbers[-1])
+            if mode != 6:
+                self._ring["mode"] = mode
+            if mode in (6, 7):
+                self._ring["enabled"] = mode == 7
+            return True
+        if expression.startswith("dc.rgb_brightness("):
+            if numbers:
+                self._ring["brightness"] = int(numbers[-1])
+            return dict(self._ring)
         if "dc.joint_angles()" in expression and "authorization_status" in expression:
             return (tuple(round(v, 6) for v in self._joints), self._armed())
         if expression.startswith("dc.joint_angles("):

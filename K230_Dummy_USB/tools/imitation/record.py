@@ -35,10 +35,12 @@ from tools.imitation.config import (
     CAMERA_NAMES,
     DEFAULT_DATASETS_DIR,
     DEFAULT_FPS,
+    DEFAULT_WRIST_SKIP, DUAL_WRIST_SKIP,
     detect_hardware_ports,
     ensure_workbench_sdk_on_path,
 )
 from tools.imitation.cameras import DualCameraHub
+from tools.imitation import pairing
 from tools.imitation.dataset_io import RecordedStep, list_episodes, pack_dataset_zip, save_episode
 
 
@@ -164,7 +166,7 @@ function renderCamMeta(cam, info, elId, alerts) {
     }
     el.className = '';
     const rc = info.reconnects ? ` | 重连${info.reconnects}次` : '';
-    el.textContent = `${info.fps} FPS | 延迟 ${info.age_ms}ms | ${(info.bytes/1024).toFixed(1)}KB${rc}`;
+    el.textContent = `${info.fps} FPS | 帧龄 ${info.age_ms}ms | ${(info.bytes/1024).toFixed(1)}KB${rc}`;
   }
 }
 async function poll() {
@@ -187,10 +189,15 @@ async function poll() {
     rb.textContent = s.recording ? (`● 录制中 ${s.cur_steps} 帧 (${s.cur_sec.toFixed(1)}s)`) : '待机';
     document.getElementById('epCount').textContent = `任务: ${s.task} | 已保存 ${s.saved_episodes} 条`;
     const alerts = [];
+    const pair = s.cameras.pair;
+    if (pair && s.cameras.cam_top.enabled && s.cameras.cam_wrist.enabled) {
+      const msg = pair.skew_ms == null ? '暂未完成校时配对' : ('发送时差 ' + pair.skew_ms.toFixed(1) + ' ms');
+      document.getElementById('epCount').textContent += ' · ' + msg;
+    }
     renderCamMeta('cam_top', s.cameras.cam_top, 'topMeta', alerts);
     renderCamMeta('cam_wrist', s.cameras.cam_wrist, 'wristMeta', alerts);
     if (s.stale_skips > 0 && s.recording) {
-      alerts.push(`本次录制已自动拦截 ${s.stale_skips} 帧陈旧冻结画面`);
+      alerts.push(`本次已跳过 ${s.stale_skips} 次缺帧、重复或超时的图像采样`);
     }
     if (alerts.length > 0) {
       ab.textContent = '⚠ ' + alerts.join('；');
@@ -220,6 +227,25 @@ poll();
 """
 
 
+def recording_leader_config(ld, args):
+    """单独加载示教夹爪映射，兼容 1.2.9 工作台；不修改其运动或配置。"""
+    class Mapping(ld.LeaderConfig):
+        def gripper_open(self, servo_deg):
+            angle = (self.gripper_sign * float(servo_deg) - self.gripper_offset_deg) * self.gripper_gain
+            return min(1., max(0., angle / ld.GRIPPER_FULL_DEG))
+
+    cfg = Mapping.load()
+    path = ld.CONFIG_PATH
+    data = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+    for key, default in (("gripper_gain", ld.GRIPPER_GAIN), ("gripper_offset_deg", 0.)):
+        override = getattr(args, key, None)
+        value = float(data.get(key, default) if override is None else override)
+        if not np.isfinite(value) or (key == "gripper_gain" and value <= 0):
+            raise ValueError("夹爪映射参数无效")
+        setattr(cfg, key, value)
+    return cfg
+
+
 class ImitationRecorder:
     def __init__(self, args: argparse.Namespace):
         ensure_workbench_sdk_on_path()
@@ -238,6 +264,7 @@ class ImitationRecorder:
             wrist_ip=args.wrist_ip or None,
             enable_top=("cam_top" in self.cameras),
             enable_wrist=("cam_wrist" in self.cameras),
+            wrist_skip=getattr(args, "wrist_skip", None) or (DUAL_WRIST_SKIP if self.dry_run else DEFAULT_WRIST_SKIP),
         )
 
         self._lock = threading.Lock()
@@ -293,11 +320,7 @@ class ImitationRecorder:
             raise RuntimeError(f"102-LD 主动臂无读数：{self._leader.error}")
 
         board = ts.load_board_transform()
-        leader_cfg = ld.LeaderConfig.load()
-        if self.args.gripper_gain is not None:
-            leader_cfg.gripper_gain = float(self.args.gripper_gain)
-        if self.args.gripper_offset_deg is not None:
-            leader_cfg.gripper_offset_deg = float(self.args.gripper_offset_deg)
+        leader_cfg = recording_leader_config(ld, self.args)
         full_span = ld.GRIPPER_FULL_DEG / max(0.1, leader_cfg.gripper_gain)
         print(
             f"夹爪映射：gain={leader_cfg.gripper_gain:.2f}, offset={leader_cfg.gripper_offset_deg:.1f}° "
@@ -409,10 +432,10 @@ class ImitationRecorder:
                         self._channel.send(res.joints, int(round(grip * 1000.0)))
 
     def _capture_step_if_fresh(self, obs_copy: np.ndarray, act_copy: np.ndarray,
-                               now_m: Optional[float] = None) -> Optional[RecordedStep]:
+                               now_m: Optional[float] = None, *, frames=None) -> Optional[RecordedStep]:
         """仅当所有已启用相机都有新鲜帧（<= MAX_RECORD_FRAME_AGE_MS）时构造录制步，严禁把冻结画面写进数据集。"""
-        top_f, wrist_f = self.hub.snapshot_pair()
-        imgs, ages = {}, {}
+        top_f, wrist_f = self.hub.snapshot_pair() if frames is None else frames
+        imgs, ages, seqs, stamps = {}, {}, {}, {}
         now_m = time.monotonic() if now_m is None else now_m
         stale_cam = None
         stale_age = -1.0
@@ -422,18 +445,21 @@ class ImitationRecorder:
             if f is None:
                 stale_cam, stale_age = cam, -1.0
                 break
-            age_ms = (now_m - f.mono_time) * 1000.0
+            age_ms = pairing.age_ms(f) if f.sent_ns is not None else (now_m-f.mono_time)*1000.
             if age_ms > MAX_RECORD_FRAME_AGE_MS:
                 stale_cam, stale_age = cam, age_ms
                 break
             imgs[cam] = f.jpeg
             ages[cam] = age_ms
+            seqs[cam] = f.seq
+            if f.sent_ns is not None:
+                stamps[cam] = f.sent_ns
         if stale_cam is not None:
             self._stale_skips += 1
             if now_m - self._last_stale_warn_m >= 2.0:
                 self._last_stale_warn_m = now_m
                 age_txt = "无帧" if stale_age < 0 else f"{stale_age:.0f}ms"
-                print(f"[REC] 警告：相机 {stale_cam} 画面陈旧（{age_txt} > {MAX_RECORD_FRAME_AGE_MS:.0f}ms），已跳过冻结帧")
+                print(f"[REC] {stale_cam} 暂无合格新帧（{age_txt}），跳过本次采样")
             return None
         return RecordedStep(
             timestamp=time.time(),
@@ -441,31 +467,41 @@ class ImitationRecorder:
             action=act_copy,
             images=imgs,
             ages_ms=ages,
+            sequences=seqs,
+            sent_ns=stamps,
         )
 
     def _record_loop(self) -> None:
         """固定 15 Hz 同步落盘循环，与高频遥操作完全解耦。"""
         dt = 1.0 / self.fps
-        next_tick = time.monotonic()
+        next_tick = time.perf_counter()
+        previous = None
         while not self._stop.is_set():
             with self._lock:
                 is_rec = self._recording
-                obs_copy = self._latest_obs.copy()
-                act_copy = self._latest_act.copy()
+                episode = self._rec_start_m
 
             if is_rec:
-                step = self._capture_step_if_fresh(obs_copy, act_copy)
+                frames = self.hub.fresh_pair(previous, timeout_ms=min(25, dt*400))
+                with self._lock:
+                    obs_copy = self._latest_obs.copy()
+                    act_copy = self._latest_act.copy()
+                step = self._capture_step_if_fresh(obs_copy, act_copy, frames=frames)
                 if step is not None:
                     with self._lock:
-                        if self._recording:
+                        if self._recording and episode == self._rec_start_m:
                             self._steps.append(step)
+                            if frames[0] and frames[1]:
+                                previous = (frames[0].seq, frames[1].seq)
+            else:
+                previous = None
 
             next_tick += dt
-            sleep_s = next_tick - time.monotonic()
+            sleep_s = next_tick - time.perf_counter()
             if sleep_s > 0:
                 time.sleep(sleep_s)
             else:
-                next_tick = time.monotonic()
+                next_tick = time.perf_counter()
 
     def cmd_start_episode(self) -> tuple[bool, str]:
         if not self.dry_run and self._tele_mode != "F":
@@ -544,10 +580,10 @@ class ImitationRecorder:
             "act_str": ", ".join(f"{v:.1f}" for v in act[:6]) + f" | 爪 {act[6]:.2f}",
         }
 
-    def shutdown(self) -> None:
+    def shutdown(self, *, start_failed=False) -> None:
         self._stop.set()
         if self._channel is not None:
-            self._channel.stop(return_home=True)
+            self._channel.stop(return_home=not start_failed)
         if self._tele_thread is not None:
             self._tele_thread.join(timeout=25.0)
         if self._tele_port is not None:
@@ -557,7 +593,7 @@ class ImitationRecorder:
                 pass
         if self._leader is not None:
             self._leader.stop()
-        # 保留 cam_wrist 后台无状态 UDP 服务与 cam_top REPL 常驻，无 PING 5s 后自动零发包且 COM11 全程空闲，下次秒启
+        # 仅释放自己启动的相机会话。
         self.hub.stop(stop_wrist_board=False)
         print("录制台已安全退出并释放全部串口与相机。")
 
@@ -650,6 +686,8 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
     p.add_argument("--cameras", default="cam_top",
                    help="参与录制的相机（默认 cam_top 最稳不抢主控资源；可设 cam_top,cam_wrist）")
     p.add_argument("--fps", type=int, default=DEFAULT_FPS)
+    p.add_argument("--wrist-skip", type=int, choices=(1,2,3), default=None,
+                   help="腕部每 N 帧送一帧。纯采集默认 1，与真实遥操作共板时保留原值 3。")
     p.add_argument("--http-port", type=int, default=8766)
     p.add_argument("--execute", default="", help="传入 I_UNDERSTAND_MOTION 启动真机跟随，默认安全演练不动臂")
     p.add_argument("--sim-leader", action="store_true", help="无主动臂时用模拟主动臂演练")
@@ -672,7 +710,11 @@ def parse_args(argv: Optional[list[str]] = None) -> argparse.Namespace:
 
 def main(argv: Optional[list[str]] = None) -> int:
     rec = ImitationRecorder(parse_args(argv))
-    rec.start_all()
+    try:
+        rec.start_all()
+    except BaseException:
+        rec.shutdown(start_failed=True)
+        raise
     rec.serve()
     return 0
 

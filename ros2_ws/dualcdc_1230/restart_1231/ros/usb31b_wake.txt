@@ -1,0 +1,54 @@
+[2026-12-30 23:34:44] 手动唤醒三设备成功：
+{
+  "main": 0,
+  "top": {
+    "board": "top",
+    "port": "COM15",
+    "op": "status",
+    "time": "2026-12-30T23:34:43-08:00",
+    "low": false,
+    "cpu_hz": 1600000000,
+    "kpu_hz": 800000000,
+    "clocks": [
+      [
+        0,
+        0,
+        1600000000
+      ],
+      [
+        0,
+        0,
+        800000000
+      ]
+    ],
+    "auth": null,
+    "camera_only": false,
+    "camera_closed": true,
+    "cold_top_readonly": false
+  },
+  "wrist": {
+    "board": "wrist",
+    "port": "COM19",
+    "op": "status",
+    "time": "2026-12-30T23:34:44-08:00",
+    "low": false,
+    "cpu_hz": 1600000000,
+    "kpu_hz": 800000000,
+    "clocks": [
+      [
+        0,
+        0,
+        1600000000
+      ],
+      [
+        0,
+        0,
+        800000000
+      ]
+    ],
+    "auth": "camera_only",
+    "camera_only": true,
+    "camera_closed": true,
+    "cold_top_readonly": false
+  }
+}

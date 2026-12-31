@@ -1,0 +1,14 @@
+{
+  "pages": 8,
+  "pdf_links": 19,
+  "pdf_sha256": "52e8632ba54c1d67a3e2a49365421f418f903ccb8c7374bf63e83533d0d4113f",
+  "local_references": 35,
+  "official_files": 23,
+  "client_sources": 22,
+  "complete_can_id_scan": 2048,
+  "ambiguous_versions": 256,
+  "decoder_checks": 3662,
+  "live_hardware": false,
+  "original_inputs_unchanged": true,
+  "patch_sha256": "4eb2e6bd29b76768894af0cb536c782ef21e748e9e8d34aebe26a042ae2070b3"
+}

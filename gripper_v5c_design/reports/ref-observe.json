@@ -1,0 +1,13 @@
+{
+  "bytes": 350192,
+  "sha256": "b1605e8e268a85f0a92ebe7be74fb2d959498fd582bde1e35610039849f52f7d",
+  "arm_writes_blocked": true,
+  "gripper_writes_blocked": true,
+  "endpoint": "bcan_exchange",
+  "validated": [
+    "vector table",
+    "hex roundtrip",
+    "expected endpoint in image"
+  ],
+  "real_hardware": false
+}

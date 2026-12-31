@@ -1,0 +1,16 @@
+{
+  "a": {
+    "planned_pins": 291,
+    "pcb_pins": 291,
+    "sch_pins": 291,
+    "mismatches": {},
+    "properties": {}
+  },
+  "b": {
+    "planned_pins": 22,
+    "pcb_pins": 22,
+    "sch_pins": 22,
+    "mismatches": {},
+    "properties": {}
+  }
+}

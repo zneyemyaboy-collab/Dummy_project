@@ -1,0 +1,14 @@
+{
+ "bytes": 650117120,
+ "sha256": "a6a3675e299bc3a4d4937d20f70eedf20847ed09000a337d0bcca80fde9c7258",
+ "image": "CanMV_V3P0_wrist_CDC_1230.img",
+ "device_base_sha256": "7d43d52821dbbef1f9a9a522aea1b33353370942530ed9b4d66461428fa21e30",
+ "host_factory_sha256": "7479370aa4e02647ac0efc0bc6f8d269734ba90a08473391eca58cce894de2c8",
+ "power_sha256": "5024fc0946d339fd5869468466c742d03de8b4855687599463125961eab5b745",
+ "original_mbr": true,
+ "retained_partition_3": [
+  2097152,
+  58984447
+ ],
+ "card_bytes": 31273779200
+}

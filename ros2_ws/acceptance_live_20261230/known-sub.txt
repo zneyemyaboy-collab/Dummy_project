@@ -1,0 +1,3 @@
+subscriber ready
+{'counts': {'cam_top': 120, 'cam_wrist': 60}, 'pairs': 58, 'errors': [], 'decoded': {'cam_top': 8, 'cam_wrist': 4}, 'frame_rates': {'cam_top': 30.01, 'cam_wrist': 15.12}}
+keys ['enabled', 'execution_allowed', 'exposure_time_available', 'hardware_synced', 'interpolation_mode', 'joint_span_ns', 'last_joint_reject_reason', 'left_joint_received_ns', 'left_joint_seq', 'mid_ns', 'pair_index', 'pairing_basis', 'pairing_mode', 'q_deg', 'reason', 'right_joint_received_ns', 'right_joint_seq', 'ros_signed_skew_ns', 'ros_skew_ns', 'ros_stamp_mid_ns', 'ros_stamp_top_ns', 'ros_stamp_wrist_ns', 'sent_time_note', 'signed_skew_ns', 'skew_ns', 'time_note', 'time_source', 'top_received_ns', 'top_sent_ns', 'top_seq', 'wrist_received_ns', 'wrist_sent_ns', 'wrist_seq']

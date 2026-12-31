@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "dummy-studio-x"
+version = "1.2.0"
+description = "Dummy V2B offline studio and ROS 2 planning client"
+requires-python = ">=3.10"
+dependencies = ["numpy>=1.21", "websockets>=15,<18"]
+
+[project.scripts]
+dummy-studio-x = "dummy_studio.__main__:main"
+
+[tool.setuptools]
+packages = ["dummy_studio","dummy_studio.refsim"]
+
+[tool.setuptools.package-data]
+dummy_studio = ["assets/*", "static/*"]
+"dummy_studio.refsim" = ["*.json", "*.h", "*.cpp", "dsx_ref.dll", "dsx_ref.so", "*.sha256"]

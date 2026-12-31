@@ -1,0 +1,174 @@
+{
+  "offline_only": true,
+  "default": {
+    "id": 0,
+    "fault": 0,
+    "outcome": "MODEL_COMPLETE",
+    "elapsed": 12.795,
+    "max_moving_after_sag": 4,
+    "max_command_rate": 0.8,
+    "leg_done_s": [
+      1.045,
+      12.795,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "peak_velocity": [
+      0.30234374,
+      3.59999985,
+      3.59999985,
+      0.20151562,
+      0.14399999,
+      0.99843747
+    ],
+    "peak_error": [
+      0.0003295,
+      2.6841,
+      2.8097,
+      0.00014062,
+      0.00014045,
+      0.00701273
+    ],
+    "overshoot": [
+      3.04e-06,
+      9.26e-06,
+      0.0,
+      0.0,
+      2.187e-05,
+      1.852e-05
+    ],
+    "last": [
+      0.0,
+      -75.0,
+      180.0,
+      0.0,
+      0.0,
+      0.0
+    ]
+  },
+  "checks": [
+    {
+      "option": "-O2",
+      "clean_cases": 111,
+      "fault_cases": 16,
+      "complete_s": [
+        12.795,
+        12.815
+      ],
+      "max_leg_reference_deg_s": 0.8,
+      "peak_driver_deg_s": [
+        0.30234374,
+        3.59999985,
+        3.59999985,
+        0.20151562,
+        0.14399999,
+        0.99843747
+      ],
+      "max_tracking_error_deg": [
+        0.00389782,
+        2.6841,
+        2.8097,
+        0.00185533,
+        0.00029661,
+        0.02811273
+      ],
+      "measured_tail_stress_s": [
+        22.848,
+        22.868
+      ],
+      "stop_reasons": [
+        "STALE",
+        "DISCONNECTED",
+        "DRIVE_FAULT",
+        "STOP_SIGNAL",
+        "TRACKING",
+        "INVALID",
+        "TRACKING",
+        "NO_PROGRESS",
+        "MODE_CHANGED",
+        "CORRIDOR",
+        "TRACKING",
+        "TRACKING",
+        "CORRIDOR",
+        "NO_PROGRESS",
+        "STALE",
+        "DEADLINE"
+      ]
+    },
+    {
+      "option": "-Ofast",
+      "clean_cases": 111,
+      "fault_cases": 16,
+      "complete_s": [
+        12.795,
+        12.815
+      ],
+      "max_leg_reference_deg_s": 0.8,
+      "peak_driver_deg_s": [
+        0.30234374,
+        3.59999985,
+        3.59999985,
+        0.20151562,
+        0.14399999,
+        0.99843747
+      ],
+      "max_tracking_error_deg": [
+        0.00389782,
+        2.6841,
+        2.8097,
+        0.00185544,
+        0.00029661,
+        0.02811273
+      ],
+      "measured_tail_stress_s": [
+        22.848,
+        22.868
+      ],
+      "stop_reasons": [
+        "STALE",
+        "DISCONNECTED",
+        "DRIVE_FAULT",
+        "STOP_SIGNAL",
+        "TRACKING",
+        "INVALID",
+        "TRACKING",
+        "NO_PROGRESS",
+        "MODE_CHANGED",
+        "CORRIDOR",
+        "TRACKING",
+        "TRACKING",
+        "CORRIDOR",
+        "NO_PROGRESS",
+        "STALE",
+        "DEADLINE"
+      ]
+    }
+  ],
+  "physical_authorization": false,
+  "hardware_gate": {
+    "previous": "angle envelope accepted",
+    "source_pose": "rejected",
+    "reason": "超出本机已复核的下垂范围",
+    "host_gate_unchanged": true
+  },
+  "measured": {
+    "first_flag_s": 0.935,
+    "J6_on_first_flag": 0.1688,
+    "first_inside_s": 10.687,
+    "stable_s": 10.988,
+    "delayed_s": 10.053,
+    "recorded_frames": 241,
+    "hold_frames": 500,
+    "note": "relative to last disabled tick; per-frame RTT not in historical enable.json"
+  },
+  "tail_source": "previous log first flag to sixth consecutive eligible sample",
+  "not_validated": [
+    "geometry and clearance",
+    "installed motor firmware",
+    "brakes, support and gravity",
+    "drive mode at transition",
+    "physical stop behavior",
+    "available motor torque"
+  ]
+}

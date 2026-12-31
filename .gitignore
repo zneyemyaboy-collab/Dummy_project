@@ -32,6 +32,8 @@ motor_driver_redesign/
 
 # 模仿学习本地私有配置（含 Wi-Fi 密码）、录制数据集与训练权重
 K230_Dummy_USB/calibration_data/imitation/
+# 本机俯视工位的标定原片及活动版本（与相机安装位置绑定）
+K230_Dummy_USB/calibration_data/cam_top/
 K230_Dummy_USB/datasets/
 K230_Dummy_USB/runs/
 K230_Dummy_USB/*.pt

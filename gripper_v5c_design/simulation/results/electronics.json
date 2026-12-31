@@ -1,0 +1,333 @@
+{
+  "sense": {
+    "peak_transfer_mV_per_A": 332.5,
+    "adc_mA_per_lsb": 2.4230498120300745,
+    "voltage_mV_per_lsb": 13.212890624999998,
+    "VM_tau_ms": 1.0329268292682927,
+    "VM_3dB_Hz": 154.08152696027648,
+    "shunt_range_at_0p6A_V": [
+      1.4505,
+      1.8495
+    ],
+    "shunt_range_at_1p5A_V": [
+      1.1512499999999999,
+      2.1487499999999997
+    ],
+    "shunt_range_at_3A_V": [
+      0.6524999999999999,
+      2.6475
+    ],
+    "GS_amplified_offset_mA": 80.52631578947368,
+    "GS_single_pole_closed_loop_Hz": 784313.725490196,
+    "duration_us_and_PA3_fraction": {
+      "10": 0.00963451564200013,
+      "50": 0.04725323942744186,
+      "100": 0.09227361021849656,
+      "200": 0.17603280129423815,
+      "600": 0.44059058721501887,
+      "1000": 0.6202046736763516,
+      "5000": 0.9920977988483165
+    },
+    "samples": 60000,
+    "rng_seed": 280013,
+    "case_600mA": [
+      {
+        "model": "raw",
+        "setpoint_A": 0.6,
+        "abs_median_mA": 51.800399436090046,
+        "abs_P95_mA": 142.0435855263159,
+        "abs_peak_in_sample_mA": 255.92692669172905
+      },
+      {
+        "model": "after_zero",
+        "setpoint_A": 0.6,
+        "abs_median_mA": 6.352796052631577,
+        "abs_P95_mA": 16.044995300752394,
+        "abs_peak_in_sample_mA": 27.56990131579004
+      },
+      {
+        "model": "two_point",
+        "setpoint_A": 0.6,
+        "abs_median_mA": 0.49140049140039554,
+        "abs_P95_mA": 1.477832512315591,
+        "abs_peak_in_sample_mA": 2.015113350126385
+      }
+    ],
+    "ideal_encoder_deg": 0.02197265625,
+    "travel_per_turn_mm": 75.39822368615503,
+    "theoretical_aperture_um_count": 4.601942363656923,
+    "equiv_motion_deadband_mm": 0.17487380981896308,
+    "end_step_mm": 0.2945243112740431,
+    "speed_5rpm_mm_s": 6.283185307179585,
+    "max_12rpm_mm_s": 15.079644737231007,
+    "aux_nominal_V": 5.153060000000001,
+    "aux_bound_at_1pct_V": [
+      4.964641386138615,
+      5.3467363636363645
+    ],
+    "LDO_loss_W": {
+      "0.05": 0.09265300000000005,
+      "0.1": 0.1853060000000001,
+      "0.15": 0.2779590000000001,
+      "0.3": 0.5559180000000002
+    }
+  },
+  "electrothermal": [
+    {
+      "V_supply_V": 12,
+      "arm_A": 2.2,
+      "vector_A": 0.6,
+      "case": "room",
+      "VM_V": 11.071567508578068,
+      "V_J1_V": 11.420282698906206,
+      "DC_in_A": 0.23929325273448293,
+      "front_A": 2.4392932527344833,
+      "screen_3A_remaining_A": 0.5607067472655167,
+      "coil_W": 2.016,
+      "bridge_cond_W": 0.039599999999999996,
+      "bridge_transition_W": 0.008458054544475938,
+      "regulator_input_W": 0.5759302352941178,
+      "aux_reg_loss_W": 0.08638953529411769,
+      "D1_W": 0.08058212913133199,
+      "fuse_W": 0.002863063040212456,
+      "divider_W": 0.009363112158467276,
+      "board_eq_W": 0.7167965941686054,
+      "assumed_aux_A": 0.095,
+      "assumed_eff": 0.85,
+      "assumed_winding_ohm": 5.6,
+      "board_rise_Theta25_60s_K": 5.079734778353651,
+      "board_rise_Theta25_300s_K": 14.535280133327474,
+      "board_rise_Theta45_60s_K": 9.14352260103657,
+      "board_rise_Theta45_300s_K": 26.16350423998945,
+      "board_rise_Theta70_60s_K": 14.22325737939022,
+      "board_rise_Theta70_300s_K": 40.698784373316926
+    },
+    {
+      "V_supply_V": 12,
+      "arm_A": 2.2,
+      "vector_A": 0.6,
+      "case": "warm",
+      "VM_V": 11.032790067965834,
+      "V_J1_V": 11.390453898435258,
+      "DC_in_A": 0.3138652539118554,
+      "front_A": 2.5138652539118556,
+      "screen_3A_remaining_A": 0.48613474608814444,
+      "coil_W": 2.4192,
+      "bridge_cond_W": 0.06119999999999999,
+      "bridge_transition_W": 0.01517117537155908,
+      "regulator_input_W": 0.9579406410256411,
+      "aux_reg_loss_W": 0.21074694102564107,
+      "D1_W": 0.10733267908471447,
+      "fuse_W": 0.004925569880657673,
+      "divider_W": 0.009297639641092668,
+      "board_eq_W": 1.155867705003665,
+      "assumed_aux_A": 0.145,
+      "assumed_eff": 0.78,
+      "assumed_winding_ohm": 6.72,
+      "board_rise_Theta25_60s_K": 8.191307587186772,
+      "board_rise_Theta25_300s_K": 23.438812385515718,
+      "board_rise_Theta45_60s_K": 14.74435365693619,
+      "board_rise_Theta45_300s_K": 42.18986229392829,
+      "board_rise_Theta70_60s_K": 22.93566124412296,
+      "board_rise_Theta70_300s_K": 65.62867467944402
+    },
+    {
+      "V_supply_V": 18,
+      "arm_A": 2.2,
+      "vector_A": 0.6,
+      "case": "room",
+      "VM_V": 17.114969800239184,
+      "V_J1_V": 17.453669077107065,
+      "DC_in_A": 0.15582730723233218,
+      "front_A": 2.3558273072323326,
+      "screen_3A_remaining_A": 0.6441726927676674,
+      "coil_W": 2.016,
+      "bridge_cond_W": 0.039599999999999996,
+      "bridge_transition_W": 0.013074873813967557,
+      "regulator_input_W": 0.5759302352941178,
+      "aux_reg_loss_W": 0.08638953529411769,
+      "D1_W": 0.051564488791895874,
+      "fuse_W": 0.0012141074839639825,
+      "divider_W": 0.0223745482258728,
+      "board_eq_W": 0.703758253609818,
+      "assumed_aux_A": 0.095,
+      "assumed_eff": 0.85,
+      "assumed_winding_ohm": 5.6,
+      "board_rise_Theta25_60s_K": 4.987335745591349,
+      "board_rise_Theta25_300s_K": 14.27088723018385,
+      "board_rise_Theta45_60s_K": 8.977204342064427,
+      "board_rise_Theta45_300s_K": 25.68759701433093,
+      "board_rise_Theta70_60s_K": 13.964540087655775,
+      "board_rise_Theta70_300s_K": 39.95848424451478
+    },
+    {
+      "V_supply_V": 18,
+      "arm_A": 2.2,
+      "vector_A": 0.6,
+      "case": "warm",
+      "VM_V": 17.08998715408909,
+      "V_J1_V": 17.43445165699161,
+      "DC_in_A": 0.2038708575209762,
+      "front_A": 2.4038708575209764,
+      "screen_3A_remaining_A": 0.5961291424790236,
+      "coil_W": 2.4192,
+      "bridge_cond_W": 0.06119999999999999,
+      "bridge_transition_W": 0.023500419260690346,
+      "regulator_input_W": 0.9579406410256411,
+      "aux_reg_loss_W": 0.21074694102564107,
+      "D1_W": 0.06814810726495606,
+      "fuse_W": 0.0020781663273169086,
+      "divider_W": 0.02230927584027906,
+      "board_eq_W": 1.1351766097188833,
+      "assumed_aux_A": 0.145,
+      "assumed_eff": 0.78,
+      "assumed_winding_ohm": 6.72,
+      "board_rise_Theta25_60s_K": 8.044675645607525,
+      "board_rise_Theta25_300s_K": 23.019236080778242,
+      "board_rise_Theta45_60s_K": 14.480416162093544,
+      "board_rise_Theta45_300s_K": 41.434624945400834,
+      "board_rise_Theta70_60s_K": 22.525091807701067,
+      "board_rise_Theta70_300s_K": 64.45386102617907
+    },
+    {
+      "V_supply_V": 24,
+      "arm_A": 2.2,
+      "vector_A": 0.6,
+      "case": "room",
+      "VM_V": 23.135536895169565,
+      "V_J1_V": 23.469489919361205,
+      "DC_in_A": 0.11627520159698546,
+      "front_A": 2.3162752015969854,
+      "screen_3A_remaining_A": 0.6837247984030146,
+      "coil_W": 2.016,
+      "bridge_cond_W": 0.039599999999999996,
+      "bridge_transition_W": 0.017674248278165557,
+      "regulator_input_W": 0.5759302352941178,
+      "aux_reg_loss_W": 0.08638953529411769,
+      "D1_W": 0.038154459086484724,
+      "fuse_W": 0.0006759961253209805,
+      "divider_W": 0.0408847329680524,
+      "board_eq_W": 0.7129196717521414,
+      "assumed_aux_A": 0.095,
+      "assumed_eff": 0.85,
+      "assumed_winding_ohm": 5.6,
+      "board_rise_Theta25_60s_K": 5.052260125443596,
+      "board_rise_Theta25_300s_K": 14.456663474379976,
+      "board_rise_Theta45_60s_K": 9.094068225798475,
+      "board_rise_Theta45_300s_K": 26.021994253883957,
+      "board_rise_Theta70_60s_K": 14.146328351242072,
+      "board_rise_Theta70_300s_K": 40.47865772826394
+    },
+    {
+      "V_supply_V": 24,
+      "arm_A": 2.2,
+      "vector_A": 0.6,
+      "case": "warm",
+      "VM_V": 23.11702387174471,
+      "V_J1_V": 23.455249132111316,
+      "DC_in_A": 0.15187716972170628,
+      "front_A": 2.3518771697217065,
+      "screen_3A_remaining_A": 0.6481228302782935,
+      "coil_W": 2.4192,
+      "bridge_cond_W": 0.06119999999999999,
+      "bridge_transition_W": 0.03178818966609949,
+      "regulator_input_W": 0.9579406410256411,
+      "aux_reg_loss_W": 0.21074694102564107,
+      "D1_W": 0.05021536153873333,
+      "fuse_W": 0.001153333734133799,
+      "divider_W": 0.040819327337966525,
+      "board_eq_W": 1.1431168533025742,
+      "assumed_aux_A": 0.145,
+      "assumed_eff": 0.78,
+      "assumed_winding_ohm": 6.72,
+      "board_rise_Theta25_60s_K": 8.100945906667368,
+      "board_rise_Theta25_300s_K": 23.180249213031846,
+      "board_rise_Theta45_60s_K": 14.581702632001262,
+      "board_rise_Theta45_300s_K": 41.724448583457324,
+      "board_rise_Theta70_60s_K": 22.68264853866863,
+      "board_rise_Theta70_300s_K": 64.90469779648917
+    }
+  ],
+  "ramp": {
+    "at24": [
+      {
+        "source_V": 24,
+        "rise_ms": 0.0,
+        "peak_A": 36.17776170971632,
+        "charge_mC": 2.649777213243355,
+        "peak_VM_V": 23.679999644497094
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 0.05,
+        "peak_A": 28.61375911180917,
+        "charge_mC": 2.6497922360333126,
+        "peak_VM_V": 23.679999755873382
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 0.1,
+        "peak_A": 21.19121050258257,
+        "charge_mC": 2.6497920368572325,
+        "peak_VM_V": 23.679999823389217
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 0.25,
+        "peak_A": 10.538858220401572,
+        "charge_mC": 2.6497919911955514,
+        "peak_VM_V": 23.67999991330082
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 0.5,
+        "peak_A": 5.369385817369975,
+        "charge_mC": 2.64979199447082,
+        "peak_VM_V": 23.679999955877847
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 1,
+        "peak_A": 2.6855997118981505,
+        "charge_mC": 2.6497919972251904,
+        "peak_VM_V": 23.679999977931917
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 2,
+        "peak_A": 1.3427999999999856,
+        "charge_mC": 2.6497919986125944,
+        "peak_VM_V": 23.679999988965957
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 5,
+        "peak_A": 0.5371199999999999,
+        "charge_mC": 2.6497919994450374,
+        "peak_VM_V": 23.679999995586385
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 10,
+        "peak_A": 0.26855999999999997,
+        "charge_mC": 2.6497919997225186,
+        "peak_VM_V": 23.679999997793193
+      },
+      {
+        "source_V": 24,
+        "rise_ms": 20,
+        "peak_A": 0.13427999999999998,
+        "charge_mC": 2.64979199986126,
+        "peak_VM_V": 23.679999998896594
+      }
+    ],
+    "energy_to_raise_VM_mJ": {
+      "24": 1.7886960427058964,
+      "26": 7.383696042705896,
+      "28.9": 16.29149554270589,
+      "35": 38.10024604270589
+    },
+    "winding_energy_mJ": 0.72,
+    "V0": 23.324460443937138
+  }
+}

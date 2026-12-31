@@ -1,0 +1,182 @@
+{
+  "B01-Shoe": {
+    "bounds": [
+      -0.0,
+      31.6,
+      -0.0,
+      31.6,
+      -0.0,
+      6.4
+    ],
+    "mm3": 3676.1046,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 10006,
+      "bad_directed_edges": 0,
+      "mm3": 3676.256
+    }
+  },
+  "B02-CAN-Cap": {
+    "bounds": [
+      -0.0,
+      15.6,
+      -0.0,
+      31.6,
+      -0.0,
+      31.6
+    ],
+    "mm3": 2576.6422,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 3364,
+      "bad_directed_edges": 0,
+      "mm3": 2576.5198
+    }
+  },
+  "B04-Seat": {
+    "bounds": [
+      -0.0,
+      30.5,
+      -0.0,
+      32.54,
+      -0.0,
+      3.35
+    ],
+    "mm3": 2191.6702,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 8120,
+      "bad_directed_edges": 0,
+      "mm3": 2192.1609
+    }
+  },
+  "B05-Pinion": {
+    "bounds": [
+      0.0,
+      13.2,
+      0.0,
+      13.2,
+      0.0,
+      10.63
+    ],
+    "mm3": 806.5326,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 3078,
+      "bad_directed_edges": 0,
+      "mm3": 806.4826
+    }
+  },
+  "B06-Post-R": {
+    "bounds": [
+      -0.0,
+      14.09,
+      0.0,
+      5.18,
+      -0.0,
+      11.5
+    ],
+    "mm3": 597.337,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 2056,
+      "bad_directed_edges": 0,
+      "mm3": 597.3953
+    }
+  },
+  "B07-Spine": {
+    "bounds": [
+      0.0,
+      108.0,
+      -0.0,
+      32.56,
+      -0.0,
+      3.5
+    ],
+    "mm3": 4510.9971,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 12256,
+      "bad_directed_edges": 0,
+      "mm3": 4511.1151
+    }
+  },
+  "B08-Rack-R": {
+    "bounds": [
+      0.0,
+      51.0345,
+      0.0,
+      5.1,
+      0.0,
+      16.2
+    ],
+    "mm3": 1514.6488,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 2164,
+      "bad_directed_edges": 0,
+      "mm3": 1514.6587
+    }
+  },
+  "B09-Saddle-R": {
+    "bounds": [
+      -0.0,
+      17.54,
+      -0.0,
+      21.7,
+      0.0,
+      3.7
+    ],
+    "mm3": 1288.3667,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 8490,
+      "bad_directed_edges": 0,
+      "mm3": 1288.4368
+    }
+  },
+  "B10-Blade-R": {
+    "bounds": [
+      0.0,
+      16.7152,
+      0.0,
+      21.4,
+      -0.0,
+      36.5
+    ],
+    "mm3": 4605.4857,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 4656,
+      "bad_directed_edges": 0,
+      "mm3": 4606.4102
+    }
+  },
+  "B11-Pad-R": {
+    "bounds": [
+      -0.0,
+      28.75,
+      -0.0,
+      14.7,
+      0.0,
+      1.35
+    ],
+    "mm3": 454.6392,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 3020,
+      "bad_directed_edges": 0,
+      "mm3": 454.6459
+    }
+  }
+}

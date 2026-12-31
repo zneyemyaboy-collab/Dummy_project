@@ -1,0 +1,173 @@
+{
+  "offline_only": true,
+  "physical_enable": false,
+  "approval_for_hardware": false,
+  "gate": {
+    "previous": "angle envelope accepted",
+    "source_pose": "rejected",
+    "reason": "超出本机已复核的下垂范围",
+    "host_gate_unchanged": true
+  },
+  "real_log": {
+    "first_flag_s": 0.935,
+    "J6_on_first_flag": 0.1688,
+    "first_inside_s": 10.687,
+    "stable_s": 10.988,
+    "delayed_s": 10.053,
+    "recorded_frames": 241,
+    "hold_frames": 500,
+    "note": "relative to last disabled tick; per-frame RTT not in historical enable.json"
+  },
+  "drive_sources_match": true,
+  "drive_firmware_on_robot_verified": false,
+  "actual_start": [
+    -2.0077,
+    -77.6841,
+    182.8097,
+    1.0439,
+    0.1669,
+    -8.7117
+  ],
+  "stored_caps": [
+    0.5,
+    0.5,
+    0.5,
+    1.5,
+    1.5,
+    1.5
+  ],
+  "original_J6": {
+    "axis": "J6",
+    "peak_reference_deg_s": 177.11718281,
+    "arrival_s": 0.0952,
+    "first_position_change_s": 0.002,
+    "max_reference_error_deg": 8.71171852,
+    "overshoot_deg": 1.808e-05,
+    "last_deg": 0.0,
+    "settled": true
+  },
+  "risk_envelope_J6_motor_rps": 1.5,
+  "slower_caps_sensitivity": [
+    {
+      "axis": "J1",
+      "peak_reference_deg_s": 0.99998433,
+      "arrival_s": 2.0237,
+      "first_position_change_s": 0.0023,
+      "max_reference_error_deg": 2.00770304,
+      "overshoot_deg": 3.07e-06,
+      "last_deg": 0.0,
+      "settled": true
+    },
+    {
+      "axis": "J2",
+      "peak_reference_deg_s": 3.59999985,
+      "arrival_s": 0.84105,
+      "first_position_change_s": 0.0028,
+      "max_reference_error_deg": 2.68410926,
+      "overshoot_deg": 1.197e-05,
+      "last_deg": -75.0,
+      "settled": true
+    },
+    {
+      "axis": "J3",
+      "peak_reference_deg_s": 3.59999985,
+      "arrival_s": 0.82775,
+      "first_position_change_s": 0.002,
+      "max_reference_error_deg": 2.80968738,
+      "overshoot_deg": 0.0,
+      "last_deg": 180.0,
+      "settled": true
+    },
+    {
+      "axis": "J4",
+      "peak_reference_deg_s": 0.99998433,
+      "arrival_s": 1.0558,
+      "first_position_change_s": 0.002,
+      "max_reference_error_deg": 1.04385933,
+      "overshoot_deg": 0.0,
+      "last_deg": 0.0,
+      "settled": true
+    },
+    {
+      "axis": "J5",
+      "peak_reference_deg_s": 0.99998433,
+      "arrival_s": 0.17885,
+      "first_position_change_s": 0.002,
+      "max_reference_error_deg": 0.16692187,
+      "overshoot_deg": 2.187e-05,
+      "last_deg": 0.0,
+      "settled": true
+    },
+    {
+      "axis": "J6",
+      "peak_reference_deg_s": 0.99843747,
+      "arrival_s": 8.72555,
+      "first_position_change_s": 0.0072,
+      "max_reference_error_deg": 8.71171852,
+      "overshoot_deg": 1.808e-05,
+      "last_deg": 0.0,
+      "settled": true
+    }
+  ],
+  "rate_sensitivity": [
+    {
+      "rate": 0.2,
+      "last_deg": -3.7968749,
+      "elapsed": 25.00005,
+      "all_settled": false
+    },
+    {
+      "rate": 0.5,
+      "last_deg": 0.0,
+      "elapsed": 17.45085,
+      "all_settled": true
+    },
+    {
+      "rate": 0.75,
+      "last_deg": 0.0,
+      "elapsed": 11.68885,
+      "all_settled": true
+    },
+    {
+      "rate": 0.8,
+      "last_deg": 0.0,
+      "elapsed": 10.96475,
+      "all_settled": true
+    },
+    {
+      "rate": 1.0,
+      "last_deg": 0.0,
+      "elapsed": 8.72555,
+      "all_settled": true
+    },
+    {
+      "rate": 1.5,
+      "last_deg": 0.0,
+      "elapsed": 5.81715,
+      "all_settled": true
+    },
+    {
+      "rate": 2.0,
+      "last_deg": 0.0,
+      "elapsed": 4.363,
+      "all_settled": true
+    },
+    {
+      "rate": 3.6,
+      "last_deg": 0.0,
+      "elapsed": 2.42045,
+      "all_settled": true
+    }
+  ],
+  "staged_duration_s": [
+    17.94,
+    17.96
+  ],
+  "after_sag_max_axes_in_reference_motion": 1,
+  "stress_only_staged_plus_measured_tail_s": [
+    27.993,
+    28.013
+  ],
+  "host_timeout_s": 24,
+  "stall_detected": true
+}

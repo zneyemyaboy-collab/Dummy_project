@@ -1,0 +1,4 @@
+{
+  "-O2": "PASS: 10070 checks, including 2000 post-stop offsets, deadlines and rollover",
+  "-Ofast": "PASS: 10070 checks, including 2000 post-stop offsets, deadlines and rollover"
+}

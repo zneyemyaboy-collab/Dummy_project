@@ -1,0 +1,10 @@
+{
+  "length": 337060,
+  "sha256": "2523c26a0bfa1eff018176a9e0926c77ce7a1d4f19a07cb42eae64c890311c72",
+  "verified": [
+    "HEX roundtrip",
+    "new endpoint literal",
+    "stream_state and RGB strings"
+  ],
+  "physical_test": false
+}

@@ -1,0 +1,14 @@
+{
+ "frames": "Original fixed pose, full J6 rotation, camera angle 40..54 deg. Mesh interpolation with 0.58 mm allowance for angular interpolation and display mesh rounding. Not a service safety gap.",
+ "hardware_behind_plane_mm": -33.1,
+ "base_radius_min": 85.9419,
+ "base_zmax": -19.9944,
+ "B": {
+  "orientation_samples": 29,
+  "camera_zmin_mm": -30.567,
+  "sweep_clip_rmax_mm": 74.109,
+  "max_half_pitch_step_mm": 0.1964,
+  "z_margin_after_allowance": 1.953,
+  "radial_margin_at_base_after_allowance": 11.253
+ }
+}

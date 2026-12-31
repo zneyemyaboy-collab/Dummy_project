@@ -1,0 +1,78 @@
+{
+  "source": "1.Dummy V2任同学整理\\1.Dummy V2任同学整理\\1.Hardware\\motor35\\PCB源文件\\Motor-35.PcbDoc",
+  "sha256": "1d79b1d4b3802d650076a54dee4b6a3022d0069c4402b7a6f0a242a931dc84d3",
+  "source_pads": [
+    {
+      "ref": "P1",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 1,
+      "net": "VCC_IN"
+    },
+    {
+      "ref": "P1",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 2,
+      "net": "VCC_IN"
+    },
+    {
+      "ref": "P1",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 3,
+      "net": "CAN_L"
+    },
+    {
+      "ref": "P1",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 4,
+      "net": "CAN_H"
+    },
+    {
+      "ref": "P1",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 5,
+      "net": "PGND"
+    },
+    {
+      "ref": "P1",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 6,
+      "net": "PGND"
+    },
+    {
+      "ref": "P2",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 1,
+      "net": "VCC_IN"
+    },
+    {
+      "ref": "P2",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 2,
+      "net": "VCC_IN"
+    },
+    {
+      "ref": "P2",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 3,
+      "net": "CAN_L"
+    },
+    {
+      "ref": "P2",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 4,
+      "net": "CAN_H"
+    },
+    {
+      "ref": "P2",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 5,
+      "net": "PGND"
+    },
+    {
+      "ref": "P2",
+      "footprint": "CONN-TH_HC-ZH1.5-6A-s",
+      "pin": 6,
+      "net": "PGND"
+    }
+  ]
+}

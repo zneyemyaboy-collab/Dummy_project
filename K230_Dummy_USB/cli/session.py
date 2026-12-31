@@ -106,6 +106,7 @@ class RequestTracker:
             state = pending[0]
             state.phase = FAILED
             state.error = "K230 REPL 收到的命令不完整或语法错误"
+            self._requests.pop(state.request_id)
             return [SessionUpdate(
                 "ERROR", "请求#%04d 失败：%s；该动作未执行，可检查串口后重试" %
                 (state.request_id, state.error))]
@@ -119,6 +120,13 @@ class RequestTracker:
         with self._lock:
             return [state.label for state in self._requests.values()
                     if state.phase in ACTIVE_PHASES]
+
+    def expects(self, frame: RpcFrame) -> bool:
+        """迟到、错标和重复回执不能触发工作台后续动作。线上的标签最多 80 字符。"""
+        with self._lock:
+            state = self._requests.get(frame.request_id)
+            return bool(state and state.phase in (SENT, STARTED)
+                        and state.label[:80] == frame.label and self.clock() < state.deadline)
 
     def handle(self, frame: RpcFrame) -> List[SessionUpdate]:
         if frame.phase == "HELLO":
@@ -139,6 +147,9 @@ class RequestTracker:
                 return [SessionUpdate(
                     "WARNING", "收到未知请求#%04d的响应：%s" %
                     (frame.request_id, frame.phase))]
+            if state.phase == TIMED_OUT:
+                return [SessionUpdate(
+                    "WARNING", "忽略超时请求#%04d的迟到响应，通道仍锁定" % state.request_id)]
             if frame.phase == "STARTED":
                 state.phase = STARTED
                 return [SessionUpdate(
@@ -147,6 +158,8 @@ class RequestTracker:
             if frame.phase == "RETURNED":
                 state.phase = RETURNED
                 state.result = str(frame.data.get("result", ""))
+                # 远控常驻时，每秒都有快照。仅保留未完成的请求，避免轮询越跑越慢。
+                self._requests.pop(state.request_id)
                 message = "请求#%04d K230 调用已返回，结果=%s" % (
                     state.request_id, state.result or "None")
                 if _may_actuate(state.label):
@@ -154,6 +167,7 @@ class RequestTracker:
                 return [SessionUpdate("SUCCESS", message)]
             if frame.phase == "ERROR":
                 state.phase = FAILED
+                self._requests.pop(state.request_id)
                 error_type = str(frame.data.get("error_type", "Exception"))
                 detail = str(frame.data.get("message", "未知错误"))
                 state.error = "%s: %s" % (error_type, detail)

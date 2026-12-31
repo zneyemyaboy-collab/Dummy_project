@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';script-src 'unsafe-inline' data:; style-src 'unsafe-inline';img-src data:;base-uri 'none';form-action 'none'">
+<title>GV4 · Dummy 平行夹爪 | 机械评审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f3f5;color:#212833;font:16px/1.58 "Segoe UI","Microsoft YaHei",sans-serif;--d:#ae2932;--m:#535f6d;--l:#d7dce1}main,header{width:min(1220px,94%);margin:auto}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{padding:18px 0}header b{font:700 24px 'Bahnschrift','Segoe UI',sans-serif;letter-spacing:1px}.badge{color:var(--d);font-size:14px;font-weight:650}header b i{color:var(--d);font-style:normal}
+h1,h2,h3,p{margin:0}h1{font-size:30px;letter-spacing:-1px;line-height:1.3}h2{font-size:23px}h3{font-size:17px}small,.mini,.note,footer{font-size:14px;color:var(--m)}.note{margin-top:8px}
+.panel,section{border-radius:15px;background:white;overflow:hidden;border:1px solid var(--l)}.panel{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(335px,1fr)}aside{padding:24px;display:flex;flex-direction:column;gap:16px}.view{position:relative;min-height:540px;isolation:isolate;background:radial-gradient(ellipse at 50% 42%,#fff,#e6eaee)}.view:before{content:'';inset:0;position:absolute;background-image:radial-gradient(#8998aa50 .85px,transparent .95px);background-size:20px 20px;z-index:-1}
+#render3,#preview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}#render3{touch-action:none;cursor:grab}#render3:active{cursor:grabbing}#preview[hidden],#render3[hidden],#legacy[hidden]{display:none}
+.tabs{position:absolute;left:12px;top:12px;display:flex;gap:4px;flex-wrap:wrap;right:12px}button{min-height:40px;background:#fdfdfd;border:1px solid #ccd2d7;border-radius:8px;color:#242c36;font:600 14px 'Segoe UI','Microsoft YaHei',sans-serif;padding:8px 13px;cursor:pointer}button[aria-pressed=true]{background:#242c36;color:white;border-color:#242c36}button:hover{border-color:#ae2932}button:focus-visible,input:focus-visible{outline:3px solid #167690;outline-offset:2px}
+#hint{position:absolute;left:14px;right:14px;bottom:12px;padding:6px 12px;border-radius:7px;background:#ffffffde;font-size:13px;color:var(--m);pointer-events:none}
+#measure{display:block;font:650 37px/1.2 'Bahnschrift',sans-serif;color:var(--d)}input{accent-color:var(--d);font:inherit}input[type=range]{display:block;width:100%;margin:6px 0 8px;min-height:28px}label{cursor:pointer}.preset{display:flex;gap:5px}.preset button{flex:auto;font-size:14px;padding:7px}dl{display:grid;grid-template-columns:1fr auto;gap:0;margin:0}dt,dd{padding:8px 0;border-bottom:1px solid var(--l)}dt{color:var(--m)}dd{margin:0;font-weight:650;font-variant-numeric:tabular-nums}dt:last-of-type,dd:last-of-type{border:none}
+.alert{border-left:3px solid var(--d);padding-left:11px;font-size:14px}section{padding:24px;margin-top:18px}.budget{display:grid;grid-template-columns:1.26fr 1fr;gap:24px}.cost input{width:96px;border-radius:5px;padding:5px 7px;border:1px solid #bac4cd;text-align:right;max-width:100%;min-width:58px}.cost{padding:7px 0;border-bottom:1px solid var(--l);display:grid;grid-template-columns:minmax(0,1fr) 100px 100px;align-items:center;gap:5px}.cost strong{text-align:right}.total{font-size:21px}.total strong{color:var(--d)}.summary img{width:100%;display:block;max-height:320px;object-fit:contain}.summary{align-self:start;background:#f3f6f8;padding:18px;border-radius:10px;margin-top:14px}.summary p{margin-top:9px}.summary h3{padding-top:10px}.summary b{color:var(--d)}footer{padding:20px 0 32px}
+@media(max-width:830px){.panel,.budget{grid-template-columns:1fr}.view{min-height:0;height:clamp(340px,100vw,495px)}.budget{gap:0}h1{font-size:25px}aside,section{padding:16px}.tabs button{font-size:13px;padding:7px;min-height:35px}.cost{grid-template-columns:minmax(0,1fr) 65px 65px;font-size:14px}.cost input{width:65px}.summary{padding:12px}.total{font-size:15px}.tabs{left:6px;right:6px;top:6px}header{gap:6px}#hint{left:5px;right:5px;bottom:4px;line-height:1.3;padding:5px;font-size:12px}.badge{font-size:13px}}
+</style>
+<header><b>DUMMY <i>/ GV4</i></b><span class="badge">结构评审样机　·　离线模型，未接真机</span></header>
+<main>
+<div class="panel">
+<div class="view" id="view">
+<img id="preview" src="data:image/png;base64,@PHOTO@" alt="夹爪静态示意，图示开度 44 mm">
+<canvas id="render3" aria-label="拖动查看平行夹爪" hidden></canvas>
+<div class="tabs" id="tabs"><button data-v="normal" aria-pressed="true">装配</button><button data-v="inside">内部</button><button data-v="drive">传动</button><button data-v="explode">爆炸图</button><button id="reset">复位视角</button></div>
+<div id="hint">正在载入 CAD 网格。当前为 44 mm 开度静态图。</div>
+</div>
+<aside>
+<div><h1>轻量平行夹爪</h1><p class="note">保留 J6 电机，新增 Mini8 谐波。舵机带动双滚轮，两指沿同一条直线导轨对称移动。</p></div>
+<div><div class="row"><label for="gap">指垫净开度</label><output id="measure">25 mm</output></div>
+<input type="range" min="0" max="66" step=".5" value="25" id="gap">
+<div class="preset"><button data-mm="0">闭合</button><button data-mm="25">25 mm 方块</button><button data-mm="66">全开</button></div></div>
+<dl><dt>相对中位摇臂角</dt><dd id="theta"></dd><dt>每指 10 N 所需轴矩</dt><dd id="torque"></dd><dt>单指行程上限</dt><dd>33 mm</dd><dt>腕心至指垫中心</dt><dd>210.6 mm</dd><dt>夹爪估重 / 旧版</dt><dd>286 / 466 g</dd></dl>
+<p class="alert" id="legacy" hidden>本机不支持三维渲染。示意图为固定视角，数值仍随开度变化。</p>
+<p class="alert">扭矩按传动效率 80% 估算。舵机实际行程、持续出力和温升待测。质量不含定位垫、减速器、相机与选配反馈。</p>
+</aside></div>
+<section>
+<div class="row"><h2>同口径首件成本试算</h2><button id="resetCost">恢复试算</button></div>
+<p class="note">人民币，数字为演示预算。可直接改整行金额。两版都复用原 J6 电机，都需要一只匹配的 Mini8 和轴向定位件。</p>
+<div class="budget"><div>
+<div class="cost"><b>项目</b><strong>GV3</strong><strong>GV4</strong></div>
+<div id="price"></div>
+<div class="cost"><label for="gear">Mini8 单价，两版共用</label><small style="text-align:right">H</small><input type="number" min="0" id="gear" placeholder="待询价"></div>
+<div class="cost total"><b id="label">小计</b><strong id="v3"></strong><strong id="v4"></strong></div>
+</div>
+<div class="summary"><img alt="整机集成 CAD" src="data:image/png;base64,@ARM@">
+<h3 id="saving"></h3><p id="limit"></p>
+<p class="note">表中 GV3 采用原项目预算中间值并补上轴长修正。GV4 假设当前舵机可复用，含降压供电与角度反馈预留。实际加工、性能补救、运费及安全系统均要按现场补齐。</p>
+<p class="note">如果只是收掉桌面外接电源，可以保留现有夹爪，先单独验证供电分支。</p>
+</div></div>
+</section>
+<footer>设计评审用，时间 2026-12-21。图中显示的磁角度板仅为预留空间，未绘制机上相机和走线。价格仅在本页计算，不联网，不存储输入。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),costs=@COSTS@;
+let update=()=>{},camera=()=>{};
+function ui(){
+ const mm=+$('gap').value,theta=-Math.asin((mm-33)/40);
+ $('theta').textContent=(theta*180/Math.PI).toFixed(1)+'°';
+ $('measure').textContent=mm+' mm';
+ $('torque').textContent=(.5*Math.cos(theta)).toFixed(3)+' N·m';
+ for(const b of document.querySelectorAll('[data-mm]'))b.setAttribute('aria-pressed',String(+b.dataset.mm===mm));
+ update(mm,theta)
+}
+$('gap').oninput=ui;
+for(const b of document.querySelectorAll('[data-mm]'))b.onclick=()=>{$('gap').value=b.dataset.mm;ui()};
+function calc(){
+ let sums=[0,0];
+ for(let i=0;i<costs.length;i++)for(let k=0;k<2;k++){let e=$('p'+i+'-'+k);sums[k]+=Math.max(0,+e.value)}
+ let has=$('gear').value!==''&&+$('gear').value>=0;
+ const H=has?+$('gear').value:0;
+ const n=a=>Number(a.toFixed(2));
+ $('label').textContent=has?'合计（元）':'未含 H（元）';
+ $('v3').textContent=n(sums[0]+H);$('v4').textContent=n(sums[1]+H);
+ let save=sums[0]-sums[1];
+ $('saving').textContent=save>=0?'按当前输入，GV4 少 '+n(save)+' 元':'按当前输入，GV4 多 '+n(-save)+' 元';
+ let cut=save+Math.max(0,+$('p0-1').value);
+ $('limit').textContent=cut>=0?'其余条件不变，GV4 夹爪舵机的总投入超过 '+n(cut)+' 元，就会比 GV3 更贵。':'即使复用舵机，目前也不省钱。'
+}
+function setup(){
+ $('gear').value='';
+ $('price').replaceChildren();
+ costs.forEach(([name,a,b,hint],i)=>{
+ const row=document.createElement('div');row.className='cost';row.title=hint;
+ const lab=document.createElement('span');lab.textContent=name;row.append(lab);
+ [a,b].forEach((v,k)=>{let e=document.createElement('input');e.type='number';e.min=0;e.id='p'+i+'-'+k;e.value=v;e.setAttribute('aria-label',name+' GV'+(3+k));e.oninput=calc;e.onchange=()=>{e.value=Math.max(0,+e.value);calc()};row.append(e)});
+ $('price').append(row)
+ });calc()
+}
+$('gear').oninput=calc;$('resetCost').onclick=setup;setup();ui();
+</script>
+<script type="module">
+try{
+ const T=await import('data:text/javascript;base64,@THREE@');
+ const bytes=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
+ const raw=bytes('@MODEL@');
+ const parts=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).json();
+ const S=new T.Scene(),C=new T.OrthographicCamera(-1,1,1,-1,.1,1300);
+ const render=new T.WebGLRenderer({canvas:$('render3'),alpha:true,antialias:true,preserveDrawingBuffer:true});
+ render.setPixelRatio(Math.min(devicePixelRatio,2));
+ const meshes=[];
+ for(const p of parts){
+ let geo=new T.BufferGeometry(),vec=new Int16Array(bytes(p.b).buffer);
+ geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(vec,x=>x*.01),3));
+ geo.computeVertexNormals();
+ let col=new T.Color('rgb('+p.col.join(',')+')');
+ let m=new T.Mesh(geo,new T.MeshStandardMaterial({color:col,roughness:.57,metalness:.1,side:T.DoubleSide}));
+ S.add(m);meshes.push([p,m])
+ }
+ S.add(new T.HemisphereLight(0xffffff,0xd6e6fc,1.87));
+ for (const [x,y,z,h] of [[.5,-1,1,2.05],[-1,1,1,1.5],[1,.4,-.6,.8]]){let l=new T.DirectionalLight(0xffffff,h);l.position.set(x,y,z);S.add(l)}
+ let mode='normal',a=.52,e=.43,zoom=1;
+ const paint=()=>{
+ let w=$('view').clientWidth,h=$('view').clientHeight;
+ const mid=mode==='explode'?87:mode==='drive'?67:53;
+ let size=(mode==='explode'?175:mode==='drive'?89:113)*Math.max(1,h/w)/zoom;
+ if(w>h)size*=1.03;
+ C.position.set(650*Math.sin(a)*Math.cos(e),-650*Math.cos(a)*Math.cos(e),mid+650*Math.sin(e));C.up.set(0,0,1);
+ C.lookAt(0,0,mid);C.left=-size*w/h;C.right=-C.left;C.top=size;C.bottom=-size;C.updateProjectionMatrix();render.render(S,C)
+ };
+
+ const canvas=$('render3');
+ const resize=()=>{render.setSize($('view').clientWidth,$('view').clientHeight,false);paint()};
+ update=(mm,theta)=>{
+   for (const [p,m] of meshes){
+    m.position.set((mm-33)*.5*(p.k==='right'?1:p.k==='left'?-1:0),0,mode==='explode'?p.z:0);
+    m.rotation.z=p.k==='rotor'?theta:0;
+    m.visible=mode==='inside'?!/^(03|04|HW-Rear|HW-Tray)/.test(p.n):mode==='drive'?/^(06|07|08|REF-Roll|REF-Wash|HW-Roll|REF-25T|HW-Disc)/.test(p.n):true
+   }
+   paint()
+ };
+ camera=()=>{
+  a=mode==='drive'?.12:.58;e=mode==='drive'?-1.36:.46;zoom=1;
+  for(const b of document.querySelectorAll('[data-v]'))b.setAttribute('aria-pressed',String(b.dataset.v===mode));
+  $('hint').textContent=({normal:'拖动旋转，滚轮缩放。开度滑块同步驱动摇臂、滚轮和手指。',inside:'隐藏外壳，观察舵机和导轨的相对位置。',drive:'从舵机后侧看，金色摇臂转动时，滚轮沿槽移动并驱动双指。',explode:'仅沿轴向分层展示，实际装配顺序见说明书。'})[mode];ui()
+ };
+ for(const b of document.querySelectorAll('[data-v]'))b.onclick=()=>{mode=b.dataset.v;camera()};
+ $('reset').onclick=()=>camera();
+ let drag=null;
+ canvas.onpointerdown=ev=>{canvas.setPointerCapture(ev.pointerId);drag=[ev.clientX,ev.clientY]};
+ canvas.onpointermove=ev=>{if(!drag)return;a-=(ev.clientX-drag[0])*.009;e=Math.max(-1.53,Math.min(1.53,e+(ev.clientY-drag[1])*.009));drag=[ev.clientX,ev.clientY];paint()};
+ canvas.onpointerup=canvas.onlostpointercapture=canvas.onpointercancel=()=>drag=null;
+ canvas.addEventListener('wheel',ev=>{ev.preventDefault();zoom=Math.max(.5,Math.min(3,zoom*Math.exp(-ev.deltaY*.001)));paint()},{passive:false});
+ $('preview').hidden=true;canvas.hidden=false;new ResizeObserver(resize).observe($('view'));resize();camera()
+}catch(err){$('legacy').hidden=false;$('hint').textContent='静态预览，建议用新版 Chrome 或 Edge 打开。';$('tabs').style.display='none';$('preview').hidden=false;$('render3').hidden=true;console.error(String(err))}
+</script>
+<!--
+@LICENSE@
+-->
+</html>

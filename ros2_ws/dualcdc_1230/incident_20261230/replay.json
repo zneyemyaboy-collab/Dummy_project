@@ -1,0 +1,137 @@
+{
+  "prior_single": {
+    "sha256": "3758b8c3afc6b2e1ee107c7f1a85efa99de590f312e3cbd4e3b169f21c6e3d1f",
+    "cases": [
+      {
+        "role": "top",
+        "last_release": true,
+        "verdict": "pass",
+        "soft_refreshes": 1,
+        "checks": 0,
+        "max_line_bytes": 128
+      },
+      {
+        "role": "top",
+        "last_release": false,
+        "verdict": "blocked",
+        "soft_refreshes": 0,
+        "checks": 0,
+        "max_line_bytes": 128
+      },
+      {
+        "role": "top",
+        "last_release": null,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 0,
+        "max_line_bytes": 128
+      }
+    ]
+  },
+  "first_dual": {
+    "sha256": "977de16d86e3485e3e1b8bf10afabb9ecfe338c56da979b0fdade913df4d1c18",
+    "cases": [
+      {
+        "role": "top",
+        "last_release": true,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 2071
+      },
+      {
+        "role": "top",
+        "last_release": false,
+        "verdict": "blocked",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 2071
+      },
+      {
+        "role": "top",
+        "last_release": null,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 2071
+      },
+      {
+        "role": "wrist",
+        "last_release": true,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 2071
+      },
+      {
+        "role": "wrist",
+        "last_release": false,
+        "verdict": "blocked",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 2071
+      },
+      {
+        "role": "wrist",
+        "last_release": null,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 2071
+      }
+    ]
+  },
+  "current": {
+    "sha256": "5025cfec3ca1bd94188b39545e9cde859994b131c8d1ef0725ea89083dc62b1a",
+    "cases": [
+      {
+        "role": "top",
+        "last_release": true,
+        "verdict": "pass",
+        "soft_refreshes": 1,
+        "checks": 2,
+        "max_line_bytes": 978
+      },
+      {
+        "role": "top",
+        "last_release": false,
+        "verdict": "blocked",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 978
+      },
+      {
+        "role": "top",
+        "last_release": null,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 978
+      },
+      {
+        "role": "wrist",
+        "last_release": true,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 978
+      },
+      {
+        "role": "wrist",
+        "last_release": false,
+        "verdict": "blocked",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 978
+      },
+      {
+        "role": "wrist",
+        "last_release": null,
+        "verdict": "pass",
+        "soft_refreshes": 0,
+        "checks": 1,
+        "max_line_bytes": 978
+      }
+    ]
+  }
+}

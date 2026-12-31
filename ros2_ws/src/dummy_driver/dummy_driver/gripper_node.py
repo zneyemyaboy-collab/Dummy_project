@@ -1,20 +1,4 @@
-"""夹爪服务：``/gripper/open``、``/gripper/close``、``/gripper/status``。
-
-真实下发走板端 ``local_gripper``（PCA9685 CH0，脉宽 700–2000 µs）。默认
-``close_pulse_us=1100``：K230_Dummy_USB/cli/gripper_settings.py 里记录的 25 mm
-方块实测夹住位置（1300 µs 开口太大夹不住，1700 µs 更夹不住）。
-
-板端这个模块自己会检查运动授权（``_require_risk_authorization('motion')``）
-和 controller ready 状态，所以第一次写脉宽之前先执行一次 ``arm_motion`` +
-``robot_enable`` + ``local_gripper.enable()``，之后复用同一个 REPL 会话。
-
-安全开关与 trajectory_bridge 一致：
-
-* ``dry_run``（默认 true）只打印、不碰板子；
-* ``allow_gripper``（默认 false）打开才真的下发脉宽。
-
-``/gripper/status`` 是只读的，dry_run 下也会去板上读真实状态。
-"""
+"""PCA9685 夹爪使用已有授权，不使能整臂。模拟模式完全离线。"""
 
 import ast
 import threading
@@ -27,21 +11,14 @@ from std_srvs.srv import Trigger
 
 from .board import BoardError, BoardLink
 
-# 夹爪写入要求 controller 处于 motion 授权 + ready；和 trajectory_bridge 一样
-PREPARE_SOURCE = (
-    "import dummy_controller as _dc\n"
-    "_dc.arm_motion('I_UNDERSTAND_MOTION')\n"
-    "_dc.robot_enable(True)\n"
-    "import local_gripper as _lg\n"
-    "_lg.enable()"
-)
+PREPARE_SOURCE = "import local_gripper as _lg\n_lg.enable()"
 
 
 class GripperNode(Node):
-    def __init__(self):
+    def __init__(self, *, link=None, lock=None, busy=None):
         super().__init__("dummy_gripper")
 
-        self.declare_parameter("port", "/dev/ttyACM1")
+        self.declare_parameter("port", "auto")
         self.declare_parameter("open_pulse_us", 2000)
         self.declare_parameter("close_pulse_us", 1100)
         self.declare_parameter("dry_run", True)
@@ -53,11 +30,14 @@ class GripperNode(Node):
         self._dry_run = bool(self.get_parameter("dry_run").value)
         self._allow = bool(self.get_parameter("allow_gripper").value)
 
-        self.link = BoardLink(self._port)
-        self._lock = threading.Lock()
+        self._shared = link is not None
+        self.link = link if self._shared else BoardLink(self._port)
+        self._lock = lock or threading.Lock()
+        self._busy = busy or (lambda:False)
         self._prepared = False
 
-        # 夹爪是独立串口使用者，和轨迹桥不能同时跑；这里自己串行化
+        if not (700 <= self._close_pulse < self._open_pulse <= 2000):
+            raise ValueError("夹爪参数超过现有标定范围或方向有误")
         group = ReentrantCallbackGroup()
         self.create_service(Trigger, "gripper/open", self._on_open,
                             callback_group=group)
@@ -79,10 +59,19 @@ class GripperNode(Node):
     def _on_close(self, _request, response):
         return self._set_pulse(self._close_pulse, "夹紧", response)
 
+    def destroy_node(self):
+        if not self._shared:
+            self.link.close()
+        return super().destroy_node()
+
     def _on_status(self, _request, response):
+        if self._dry_run:
+            response.success = False
+            response.message = "dry_run 未连接，夹爪状态未知"
+            return response
         try:
             state = self._read_status()
-        except (BoardError, TimeoutError, OSError) as exc:
+        except (BoardError, TimeoutError, OSError, ValueError) as exc:
             response.success = False
             response.message = "读夹爪状态失败：%s" % exc
             return response
@@ -107,31 +96,35 @@ class GripperNode(Node):
 
         try:
             with self._lock:
+                if self._busy():
+                    raise BoardError("轨迹执行中，夹爪操作被拒绝")
                 self._prepare()
                 text = self.link.eval(
                     "__import__('local_gripper').set_pulse_us(%d)" % pulse_us,
                     tag="__GRIP__", timeout=10.0)
-        except (BoardError, TimeoutError, OSError) as exc:
+        except (BoardError, TimeoutError, OSError, ValueError) as exc:
             self.get_logger().error("%s失败：%s" % (label, exc))
             response.success = False
             response.message = "%s失败：%s" % (label, exc)
             return response
 
-        self.get_logger().info("%s完成：%d µs → %s" % (label, pulse_us, text))
+        self.get_logger().info("%s指令已回执，未测开度：%d µs → %s" % (label, pulse_us, text))
         response.success = True
         response.message = "%s：%d µs → %s" % (label, pulse_us, text)
         return response
 
     def _prepare(self):
-        if self._prepared:
+        if self._prepared and self.link.is_open:
             return
         self.link.exec_source(PREPARE_SOURCE, tag="__GPREP__", timeout=20.0)
         # enable() 之后夹爪仍有上一次的脉宽，这里不主动写位置
         self._prepared = True
-        self.get_logger().info("板端 local_gripper 已初始化（motion 授权已取得）")
+        self.get_logger().info("板端 local_gripper 已初始化")
 
     def _read_status(self):
         with self._lock:
+            if self._busy():
+                raise BoardError("轨迹执行中，暂不查询夹爪")
             text = self.link.eval(
                 "__import__('local_gripper').status()", tag="__GSTAT__",
                 timeout=10.0)

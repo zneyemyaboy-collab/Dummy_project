@@ -1,0 +1,45 @@
+{
+  "00-Pilot56": {
+    "bounds": [
+      -16.6,
+      16.6,
+      -16.6,
+      16.6,
+      -34.75,
+      -27.5
+    ],
+    "mm3": 3982.545,
+    "step_readback": true,
+    "delta_mm3": -0.0
+  },
+  "00-J6-pocket-56": {
+    "triangles": 3056,
+    "bad_directed_edges": 0,
+    "mm3": 3983.4089
+  },
+  "01-Mini8-pilot": {
+    "triangles": 4992,
+    "bad_directed_edges": 0,
+    "mm3": 2167.6803
+  },
+  "02-A-Horn-PCD12": {
+    "triangles": 3040,
+    "bad_directed_edges": 0,
+    "mm3": 551.2567
+  },
+  "03-B-28-Pilot": {
+    "triangles": 4072,
+    "bad_directed_edges": 0,
+    "mm3": 1827.8545
+  },
+  "04-D3-joint": {
+    "triangles": 2048,
+    "bad_directed_edges": 0,
+    "mm3": 1689.7996
+  },
+  "05-B-MGN05": {
+    "triangles": 1540,
+    "bad_directed_edges": 0,
+    "mm3": 690.2122
+  }
+}

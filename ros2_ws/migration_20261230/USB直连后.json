@@ -1,0 +1,32 @@
+[
+  {
+    "device": "COM10",
+    "description": "USB-Enhanced-SERIAL-A CH342 (COM10)",
+    "hwid": "USB VID:PID=1A86:55D2 SER=5C78108979"
+  },
+  {
+    "device": "COM15",
+    "description": "USB 串行设备 (COM15)",
+    "hwid": "USB VID:PID=1209:ABD1 SER=001000000"
+  },
+  {
+    "device": "COM9",
+    "description": "USB-Enhanced-SERIAL-A CH342 (COM9)",
+    "hwid": "USB VID:PID=1A86:55D2 SER=5C38089142 LOCATION=1-2.3:x.0"
+  },
+  {
+    "device": "COM12",
+    "description": "USB-Enhanced-SERIAL-B CH342 (COM12)",
+    "hwid": "USB VID:PID=1A86:55D2 SER=5C78108979 LOCATION=1-2.4.2:x.2"
+  },
+  {
+    "device": "COM11",
+    "description": "USB-Enhanced-SERIAL-B CH342 (COM11)",
+    "hwid": "USB VID:PID=1A86:55D2 SER=5C38089142 LOCATION=1-2.3:x.2"
+  },
+  {
+    "device": "COM8",
+    "description": "USB 串行设备 (COM8)",
+    "hwid": "USB VID:PID=1209:0D32 SER=315934803433"
+  }
+]

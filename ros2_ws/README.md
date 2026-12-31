@@ -1,9 +1,36 @@
-# Dummy V2 + K230 的 ROS 2 移植
+# Dummy V2 与 ROS 2
+
+**12 月 31 日更新**　[双 USB 至 ROS 2 的延迟、实测与回退方法](bridge_latency_1231/README.md)。
+
+**12 月 31 日更新**　[俯视复位后双 USB 连续启停及三机自动休眠通过](dualcdc_1230/restart_1231/README.md)。
+
+[双 USB 图传与腕部改版验收](dualcdc_1230/README.md)
+
+[现有接线下的无线图传复测与取舍](wifi_check_1230/README.md) · [五分钟休眠与唤醒](idle_300/README.md)
+
+**双相机实时观察**　[延迟修复、实机复测与只读启动](latency_20261230/README.md) · [此前收包时刻配对基线](acceptance_live_20261230/README.md)
+
+> 最新实机进展见[独立使能与 J1 往返验收](native_ref/commission/README.md)。Windows 直连已完成一次 J1 试动，ROS 2 动作接口仍只通过模拟验证。下方为前一阶段记录。
+
+**直连运动驱动**　[开发和验收记录](native_ref/README.md)包含 MoveIt 六轴模拟、取消与超时测试。真机只读，直连写入未上机验证。
+
+**只读显示入口**　[电脑直连验收与启动](migration_20261230/直连验收与启动.md)提供实测数据、RViz 截图、命令及限制。
+
+Windows 通过 REF Native Interface 读取 STM32，虚拟机 SwitchPi_dummy 在独立工作区 ~/dummy_ros2_1230 运行 ROS 2 Humble。使用 /dummy_observe 和 /dummy_replay 隔离实测与记录。真实主控目前只做观察，原 K230 连接拓扑和执行节点另行验证。
+
+- 底座 Type-C 保持能枚举 1209:0D32 的方向。无需把设备转交给虚拟机。
+- 轨迹桥和夹爪不再自动解锁或使能。模拟 action 改在 dummy_sim_controller 下，模拟夹爪独立在 /dummy_sim 下。开启真机共享夹爪需要显式配置，不能同时运行独占串口的其他程序。
+- SRDF 的 home、resting 与 REF 一致，旧观察位重命名为 observation。原工作区中的 MoveIt 执行数据属于旧软件与接线。
+
+## 2026 年 11 月历史记录
+
+下文保留旧版原理、基准与实验过程。参数、端口、保护逻辑及联调流程均以当前入口和源码为准。旧工程启动示例已撤下，以免与新接线混用。
+
 
 Ubuntu 22.04 + ROS 2 Humble（VirtualBox 虚拟机 `SwitchPi_dummy`）上的移植工作区。
 真机和板端固件保持原样，ROS 2 只替换上位机。
 
-状态：**已跑通「MoveIt 规划 → 真机执行」闭环**（2026-11-11，方案 A）。
+状态：**旧版曾跑通「MoveIt 规划 → 真机执行」闭环**（2026-11-11，方案 A）。
 
 ## 架构
 
@@ -73,26 +100,6 @@ ROS 2 侧只做「把 MoveIt 的航点按时钟喂进去」。
 - `launch/demo.launch.py`：`rviz`、`fake_joints`、`board`、`allow_motion` 四个开关；
   `board:=true` 时同时起 `trajectory_bridge`。
 
-## 运行
-
-```bash
-# 终端 1：MoveIt + 真机桥（真动臂要 allow_motion:=true）
-ros2 launch dummy_moveit_config demo.launch.py board:=true allow_motion:=true rviz:=false
-
-# 终端 2：看状态
-ros2 topic hz /joint_states
-ros2 action list
-
-# 只规划不执行 / 无硬件
-ros2 launch dummy_moveit_config demo.launch.py fake_joints:=true rviz:=false
-```
-
-```bash
-# 编译
-cd ~/ros2_ws && colcon build --packages-select dummy_description dummy_driver dummy_moveit_config
-source install/setup.bash
-```
-
 ## 实测数据（2026-11-11）
 
 | 项目 | 结果 |
@@ -115,19 +122,6 @@ source install/setup.bash
 | `gripper_node.py` | `/gripper/open`、`/gripper/close`、`/gripper/status`（`std_srvs/Trigger`）；`close_pulse_us=1100`（2026-10-14 标定：1300 夹不住 25 mm 方块） |
 | `grasp_node.py` | `/target_pose` + `/grasp/run`、`/grasp/stop`：上方 60 mm → 下探 → 合爪 → 抬 50 mm |
 | `launch/grasp.launch.py` | 起 gripper_node + grasp_node，参数 `port`/`dry_run`/`allow_gripper`/`allow_motion` |
-
-```bash
-# 离线（无机械臂、无串口）：fake joints + dry_run 轨迹桥 + 夹爪 dry_run
-ros2 launch dummy_moveit_config demo.launch.py fake_joints:=true rviz:=false
-ros2 run dummy_driver trajectory_bridge --ros-args -p dry_run:=true
-ros2 run dummy_driver gripper_node --ros-args -p dry_run:=true
-ros2 run dummy_driver grasp_node --ros-args -p allow_motion:=true -p close_gripper:=true
-
-# 发一个目标（工具轴竖直向下，base 系，单位 m）再触发
-ros2 topic pub --once /target_pose geometry_msgs/msg/PoseStamped \
-  "{header: {frame_id: base}, pose: {position: {x: 0.20, y: 0.0, z: 0.03}, orientation: {w: 1.0}}}"
-ros2 service call /grasp/run std_srvs/srv/Trigger
-```
 
 实测（2026-11-12，离线）：目标 `(0.20, 0, 0.03)` → 悬停位 IK `(-0.0, 18.0, 78.3, 0.0, 83.7, -0.0)°`
 → 关节空间 83.7°（21.2 s，4.0°/s 峰速）→ 下探 14 点 100% → 夹爪 `dry_run` →
@@ -162,7 +156,7 @@ RViz 帧率随「面数预算 / 渲染后端」变化（`display.rviz` 默认视
 打开虚拟机 3D 加速后 60 万面即可稳定 20 fps 以上，因此最终选 60 万面（细节优先）。
 `LIBGL_ALWAYS_SOFTWARE=1` 只是没有 3D 加速时的兜底，不要默认打开。
 
-## 虚拟机环境
+## 旧虚拟机环境（USB 自动捕获现已关闭）
 
 - VirtualBox 7.1.18，`SwitchPi_dummy`（Ubuntu 22.04.2，ROS 2 Humble）
 - **2 vCPU / 2 GB**：8 vCPU 在 NEM（主机开 Hyper-V）下会挂死在启动画面

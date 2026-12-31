@@ -1,0 +1,31 @@
+{
+  "ready": true,
+  "failed": false,
+  "nonempty": 5240,
+  "render": "software",
+  "width": 1161,
+  "height": 644,
+  "joints": [
+    "0.0",
+    "-22.0",
+    "98.0",
+    "-15.0",
+    "63.0",
+    "68.0"
+  ],
+  "title": "Dummy Studio X",
+  "driver": "Mozilla/5.0 (X11; Ubuntu; Linux x86_64; rv:156.0) Gecko/20100101 Firefox/156.0",
+  "theme": "night",
+  "stepKeys": 14,
+  "trace": true,
+  "showAngle": true,
+  "timeline": "00:00.00 / 00:12.38",
+  "reason": "",
+  "usb_disabled": 2,
+  "recorded_axes": 6,
+  "last_record_index": "192",
+  "record_label": "历史回放",
+  "bench": "执行通过 · 48 帧峰差 0.260°已确认退出流式 · 连续到位且已退出流式",
+  "mujoco": "完成抓取与放置MuJoCo 3.17.0 · 5,150 步 · 2 ms",
+  "markers": 28
+}

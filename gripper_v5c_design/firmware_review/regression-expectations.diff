@@ -1,0 +1,26 @@
+--- unchanged/firmware/test/control_test.cpp
++++ offline/explicit_regression.cpp
+@@ -127,7 +127,7 @@
+   T(a.a.command(a.now,Op::Move,a.tag(),0)==Result::Denied);
+   a.move(4600);a.run(64);T(a.a.state()==Mode::Ready&&a.hw.moved>0);
+   T(mag(int(profile(rev).map(a.hw.angle))-4600)<30);
+-  a.move(1200,Op::Grasp);a.run(6);a.hw.ma=386;a.run(30);
++  int movedBefore=a.hw.moved;a.move(1200,Op::Grasp);for(int i=0;i<14&&a.hw.moved==movedBefore;++i)a.run(1);T(a.hw.moved>movedBefore);a.hw.ma=386;a.run(30);
+   T(a.a.state()==Mode::Contact&&a.hw.stopped==1&&a.hw.on);
+   T(a.a.command(a.now,Op::Grasp,a.tag(),100)==Result::Denied);
+   a.hw.ma=130;a.move(5500);a.run(110);T(a.a.state()==Mode::Ready);
+@@ -147,7 +147,13 @@
+  {Fixture a;a.arm();a.run(2,false,false);T(a.a.error()==Fault::Bus);a.run(5);T(!a.hw.on);}
+  {Fixture a;a.arm();a.run(8,false,true,false);T(!a.hw.on&&a.a.state()==Mode::Locked);}
+  {Fixture a;a.arm();a.hw.angle=100;a.run(12);T(a.a.error()==Fault::Position&&!a.hw.on);}
+- {Fixture a;a.arm();a.move(2000,Op::Grasp);a.hw.ma=380;a.run(360);T(a.a.error()==Fault::ContactTime&&!a.hw.on);}
++ {Fixture a;a.arm();a.move(2000,Op::Grasp);a.hw.ma=380;a.run(360);
++    T(a.a.error()==Fault::Unexpected&&!a.hw.on&&a.hw.moved==0);}
++ {Fixture a;a.arm();a.move(2000,Op::Grasp);
++    for(int i=0;i<12&&a.hw.moved==0;i++)a.run(1);
++    T(a.hw.moved==1);
++    a.hw.ma=380;a.run(24);T(a.a.state()==Mode::Contact&&a.hw.stopped==1);
++    a.run(360);T(a.a.error()==Fault::ContactTime&&!a.hw.on);}
+  {Fixture a;a.arm();a.move(3800);for(int j=0;j<9;j++){a.now+=5;auto f=a.a.service(a.now);if(f.dlc&&f.d[0]==0xf4){a.a.notSent(a.now);break;}if(f.dlc)a.message(f);}a.run(6);T(!a.hw.on&&a.a.error()==Fault::Bus);}
+  std::printf("PASS checks=%u\n",ntest);return 0;
+ }

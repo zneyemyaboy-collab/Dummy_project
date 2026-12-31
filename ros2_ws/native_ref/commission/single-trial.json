@@ -1,0 +1,1 @@
+{"simulated": false, "samples": [{"tick": 3132972014, "seq": 0, "flags": 32257, "state": 0, "fault": 0, "age_ms": 4, "q": [0.0, -75.0, 180.0, 0.0, 0.0, 0.0], "index": 0, "t": 0.0, "goal": [0.0, -75.0, 180.0, 0.0, 0.0, 0.0], "rtt": 1.4856999914627522}], "sent": 0, "stop_confirmed": true, "error": "ValueError('第 0 点超出本次流式软限位，不改写目标')"}

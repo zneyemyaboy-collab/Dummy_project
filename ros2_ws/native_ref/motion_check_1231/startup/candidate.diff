@@ -1,0 +1,41 @@
+--- installed/dummy_robot.cpp
++++ candidate/dummy_robot.cpp
+@@ -2,6 +2,7 @@
+ #include "dummy_robot.h"
+ #include "instances/stream_clock.h"
+ #include "instances/rest_hold.h"
++#include "instances/rest_start.h"
+ #ifdef DUMMY_DIRECTED_IDLE_CAN
+ #include "instances/idle_can_poll.h"
+ #endif
+@@ -310,6 +311,30 @@
+     if (_enable && standbyPower.status() != StandbyPower::Awake)
+         return;
+ #endif
++    // Revalidate in REF before the normal activation edge.
++    // This is an extra refusal condition, never a new way to enable.
++    if (_enable && isEnabled)
++        return;
++    if (_enable)
++    {
++        taskENTER_CRITICAL();
++        const uint32_t now = StreamClockUs();
++        uint32_t ages[6];
++        bool gearOK = true;
++        for (unsigned i = 0; i < 6; ++i)
++        {
++            gearOK = gearOK && motorJ[i+1]->reduction == (i == 5 ? 1 : 50);
++            ages[i] = idle_can::diag.axis[i].age(now, motorJ[i+1]->lastReplyUs);
++        }
++        const bool qualified = gearOK && standbyPower.status() == StandbyPower::Awake &&
++            commandMode == DEFAULT_COMMAND_MODE && streamCtrl.GetState() == stream::STATE_IDLE &&
++            streamCtrl.GetFault() == stream::FAULT_NONE && !streamWatchdog && !streamClamped &&
++            rest_start::checkAndReduce(currentJoints.a, REST_POSE.a, targetJoints.a,
++                                       ages, dynamicJointSpeeds.a);
++        taskEXIT_CRITICAL();
++        if (!qualified)
++            return;
++    }
+     if (!_enable && commandMode == COMMAND_STREAM)
+     {
+         taskENTER_CRITICAL();

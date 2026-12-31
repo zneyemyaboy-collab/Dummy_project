@@ -1,0 +1,59 @@
+﻿稚晖君版本\Dummy-Robot-main\2.Firmware\Core-STM32F4-fw\Robot\instances\dummy_robot.cpp
+L315-L371
+DummyHand::DummyHand(CAN_HandleTypeDef* _hcan, uint8_t
+_id) :
+    nodeID(_id), hcan(_hcan)
+{
+    txHeader =
+        {
+            .StdId = 0,
+            .ExtId = 0,
+            .IDE = CAN_ID_STD,
+            .RTR = CAN_RTR_DATA,
+            .DLC = 8,
+            .TransmitGlobalTime = DISABLE
+        };
+}
+
+
+void DummyHand::SetAngle(float _angle)
+{
+    if (_angle > 30)_angle = 30;
+    if (_angle < 0)_angle = 0;
+
+    uint8_t mode = 0x02;
+    txHeader.StdId = 7 << 7 | mode;
+
+    // Float to Bytes
+    auto* b = (unsigned char*) &_angle;
+    for (int i = 0; i < 4; i++)
+        canBuf[i] = *(b + i);
+
+    CanSendMessage(get_can_ctx(hcan), canBuf, &txHeader);
+}
+
+
+void DummyHand::SetMaxCurrent(float _val)
+{
+    if (_val > 1)_val = 1;
+    if (_val < 0)_val = 0;
+
+    uint8_t mode = 0x01;
+    txHeader.StdId = 7 << 7 | mode;
+
+    // Float to Bytes
+    auto* b = (unsigned char*) &_val;
+    for (int i = 0; i < 4; i++)
+        canBuf[i] = *(b + i);
+
+    CanSendMessage(get_can_ctx(hcan), canBuf, &txHeader);
+}
+
+
+void DummyHand::SetEnable(bool _enable)
+{
+    if (_enable)
+        SetMaxCurrent(maxCurrent);
+    else
+        SetMaxCurrent(0);
+}

@@ -1,0 +1,111 @@
+{
+  "physical_device_used": false,
+  "profile": "REF_RETURN_LAB / no actuator transport",
+  "original_bin": "82ae6112bb042584eaf81c32e05bd25705a90613c729671adfda1f0be7ae3a96",
+  "bytes": 323468,
+  "bin_sha256": "a2cf1e89d1af1a76abbbb097eb27cab6f354bd1e50511f0db440a27201d14a20",
+  "elf_sha256": "c5a9db1702e4d60362ed7b6983f597f22b670c0da40b7f719d120d83604e9788",
+  "hex_sha256": "d53d90e8a8bed0690218e359a3fb8f479547405ac097618fa67b14008491c7fb",
+  "entry": "0x801f015",
+  "stack_top": "0x20020000",
+  "trace_address": "0x20002e98",
+  "trace_bytes": 88,
+  "sections": {
+    "RAM": 47296,
+    "FLASH": 323468,
+    "CCMRAM": 65536
+  },
+  "stack_per_function_bytes": {
+    "DummyRobot::ReturnSample": 24,
+    "DummyRobot::ReturnTick": 192,
+    "DummyRobot::SetEnable": 184,
+    "ref_lab::Controller::basic": 28,
+    "ref_lab::Controller::entry": 168,
+    "ref_lab::Curve::prepare": 0,
+    "ref_lab::Curve::fraction": 0,
+    "ref_lab::Curve::point": 16,
+    "ref_lab::Controller::clearVotes": 0,
+    "ref_lab::Controller::moveTo": 0,
+    "ref_lab::Controller::stop": 0,
+    "ref_lab::Controller::cancel": 0,
+    "ref_lab::Controller::successive": 8,
+    "ref_lab::Controller::remember": 4,
+    "ref_lab::Controller::vote": 8,
+    "ref_lab::Controller::request": 48,
+    "ref_lab::Controller::track": 8,
+    "ref_lab::Controller::advance": 16,
+    "ref_lab::Controller::tick": 56,
+    "ref_lab::Shadow::observed": 16,
+    "ref_lab::Shadow::tick": 184,
+    "ref_lab::Shadow::clear": 16,
+    "ref_lab::Shadow::cancel": 16,
+    "ref_lab::Shadow::stop": 16,
+    "ref_lab::Shadow::conflict": 16,
+    "ref_lab::Shadow::publish": 8,
+    "ref_lab::Shadow::request": 184,
+    "ref_lab::Shadow::heartbeat": 16,
+    "ThreadControlLoopFixUpdate": 24
+  },
+  "can_silent_interfaces": 2,
+  "tx_pins_configured_as_inputs": [
+    "PB9",
+    "PB13"
+  ],
+  "hal_transmit_linked": false,
+  "mailbox_retry_removed": true,
+  "serializer_sink": {
+    "mapped_peripherals": 0,
+    "test_calls": 3,
+    "only_write": "context error count",
+    "context_error_offset": 108
+  },
+  "branches": {
+    "_Z26ThreadControlLoopFixUpdatePv": [
+      "ulTaskNotifyTake",
+      "vPortEnterCritical",
+      "_Z13StreamClockUsv",
+      "vPortExitCritical",
+      "_ZN10DummyRobot10ReturnTickEv",
+      "_ZN10DummyRobot17UpdateJointPose6DEv"
+    ],
+    "_ZN10DummyRobot10ReturnTickEv": [
+      "vPortEnterCritical",
+      "memset",
+      "_Z13StreamClockUsv",
+      "_Z11get_can_ctxP19__CAN_HandleTypeDef",
+      "_ZN7ref_lab6Shadow4tickERKNS_6SampleE",
+      "vPortExitCritical",
+      "_Z11get_can_ctxP19__CAN_HandleTypeDef"
+    ],
+    "_ZN10DummyRobot9SetEnableEb": [
+      "vPortEnterCritical",
+      "_ZNK10DummyRobot12ReturnSampleEv",
+      "_ZN7ref_lab6Shadow7requestERKNS_6SampleEb",
+      "vPortExitCritical",
+      "_ZN7ref_lab6Shadow6cancelEv",
+      "vPortExitCritical"
+    ],
+    "_Z14CanSendMessageP11CAN_contextPhP19CAN_TxHeaderTypeDef": []
+  },
+  "elf_and_hex_match": true,
+  "base_matches_release": true,
+  "code": {
+    "rest_start.h": "9b43b50e8f6aecfc9f7eed272d25f100afe0176200ead966007e74f5fbfae42e",
+    "return_planner.hpp": "067215f0b146600d486d3b179f00633cb676b4f5c92deb1d402ae9e725720e75",
+    "return_planner.cpp": "6f896c42527856dcf50ee854ec410f3d9eb911b8590593f90a203feceb85f0ca",
+    "return_shadow.hpp": "a37fe51c2f5024ea58f2c5b91b43298168eac9bf7418e94d22271ebc71105234",
+    "return_shadow.cpp": "7787708e9b0b6cebf9abbed92437e99e680479e31139c788e712f6dabd5bee36",
+    "CMakeLists.txt": "1c544060d7d51e33cd2b0c030103bd85eba913bd0aac2be4c30bab19fad667b5",
+    "Robot/instances/dummy_robot.h": "45bb3d1cce6ff63c46fdbe40b29aa6ed7f8c82ca3b3bee1cb34ae58e32095de9",
+    "Robot/instances/dummy_robot.cpp": "904d2083c555e33011765afa1b55d79a8162c017ddd4f48a560866edcea740c3",
+    "UserApp/main.cpp": "e85c72ee4fc2a7b764383b8dee5a80b3b3cd6b6c102d6c762053dc566fcd1619",
+    "UserApp/protocols/ascii_protocol.cpp": "fa0f3f64201840558da17fa1ad862ea8b31771a86887b1d09b69d9d4ac419e30",
+    "UserApp/protocols/can_protocol.cpp": "b23cb33d5ebcb37ee7b2c683c29790ff6b75e91ea3c4384a6d51b10cfd69038a",
+    "Bsp/communication/interface_can.cpp": "7cae909f747210913996e5ee7e4724a6e4dc6b7aad3dc6ed2a8a4ce5377e6229",
+    "Core/Src/can.c": "a5940925a94b93736f8c6c32082a1e5079345ec34747dc63f7b4be65edc5d06e",
+    "Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_can.c": "51980da0c1fa9ea102fad552b16fcf10bc78ee08579ed104eb0281a2cfff6727"
+  },
+  "linker_warnings": [
+    "Core-STM32F4-fw.elf has a LOAD segment with RWX permissions"
+  ]
+}

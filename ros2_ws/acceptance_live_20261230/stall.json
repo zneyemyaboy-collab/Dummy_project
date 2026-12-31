@@ -1,0 +1,226 @@
+{
+  "mode": "simulate",
+  "demo": "stall",
+  "link": "ssh",
+  "paced": true,
+  "status": "fault",
+  "detail": "TimeoutError: ROS 进程没有按时确认",
+  "transmitted": 13,
+  "stopped_and_confirmed": true,
+  "period_ms": 20.0,
+  "feedback_period_ms": 40.0,
+  "max_gap_limit_ms": 120.0,
+  "control_steps": 13,
+  "feedbacks_sent": 6,
+  "feedbacks_acked": 5,
+  "coalesced_steps": 7,
+  "last_sent_step": 8,
+  "last_acked_step": 6,
+  "max_ack_silence_ms": 121.14,
+  "step_gap_median_ms": 20.767,
+  "step_gap_p95_ms": 22.642,
+  "step_gap_max_ms": 22.642,
+  "ack_median_ms": 10.21,
+  "ack_max_ms": 15.137,
+  "timing_trace": {
+    "clock": "perf_counter",
+    "steps": [
+      {
+        "step": 1,
+        "t_rel_ms": 49.127,
+        "gap_ms": null,
+        "usb_rtt_ms": 0.018,
+        "elapsed_ms": 0.001,
+        "before_step_rel_ms": 48.872,
+        "step_exec_ms": 0.255
+      },
+      {
+        "step": 2,
+        "t_rel_ms": 69.456,
+        "gap_ms": 20.328,
+        "usb_rtt_ms": 0.053,
+        "elapsed_ms": 20.218,
+        "before_step_rel_ms": 69.133,
+        "step_exec_ms": 0.323
+      },
+      {
+        "step": 3,
+        "t_rel_ms": 90.498,
+        "gap_ms": 21.042,
+        "usb_rtt_ms": 0.068,
+        "elapsed_ms": 41.247,
+        "before_step_rel_ms": 90.147,
+        "step_exec_ms": 0.351
+      },
+      {
+        "step": 4,
+        "t_rel_ms": 111.265,
+        "gap_ms": 20.767,
+        "usb_rtt_ms": 0.056,
+        "elapsed_ms": 61.987,
+        "before_step_rel_ms": 110.892,
+        "step_exec_ms": 0.373
+      },
+      {
+        "step": 5,
+        "t_rel_ms": 131.662,
+        "gap_ms": 20.397,
+        "usb_rtt_ms": 0.056,
+        "elapsed_ms": 82.513,
+        "before_step_rel_ms": 131.406,
+        "step_exec_ms": 0.256
+      },
+      {
+        "step": 6,
+        "t_rel_ms": 152.207,
+        "gap_ms": 20.545,
+        "usb_rtt_ms": 0.036,
+        "elapsed_ms": 103.057,
+        "before_step_rel_ms": 151.963,
+        "step_exec_ms": 0.244
+      },
+      {
+        "step": 7,
+        "t_rel_ms": 174.848,
+        "gap_ms": 22.642,
+        "usb_rtt_ms": 0.068,
+        "elapsed_ms": 125.632,
+        "before_step_rel_ms": 174.532,
+        "step_exec_ms": 0.317
+      },
+      {
+        "step": 8,
+        "t_rel_ms": 195.628,
+        "gap_ms": 20.78,
+        "usb_rtt_ms": 0.049,
+        "elapsed_ms": 146.321,
+        "before_step_rel_ms": 195.272,
+        "step_exec_ms": 0.356
+      },
+      {
+        "step": 9,
+        "t_rel_ms": 216.133,
+        "gap_ms": 20.505,
+        "usb_rtt_ms": 0.059,
+        "elapsed_ms": 166.938,
+        "before_step_rel_ms": 215.859,
+        "step_exec_ms": 0.274
+      },
+      {
+        "step": 10,
+        "t_rel_ms": 236.97,
+        "gap_ms": 20.837,
+        "usb_rtt_ms": 0.148,
+        "elapsed_ms": 187.658,
+        "before_step_rel_ms": 236.537,
+        "step_exec_ms": 0.433
+      },
+      {
+        "step": 11,
+        "t_rel_ms": 257.36,
+        "gap_ms": 20.39,
+        "usb_rtt_ms": 0.063,
+        "elapsed_ms": 208.155,
+        "before_step_rel_ms": 257.061,
+        "step_exec_ms": 0.299
+      },
+      {
+        "step": 12,
+        "t_rel_ms": 277.978,
+        "gap_ms": 20.618,
+        "usb_rtt_ms": 0.095,
+        "elapsed_ms": 228.758,
+        "before_step_rel_ms": 277.662,
+        "step_exec_ms": 0.316
+      },
+      {
+        "step": 13,
+        "t_rel_ms": 298.839,
+        "gap_ms": 20.861,
+        "usb_rtt_ms": 0.276,
+        "elapsed_ms": 249.283,
+        "before_step_rel_ms": 298.228,
+        "step_exec_ms": 0.611
+      }
+    ],
+    "feedbacks": [
+      {
+        "seq": 0,
+        "step": 0,
+        "sent_rel_ms": 0.0,
+        "ack_rel_ms": 13.105,
+        "ack_rtt_ms": 13.105,
+        "ack_index": 0,
+        "ack_kind": "next",
+        "status": "acked"
+      },
+      {
+        "seq": 1,
+        "step": 1,
+        "sent_rel_ms": 49.326,
+        "ack_rel_ms": 53.928,
+        "ack_rtt_ms": 4.602,
+        "ack_index": 1,
+        "ack_kind": "next",
+        "status": "acked"
+      },
+      {
+        "seq": 2,
+        "step": 2,
+        "sent_rel_ms": 89.714,
+        "ack_rel_ms": 99.924,
+        "ack_rtt_ms": 10.21,
+        "ack_index": 2,
+        "ack_kind": "next",
+        "status": "acked"
+      },
+      {
+        "seq": 3,
+        "step": 4,
+        "sent_rel_ms": 130.15,
+        "ack_rel_ms": 136.228,
+        "ack_rtt_ms": 6.079,
+        "ack_index": 3,
+        "ack_kind": "next",
+        "status": "acked"
+      },
+      {
+        "seq": 4,
+        "step": 6,
+        "sent_rel_ms": 172.301,
+        "ack_rel_ms": 187.438,
+        "ack_rtt_ms": 15.137,
+        "ack_index": 4,
+        "ack_kind": "next",
+        "status": "acked"
+      },
+      {
+        "seq": 5,
+        "step": 8,
+        "sent_rel_ms": 213.921,
+        "ack_rel_ms": null,
+        "ack_rtt_ms": null,
+        "ack_index": null,
+        "ack_kind": null,
+        "status": "timeout"
+      }
+    ],
+    "anomalies": [],
+    "last_before_step_rel_ms": 298.228,
+    "terminal_error": {
+      "type": "TimeoutError",
+      "message": "ROS 进程没有按时确认",
+      "t_rel_ms": 308.578
+    }
+  },
+  "discarded_late_ack": 5,
+  "ros_result": {
+    "kind": "verified",
+    "status": 6,
+    "code": -4,
+    "detail": "TimeoutError: ROS 进程没有按时确认",
+    "feedback": 6,
+    "max_error_deg": 0.030287520302642826
+  },
+  "test_passed": true
+}

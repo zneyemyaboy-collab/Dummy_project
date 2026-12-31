@@ -1,0 +1,30 @@
+{
+  "A": {
+    "project": "GV5-A-R1c",
+    "native_strict_pcb": true,
+    "schematic_messages": [],
+    "pins": 291,
+    "max_native_pin_delta_mm": 0.00166,
+    "via_count": 127,
+    "pth": 39,
+    "npth": 4,
+    "matched_paste_windows": 237,
+    "paste_sha256": "9eefa87b6e1f5d68d8bb1f57ef5d6804befe3bdbc6a0a34844da34e744d89ece",
+    "paste_rule": "Use the separate 237-aperture stencil, not the default client export.",
+    "pcb_archive_sha256": "74ca97cd09d47d0d6a626e420d586b65992b9b06a674528b47b82196a36d1665"
+  },
+  "B": {
+    "project": "GV5-B-R1c",
+    "native_strict_pcb": true,
+    "schematic_messages": [],
+    "pins": 22,
+    "max_native_pin_delta_mm": 2e-06,
+    "via_count": 3,
+    "pth": 6,
+    "npth": 4,
+    "matched_paste_windows": 16,
+    "paste_sha256": "2be15f231007e0661e54c6cf6dac493b8b7b215658a83cca12fa86ab4e080f5c",
+    "paste_rule": "16 openings",
+    "pcb_archive_sha256": "e1e8359f5bdb31de84f9e7b3e5f8c4bc5a4e23ab299043695d235d9e75f77177"
+  }
+}

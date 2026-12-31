@@ -1,0 +1,26 @@
+{
+  "first": {
+    "pairs": 298,
+    "interpolated": 297,
+    "missing_stamp": {},
+    "skipped_angles": {
+      "joint_no_left_sample": 1
+    },
+    "fresh_slots": 150,
+    "total_slots": 150
+  },
+  "second": {
+    "pairs": 1765,
+    "interpolated": 1748,
+    "missing_stamp": {
+      "cam_wrist": 33
+    },
+    "skipped_angles": {
+      "joint_no_left_sample": 1,
+      "joint_seq_gap": 13,
+      "joint_gap_exceeded": 3
+    },
+    "fresh_slots": 894,
+    "total_slots": 900
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "host_only": true,
+  "external_code_executed": false,
+  "live_data": false,
+  "clients": 6,
+  "files": 22,
+  "source_urls": {
+    "servo.py": "https://github.com/codeloop-io/mks-servo-can/blob/ce62b63cf42c74841dd80570b6107c3d9caf6241/mks_servo_can/servo.py",
+    "mks.c": "https://github.com/UrOyou/mks_stepmotor_stm32f4/blob/92b967c8703ba3b8d783941eec56f045b4f5d229/mksf4nofreertos/user_code/device/mks.c",
+    "response.rs": "https://github.com/mlogaj/MKSCanTester/blob/291f77b435089c5f4000254aa736f0e5d844c03f/crates/mks-protocol/src/response.rs",
+    "protocol.rs": "https://github.com/mlogaj/MKSCanTester/blob/291f77b435089c5f4000254aa736f0e5d844c03f/crates/mks-protocol/tests/protocol.rs",
+    "hardware.md": "https://github.com/mlogaj/MKSCanTester/blob/291f77b435089c5f4000254aa736f0e5d844c03f/docs/hardware.md"
+  },
+  "position_columns": [
+    "expected",
+    "local_C++",
+    "first_four_big_endian_bytes_only"
+  ],
+  "positions": [
+    [
+      16384,
+      16384,
+      0
+    ],
+    [
+      -16,
+      -16,
+      -1
+    ],
+    [
+      32752,
+      32752,
+      0
+    ],
+    [
+      8192,
+      8192,
+      0
+    ]
+  ],
+  "tests": "checked 30535 in-range encoder values, 65535 valid currents, 1 sentinel, 2048 ID sums",
+  "community_vector": {
+    "mV": 24000,
+    "mA": 500,
+    "source": "MKSCanTester protocol.rs 713-719, simulator vector, not measured"
+  },
+  "hardware_note": "57D CAN V1.0.6 only. No evidence of 28D delivery firmware."
+}

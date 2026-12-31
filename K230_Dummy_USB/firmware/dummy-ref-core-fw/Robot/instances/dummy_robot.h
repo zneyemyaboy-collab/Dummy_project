@@ -4,6 +4,9 @@
 #include "algorithms/kinematic/6dof_kinematic.h"
 #include "actuators/ctrl_step/ctrl_step.hpp"
 #include "instances/stream_controller.h"
+#ifdef DUMMY_STANDBY_POWER
+#include "instances/standby_power.h"
+#endif
 #include "instances/stream_endpoint.hpp"
 #include "string"
 #define ALL 0
@@ -140,6 +143,10 @@ public:
     bool GetRGBEnabled();
     void SetRGBMode(uint32_t mode);
     uint32_t GetRGBMode();
+#ifdef DUMMY_RGB_RING
+    uint32_t GetRGBBrightness() const { return rgbBrightness; }
+    size_t RGBBrightness(const uint8_t* in, size_t length, uint8_t* out, size_t capacity);
+#endif
     void CalibrateHomeOffset();
     void Homing();
     void Resting();
@@ -153,6 +160,10 @@ public:
     void StreamTick();
     size_t StreamExchange(const uint8_t* _in, size_t _inLen, uint8_t* _out, size_t _outCap);
     size_t StreamState(const uint8_t* _in, size_t _inLen, uint8_t* _out, size_t _outCap);
+#ifdef DUMMY_STANDBY_POWER
+    StandbyPower standbyPower;
+    size_t StandbyCommand(const uint8_t* in, size_t length, uint8_t* out, size_t capacity);
+#endif
 
 
     // Communication protocol definitions
@@ -193,6 +204,12 @@ public:
             make_protocol_ro_property("stream_rejected", &streamRejected),
             make_protocol_ro_property("stream_watchdog", &streamWatchdog),
             make_protocol_ro_property("stream_clamped", &streamClamped)
+#ifdef DUMMY_STANDBY_POWER
+            , make_raw_endpoint("standby_power", *this, &DummyRobot::StandbyCommand)
+#endif
+#ifdef DUMMY_RGB_RING
+            , make_raw_endpoint("rgb_brightness", *this, &DummyRobot::RGBBrightness)
+#endif
         );
     }
 
@@ -228,8 +245,14 @@ private:
     DOF6Kinematic::Joint6D_t dynamicJointSpeeds = {0.5, 0.5, 0.5, 1.5, 1.5, 1.5};
     DOF6Kinematic* dof6Solver;
     bool isEnabled = false;
+#ifdef DUMMY_RGB_RING
+    volatile bool isRGBEnabled = true;
+    volatile uint32_t rgbMode = 0;
+    volatile uint32_t rgbBrightness = 30;
+#else
     bool isRGBEnabled = true;
     uint32_t rgbMode = 0;
+#endif
 
     stream::Controller streamCtrl;
     float streamLeadS = 0;        // 给电机的目标超前量，0～0.1 s

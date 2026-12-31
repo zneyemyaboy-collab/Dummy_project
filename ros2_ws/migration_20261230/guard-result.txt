@@ -1,0 +1,5 @@
+[INFO] [1798612213.299613552] [dummy_trajectory_bridge]: 串口=auto，模拟=True，执行许可=False
+[INFO] [1798612213.397808914] [dummy_gripper]: 夹爪服务启动：port=auto open=2000us close=1100us dry_run=True allow_gripper=False
+[INFO] [1798612213.681382805] [dummy_grasp]: 抓取节点启动：tip=gripper_center frame=base hover=60 mm lift=50 mm allow_motion=False
+[INFO] [1798612213.693223437] [dummy_gripper]: dry_run：夹紧（1100 µs），没有下发
+ROS_GUARDS_OK: dry status, no serial, actual/error, cancel, deadline, rejected, clamp, stale, seq gap, stable x3

@@ -1,0 +1,94 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>28D 实验台 · zRed J6</title><style>
+*{box-sizing:border-box}body{background:#f5f5f1;color:#192930;margin:0;font:15px "Microsoft YaHei","PingFang SC",sans-serif}main{width:min(1270px,94vw);margin:24px auto 60px}button,select{font:inherit;color:inherit;border:1px solid #c6ccc9;background:#fff;border-radius:5px;padding:8px 13px;cursor:pointer;max-width:100%}button:hover{background:#edf4f2}header,.controls,.legend,.strip,.bar{display:flex;align-items:center;gap:13px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #b7c2bf;padding-bottom:17px}.mark{font:700 14px Consolas,monospace;letter-spacing:1px;color:#9e392b}header small,.unit,small{color:#526571}h1{font-size:clamp(27px,3.3vw,44px);margin:22px 0 9px;letter-spacing:-.8px}.caption{margin:6px 0 20px;color:#465960;line-height:1.7}.tabs{display:flex;gap:17px;flex-wrap:wrap}.tabs button{border:none;background:none;border-bottom:3px solid transparent;border-radius:0;padding:12px 4px;color:#445c63}.tabs button[aria-pressed=true]{color:#0d6259;border-color:#0d6259;font-weight:700}.tabs{border-bottom:1px solid #cbd1ce}.controls{padding:17px 0}.controls select{min-width:230px;max-width:100%;flex:1;font-weight:600;background:white}.strip{display:grid;grid-template-columns:repeat(3,1fr);margin:0 0 15px;gap:0}.strip>div{border-left:1px solid #c8d0cd;padding:7px 25px}.strip>div:first-child{padding-left:0;border-left:none}.big{font:700 clamp(18px,2.3vw,29px) Consolas,monospace;color:#14384a;display:block;margin-top:4px}.strip small{font-size:13px}.pane{background:#fff;border:1px solid #ced5d0;padding:9px clamp(5px,1vw,18px);border-radius:6px}.bar{justify-content:space-between;padding:9px 5px}.legend label{display:flex;align-items:center;gap:5px;font-weight:600;font-size:14px;cursor:pointer}.legend input{width:15px;height:15px;margin:0}.bar button{font-size:13px;padding:5px 11px}.plots{position:relative}.chart{height:230px;display:block;width:100%;touch-action:pan-y;cursor:crosshair}.rule{border-bottom:1px solid #e1e6e4}.range{display:flex;gap:20px;padding:10px 3px 4px;align-items:center}.range input{width:100%;accent-color:#176665}.range label{white-space:nowrap;font-size:13px;color:#54666f}#readout{font:14px/1.9 Consolas,"Microsoft YaHei",monospace;display:flex;flex-wrap:wrap;gap:5px 19px;min-height:30px;margin:5px}.tag{font-size:13px;color:#9a331f}.explain{border-left:3px solid #11796b;padding:0 15px;margin:23px 0;line-height:1.85}details{padding:14px 0;color:#465b63;border-top:1px solid #ccd4d0;line-height:1.8}summary{cursor:pointer;font-weight:600}#params{font-family:Consolas,monospace;word-break:break-word}footer{font-size:13px;color:#53646b;line-height:1.8}#note{font-weight:500}.headR{margin-left:auto}#reset{color:#175e56}#xvalue{color:#334f59}#cursor{padding:0 5px}#fatal{color:#b23227}a{color:#03685c}
+@media(max-width:680px){main{width:94vw;margin:14px auto 22px}.strip>div{padding:5px 8px}.strip small{font-size:11px}.controls{gap:7px}.controls select{width:100%;min-width:90%;margin-bottom:3px;font-size:14px}.tabs{gap:12px}.tabs button{font-size:14px}.legend{gap:8px}.legend label{font-size:12px}.mark{font-size:12px}header{gap:6px}header small{font-size:11px}h1{margin-top:15px}.caption{font-size:13px;margin-bottom:7px}.range{gap:9px}#readout{gap:1px 11px;font-size:12px}.chart{height:188px}.bar{gap:7px}.big{font-size:16px}.controls button{font-size:13px}.tag{font-size:12px}.strip>div:last-child{padding-right:0}}
+</style></head><body><main>
+<header><span class="mark">DUMMY  /  zRed  +  28D CAN</span><small>PLECS 4.8.2　·　52 个工况　·　离线数据</small></header>
+<h1>夹爪驱动板波形</h1><div class="caption">仿真采用声明的等效参数。拖动游标读数，横向拖选可局部放大。页面不会连接机械臂。</div>
+<nav class="tabs" id="tabs"></nav>
+<div class="controls"><select id="test" aria-label="仿真工况"></select><button id="reset">看完整波形</button><button id="detail">放大关键段</button><button id="export">导出该组 CSV</button></div>
+<div id="fatal"></div><div class="strip" id="stats"></div>
+<section class="pane"><div class="bar"><div class="legend" id="legend"></div><small id="state"></small></div>
+<div id="readout" aria-live="polite"></div><div class="plots"><canvas id="plot0" class="chart rule"></canvas><canvas id="plot1" class="chart"></canvas></div>
+<div class="range"><label for="cursor">移动游标</label><input id="cursor" type="range" step="1" min="0" max="10000" value="5000"><label id="xvalue"></label></div></section>
+<p id="note" class="explain"></p><details><summary>模型与工况参数</summary><div id="params"></div></details>
+<footer id="footer">输入电压范围按 28D 套件的 12 至 24 V 筛查。VM 在二极管之后，不能用作插头 J1 的直接读数。模拟结果不代表硬件放行。<br>CSV 导出保留时间戳与原生输出，包括开关动作前后的同一时刻。电压采样曲线按分压比例还原，未叠加 ADC 和固件误差。</footer>
+</main><script id="bundle" type="application/json">@PAYLOAD@</script>
+<script>
+"use strict";const data=JSON.parse(document.getElementById("bundle").textContent),$=id=>document.getElementById(id);
+const models={J6_Bus:'供电与回灌',Phase_A:'绕组与采样',Buck_5V:'5 V 降压'};
+let model='',rec,cols,range=[0,1],step,point=0,csvText,curves,loading=0,drag=null;
+let plotNames=['plot0','plot1'];const colors=['#075f93','#be4923','#107565','#814394','#534569','#98550a'];
+function group(m){model=m;for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.m===m);
+$('test').replaceChildren();let z=data.filter(x=>x.model===m);for(const x of z)$('test').add(new Option(x.name,x.id));
+$('test').value=({J6_Bus:'regen_small',Phase_A:'phase_18',Buck_5V:'rail_step'})[m];select()}
+function minmax(a,i=0,j=a.length-1){let lo=Infinity,hi=-Infinity;for(let k=i;k<=j;k++){if(a[k]<lo)lo=a[k];if(a[k]>hi)hi=a[k]}return[lo,hi]}
+function min(a){return minmax(a)[0]}function max(a){return minmax(a)[1]}
+function fmt(x){return x.toFixed(3)}
+function index(t){let a=0,b=cols[0].length-1;while(a<b){let m=(a+b)>>1;if(cols[0][m]<t)a=m+1;else b=m}return a}
+function summary(s){$('stats').innerHTML=s.map(([t,v])=>'<div><small>'+t+'</small><span class="big">'+v+'</span></div>').join('')}
+async function select(){const id=++loading;const o=data.find(x=>x.id===$('test').value);$('fatal').textContent='';
+try{
+const buffer=Uint8Array.from(atob(o.wave),c=>c.charCodeAt(0));
+const raw=await new Response(new Blob([buffer]).stream().pipeThrough(new DecompressionStream('gzip'))).text();if(id!==loading)return;
+rec=o;csvText=raw;const lines=raw.trim().split('\n');const title=lines.shift().split(',');cols=title.map(()=>new Float64Array(lines.length));
+lines.forEach((s,i)=>{s.split(',').forEach((v,j)=>{cols[j][i]=Number(v)})});const v=o.model_vars;
+if(model==='J6_Bus'){cols.push(cols[5].map(x=>x*(v.R21+v.R22)/v.R22));curves=[['J1 插头',3,0,'V'],['板内 VM',4,0,'V'],['PA3 折算',6,0,'V'],['电源总电流',1,1,'A'],['夹爪输入',2,1,'A']];
+summary([['J1 最低值 · 全时段',fmt(min(cols[3]))+' V'],['VM 最高值',fmt(max(cols[4]))+' V'],['总电流峰值',fmt(max(cols[1]))+' A']])}
+else if(model==='Phase_A'){cols.push(cols[3].map(x=>x*1000));curves=[['绕组',2,0,'A'],['桥输入',1,0,'A'],['R9 取样',5,1,'mV']];
+summary([['相电流峰值',fmt(Math.max(Math.abs(min(cols[2])),max(cols[2])))+' A'],['末 10 周期纹波',fmt(o.metric)+' mA'],['占空比',(v.D*100).toFixed(2)+' %']])}
+else{curves=[['降压输出',3,0,'V'],['L1',2,1,'A'],['开关输入',1,1,'A']];
+summary([['V5 全程最低',fmt(min(cols[3]))+' V'],['稳态纹波',fmt(o.metric)+' mV'],['电感峰值',fmt(max(cols[2]))+' A']])}
+step=model==='Buck_5V'?1e6:1e3;$('note').textContent=o.note;
+$('state').textContent=lines.length.toLocaleString()+' 点  /  '+o.model;
+$('params').textContent='原始通道  '+title.join(' | ')+'     ·     '+Object.entries(o.model_vars).map(([k,x])=>k+' = '+x).join('　')+'　MaxStep = '+o.max_step_s+' s';
+$('legend').innerHTML=curves.map((c,k)=>'<label style="color:'+colors[k]+'"><input type="checkbox" id="c'+k+'" style="accent-color:'+colors[k]+'" checked>'+c[0]+'</label>').join('');
+for(const b of $('legend').querySelectorAll('input'))b.onchange=draw;detail();
+}catch(err){$('fatal').textContent='未能载入波形。请用支持 DecompressionStream 的新版浏览器打开，或直接读取 results/traces 里的 CSV。';console.error(err)}}
+function setrange(a,b,x=.5){range=[Math.max(0,a),Math.min(b,rec.span_s)];if(range[1]<=range[0])range=[0,rec.span_s];$('cursor').value=x*10000;draw()}
+function detail(){if(!rec)return;if(model==='Phase_A')return setrange(rec.span_s-4/rec.model_vars.F,rec.span_s);
+if(model==='Buck_5V'&&!rec.id.startsWith('rail_step'))return setrange(5/rec.model_vars.F,10/rec.model_vars.F);
+if(rec.id.startsWith('cold'))return setrange(0,.00034,.04);
+if(rec.id.startsWith('regen')||rec.id==='short_pulse')return setrange(.0016,Math.min(rec.span_s,.0058),(.0004+rec.model_vars.Tpulse-1e-6)/.0042);
+setrange(0,rec.span_s)}
+function mapping(c){let r=c.getBoundingClientRect(),x=r.width<490?61:74;return{x,r,w:r.width-x-12}}
+function draw(){if(!cols)return;
+let t=range[0]+Number($('cursor').value)/1e4*(range[1]-range[0]);point=index(t);
+let small=step===1e6?'µs':'ms';let unit=(cols[0][point]*step).toFixed(4)+' '+small;
+$('xvalue').textContent=unit;
+$('readout').innerHTML=curves.map((c,k)=>$('c'+k).checked?'<span style="color:'+colors[k]+'">'+c[0]+' '+cols[c[1]][point].toFixed(4)+' '+c[3]+'</span>':'').join('');
+let lo=Math.max(0,index(range[0])-1),hi=index(range[1]);
+for(let row=0;row<2;row++){let canvas=$(plotNames[row]),ctx=canvas.getContext('2d'),{x,r,w}=mapping(canvas);
+const W=r.width,H=r.height,s=Math.min(2,devicePixelRatio||1),bottom=H-30,top=19;
+canvas.width=Math.round(W*s);canvas.height=Math.round(H*s);ctx.scale(s,s);
+let active=curves.map((v,k)=>({...v,k})).filter(k=>k[2]===row&&$('c'+k.k).checked);
+ctx.font='12px Consolas, monospace';ctx.fillStyle='#49606c';
+if(!active.length){ctx.fillText('从图例勾选一条曲线',x,top+55);continue}
+let low=Infinity,high=-Infinity;for(const c of active){let [a,b]=minmax(cols[c[1]],lo,hi);low=Math.min(low,a);high=Math.max(high,b)}
+let dy=Math.max((high-low)*.12,.00025);high+=dy;low-=dy;
+const X=t=>x+(t-range[0])*w/(range[1]-range[0]),Y=y=>top+(high-y)/(high-low)*(bottom-top);
+let seg=(a,b,c,d,col,l=1)=>{ctx.lineWidth=l;ctx.strokeStyle=col;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke()};
+const nt=W>770?8:W>555?5:W>420?3:2;
+ctx.fillText(active[0][3],6,13);ctx.textAlign='right';
+for(let i=0;i<=4;i++){let v=low+(high-low)*i/4;seg(x,Y(v),x+w,Y(v),'#e0e5e4');ctx.fillText(v.toFixed(high-low<.05?4:high-low<2?3:2),x-7,Y(v)+4)}
+ctx.textAlign='center';
+for(let i=0;i<=nt;i++){let tx=range[0]+i*(range[1]-range[0])/nt;seg(X(tx),top,X(tx),bottom,'#e7ecea');
+ctx.textAlign=i===nt?'right':i===0?'left':'center';ctx.fillText((tx*step).toFixed(step*(range[1]-range[0])<.3?3:2)+(i===nt?' '+small:''),X(tx),bottom+18)}
+ctx.save();ctx.beginPath();ctx.rect(x,top,w,bottom-top);ctx.clip();
+for(const c of active){ctx.beginPath();ctx.lineWidth=1.8;ctx.strokeStyle=colors[c.k];for(let i=lo;i<=hi;i++){let px=X(cols[0][i]),py=Y(cols[c[1]][i]);if(i===lo)ctx.moveTo(px,py);else ctx.lineTo(px,py)}ctx.stroke()}
+let xt=X(cols[0][point]);seg(xt,top,xt,bottom,'#293c48',1);
+for(const c of active){ctx.beginPath();ctx.arc(xt,Y(cols[c[1]][point]),3.5,0,2*Math.PI);ctx.fillStyle=colors[c.k];ctx.fill()}
+if(drag!==null){const u=x+w*drag;ctx.fillStyle='#156f8122';ctx.fillRect(u,top,xt-u,bottom-top)}
+ctx.restore()}}
+for(const id of plotNames){let c=$(id);
+ const px=e=>{const {x,r,w}=mapping(c);return Math.max(0,Math.min(1,(e.clientX-r.left-x)/w))};
+ const set=e=>{$('cursor').value=Math.round(px(e)*1e4);draw()};
+ c.onpointerdown=e=>{c.setPointerCapture(e.pointerId);drag=px(e);set(e)};
+ c.onpointermove=e=>{if(e.pointerType==='mouse'||drag!==null)set(e)};
+ c.onpointercancel=()=>{drag=null;draw()};
+ c.onpointerup=e=>{if(drag===null)return;let a=Math.min(px(e),drag),b=Math.max(px(e),drag);drag=null;
+ if(b-a>.04&&(range[1]-range[0])>rec.max_step_s*10)setrange(range[0]+a*(range[1]-range[0]),range[0]+b*(range[1]-range[0]));else set(e)}
+ c.ondblclick=()=>setrange(0,rec.span_s)}
+$('cursor').oninput=draw;$('test').onchange=select;$('detail').onclick=detail;$('reset').onclick=()=>setrange(0,rec.span_s);window.onresize=draw;
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csvText],{type:'text/csv'}));a.download=rec.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
+for(const [k,v] of Object.entries(models)){const b=document.createElement('button');b.dataset.m=k;b.textContent=v+'　'+data.filter(r=>r.model===k).length;b.onclick=()=>group(k);$('tabs').appendChild(b)}
+group('J6_Bus');</script></body></html>

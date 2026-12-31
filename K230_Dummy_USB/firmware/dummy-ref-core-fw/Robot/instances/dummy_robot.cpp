@@ -1,6 +1,10 @@
 #include "communication.hpp"
 #include "dummy_robot.h"
 #include "instances/stream_clock.h"
+#include "instances/rest_hold.h"
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+#include "instances/idle_can_poll.h"
+#endif
 #include "FreeRTOS.h"
 #include "task.h"
 
@@ -285,8 +289,27 @@ void DummyRobot::Resting()
 }
 
 
+#ifdef DUMMY_STANDBY_POWER
+size_t DummyRobot::StandbyCommand(const uint8_t* in, size_t length, uint8_t* out, size_t capacity)
+{
+    if (!out || capacity < 1)
+        return 0;
+    taskENTER_CRITICAL();
+    const bool busy = commandMode == COMMAND_STREAM ||
+        streamCtrl.GetState() != stream::STATE_IDLE || streamCtrl.GetFault() != stream::FAULT_NONE;
+    out[0] = !length ? standbyPower.status() : (length == 1 && in ?
+        standbyPower.command(in[0], isEnabled, isRGBEnabled, busy) : StandbyPower::Denied);
+    taskEXIT_CRITICAL();
+    return 1;
+}
+#endif
+
 void DummyRobot::SetEnable(bool _enable)
 {
+#ifdef DUMMY_STANDBY_POWER
+    if (_enable && standbyPower.status() != StandbyPower::Awake)
+        return;
+#endif
     if (!_enable && commandMode == COMMAND_STREAM)
     {
         taskENTER_CRITICAL();
@@ -302,6 +325,10 @@ void DummyRobot::SetEnable(bool _enable)
 
 void DummyRobot::SetRGBEnable(bool _enable)
 {
+#ifdef DUMMY_STANDBY_POWER
+    if (_enable && standbyPower.status() != StandbyPower::Awake)
+        return;
+#endif
     isRGBEnabled = _enable;
 }
 
@@ -312,8 +339,39 @@ bool DummyRobot::GetRGBEnabled()
 
 void DummyRobot::SetRGBMode(uint32_t mode)
 {
+#ifdef DUMMY_RGB_RING
+    // Off keeps the last visible effect. White requests on without flashing the old effect.
+    taskENTER_CRITICAL();
+    if (mode == 6) isRGBEnabled = false;
+    else if (mode <= 7 && standbyPower.status() == StandbyPower::Awake) {
+        rgbMode = mode;
+        if (mode == 7) isRGBEnabled = true;
+    }
+    taskEXIT_CRITICAL();
+#else
     rgbMode = mode;
+#endif
 }
+
+#ifdef DUMMY_RGB_RING
+// Empty payload reads status. A single byte sets a percentage, never turns on the ring.
+// Reply: brightness, selected effect, enable flag, standby state (255 = malformed input).
+size_t DummyRobot::RGBBrightness(const uint8_t* in, size_t length, uint8_t* out, size_t capacity)
+{
+    if (!out || capacity < 4) return 0;
+    taskENTER_CRITICAL();
+    const bool invalid = length && (length != 1 || !in || in[0] > 100);
+    const uint8_t state = standbyPower.status();
+    if (length && !invalid && state == StandbyPower::Awake)
+        rgbBrightness = in[0];
+    out[0] = uint8_t(rgbBrightness);
+    out[1] = uint8_t(rgbMode);
+    out[2] = isRGBEnabled ? 1 : 0;
+    out[3] = invalid ? 255 : state;
+    taskEXIT_CRITICAL();
+    return 4;
+}
+#endif
 
 uint32_t DummyRobot::GetRGBMode()
 {
@@ -692,7 +750,11 @@ void DummyRobot::StreamTick()
     for (int j = 0; j < stream::kJoints; j++)
     {
         measured[j] = currentJoints.a[j];
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+        ages[j] = idle_can::diag.axis[j].age(now, motorJ[j + 1]->lastReplyUs);
+#else
         ages[j] = now - motorJ[j + 1]->lastReplyUs;
+#endif
     }
     bool active = streamCtrl.Tick(now, measured, ages, target, velCap);
     for (int j = 0; j < stream::kJoints; j++)
@@ -703,6 +765,11 @@ void DummyRobot::StreamTick()
     streamRejected = stats.rejected;
     streamWatchdog = stats.watchdog;
     streamClamped = stats.clamped;
+    // A stationary stream still carries a nonzero catch-up allowance.
+    // Cap only the saved Resting hold, without changing the tracking loop.
+    if (!active && commandMode == COMMAND_STREAM && isEnabled &&
+        streamCtrl.GetState() == stream::STATE_IDLE && streamFault == stream::FAULT_NONE)
+        rest_hold::limitSpeeds(reference, REST_POSE.a, dynamicJointSpeeds.a);
     taskEXIT_CRITICAL();
     streamTickUs = now;
 
@@ -755,7 +822,11 @@ size_t DummyRobot::StreamState(const uint8_t* _in, size_t _inLen, uint8_t* _out,
     for (int j = 0; j < stream::kJoints; j++)
     {
         snapshot.measured[j] = currentJoints.a[j];
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+        uint32_t age = idle_can::diag.axis[j].age(now, motorJ[j + 1]->lastReplyUs);
+#else
         uint32_t age = now - motorJ[j + 1]->lastReplyUs;
+#endif
         if (age > maxAge)
             maxAge = age;
     }

@@ -1,0 +1,12 @@
+{
+ "check_target": "首拍限速异常",
+ "position_ok": false,
+ "serial": 54259202667571,
+ "standby": 0,
+ "counters": [
+  0,
+  0
+ ],
+ "max_age_plus_rtt_ms": 15.025500013493001,
+ "motion_writes": 0
+}

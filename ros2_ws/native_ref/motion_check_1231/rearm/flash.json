@@ -1,0 +1,12 @@
+{
+  "when": "2026-12-31T00:53:08.817632-08:00",
+  "uid": "00200048 34335112 31393438",
+  "stlink": "2302680220005A504E413836",
+  "full_verified": true,
+  "firmware_bytes": 334896,
+  "sha256": "82ae6112bb042584eaf81c32e05bd25705a90613c729671adfda1f0be7ae3a96",
+  "expected_size": 1048576,
+  "flash_sha256": "21b6c77683a1670441ee6ea786c0a78c0984b00da10d0efffe9ca5454a5c48f0",
+  "padding": "0xff",
+  "original_full_sha256": "00ea6ee36c483e34933d9969b743e2c3dc905451f084c2ec90da03f6cc647077"
+}

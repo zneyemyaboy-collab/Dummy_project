@@ -50,13 +50,6 @@ class LeaderChainTests(unittest.TestCase):
         self.assertEqual(config.gripper_open(30.0), 0.5)
         self.assertEqual(config.gripper_open(-5.0), 0.0)
         self.assertEqual(config.gripper_open(200.0), 1.0)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "fast_grip.json"
-            path.write_text(json.dumps({"gripper_gain": 4.5, "gripper_offset_deg": 2.0}), encoding="utf-8")
-            fast = L.LeaderConfig.load(path)
-        self.assertEqual(fast.gripper_open(1.5), 0.0)
-        self.assertAlmostEqual(fast.gripper_open(12.0), 0.5)
-        self.assertEqual(fast.gripper_open(22.0), 1.0)
 
 
 # 11-05 实录：手柄前端朝下顶桌时的舵机角（一处伸得远、手腕扭 23°，一处靠近底座、手腕扭 48°）

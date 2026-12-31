@@ -1,0 +1,18 @@
+{
+  "mode": "simulate",
+  "demo": "stall",
+  "status": "fault",
+  "detail": "TimeoutError: ROS 进程没有按时确认",
+  "transmitted": 5,
+  "stopped_and_confirmed": true,
+  "discarded_late_ack": 5,
+  "ros_result": {
+    "kind": "verified",
+    "status": 6,
+    "code": -4,
+    "detail": "TimeoutError: ROS 进程没有按时确认",
+    "feedback": 6,
+    "max_error_deg": 0.014810012432150537
+  },
+  "test_passed": true
+}

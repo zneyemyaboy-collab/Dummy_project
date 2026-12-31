@@ -1,0 +1,109 @@
+{
+  "offline": true,
+  "original_guard": {
+    "previous": "angle envelope accepted",
+    "source_pose": "rejected",
+    "reason": "超出本机已复核的下垂范围",
+    "host_gate_unchanged": true
+  },
+  "measured_tail_interval_s": 10.053,
+  "reference_only": true,
+  "slider_study": [
+    {
+      "rate": 0.5,
+      "modeled_s": null,
+      "projected_under_stress_s": null,
+      "stage": "DEADLINE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.55,
+      "modeled_s": null,
+      "projected_under_stress_s": null,
+      "stage": "DEADLINE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.6,
+      "modeled_s": 22.925,
+      "projected_under_stress_s": 32.978,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.65,
+      "modeled_s": 21.395,
+      "projected_under_stress_s": 31.448,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.7,
+      "modeled_s": 20.085,
+      "projected_under_stress_s": 30.138,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.75,
+      "modeled_s": 18.95,
+      "projected_under_stress_s": 29.003,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.8,
+      "modeled_s": 17.94,
+      "projected_under_stress_s": 27.993,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.85,
+      "modeled_s": 17.075,
+      "projected_under_stress_s": 27.128,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.9,
+      "modeled_s": 16.29,
+      "projected_under_stress_s": 26.343,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 0.95,
+      "modeled_s": 15.59,
+      "projected_under_stress_s": 25.643,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    },
+    {
+      "rate": 1.0,
+      "modeled_s": 14.965,
+      "projected_under_stress_s": 25.018,
+      "stage": "MODEL_COMPLETE",
+      "passes_conservative_budget": false,
+      "peak_j6": 0.99843747
+    }
+  ],
+  "under_24_with_stress": 0,
+  "previously_accepted_input_duration_s": 3.2,
+  "previously_accepted_with_stress_s": 13.253,
+  "corner_count": 64,
+  "corner_min_sec": 3.345,
+  "corner_max_sec": 4.285,
+  "worst_corner_under_stress_s": 14.338,
+  "disclaimer": "Indicator delay is added only as a conservative sensitivity check; it is not a physical return prediction."
+}

@@ -1,0 +1,51 @@
+{
+ "top": {
+  "board": "top",
+  "port": "COM15",
+  "op": "status",
+  "time": "2026-12-30T01:51:43-08:00",
+  "low": false,
+  "cpu_hz": 1600000000,
+  "kpu_hz": 800000000,
+  "clocks": [
+   [
+    0,
+    0,
+    1600000000
+   ],
+   [
+    0,
+    0,
+    800000000
+   ]
+  ],
+  "auth": null,
+  "camera_closed": true
+ },
+ "wrist": {
+  "board": "wrist",
+  "port": "COM11",
+  "op": "status",
+  "time": "2026-12-30T01:51:43-08:00",
+  "low": false,
+  "cpu_hz": 1600000000,
+  "kpu_hz": 800000000,
+  "clocks": [
+   [
+    0,
+    0,
+    1600000000
+   ],
+   [
+    0,
+    0,
+    800000000
+   ]
+  ],
+  "auth": [
+   false,
+   false
+  ],
+  "camera_closed": true
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "time": "2026-12-31T15:09:53+08:00",
+ "port": "COM19",
+ "wrist_id_verified": true,
+ "mode_marker": true,
+ "no_controller": true,
+ "cpu": 1600000000,
+ "kpu": 800000000,
+ "low": false,
+ "temperatures": [
+  35.82358,
+  35.82358,
+  35.52018,
+  35.21669,
+  35.21669
+ ]
+}

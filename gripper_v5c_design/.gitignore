@@ -1,0 +1,8 @@
+work/
+__pycache__/
+*.pyc
+*.o
+*.so
+*.dll
+*.exe
+*.user

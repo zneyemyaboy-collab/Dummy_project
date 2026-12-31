@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dummy V2 | B 夹爪驱动板决策表</title>
+<style>
+:root{--ink:#19272e;--soft:#455966;--bg:#f1f3f4;--rule:#c3cdd1;--blue:#005580;--green:#066b5f;--hot:#ab3a23;--num:Consolas,"SFMono-Regular","Courier New",monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Microsoft YaHei","PingFang SC","Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums}a{color:var(--blue);text-underline-offset:4px}main{width:min(1120px,93%);margin:0 auto 60px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:18px}header{border-bottom:2px solid var(--ink);padding:18px 0 12px;font-weight:700;font-size:14px}header strong{font:700 16px var(--num);letter-spacing:.06em}header span{color:var(--green)}.hero{display:grid;grid-template-columns:1fr 235px;gap:15px;align-items:center;padding:20px 0 18px}h1{margin:0 0 16px;font-size:clamp(33px,4.2vw,52px);letter-spacing:-.04em;line-height:1.25}p{margin:0 0 10px}h2{font-size:23px;letter-spacing:-.025em;margin:0 0 18px}h3{font-size:18px;margin:2px 0 8px;color:var(--ink)}.hero p{max-width:770px;font-size:17px}.hero img{width:100%;max-height:196px;object-fit:contain;mix-blend-mode:multiply}.small{color:var(--soft);font-size:14px}.compare{border-block:2px solid #384951;padding:24px 0 25px;display:grid;grid-template-columns:34% 1fr;gap:4%}.control{border-right:1px solid var(--rule);padding-right:24px}.control>label,.field{display:block;font-weight:bold;margin:0 0 7px}input,select,button{font:inherit;color:inherit;max-width:100%;border:1px solid #a1b0b8;border-radius:4px;background:#fff;padding:8px 10px}input[type=number]{font-family:var(--num);font-size:18px;width:102px;text-align:right}input:invalid{border:2px solid var(--hot)}input[type=checkbox]{width:18px;height:18px;accent-color:var(--green);margin:0;vertical-align:-3px}button{cursor:pointer;padding:6px 13px;font-size:14px;background:transparent}button:hover{background:white;border-color:#205762}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #1874a8;outline-offset:3px}#kit{font-size:26px;color:var(--blue);font-weight:700;width:153px;padding-block:5px}.control select{width:100%;margin-bottom:14px}.money{display:flex;align-items:center;gap:10px;margin-bottom:8px}.money span{font-weight:600}.control p{margin-bottom:14px}.control .tick{font-size:15px;font-weight:500}.decision{font-size:20px;line-height:1.55;font-weight:700;padding-bottom:10px}.bar{margin-top:10px;margin-bottom:15px}.stat{font:700 31px var(--num);white-space:nowrap}.bar strong{font-size:17px}.bar span{font-weight:400;font-size:14px;white-space:nowrap}.bar .row{gap:8px;flex-wrap:wrap}.barline{height:15px;display:flex;background:repeating-linear-gradient(90deg,#dce3e5 0,#dce3e5 1px,transparent 1px,transparent 10%);margin-top:6px}.fill{height:15px;transition:width .18s ease;background:currentColor}.stock{color:var(--blue)}.custom{color:var(--green)}.gridline{height:1px;background:var(--rule);margin:18px 0 12px}.break{font-size:16px}.break b{color:var(--hot);font-family:var(--num);font-size:21px}.section{padding:25px 0;border-bottom:1px solid var(--rule)}details{border-bottom:1px solid var(--rule);padding:16px 0}summary{cursor:pointer;font-weight:bold;color:var(--ink);font-size:17px}.params{display:grid;grid-template-columns:1fr 1fr;gap:14px 42px;margin:20px 0 15px}.params label{display:flex;gap:10px;justify-content:space-between;align-items:center;font-size:14px}.params input{flex-shrink:0}table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:15px}td,th{vertical-align:top;text-align:left;border-bottom:1px solid #cfd7d9;padding:12px 17px 12px 0;overflow-wrap:anywhere}th{font-size:14px;color:var(--soft)}tr:last-child td{border-bottom:0}td:first-child,th:first-child{width:17%;font-weight:700}th:last-child,td:last-child{padding-right:0}td b{font-weight:600}ul{padding:0 0 0 20px;margin:12px 0 0}li{margin:6px 0}.key{color:var(--hot);font-weight:700}.art{display:grid;grid-template-columns:41% 1fr;gap:35px;align-items:center}svg{width:100%;height:auto;display:block}.note{color:var(--soft);font-size:15px}#ask{padding:14px 20px;border-left:3px solid var(--blue);background:#fff;font-size:15px;white-space:pre-wrap}.foot{margin-top:16px;color:var(--soft);font-size:13px}#err{color:var(--hot);font-weight:600}.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.muted{color:var(--soft)}
+@media(max-width:760px){main{width:92%;margin-bottom:24px}header{font-size:12px;gap:5px;padding:12px 0}header strong{font-size:12px}.hero{display:block;padding-top:20px;position:relative}.hero img{display:none}h1{font-size:30px;letter-spacing:-.03em}.hero p{font-size:15px}.compare{display:block;padding:15px 0}.control{border:0;padding:0 0 10px}.money{gap:10px}.control .tick{margin:0}.control p,.control .tick,.small{font-size:13px}.control select{font-size:15px;padding:8px}#kit{font-size:20px;width:135px}.decision{font-size:17px;padding-top:10px;border-top:1px solid var(--rule)}.bar strong{font-size:15px}.stat{font-size:24px}.bar span{font-size:13px}.barline,.fill{height:12px}.break{font-size:14px}.section{padding:17px 0}h2{font-size:20px;margin-bottom:12px}.art,.params{display:block}.params label{margin-bottom:10px}.art svg{max-width:390px;margin:0 auto 16px}td,th{font-size:13px;padding:10px 9px 10px 0}td:first-child,th:first-child{width:21%}.note,li,#ask{font-size:14px}.desktop{display:none}.row{gap:8px}.control>label{font-size:14px}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}@media print{main{width:100%;margin:0}body{background:white;font-size:11pt}button,.actions{display:none}.section,.compare,tr,.art{break-inside:avoid}.hero img{max-height:130px}.barline{print-color-adjust:exact}details{break-inside:avoid}}
+</style></head><body><main><header><strong>DUMMY V2　/　J6　+　B</strong><span>单台试装 · 驱动板待选</span></header>
+<section class="hero"><div><h1>夹爪驱动板，买还是做？</h1><p>目标是替换一台 zRed 机械臂的夹爪。两条路线都保留一块 28 步进驱动板、CAN 通信、位置反馈和电流读数。</p>
+<p class="small">想尽快装机，先核成品的轴伸、出线和电流含义。若要自己定义采样、接口和保护逻辑，优先评估自研。</p></div><img src="data:image/png;base64,@HAND@" alt="B 同轴细指夹爪的现有 CAD 外形"></section>
+<div class="compare">
+<div class="control">
+<label for="kit">成品套装到手价（含电机）</label><div class="money"><span>¥</span><input id="kit" type="number" inputmode="decimal" min="0" step="any" value="120"><button id="reset">恢复示例</button></div>
+<p class="small">120 元只是演算示例。淘宝混合商品页的 54.99 元未对应到 CAN 2830 MT。</p>
+<label for="route">自研板装配方式</label><select id="route"><option value="0">自己焊接，已有工具</option><option value="1">经济型机贴一面，背面手焊</option><option value="2">标准型双面机贴，示例预算</option></select>
+<label class="tick"><input type="checkbox" id="redo"> 自研增加一次改版打样</label>
+</div>
+<div aria-live="polite">
+<div id="verdict" class="decision"></div>
+<div class="bar stock"><div class="row"><div><strong>成品 28D CAN</strong>　<span>4–8 个工作日</span></div><output class="stat" id="sCost"></output></div><div class="barline"><div class="fill" id="sBar"></div></div></div>
+<div class="bar custom"><div class="row"><div><strong>自研单板</strong>　<span id="lead">14–28 个工作日</span></div><output class="stat" id="cCost"></output></div><div class="barline"><div class="fill" id="cBar"></div></div></div>
+<div class="gridline"></div><div class="break" id="threshold"></div><div id="arithmetic" class="small"></div><div id="err" role="alert"></div>
+</div></div>
+<details id="parameters"><summary>修改物料、贴片、加工和工时单价</summary><div class="params" id="fields"></div><p class="small" id="assembly"></p><p class="small">工时单价默认 0 元。可用自己的时间价值估算。示例分别用 10、60 小时，返板增加 16 小时。工期还包括物流和等待，不能与人工时直接相乘。</p><div class="actions"><button id="export">导出当前报价 CSV</button><span class="small">仅下载到本机。刷新恢复默认值。</span></div></details>
+<section class="section"><h2>只做一台，现金花在哪</h2>
+<table><thead><tr><th>费用</th><th>成品 28D CAN</th><th>自研单板 · 手焊</th></tr></thead><tbody>
+<tr><td>驱动与电机</td><td>按含电机、磁铁和所需配置附件的套装实付价 P 计算</td><td>电机及磁铁 30–60 元，主芯片 40–60 元，其余元件 20–40 元</td></tr>
+<tr><td>制板、损耗</td><td>套装已含驱动板，无需打 PCB</td><td>小批裸板 30–60 元，备料、耗材与运费 15–35 元。按一批板先装一块算</td></tr>
+<tr><td>线束</td><td>10–30 元，含分接和压接预留</td><td>10–30 元，含配对接口及线材预留</td></tr>
+<tr><td>首次小计</td><td class="stock"><b>P ＋ 10–30 元</b><br>若 P 为 120 元，共 130–150 元</td><td class="custom"><b>145–285 元</b><br>多改一版另加 105–195 元，合计 250–480 元</td></tr>
+<tr><td>外协差异</td><td>选购附件、换端子或重做尾盖按商家及加工报价另计</td><td>单面经济贴片的示例加价约 113–208 元。双面标准线仅工程费和钢网的参考小计就约 400 元，还需核实拼板、上料与焊点费</td></tr>
+</tbody></table>
+<p class="small">表中记录固定估算区间，上方计算器显示选定工况。通用夹爪零件、J6 单独的 Mini8-50、相机与支架、仪器、批量加工、额外供电配线和人工均未算进默认费用。两条路线单独发生的改件费可以在上方输入。</p></section>
+<section class="section"><h2>到能上台架，需要多久</h2>
+<table><thead><tr><th>阶段</th><th>成品板</th><th>自研板</th></tr></thead><tbody>
+<tr><td>确认与设计</td><td>1 天，确认板型、固件、开孔与轴伸</td><td>4–7 天，定接口、采样与保护，完成原理图、布局和检查</td></tr>
+<tr><td>物料与到货</td><td>2–4 天，按国内现货计算</td><td>4–8 天，备料、PCB 及物流。固件基础移植并行</td></tr>
+<tr><td>台架联调</td><td>1–3 天，独立验证 CAN、回读及掉线行为</td><td>6–13 天，焊接、分级上电、驱动、编码器、采样校准和失效测试</td></tr>
+<tr><td>总计</td><td><b>4–8 个工作日</b></td><td><b>14–28 个工作日</b>，返板一次预计共 21–42 个工作日</td></tr></tbody></table>
+<p class="small">以拿到尺寸及设计输入为起点，以首次完成独立台架核验为终点。仅作项目排期，假定常备元器件可买、已有调试设备且能及时验收。等待定制轴长、重做结构和整臂测试另计。</p></section>
+<section class="section"><div class="art"><div>
+<svg viewBox="0 0 460 246" role="img" aria-label="从安装面算起，14.2 毫米轴可留 0.65 毫米，20.5 毫米轴超过横梁前缘 5.65 毫米"><defs><pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 6L6 0" stroke="#9aa9ae" stroke-width="1.2"/></pattern></defs>
+<path d="M16 46H70V216H16" fill="#c7d4d9"/><rect x="322.45" y="46" width="59.5" height="170" fill="url(#h)" stroke="#829699"/>
+<path d="M70 36V223M322.45 36V223" fill="none" stroke="#162b39" stroke-width="1.5"/>
+<g font-size="15" fill="#374f5c"><text x="16" y="24">电机安装面</text><text x="322" y="24" text-anchor="middle">横梁前缘 14.85</text>
+<text x="77" y="78" fill="#005580">短轴模型 14.20</text><rect x="70" y="87" width="241.4" height="19" fill="#005580"/><text x="308" y="128" text-anchor="end" fill="#005580">余量 0.65</text>
+<text x="77" y="161" fill="#ab3a23">长轴示例 20.50</text><rect x="70" y="169" width="252.45" height="19" fill="#586c78"/><rect x="322.45" y="169" width="96.05" height="19" fill="#ab3a23"/><path d="M322.45 193V205H418.5V193" fill="none" stroke="#ab3a23" stroke-width="1.6"/><text x="370" y="230" text-anchor="middle" fill="#ab3a23" font-weight="bold">超出 5.65</text><text x="14" y="237" font-size="12">轴向尺寸示意 · mm</text></g></svg>
+</div><div><h2>两条路线都要先核轴伸</h2><p>现有 B 模型按 14.2 mm 轴伸设计。代入 20.5 mm 轴伸，轴会碰到横梁、导轨和中间螺钉。<strong>先向卖家要从安装面起算的尺寸图。</strong></p>
+<p class="note">20.5 mm 来自系列商品示意，未确认所选 SKU。若要保留同样余量，轴向需多让出 6.3 mm，或者改用符合现有设计的短轴电机。换驱动板本身解决不了轴长问题。</p></div></div></section>
+<section class="section"><h2>差别最大的四处风险</h2><table><thead><tr><th>检查项</th><th>成品板</th><th>自研单板</th></tr></thead><tbody>
+<tr><td>采样</td><td>0x31 位置与 0x38 电压、电流待到货验证。电流具体代表什么、更新多快，须与仪表比对。</td><td>可定义入口电流和采样时刻，明确 CAN 字段。相电流、入口电流与指尖力分别校准，新增双相精密采样需单独核价。</td></tr>
+<tr><td>尾盖</td><td>参考图电源和 CAN 分居两侧，原 CAD 的开窗与之不同。6.6 mm 低型出线空间待实测。</td><td>可按壳体布置低型插座。28 mm 板上的编码器对中、双面布件、功率铜皮、线束与散热要一起验证。</td></tr>
+<tr><td>调试</td><td>电机闭环由原厂实现。主控仍需改址、校准、故障联调，固件版本不符时可能还要修改协议适配。</td><td>可参考原 Motor-35 的 Ctrl-Step 架构。需要重新验证驱动、归零、堵转、电流阈值和失联响应，首版有返工风险。</td></tr>
+<tr><td>整臂共用风险</td><td colspan="2">原臂 zRed P2 可接 CAN。供电要实测首段电流、启动与制动峰值、极性及温升。断线后必须验证驱动本地保护。两种路线都不能用仿真代替实机验收。</td></tr></tbody></table></section>
+<section class="section"><h2>如何做决定</h2><p><strong>只替换这一台，先向商家核成品套装。</strong> 若轴长与接口合适、固件能提供可验证的电流数据，成品路线能更快上台架。若必须掌握电流采样链、做专用低型接口或拥有底层控制源码，建议把自研当作单独的研发任务。</p>
+<p class="note">大行程慢速夹取的 14 秒超时属于现有主控策略。预检候选仅提前拒绝过长请求，不会自动完成全行程。更换板卡也需要重新验证运动和接触逻辑。</p>
+<details><summary>给卖家的核价与尺寸询问</summary><p id="ask">您好，我想核价 1 套 MKS SERVO28D CAN 2830 MT，含 28×30 电机、CAN 闭环驱动板、磁铁、配套接线和配置所需附件。请告知含运到手价、库存和发货时间。请发电机与装好板子的尺寸图，标明从前安装面至轴端的长度、D 轴直径和削平长度、前止口直径和高度、安装孔中心距、后端含插头高度及三组端子方向。有 14.2 mm 轴伸可选吗？还请确认板子与固件版本，是否支持 1 Mbit/s CAN、0x31 位置回读、0x38 电压电流回读与 0x98 心跳保护。0x38 的电流指母线输入、相电流还是控制设定值？</p><div class="actions"><button id="copy">复制询问内容</button><span id="msg" class="small" role="status"></span></div></details>
+<details><summary>价格与技术依据</summary><ul class="small">
+<li>本地任同学 V2 BOM 的「一键购买版443元」工作表，第 8、13、40、58 行。STM32F103CBT6 10.56 元、MT6816 18.39 元、SN65HVD232DR 6.07 元、TB67H450FNG 两颗共 6.50 元，合计 41.52 元。用于估算量级，未锁定新板选型。<a href="https://toshiba-semicon-storage.com/info/TB67H450FNG_Product_News_en_20240927.pdf?did=65394&amp;prodName=TB67H450FNG">东芝已不建议新设计使用旧桥芯片</a>，需重选并验证。</li>
+<li><a href="https://www.jlc.com/portal/q6i14144.html">嘉立创小板公开活动</a>作费用参考，未假设免费券。<a href="https://www.jlc.com/portal/server_guide_26.html">贴片收费</a>及<a href="https://www.jlc.com/portal/server_guide_30669.html">单面与双面限制</a>以实际订单为准。双面通常需要拼板。</li>
+<li><a href="https://tao.hooos.com/goods_G837pm2F8tYkMb62PNsYv3iQtJ-2RmPPyFMv0J5ao0cZ.html">淘宝混合商品展示页</a>无法确认具体价档。<a href="https://manuals.plus/ae/1005012303135629">套件资料</a>、<a href="https://ae-pic-a1.aliexpress-media.com/kf/S231246d3494949958ad1d8eeed22da1bC.png">电机尺寸示例</a>和<a href="https://ae-pic-a1.aliexpress-media.com/kf/S7f95367275ad489fa8bcfd4769b24c624.jpg">CAN 端子图</a>用于识别不同规格。</li>
+<li><a href="https://github.com/makerbase-motor/MKS-SERVO42D-57D/blob/master/Hardware/MKS%20SERVO28D_CAN%20V1.0_002%20Schematic.pdf">MKS 原厂电路</a>、<a href="https://github.com/makerbase-motor/MKS-SERVO42D-57D/issues/36">厂家关于手册通用性的说明</a>。上一轮 52 组电路仿真仅针对成品板等效电路，自研板须重新仿真。</li>
+</ul></details></section>
+<p class="foot">基于现有同轴 B 版 CAD 与本地历史采购记录。单台决策用，尚未选定板卡、采购或发出加工订单。页面计算完全离线，点开外部依据才会联网。</p></main><script>
+const $=id=>document.getElementById(id);
+const fields=[
+['motor','自研用电机与磁铁',45],['logic','主控、编码器、CAN 与驱动',50],['other','采样、电源、保护、阻容与插座',30],['pcb','每版一批裸板',40],['extras','每版耗材、小量备料和运费',25],['line','两边各自的基础线束',20],['stockchange','成品专属改件、附件',0],['selfchange','自研专属改件、附件',0],['one','单面外协每版加价',133],['two','双面外协每版加价',520],['rate','人工单价（元 / 小时）',0],['stockhrs','成品工时（小时）',10],['selfhrs','自研首版工时（小时）',60],['againhrs','返板增加工时（小时）',16]];
+$('fields').innerHTML=fields.map(([id,name,v])=>'<label>'+name+' <input type="number" min="0" step="any" inputmode="decimal" id="'+id+'" value="'+v+'"></label>').join('');
+const money=x=>'¥'+x.toLocaleString('zh-CN',{minimumFractionDigits:0,maximumFractionDigits:2});
+let exportData=[];
+function calc(){
+ let inputs=[...document.querySelectorAll('input[type=number]')];
+ let bad=inputs.some(v=>v.value.trim()===''||!v.validity.valid||!Number.isFinite(v.valueAsNumber)||v.valueAsNumber>999999);
+ $('err').textContent=bad?'请填入 0 至 999999 的数值，金额与工时均不可为负。':'';
+ $('export').disabled=bad;
+ if(bad){$('sCost').textContent=$('cCost').textContent='—';$('sBar').style.width=$('cBar').style.width='0%';for(let id of ['verdict','arithmetic','threshold'])$(id).textContent='';return}
+ let d=Object.fromEntries(inputs.map(v=>[v.id,v.valueAsNumber]));
+ let mode=Number($('route').value),extra=[0,d.one,d.two][mode],repeat=Number($('redo').checked),rev=1+repeat;
+ let cycle=d.logic+d.other+d.pcb+d.extras+extra;
+ let stockLabor=d.rate*d.stockhrs,customLabor=d.rate*(d.selfhrs+repeat*d.againhrs);
+ let kitCash=d.kit+d.line+d.stockchange,ownCash=d.motor+d.line+d.selfchange+rev*cycle;
+ let stock=kitCash+stockLabor,own=ownCash+customLabor;
+ let breakeven=Math.round((own-stock+d.kit)*100)/100,diff=Math.round((own-stock)*100)/100;
+ $('verdict').textContent=(d.rate?'含折算工时，':'按当前现金预算，')+(diff===0?'两条路线同价':(diff>0?'成品板':'自研板')+'省 '+money(Math.abs(diff)));
+ $('sCost').textContent=money(stock);$('cCost').textContent=money(own);
+ let top=Math.max(own,stock,.01);$('sBar').style.width=stock/top*100+'%';$('cBar').style.width=own/top*100+'%';
+ $('lead').textContent=repeat?'21–42 个工作日':'14–28 个工作日';
+ $('threshold').innerHTML=breakeven>=0?'套装价 P 低于 <b>'+money(breakeven)+'</b> 时，成品路线花费更低。':'当前自研预算低于成品路线的附加费用。';
+ $('arithmetic').textContent='自研每轮板级费用 '+money(cycle)+'，计 '+rev+' 轮。'+(d.rate?'成品与自研的纯现金支出分别为 '+money(kitCash)+'、'+money(ownCash)+'。':'未计个人工时和两边共用的机械部分。');
+ $('assembly').textContent=['手焊按已有工具计算。每次返板重新计入一套元件与制板费用，复用电机及基础线束。','单面示例按工程费 50 元、300 焊盘约 3 元、4 种扩展物料上料约 80 元计算。默认背面自行焊接，价格另可改填。','双面示例按工程费 150 元/面、钢网 50 元/面，两面共 400 元，另预留 120 元上料、拼板及其他差额。以实际报价为准。'][mode];
+ exportData=[['B 夹爪单台驱动预算','数值'],['套装 P（含电机）',d.kit],['装配方式',$('route').selectedOptions[0].textContent],['板级轮次',rev],...fields.map(([id,name])=>[name,d[id]]),['成品现金',kitCash],['自研现金',ownCash],['成品含折算人工',stock],['自研含折算人工',own],['套装平衡价',breakeven],['成品工作日','4 至 8 天'],['自研工作日',$('lead').textContent],['说明','为预算情景，非已核实商家报价']];
+}
+document.querySelectorAll('input,select').forEach(k=>{k.addEventListener('input',calc);k.addEventListener('change',calc)});
+$('reset').onclick=()=>{for(const [k,n,v] of fields)$(k).value=v;$('kit').value=120;$('redo').checked=false;$('route').value=0;calc()};
+$('export').onclick=()=>{const q=v=>'"'+String(v).replaceAll('"','""')+'"';let b=new Blob(['\ufeff'+exportData.map(r=>r.map(q).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'});let a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='B-夹爪驱动预算.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('ask').innerText);$('msg').textContent='已复制，未发送。'}catch{let r=document.createRange();r.selectNodeContents($('ask'));let a=window.getSelection();a.removeAllRanges();a.addRange(r);$('msg').textContent='已选中，长按或使用 Ctrl+C 复制。'}};
+calc();
+</script></body></html>

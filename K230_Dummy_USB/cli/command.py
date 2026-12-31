@@ -282,6 +282,16 @@ class CommandParser:
         return ParsedCommand(INVALID, error=str(error))
 
     def _parse_rgb(self, words) -> ParsedCommand:
+        if len(words) == 2 and words[1].lower() == "white":
+            return ParsedCommand(SEND, _dc("dc.rgb_mode(7)"))
+        if len(words) in (2, 3) and words[1].lower() == "brightness":
+            if len(words) == 2:
+                return ParsedCommand(SEND, _dc("dc.rgb_brightness()"))
+            try:
+                percent = self._integer(words[2], "亮度", 0, 100)
+            except ValueError as exc:
+                return self._invalid(exc)
+            return ParsedCommand(SEND, _dc("dc.rgb_brightness(%d)" % percent))
         if len(words) == 2:
             enabled = self._on_off(words[1])
             if enabled is not None:
@@ -295,10 +305,10 @@ class CommandParser:
                 return ParsedCommand(SEND, _dc("dc.rgb_mode(%d)" % mode))
             return ParsedCommand(
                 INVALID,
-                error=("RGB 模式只允许 0～5：0 彩色流动，1 白色渐变，"
-                       "2 白色闪动，3 红色，4 绿色，5 蓝色"))
+                error=("RGB 模式只允许 0～7：0 彩色流动，1 白色渐变，"
+                       "2 白色闪动，3 红色，4 绿色，5 蓝色，6 关闭，7 白色常亮"))
         return ParsedCommand(INVALID,
-                             error="用法：rgb on|off 或 rgb mode <0～5>")
+                             error="用法：rgb on|off|white、rgb mode <0～7> 或 rgb brightness [0～100]")
 
     def _parse_motion(self, words) -> ParsedCommand:
         if len(words) == 2 and words[1].lower() == "lock":

@@ -1,0 +1,11 @@
+--- prior/replay.cpp
++++ offline/new_replay.cpp
+@@ -32,7 +32,7 @@
+     if(k==45 && (kind==6||kind==7))break;
+   }
+   if(kind==7)T(x.a.error()==Fault::Bus&&x.hw.on);
+-  else if(kind==8)T(x.a.state()==Mode::Contact);
++  else if(kind==8)T(x.a.error()==Fault::Unexpected && off>0 && x.hw.moved==0);
+   else if(kind!=6)T(off>0 && t>0);
+   out<<labels[kind]<<","<<phase*5<<","<<t<<","<<off<<","<<why(x.a.error())<<","<<(!x.hw.on)<<","<<x.hw.polls-before<<","<<(kind==6?5:0)<<"\n";
+  }

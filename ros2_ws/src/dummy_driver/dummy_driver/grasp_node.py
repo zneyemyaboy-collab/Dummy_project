@@ -1,28 +1,4 @@
-"""顶抓顺序：``/target_pose`` → 上方 → 下探 → 合爪 → 抬升。
-
-分工：
-
-* **移到目标上方**先用 ``/compute_ik`` 解出悬停位的关节角，再在关节空间做
-  梯形速度插值，直接发给轨迹桥。**不走** MoveIt 的 ``/move_action``：实测那
-  条路会让 move_group 段错误退出（`exit code -11`），而悬停位在自由空间里，
-  关节空间直线够用。
-* **下探和抬升**用 ``/compute_cartesian_path``：必须走直线（顶抓时旁边就是
-  方块和桌面），笛卡尔插补只做 IK 不做绕障。
-* **执行**统一走 ``dummy_arm_controller/follow_joint_trajectory``，也就是
-  trajectory_bridge，最终由 K230 流式接口下发。
-
-安全开关：
-
-* ``allow_motion``（默认 false）：没打开时 ``/grasp/run`` 直接拒绝；
-* 合爪走 ``/gripper/close``，夹爪节点自己还有 ``allow_gripper``；
-* ``/grasp/stop`` 立刻停：正在执行的轨迹会被取消，后续航点不再发。
-
-坐标：目标与航点都在 ``base`` 系；``grasp_offset_m`` 用来微调夹爪中心的抓取
-高度（0 = 指垫正好夹在方块中心）。
-
-局限（P0 故意不做）：关节空间移动不做碰撞检查，悬停位到目标之间的空间要
-事先清空；要绕障得等 MoveGroup 动作那条路修好。
-"""
+"""顶抓，悬停段在 MoveIt 当前规划场景逐点验碰，下探及抬升用笛卡尔插补。"""
 
 import math
 import threading
@@ -33,7 +9,7 @@ from builtin_interfaces.msg import Duration
 from control_msgs.action import FollowJointTrajectory
 from geometry_msgs.msg import Point, Pose, PoseStamped, Quaternion
 from moveit_msgs.msg import MoveItErrorCodes, RobotState
-from moveit_msgs.srv import GetCartesianPath, GetPositionIK
+from moveit_msgs.srv import GetCartesianPath, GetPositionIK, GetStateValidity
 from rclpy.action import ActionClient
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
@@ -101,6 +77,7 @@ class GraspNode(Node):
 
         self._target = None
         self._joints = None
+        self._joint_time = 0.0
         self._busy = False
         self._stop = threading.Event()
         self._active_goal = None
@@ -122,6 +99,7 @@ class GraspNode(Node):
         self._cartesian_client = self.create_client(
             GetCartesianPath, "/compute_cartesian_path")
         self._ik_client = self.create_client(GetPositionIK, "/compute_ik")
+        self._validity = self.create_client(GetStateValidity,"/check_state_validity")
         self._gripper_client = self.create_client(Trigger, self._gripper_service)
 
         self.get_logger().info(
@@ -143,7 +121,12 @@ class GraspNode(Node):
         index = {name: i for i, name in enumerate(message.name)}
         if not all(name in index for name in JOINT_NAMES):
             return
-        self._joints = [message.position[index[name]] for name in JOINT_NAMES]
+        if len(message.position)!=len(message.name) or len(index)!=len(message.name):
+            return
+        q = [message.position[index[name]] for name in JOINT_NAMES]
+        if all(math.isfinite(v) for v in q):
+            self._joints = q
+            self._joint_time = time.monotonic()
 
     # ------------------------------------------------------------ 服务
     def _on_stop(self, _request, response):
@@ -198,6 +181,8 @@ class GraspNode(Node):
 
     def _sequence(self, target):
         joints = self._wait_joints(5.0)
+        if target.header.frame_id != self._frame:
+            raise RuntimeError("抓取目标不属于当前基座坐标系")
         pose = target.pose
         yaw = yaw_from_quaternion(
             (pose.orientation.x, pose.orientation.y,
@@ -217,7 +202,9 @@ class GraspNode(Node):
         # 1) 解悬停位的 IK，再在关节空间走到那里
         hover_joints = self._compute_ik(
             self._pose(hover, grasp_quaternion), joints)
-        self._execute(self._joint_trajectory(joints, hover_joints))
+        approach = self._joint_trajectory(joints, hover_joints)
+        self._validate_path(approach)
+        self._execute(approach)
         joints = list(hover_joints)
 
         # 2) 直线下探到抓取位
@@ -314,6 +301,27 @@ class GraspNode(Node):
                 distance, duration, min(vmax, math.sqrt(distance * amax))))
         return trajectory
 
+    def _validate_path(self, trajectory):
+        if not self._validity.wait_for_service(timeout_sec=3.0):
+            raise RuntimeError("缺少规划场景检查服务")
+        knots = [point.positions for point in trajectory.points]
+        previous = knots[0]
+        for point in knots:
+            size = max(abs(x-y) for x,y in zip(point, previous))
+            steps = max(1, math.ceil(size/math.radians(.5)))
+            for i in range(1,steps+1):
+                if self._stop.is_set():
+                    raise RuntimeError("取消抓取")
+                req = GetStateValidity.Request()
+                req.group_name = self._group
+                req.robot_state.joint_state.name = list(trajectory.joint_names)
+                req.robot_state.joint_state.position = [
+                    float(x+(y-x)*i/steps) for x,y in zip(previous,point)]
+                res = self._wait(self._validity.call_async(req), 2., "悬停路径验碰")
+                if not res.valid:
+                    raise RuntimeError("规划场景不允许通过悬停路径")
+            previous = point
+
     def _cartesian(self, joints, poses):
         if self._stop.is_set():
             raise RuntimeError("已请求停止")
@@ -339,7 +347,7 @@ class GraspNode(Node):
         points = response.solution.joint_trajectory.points
         self.get_logger().info(
             "笛卡尔插补：%.0f%%（%d 个点）" % (fraction * 100.0, len(points)))
-        if fraction < 0.999:
+        if response.error_code.val != MoveItErrorCodes.SUCCESS or not 0.999 <= fraction <= 1.:
             raise RuntimeError(
                 "直线插补只到 %.0f%%，目标不可达或被判碰撞" % (fraction * 100.0))
         trajectory = response.solution.joint_trajectory
@@ -369,12 +377,16 @@ class GraspNode(Node):
             trajectory.points[-1].time_from_start.nanosec * 1e-9
         result = self._wait(goal_handle.get_result_async(),
                             duration + self._execute_extra, "等待轨迹执行")
-        if result.status != 4:  # GoalStatus.STATUS_SUCCEEDED
+        if result.status != 4 or result.result.error_code != FollowJointTrajectory.Result.SUCCESSFUL:  # GoalStatus.STATUS_SUCCEEDED
             raise RuntimeError("轨迹执行未成功，status=%d" % result.status)
 
     def _call_gripper(self):
+        if self._stop.is_set():
+            raise RuntimeError("已取消，未发出夹爪请求")
         if not self._gripper_client.wait_for_service(timeout_sec=5.0):
             raise RuntimeError("夹爪服务没起来：等不到 %s" % self._gripper_service)
+        if self._stop.is_set():
+            raise RuntimeError("已取消，未发出夹爪请求")
         response = self._wait(self._gripper_client.call_async(Trigger.Request()),
                               10.0, "调用夹爪服务")
         if not response.success:
@@ -395,7 +407,7 @@ class GraspNode(Node):
     def _wait_joints(self, timeout_s):
         deadline = time.monotonic() + timeout_s
         while time.monotonic() < deadline:
-            if self._joints is not None:
+            if self._joints is not None and time.monotonic()-self._joint_time<.6:
                 return list(self._joints)
             time.sleep(0.02)
         raise RuntimeError("等不到 /joint_states")

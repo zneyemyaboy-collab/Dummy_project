@@ -1,0 +1,29 @@
+{
+  "scope": "one physical signal model, no real hardware, no lab or force claims",
+  "compiled": "offline hold scenarios=49700 checks=10253285",
+  "patch_sha256": "ca4f2e82eb1886dcfcb77bc5870830a3b1aab072d2c3bbe0ff8030514b75863e",
+  "sustained": {
+    "phases": 24850,
+    "contact": 20546,
+    "locked": 4304,
+    "advanced": 0,
+    "unfinished": 0,
+    "age_denied": 0,
+    "min_stop_ms_on_detection": 93,
+    "max_stop_ms_on_detection": 258,
+    "max_contact_ms_on_detection": 388,
+    "all_fields_5ms": {
+      "phases": 2485,
+      "contact": 2215,
+      "locked": 270
+    }
+  },
+  "temporary_15ms": {
+    "phases": 24850,
+    "contact": 0,
+    "locked": 0,
+    "advanced": 24850,
+    "unfinished": 0,
+    "age_denied": 0
+  }
+}

@@ -1,5 +1,11 @@
 #include "common_inc.h"
 #include "instances/stream_clock.h"
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+#include "instances/idle_can_poll.h"
+static_assert(configTICK_RATE_HZ == 1000, "Revalidate idle CAN slot timing for other tick rates");
+static_assert(stream::kJoints == idle_can::kJoints, "CAN polling requires six joints");
+namespace idle_can { Diagnostics diag; }
+#endif
 
 
 // On-board Screen, can choose from hi2c2 or hi2c0(soft i2c)
@@ -15,17 +21,48 @@ RGB rgb(0);
 // Robot instance
 DummyRobot dummy(&hcan1);
 
+#ifdef DUMMY_STANDBY_POWER
+// Light sleep only. USB, CAN, RTOS ticks and the 200 Hz timer stay live.
+extern "C" void vApplicationIdleHook(void)
+{
+    if (dummy.standbyPower.requested && !dummy.IsEnabled()) {
+        __DSB();
+        __WFI();
+        __ISB();
+        if (dummy.standbyPower.requested)
+            dummy.standbyPower.idleSeen = true;
+    }
+}
+#endif
+
 
 /* Thread Definitions -----------------------------------------------------*/
 osThreadId_t controlLoopFixUpdateHandle;
 void ThreadControlLoopFixUpdate(void* argument)
 {
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+    idle_can::Poller poller;
+#endif
     for (;;)
     {
         // Suspended here until got Notification.
+#ifdef DUMMY_DIRECTED_IDLE_CAN
+        const TickType_t wait = poller.pending() ? pdMS_TO_TICKS(idle_can::kTimeoutMs) : portMAX_DELAY;
+        const bool tick = ulTaskNotifyTake(pdTRUE, wait) != 0;
+        const bool enabled = dummy.IsEnabled();
+        taskENTER_CRITICAL();
+        const uint32_t now = StreamClockUs();
+        if (tick)
+            for (unsigned j = 0; j < idle_can::kJoints; ++j)
+                idle_can::diag.axis[j].sample(now, dummy.motorJ[j+1]->lastReplyUs, stream::Config{}.staleUs);
+        taskEXIT_CRITICAL();
+        poller.service(tick, enabled, now, idle_can::diag, TrySendIdleAngle);
+        if (!tick) continue;  // never run motion/FK on a timeout
+#else
         ulTaskNotifyTake(pdTRUE, portMAX_DELAY);
         // 流式时钟靠 DWT 计数累加（约 25 s 回绕）：每拍喂一次，电机没回包时也不会丢时间
         StreamClockUs();
+#endif
 
         if (dummy.IsEnabled())
         {
@@ -50,7 +87,13 @@ void ThreadControlLoopFixUpdate(void* argument)
         } else
         {
             // Just update Joint states
+#ifndef DUMMY_DIRECTED_IDLE_CAN
             dummy.UpdateJointAngles();
+#endif
+#ifdef DUMMY_STANDBY_POWER
+            if (dummy.standbyPower.requested)
+                continue;  // retain fresh CAN feedback, skip idle forward kinematics
+#endif
             dummy.UpdateJointPose6D();
         }
     }
@@ -76,6 +119,20 @@ void ThreadOledUpdate(void* argument)
 
     for (;;)
     {
+#ifdef DUMMY_STANDBY_POWER
+        if (dummy.standbyPower.requested) {
+            if (!dummy.standbyPower.oledOff) {
+                oled.setPowerSave(1);
+                dummy.standbyPower.oledOff = true;
+            }
+            osDelay(50);
+            continue;
+        }
+        if (dummy.standbyPower.oledOff) {
+            oled.setPowerSave(0);
+            dummy.standbyPower.oledOff = false;
+        }
+#endif
         mpu6050.Update(true);
 
         oled.clearBuffer();
@@ -139,6 +196,24 @@ void OnTimer7Callback()
 osThreadId_t rgbTaskHandle;
 void ThreadRGBUpdate(void* argument) {
     for (;;) {
+#ifdef DUMMY_STANDBY_POWER
+        if (dummy.standbyPower.requested) {
+            if (!dummy.standbyPower.rgbOff) {
+#ifdef DUMMY_RGB_RING
+                dummy.standbyPower.rgbOff = rgb.Run(RGB::ALLOff);
+#else
+                rgb.Run(RGB::ALLOff);
+                dummy.standbyPower.rgbOff = true;
+#endif
+            }
+            osDelay(50);
+            continue;
+        }
+        dummy.standbyPower.rgbOff = false;
+#endif
+#ifdef DUMMY_RGB_RING
+        rgb.Set_Brightness(dummy.GetRGBBrightness());
+#endif
         if (dummy.GetRGBEnabled())
         {
             rgb.Run((RGB::Rgb_style_t)dummy.GetRGBMode());

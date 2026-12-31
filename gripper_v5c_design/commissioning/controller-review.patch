@@ -1,0 +1,104 @@
+--- a/firmware/bcan_controller.hpp
++++ b/firmware/bcan_controller.hpp
+@@ -1,5 +1,6 @@
+ #pragma once
+ #include "bcan_wire.hpp"
++#include "grasp_budget.hpp"
+ // A supervised axis, not a safety controller. The actuator's fast loops run on the 28D.
+ namespace bcan {
+ enum class Mode:uint8_t{Cold,Scan,Idle,Enabling,Ready,Moving,Touch,Contact,Stopping,Locked};
+@@ -131,7 +132,7 @@
+   if(stat.ma>=p.cut_ma){abortMotion(Fault::Overcurrent);return;}
+   if(p.map(stat.raw)==Unknown){abortMotion(Fault::Position);return;}
+   if(armed&&(!stat.active||stat.state==0||stat.state>4)){abortMotion(Fault::Unexpected);return;}
+-  if(mode==Mode::Moving&&now-started>14000){abortMotion(Fault::Timeout);return;}
++  if(mode==Mode::Moving&&now-started>grasp_budget::DeadlineMs){abortMotion(Fault::Timeout);return;}
+   if(mode==Mode::Contact&&now-contactAt>=1500){abortMotion(Fault::ContactTime);return;}
+  }
+  Frame nextRead(){Code k=sampleList[sample];sample=uint8_t((sample+1u)%6u);return query(k);}
+@@ -163,7 +164,7 @@
+    waitingProgress=false;
+   }
+   const int32_t delta=int(p.map(goal,true))-int(stat.raw);
+-  if(mag(delta)<=38){
++  if(mag(delta)<=int(grasp_budget::Tolerance)){
+    if(++settled>=2){mode=Mode::Ready;grasp=false;goal=Unknown;}
+    return nextRead();
+   }
+@@ -171,12 +172,12 @@
+   settled=0;
+   // Last ~2.2 mm of a supervised grip: cap each advance to ~0.295 mm
+   // of aperture. This is a step bound, not an accuracy claim.
+-  const bool finish=grasp&&mag(delta)<=480;
+-  int span=finish?64:(grasp?240:896);
++  const bool finish=grasp&&mag(delta)<=int(grasp_budget::FineAt);
++  int span=finish?int(grasp_budget::FinePitch):(grasp?int(grasp_budget::Pitch):896);
+   if(grasp&&stat.ma>=p.contact_ma)return nextRead();
+   int32_t step=delta>span?span:(delta< -span?-span:delta);
+   mark=stat.count;need=step;segment=now;
+-  const uint16_t speedCap=finish?2u:(grasp?5u:12u);
++  const uint16_t speedCap=finish?grasp_budget::FineRpm:(grasp?grasp_budget::CloseRpm:12u);
+   return relative(step,p.maxrpm>speedCap?speedCap:p.maxrpm,2);
+  }
+ public:
+@@ -217,7 +218,16 @@
+       position<100||position>6500||p.map(position,true)==Unknown)return Result::Denied;
+    if(mode!=Mode::Ready&&mode!=Mode::Contact)return Result::Denied;
+    if(mode==Mode::Contact&&(op!=Op::Move||int(position)<int(p.map(stat.raw))+100))return Result::Denied;
+-   if(op==Op::Grasp&&position>=p.map(stat.raw))return Result::Denied;
++   if(op==Op::Grasp){
++    const uint16_t current=p.map(stat.raw),dest=p.map(position,true);
++    if(current==Unknown||dest==Unknown||position>=current||
++       stat.ma>=p.contact_ma||stat.state!=1||mag(stat.rpm)>1)return Result::Denied;
++    // Refuse this command before any step. A shorter command always needs a new explicit request.
++    if(!grasp_budget::fits(unsigned(mag(int(dest)-int(stat.raw))),p.maxrpm)){
++     invalidate();
++     return Result::Denied;
++    }
++   }
+    goal=position;started=now;grasp=op==Op::Grasp;mode=Mode::Moving;
+    waitingProgress=false;settled=contactSamples=0;
+   }else return Result::Invalid;
+--- /dev/null
++++ b/firmware/grasp_budget.hpp
+@@ -0,0 +1,40 @@
++#pragma once
++// Offline integration candidate. This function cannot emit frames, arm, retry, or advance a segment.
++// Its argument is the remaining angular distance from the measured raw angle to the calibrated target.
++#include <stdint.h>
++namespace bcan {
++namespace grasp_budget {
++constexpr uint32_t DeadlineMs=14000;
++constexpr unsigned Pitch=240, FinePitch=64, FineAt=480, CloseRpm=5, FineRpm=2;
++constexpr unsigned Tolerance=38;
++constexpr unsigned TickBoundMs=10;  // Evaluation envelope: 5..10 ms; one valid reply before the next service.
++constexpr unsigned PollLen=6;
++constexpr unsigned FeedbackMs=2*PollLen*TickBoundMs;
++constexpr unsigned StartAndSettleMs=3*PollLen*TickBoundMs;
++inline uint32_t ceilRatio(uint32_t x,uint32_t y){return x/y+(x%y!=0);}
++inline uint32_t leg(unsigned counts,unsigned rpm) {
++ // Trapezoidal upper estimate under acc=2: d/v + v/a. Also bounds a shorter triangular move.
++ // One incomplete polling cycle and one full feedback scan after each step.
++ return ceilRatio(60000u*counts,16384u*rpm)+ceilRatio(127u*rpm,10u)+FeedbackMs;
++}
++inline uint32_t estimate(unsigned distance,unsigned allowedRpm) {
++ if(!allowedRpm||allowedRpm>12||distance>=16384)return UINT32_MAX;
++ const unsigned fast=allowedRpm<CloseRpm?allowedRpm:CloseRpm;
++ const unsigned slow=allowedRpm<FineRpm?allowedRpm:FineRpm;
++ const unsigned full=distance>FineAt?ceilRatio(distance-FineAt,Pitch):0u;
++ // Reserve the longest fine approach when there is any coarse travel. A transition
++ // from 480 to 481 counts must not make the admission budget smaller.
++ const unsigned rem=full?FineAt:distance;
++ const unsigned fine=rem>Tolerance?ceilRatio(rem-Tolerance,FinePitch):0u;
++ uint32_t ms=StartAndSettleMs+full*leg(Pitch,fast);
++ if(fine) {
++   const unsigned last=rem-(fine-1u)*FinePitch;
++   ms+=(fine-1u)*leg(FinePitch,slow)+leg(last>FinePitch?FinePitch:last,slow);
++ }
++ return ms;
++}
++inline bool fits(unsigned distance,unsigned allowedRpm) {
++ return estimate(distance,allowedRpm)<=DeadlineMs;
++}
++} // namespace grasp_budget
++} // namespace bcan

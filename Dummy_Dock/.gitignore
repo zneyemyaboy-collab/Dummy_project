@@ -1,0 +1,5 @@
+# Local CAD cache and the recomputable, uncompressed STEP containing the original assembly.
+/work/
+/review/D1-on-Dummy-B.step
+__pycache__/
+*.pyc

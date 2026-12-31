@@ -18,6 +18,10 @@ def data_files(root):
     files += [(str(path), "calibration_data/results") for path in sorted((cal / "results").glob("*.json"))]
     files += [(str(cal / "board"), "calibration_data/board"),
               (str(cal / "gripper_tcp"), "calibration_data/gripper_tcp")]
+    # 真机跟随的夹爪行程和零点需要与源码版一致，不打包示教记录和本机端口设置。
+    leader_config = cal / "leader" / "star_arm_102ld.json"
+    if leader_config.is_file():
+        files.append((str(leader_config), "calibration_data/leader"))
     # K230 板端程序源码：抓取前核对板上文件哈希；以后板端部署也用它们。
     files += [(str(path), "canmv") for path in sorted((root / "canmv").glob("*.py"))]
     return files

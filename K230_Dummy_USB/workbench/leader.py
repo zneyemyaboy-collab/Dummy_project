@@ -19,10 +19,8 @@
 
 from __future__ import annotations
 
-import ctypes
 import json
 import math
-import sys
 import threading
 import time
 from dataclasses import dataclass, field
@@ -114,8 +112,6 @@ class LeaderConfig:
     signs: tuple = (1.0, 1.0, 1.0, 1.0, 1.0, 1.0)
     offsets_deg: tuple = (0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
     gripper_sign: float = 1.0
-    gripper_gain: float = GRIPPER_GAIN          # 夹爪行程放大倍率（1.5=60°满开，4.5=20°满开）
-    gripper_offset_deg: float = 0.0             # 闭合死区/零点偏移（°），滤掉自然松手时的轻微虚位
     tip_mm: tuple = LEADER_TIP_MM      # 末端在 link6 系下的位置
 
     @classmethod
@@ -126,8 +122,6 @@ class LeaderConfig:
         return cls(signs=tuple(float(v) for v in data.get("signs", cls.signs)),
                    offsets_deg=tuple(float(v) for v in data.get("offsets_deg", cls.offsets_deg)),
                    gripper_sign=float(data.get("gripper_sign", 1.0)),
-                   gripper_gain=float(data.get("gripper_gain", GRIPPER_GAIN)),
-                   gripper_offset_deg=float(data.get("gripper_offset_deg", 0.0)),
                    tip_mm=tuple(float(v) for v in data.get("tip_mm", LEADER_TIP_MM)))
 
     def joints_deg(self, servo_deg):
@@ -135,7 +129,7 @@ class LeaderConfig:
         return np.asarray(self.signs, float) * (servo - np.asarray(self.offsets_deg, float))
 
     def gripper_open(self, servo_deg):
-        angle = (self.gripper_sign * float(servo_deg) - self.gripper_offset_deg) * self.gripper_gain
+        angle = self.gripper_sign * float(servo_deg) * GRIPPER_GAIN
         return min(1.0, max(0.0, angle / GRIPPER_FULL_DEG))
 
 
@@ -319,41 +313,27 @@ class LeaderReader:
         ids = list(JOINT_IDS) + [GRIPPER_ID]
         count, window = 0, time.monotonic()
         rate = 0.0
-        winmm = None
-        if sys.platform == "win32":
+        while not self._stop.is_set():
+            began = time.monotonic()
             try:
-                winmm = ctypes.windll.winmm
-                winmm.timeBeginPeriod(1)
-            except Exception:
-                winmm = None
-        try:
-            while not self._stop.is_set():
-                began = time.monotonic()
-                try:
-                    data = manager.send_sync_servo_monitor(ids, realtime=True)
-                except Exception as error:      # 串口拔掉等：记下原因、停止读数
-                    self.error = "%s: %s" % (type(error).__name__, error)
-                    if self._on_error:
-                        self._on_error(self.error)
-                    return
-                # realtime=True 时没回应的舵机返回新建的空对象，而不是 manager.servos 里的那个
-                missing = [i for i in ids if data[i] is not manager.servos.get(i)]
-                if not missing:
-                    count += 1
-                    if began - window >= 1.0:
-                        rate, count, window = count / (began - window), 0, began
-                    with self._lock:
-                        self._sample = LeaderSample(began, tuple(float(data[i].angle_monitor) for i in JOINT_IDS),
-                                                    float(data[GRIPPER_ID].angle_monitor), rate)
-                else:
-                    self.error = "舵机 %s 没有回应" % ",".join(str(i) for i in missing)
-                self._stop.wait(max(0.0, self.period - (time.monotonic() - began)))
-        finally:
-            if winmm is not None:
-                try:
-                    winmm.timeEndPeriod(1)
-                except Exception:
-                    pass
+                data = manager.send_sync_servo_monitor(ids, realtime=True)
+            except Exception as error:      # 串口拔掉等：记下原因、停止读数
+                self.error = "%s: %s" % (type(error).__name__, error)
+                if self._on_error:
+                    self._on_error(self.error)
+                return
+            # realtime=True 时没回应的舵机返回新建的空对象，而不是 manager.servos 里的那个
+            missing = [i for i in ids if data[i] is not manager.servos.get(i)]
+            if not missing:
+                count += 1
+                if began - window >= 1.0:
+                    rate, count, window = count / (began - window), 0, began
+                with self._lock:
+                    self._sample = LeaderSample(began, tuple(float(data[i].angle_monitor) for i in JOINT_IDS),
+                                                float(data[GRIPPER_ID].angle_monitor), rate)
+            else:
+                self.error = "舵机 %s 没有回应" % ",".join(str(i) for i in missing)
+            self._stop.wait(max(0.0, self.period - (time.monotonic() - began)))
 
     def latest(self) -> Optional[LeaderSample]:
         with self._lock:

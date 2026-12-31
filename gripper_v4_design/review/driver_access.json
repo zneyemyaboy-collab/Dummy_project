@@ -1,0 +1,166 @@
+[
+  {
+    "name": "HW-Mount-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Mount-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Mount-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Rear-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Rear-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Rear-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Rear-4",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Servo-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Servo-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Servo-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Servo-4",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Tray-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Tray-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Tray-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Tray-4",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Disc-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Disc-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Disc-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Disc-4",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Rollers-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Rollers-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Bridge-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Bridge-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Bridge-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-Bridge-4",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderR-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderR-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderR-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderR-4",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderL-1",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderL-2",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderL-3",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "HW-SliderL-4",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail -52.5",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail -37.5",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail -22.5",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail -7.5",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail 7.5",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail 22.5",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail 37.5",
+    "overlaps_mm3": {}
+  },
+  {
+    "name": "rail 52.5",
+    "overlaps_mm3": {}
+  }
+]

@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; font-src 'self' file:; img-src 'self' file:; media-src 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Dummy Studio X · 试验台导览</title>
+<style>
+@font-face{font-family:DSX;src:url(../dummy_studio/static/sc.woff2)}@font-face{font-family:Display;src:url(../dummy_studio/static/display.woff2)}
+*{box-sizing:border-box}body{margin:0;color:#e9f1fb;background:#0b1119;font:500 14px/1.65 Display,DSX,"Microsoft YaHei UI",sans-serif;--line:#23303f;--mid:#a4b5c8;--sky:#5dc9ff;--ok:#5ce0ba}
+a{color:var(--sky);text-decoration:none}a:hover{color:white}em,i{font-style:normal}
+main,header{max-width:1640px;margin:auto;padding-inline:clamp(18px,4.3vw,76px)}
+header{display:flex;align-items:center;gap:12px;height:75px}header img{width:35px;height:35px}header b{font-size:20px;letter-spacing:-.6px}header b i{color:var(--sky)}header em{margin-left:13px;padding-left:23px;border-left:1px solid #344151;color:var(--mid)}
+header span{margin-left:auto;color:var(--ok);font-size:12px}header span:before{content:"";display:inline-block;width:6px;height:6px;margin-right:8px;border-radius:50%;background:currentColor}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+h1,h2,p{margin:0}h1{font-size:clamp(22px,2.1vw,33px);letter-spacing:-1px}h2{font-size:19px;font-weight:650;margin:0 0 16px}
+.title{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:25px 0 20px}.title a{font-size:13px}
+section{display:grid;grid-template-columns:minmax(0,1fr) clamp(274px,24%,355px);gap:clamp(16px,2.6vw,44px);align-items:stretch}
+figure{min-width:0;margin:0}video{display:block;width:100%;aspect-ratio:1.6;object-fit:contain;background:#101924;border:1px solid var(--line);border-radius:11px}
+figcaption{display:flex;gap:14px;align-items:flex-start;font-size:13px;padding:15px 0;color:#b6c9db}figcaption b{white-space:nowrap;color:var(--sky);font-weight:600}
+aside{display:flex;flex-direction:column;gap:0}.guide{display:flex;gap:12px;justify-content:space-between;align-items:center;padding:5px 0 16px;color:var(--mid);font-size:13px}.guide strong{font-size:17px;color:#edf2fa}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid var(--sky)}
+#chapters{border-top:1px solid var(--line)}
+#chapters button{display:flex;align-items:center;gap:15px;text-align:left;width:100%;min-height:clamp(51px,4.3vw,72px);padding:8px 12px;border-bottom:1px solid var(--line);color:#c7d5e4;font-size:14px;transition:background .15s}
+#chapters button:hover{background:#142030}
+#chapters em{color:#8093a8;font-size:13px;font-variant-numeric:tabular-nums}
+#chapters i{margin-left:auto;font-size:20px;color:#71839c}
+#chapters [aria-current=true]{color:var(--sky);background:linear-gradient(90deg,#15334b,#0e1a28);box-shadow:inset 2px 0 var(--sky)}
+#chapters [aria-current=true] em,#chapters [aria-current=true] i{color:var(--sky)}
+.note{margin-top:21px;line-height:1.85;font-size:13px;color:#9eb1c7}.note strong{color:#ffcb8f}
+.plate{padding:26px 0 32px;border-top:1px solid var(--line);margin-top:14px}
+.pictures{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}.pictures a{display:block;color:#c3d3e5;font-size:12px}
+.pictures img{width:100%;display:block;margin:0 0 8px;border:1px solid #283747;border-radius:6px;aspect-ratio:1.64;object-fit:cover;object-position:center}
+.pictures a:hover img{border-color:#6acbff}
+.rows{display:grid;grid-template-columns:1fr 1fr 1.1fr;gap:3.2vw;border-top:1px solid var(--line);padding:33px 0}
+.rows article+article{border-left:1px solid var(--line);padding-left:3.2vw}
+.rows p{font-size:13px;color:var(--mid)}.rows p b{font-size:17px;color:#edf2fa}
+.rows article>a{display:inline-block;margin-top:18px;font-size:13px}
+.bar{display:grid;grid-template-columns:70px 1fr 43px;align-items:center;gap:10px;margin:7px 0;font-size:12px;color:var(--mid)}
+.bar i{background:#253347;height:5px;border-radius:4px;overflow:hidden}.bar i>b{display:block;height:100%;background:var(--sky)}.bar:first-of-type i>b{background:var(--ok)}.bar strong{font-weight:550;text-align:right;color:#edf4ff}
+footer{display:flex;align-items:center;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:22px 0 36px;font-size:13px;color:var(--mid)}
+footer a:first-of-type{margin-left:auto}
+@media(max-width:980px){section{grid-template-columns:1fr}.guide{padding-top:0}#chapters{display:grid;grid-template-columns:repeat(2,1fr)}.note{margin:14px 0}.pictures{grid-template-columns:repeat(3,1fr)}.rows{grid-template-columns:1fr}.rows article+article{padding:20px 0 0;border:0;border-top:1px solid var(--line)}}
+@media(max-width:560px){header{gap:8px;height:58px}header img{width:27px}header b{font-size:17px}header span{font-size:11px}header em{display:none}h1{font-size:20px}.title{margin:17px 0 13px}.title a{font-size:11px}section{gap:4px}figcaption{font-size:12px}#chapters button{font-size:12px;gap:8px;min-height:52px;padding:8px 7px}#chapters em{font-size:11px}#chapters i{display:none}.pictures{grid-template-columns:repeat(2,1fr)}footer a:first-of-type{margin-left:0}}
+</style></head>
+<body><header><img alt="" src="../dummy_studio/static/logo.svg"><b>Dummy Studio <i>X</i></b><em>V2B　/　1.2.0</em><span>离线操作演示</span></header><hr>
+<main><div class="title"><h1>试验台操作导览</h1><a href="试验台操作演示.mp4">单独播放视频 ↗</a></div>
+<section><figure>
+<video id="film" preload="auto" playsinline controls poster="虚拟控制.png" src="试验台操作演示.mp4"></video>
+<figcaption><b id="num">01 / 06</b><span id="note"></span></figcaption>
+</figure><aside><div class="guide"><strong>跳到操作步骤</strong><span>{{duration}}　·　无声实录</span></div>
+<div id="chapters">{{chapters}}</div>
+<div class="note"><strong>真机仍隔离</strong><br>画面中的使能、点动和急停都只作用于内存模型。历史快照不能代替现场复核。</div>
+</aside></section>
+<div class="plate"><h2>查看操作细节</h2><div class="pictures">{{thumbs}}</div></div>
+<div class="rows">
+<article><h2>规划与控制</h2><p>Windows 从 Ubuntu 的 MoveIt 2 取得 <b>{{points}}</b> 个轨迹点。虚拟控制器处理 <b>{{frames}}</b> 帧并确认停止。另一条约 30° 的大行程轨迹触发了 {{warnings}} 项拦截。</p><a href="离线自检.png" target="_blank" rel="noopener">查看自检记录 ↗</a></article>
+<article><h2>接触实验</h2><p>MuJoCo 重算 <b>{{count}}</b> 组。{{placed}} 组正常夹取完成放置，{{negative}} 组负对照均未送达。正常组最大落点偏差为 <b>{{peak}} mm</b>，只代表简化物理模型。</p><a href="视觉抓取.png" target="_blank" rel="noopener">查看全机视角 ↗</a></article>
+<article><h2>六轴平均绝对误差</h2>{{bars}}<p>1,630 帧验证数据，预测均未优于保持基线。</p><a href="策略对比.png" target="_blank" rel="noopener">查看策略比较 ↗</a></article></div>
+<footer><span>本页使用本地录屏和验收记录，不连接设备。</span><a href="试验台验收.md">验收说明</a><a href="../README.md">工作台使用说明</a></footer></main>
+<script>
+const film=document.querySelector('#film'),items=Array.from(document.querySelectorAll('#chapters button'));
+function show(i){
+ document.querySelector('#note').textContent=items[i].dataset.note;
+ document.querySelector('#num').textContent=String(i+1).padStart(2,'0')+' / 06';
+ items.forEach((b,j)=>b.setAttribute('aria-current',String(i===j)));
+}
+items.forEach((b,i)=>b.onclick=()=>{show(i);film.currentTime=+b.dataset.start;film.play().catch(()=>{});});
+film.ontimeupdate=()=>{let n=0;items.forEach((b,i)=>{if(film.currentTime+.015>=+b.dataset.start)n=i});show(n)};
+show(0)
+</script></body></html>

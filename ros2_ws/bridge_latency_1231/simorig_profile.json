@@ -1,0 +1,123 @@
+{
+ "tag": "simorig",
+ "counts": {
+  "cam_top": 767,
+  "cam_wrist": 767
+ },
+ "attempted": 780,
+ "clock_ms": {
+  "median_ms": 2.865,
+  "p95_ms": 4.087,
+  "max_ms": 4.087
+ },
+ "write_ms": {
+  "median_ms": 6.811,
+  "p95_ms": 13.549,
+  "max_ms": 40.495
+ },
+ "cam_top": {
+  "to_handle": {
+   "median_ms": 24.594,
+   "p95_ms": 37.531,
+   "max_ms": 162.378
+  },
+  "parse_and_match": {
+   "median_ms": 1.065,
+   "p95_ms": 8.047,
+   "max_ms": 36.208
+  },
+  "publish": {
+   "median_ms": 1.036,
+   "p95_ms": 4.809,
+   "max_ms": 33.953
+  },
+  "to_callback": {
+   "median_ms": 1.151,
+   "p95_ms": 14.849,
+   "max_ms": 266.057
+  },
+  "total": {
+   "median_ms": 29.676,
+   "p95_ms": 63.765,
+   "max_ms": 299.337
+  },
+  "n": 767,
+  "first_ms": 33.92,
+  "last_ms": 35.411,
+  "steady": {
+   "median_ms": 29.633,
+   "p95_ms": 61.518,
+   "max_ms": 197.476
+  }
+ },
+ "cam_wrist": {
+  "to_handle": {
+   "median_ms": 29.809,
+   "p95_ms": 56.877,
+   "max_ms": 180.333
+  },
+  "parse_and_match": {
+   "median_ms": 0.519,
+   "p95_ms": 5.772,
+   "max_ms": 26.589
+  },
+  "publish": {
+   "median_ms": 0.217,
+   "p95_ms": 3.251,
+   "max_ms": 29.505
+  },
+  "to_callback": {
+   "median_ms": 0.742,
+   "p95_ms": 22.613,
+   "max_ms": 312.561
+  },
+  "total": {
+   "median_ms": 31.988,
+   "p95_ms": 72.043,
+   "max_ms": 344.042
+  },
+  "n": 767,
+  "first_ms": 344.042,
+  "last_ms": 52.672,
+  "steady": {
+   "median_ms": 31.849,
+   "p95_ms": 67.02,
+   "max_ms": 200.031
+  }
+ },
+ "pair": {
+  "to_handle": {
+   "median_ms": 59.981,
+   "p95_ms": 73.281,
+   "max_ms": 197.13
+  },
+  "parse_and_match": {
+   "median_ms": 3.512,
+   "p95_ms": 10.219,
+   "max_ms": 2485.574
+  },
+  "publish": {
+   "median_ms": 0.273,
+   "p95_ms": 4.408,
+   "max_ms": 24.914
+  },
+  "to_callback": {
+   "median_ms": 2.185,
+   "p95_ms": 34.703,
+   "max_ms": 327.951
+  },
+  "total": {
+   "median_ms": 67.55,
+   "p95_ms": 111.115,
+   "max_ms": 2534.136
+  },
+  "n": 768,
+  "first_ms": 396.89,
+  "last_ms": 2534.136,
+  "steady": {
+   "median_ms": 67.452,
+   "p95_ms": 104.379,
+   "max_ms": 236.525
+  }
+ }
+}

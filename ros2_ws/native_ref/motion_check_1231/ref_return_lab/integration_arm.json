@@ -1,0 +1,63 @@
+{
+  "elf_sha256": "c5a9db1702e4d60362ed7b6983f597f22b670c0da40b7f719d120d83604e9788",
+  "bin_sha256": "a2cf1e89d1af1a76abbbb097eb27cab6f354bd1e50511f0db440a27201d14a20",
+  "arm_assembly": true,
+  "measured_inputs": "synthetic position-planner response on a historical approved start; recorded latest position tested for refusal",
+  "emulated_scope": "compiled CAN receive, StreamState, SetEnable, ReturnTick, shadow controller; synthetic scheduler and constructor state, DWT and ICSR mocked; no physical peripherals",
+  "method_calls": 13222,
+  "can_feedback_decodes": 11011,
+  "status_reads": 235,
+  "physical_enable_bit_assertions": 0,
+  "bus_errors": 0,
+  "latest_pose_accepted": false,
+  "frames_checked": 369,
+  "phase_first_us": {
+    "2": 5000,
+    "3": 1145000,
+    "4": 1640000,
+    "5": 1845000
+  },
+  "first_virtual_degrees": [
+    -0.0006000000284984708,
+    -75.0,
+    180.0,
+    0.0325000025331974,
+    0.03380000218749046,
+    0.18980000913143158
+  ],
+  "motor_cap_rps": [
+    0.1388888955116272,
+    0.5,
+    0.5,
+    0.1388888955116272,
+    0.1388888955116272,
+    0.0027777778450399637
+  ],
+  "max_tick_reference_difference": 2.2351741790771484e-08,
+  "cases": {
+    "feedback_loss": {
+      "reason": 5,
+      "tick_us": 40000
+    },
+    "peer_loss": {
+      "reason": 25,
+      "tick_us": 85000
+    },
+    "truncated": {
+      "reason": 4,
+      "tick_us": 35000
+    },
+    "immobile": {
+      "reason": 19,
+      "tick_us": 2505000
+    },
+    "target_drift": {
+      "reason": 24,
+      "tick_us": 35000
+    },
+    "repeat_enable": {
+      "reason": 19,
+      "tick_us": 2505000
+    }
+  }
+}

@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Dummy V2 · 启动回位复核</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.75 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#172f3b;background:#f4f6f4;font-variant-numeric:tabular-nums}main{margin:28px auto 40px;max-width:1030px;background:#fff;border:1px solid #dce5e4;box-shadow:0 12px 44px #27473e0c}header{padding:30px 50px 32px;color:#fff;background:#10333e;position:relative}header:before{content:"";position:absolute;left:0;top:0;bottom:0;width:7px;background:#46c8ac}.overline{font:600 13px/1.4 Consolas,sans-serif;letter-spacing:.14em;color:#8adac9}h1{font-size:32px;margin:.38em 0 .18em;line-height:1.4}h2{font-size:22px;line-height:1.5;margin:0 0 12px}p{margin:7px 0}header p{color:#d4e6e8;margin:0}header .stat{color:#ffcfab}section{margin:0 50px;padding:27px 0;border-bottom:1px solid #d6e1e3}.num{color:#147566;font:700 16px Consolas;display:inline-block;margin-right:14px}.small,small{color:#4e6570;font-size:14px;line-height:1.65}strong{font-weight:600}.red{color:#a63712}.green{color:#006251}.mono{font-family:Consolas,monospace}.status{display:flex;gap:18px;align-items:baseline;justify-content:space-between}.status span{white-space:nowrap}table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;margin:14px 0 8px}th{color:#536873;font-weight:500;font-size:14px}th,td{padding:8px 10px 8px 0;border-bottom:1px solid #e5ebec}th:first-child,td:first-child{text-align:left}td:not(:first-child){font-family:Consolas,"Microsoft YaHei",sans-serif}td:last-child,th:last-child{padding-right:0}.plot{display:block;width:100%;margin:10px 0 1px}svg text{font:14px "Microsoft YaHei UI",sans-serif;fill:#476373}.bar svg{display:block;width:100%}.tools{display:flex;align-items:center;gap:13px;flex-wrap:wrap}input{flex:1;min-width:134px;accent-color:#137664;height:24px;cursor:pointer}button{cursor:pointer;margin:0;font:14px "Microsoft YaHei UI";border:1px solid #bececf;border-radius:5px;background:#fff;padding:7px 12px;color:#1a4c54}button:hover,button:focus-visible{background:#ecf7f5;border-color:#197563}output{display:block;font-size:15px;background:#eff6f5;padding:9px 15px;margin-top:12px;color:#164d49;border-left:3px solid #318877}footer{padding:22px 50px 32px;color:#5b707a;font-size:13px}.label{font-size:14px;color:#145c53;font-weight:600}details{margin-top:12px}summary{color:#145c53;cursor:pointer;font-weight:600}.legend{display:flex;flex-wrap:wrap;gap:8px 30px;align-items:center;font-size:14px;color:#425964}.legend span:before{content:"";display:inline-block;width:22px;height:9px;margin-right:8px;background:#147869}.legend span+span:before{background:#bad8d5}.legend span:nth-child(3):before{background:#ad4316;width:2px;height:14px;vertical-align:-2px}
+.mini{display:none}@media(max-width:730px){main{margin:0;border:0}header{padding:24px 20px 24px 26px}section{margin:0 19px;padding:23px 0}footer{padding:23px 19px}.status{display:block}body{font-size:15px}h1{font-size:25px}h2{font-size:19px}table,th{font-size:13px}th,td{padding-right:3px}.scroll{display:none}.mini{display:block}.mini svg{width:100%;display:block;margin:10px 0 2px}.mini svg text{font-size:13px}.mini .mbar{height:15px;background:linear-gradient(to right,#147869 0 var(--first), #bad8d5 var(--first) var(--fill),#edf1f2 var(--fill) 100%);position:relative;margin:6px 0 12px}.mini .mbar:after{content:"";position:absolute;left:80%;width:2px;height:23px;top:-4px;background:#ad4316}.mini .mr{display:flex;justify-content:space-between;font-size:13px;margin-top:10px;gap:10px;align-items:baseline}button{padding:6px 10px}input{flex:1 1 100%}}
+@media print{body{background:white}main{margin:0;border:0;box-shadow:none}header{background:white;color:#10333e;padding:0 18px 14px}header .stat,header p,.overline{color:#13424d}section{margin:0 17px;break-inside:avoid;padding:18px 0}footer{padding:12px 16px}button,input{display:none}svg{max-height:230px}}
+</style></head><body><main>
+<header><div class="overline">DUMMY V2 &nbsp; / &nbsp; REF &nbsp; · &nbsp; 2026-12-31</div><h1>启动回位复核</h1><p><strong class="stat">实机保持失能，未执行回位。</strong>下方对比来自已有实测记录与电脑离线模型。此页无设备连接和控制功能。</p></header>
+<section><div class="status"><h2><span class="num">01</span>为什么使能前被拦截</h2><span class="small">最后只读核验　%%TIME%%</span></div>
+<p>主控在休眠，40 帧均显示失能、无故障。目标已设为 Resting。若直接使能，固件会向六个关节发送保存的位置目标。下列四轴的实测值持续超出本机原有的起始范围。</p>
+<table><thead><tr><th>关节</th><th>实测角度</th><th>使能起始范围</th><th>超出帧数</th></tr></thead><tbody>%%ROWS%%</tbody></table>
+<p class="small">J2、J3 处于原有的失能下垂容差内。该容差仅用于启动前核验，不能据此发出普通轨迹。最近 40 帧的反馈年龄加读取往返最大为 %%PEAK%% 毫秒。</p></section>
+<section><h2><span class="num">02</span>到位标志比实测稳定早了 10.053 秒</h2>
+<p>回看上一次成功使能的 241 帧记录，六轴在 0.935 秒时首次同时报告到位。此时 J6 仍偏了 0.1688°。到 10.988 秒，才连续六帧满足角度和稳定条件。</p>
+<div class="scroll"><svg class="plot" viewBox="0 0 920 219" role="img" aria-label="上次成功使能后 J6 实测位置相对于目标的角度，单位为度">
+<rect x="61" y="121" width="824" height="47" fill="#e9f5f1"/>
+<g stroke="#cadae0" stroke-width="1"><path d="M61 27H885 M61 74H885 M61 168H885"/><path stroke="#418f80" stroke-dasharray="4 4" d="M61 121H885"/></g>
+<g text-anchor="end"><text x="52" y="32">0.20°</text><text x="52" y="79">0.15°</text><text x="52" y="126">0.10°</text><text x="52" y="173">0.05°</text></g>
+<path d="M61 168H885" stroke="#9bb0ba"/><g text-anchor="middle">%%TICKS%%</g>
+<path d="%%SERIES%%" fill="none" stroke="#155269" stroke-width="2.6" stroke-linejoin="round"/>
+<path d="M131 25V168" stroke="#b04b24" stroke-width="1.8" stroke-dasharray="5 4"/><circle cx="131" cy="56.33" r="4.2" fill="#b04b24"/><text x="146" y="43" style="fill:#a63712">首次报告到位</text>
+<text x="872" y="151" text-anchor="end" style="fill:#006251">连续六帧合格</text><circle cx="885" cy="122.5" r="4" fill="#147869"/>
+<path id="line" stroke="#133e4e" d="M131 5V168" opacity=".55"/><circle id="point" cx="131" cy="56" r="6" fill="#fff" stroke="#155269" stroke-width="3"/>
+</svg></div>
+<div class="mini"><svg viewBox="0 0 380 197" role="img" aria-label="J6历史回包，角度对时间">
+<rect x="44" y="109" width="317" height="45" fill="#e9f5f1"/>
+<path d="M44 19H361 M44 64H361 M44 154H361" stroke="#d4e1e5"/><path d="M44 109H361" stroke="#3a8878" stroke-dasharray="4 3"/>
+<g text-anchor="end"><text x="39" y="24">0.20°</text><text x="39" y="69">0.15°</text><text x="39" y="114">0.10°</text><text x="39" y="159">0.05°</text></g>
+<path d="%%MOBILELINE%%" fill="none" stroke="#155269" stroke-width="2.2" stroke-linejoin="round"/>
+<g text-anchor="middle"><text x="44" y="180">0 秒</text><text x="130.5" y="180">3 秒</text><text x="217" y="180">6 秒</text><text x="303.5" y="180">9 秒</text></g>
+<path d="M71 10V154" stroke="#a63712" stroke-dasharray="4 4"/><text x="82" y="33" style="fill:#a63712">首次报告到位</text>
+<circle cx="361" cy="110.4" r="4" fill="#147869"/><text x="354" y="140" style="fill:#006251" text-anchor="end">连续六帧合格</text>
+<path id="lineM" d="M71 5V154" stroke="#133e4e" opacity=".6"/><circle id="pointM" cx="71" cy="47" r="5" fill="white" stroke="#155269" stroke-width="2.7"/>
+</svg></div>
+<div class="tools"><input id="time" aria-label="拖动复核历史数据" type="range" step="1" min="0" max="240" value="20"><button id="first">首次到位标志</button><button id="stable">稳定确认</button></div><output id="sample" aria-live="polite"></output>
+<p class="small">横轴按上次使能前最后一帧计算，绿区标出小于 0.1° 的部分。拖动滑块只查看历史记录。</p>
+</section><section>
+<h2><span class="num">03</span>两种回位方案的离线对比</h2>
+<p>两种假设都先处理 J2、J3 下垂。之后，逐轴方案让其余四轴轮流回位。共享速率方案让四轴按剩余角度的比例同步收敛，把四轴参考角速度向量的长度限制在 0.8°/秒。两种假设都没有上机。</p>
+<div class="legend"><span>模型完成时间</span><span>额外等待 10.053 秒</span><span>原有 24 秒时限</span></div>
+<div class="bar scroll"><svg viewBox="0 0 920 146" role="img" aria-label="逐轴方案17.96秒，共享速率方案12.815秒，附加等待后分别是28.013秒与22.868秒">
+%%BARS%%
+<path d="M697 17V105" stroke="#ad4316" stroke-width="2" stroke-dasharray="6 3"/>
+<text x="697" y="126" style="fill:#a63712" text-anchor="middle">24 秒</text><text x="121" y="126">0</text>
+</svg></div>
+<div class="mini">
+<div class="mr"><strong>逐轴回位</strong><span>17.960 → 28.013 秒</span></div>
+<div class="mbar" style="--first:59.867%;--fill:93.377%"></div>
+<div class="mr"><strong>共享速率</strong><span>12.815 → 22.868 秒</span></div>
+<div class="mbar" style="--first:42.717%;--fill:76.227%"></div>
+</div>
+<p class="small">各取 111 组仿真里最长时间。浅色部分将上次实测的等待时间额外加一次，检查时限余量。这是压力测试，无法预测实际电机响应。共享速率方案约剩 1.13 秒余量。</p>
+<p><strong>16 组异常都被模型拒绝。</strong>包括反馈超过时限、通信中断、关节卡住、数据异常和到位后仍有残差。模型拒绝仅表示仿真中止，实机的制动能力还未验证。</p>
+<details><summary>查看速度与时限假设</summary>
+<p>按本地存档驱动程序的 20 kHz 位置规划器回放，若跳过起始检查并直接给定 Resting，J6 的规划峰值为 177.12°/秒。共享速率仿真采用低速限制，J6 规划峰值为 0.9984°/秒。两者都是参考值，未测量当前实机的实际转速。</p>
+<p>本地 35 与 42 电机的规划源码一致。没有核验每块在用驱动板的二进制。模型没有重现负载、摩擦、支撑力、过渡到位置模式前的驱动响应或急停后的实际制动过程。</p>
+</details></section>
+<section><h2><span class="num">04</span>能不能直接上机</h2>
+<p class="red"><strong>当前不能直接使能。</strong>原有起始角度保护仍然拒绝当前姿态。单独编译的主控限速候选版增加了第二层检查，也会拒绝当前姿态。分阶段回位仅在桌面模型中验证，尚未接入实机执行路径。</p>
+<p>按现有 ROS 2 V2B 模型，腕部相机光心相对起点的最大位移约 8.8 毫米。共享速率方案检查了 641 个采样姿态，第二段与第五段连杆模型的最小表面距离约 3.72 毫米，出现在起点。</p>
+<p class="small">模型没有包括现场托架、线缆和实际工装，末端附件也可能与现场不同。采样点间没有连续碰撞证明。这些距离不能作安全净空依据。</p>
+</section>
+<footer>数据源　Dummy V2 实机历史回包、刷写后的 REF 状态、原版关节规划器和 ROS 2 V2B 几何。<br>所示时间以观测记录为准。打开页面不会读取 USB、启动虚拟机或控制机械臂。</footer>
+</main>
+<script>
+const rows=%%DATA%%;
+const slider=document.getElementById('time');
+function choose(i){
+ slider.value=i;
+ const [t,q,flag,close]=rows[i], x=61+824*t/10.988, y=27+(.2-q)*940;
+ document.getElementById('line').setAttribute('d','M'+x+' 5V168');
+ const u=44+317*t/10.988,v=19+(.2-q)*900;
+ document.getElementById('lineM').setAttribute('d','M'+u+' 5V154');
+ const mp=document.getElementById('pointM');mp.setAttribute('cx',u);mp.setAttribute('cy',v);
+ const pt=document.getElementById('point');
+ pt.setAttribute('cx',x);pt.setAttribute('cy',y);
+ document.getElementById('sample').textContent='第 '+(i+1)+' 帧　'+t.toFixed(3)+' 秒　·　J6 偏差 '+q.toFixed(4)+'°　·　'+(flag?'六轴已报告到位':'尚未全部报告到位')+'　·　'+(i===240?'六帧稳定确认':close?'角度已进入范围，尚未连续稳定':'角度仍在范围外');
+}
+slider.oninput=()=>choose(Number(slider.value));
+document.getElementById('first').onclick=()=>choose(rows.findIndex(x=>x[2]));
+document.getElementById('stable').onclick=()=>choose(rows.length-1);
+choose(rows.findIndex(x=>x[2]));
+</script></body></html>

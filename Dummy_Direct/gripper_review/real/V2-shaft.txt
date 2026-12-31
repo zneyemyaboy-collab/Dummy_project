@@ -1,0 +1,32 @@
+Dummy-B v2/J5:1<J5>/35-20Motor Assembly:1<35-20Motor Assembly>/35Motor Driver-1:1<35Motor Driver-1>/Dummy-0020:2<Dummy-0020>
+Dummy-B v2/J5:1<J5>/35-20Motor Assembly:1<35-20Motor Assembly>/35Motor Driver-1:1<35Motor Driver-1>/Dummy-0021:2<Dummy-0021>
+D 3.400 length 4.500 sweep 360.0 center [-591.371, 78.84, 198.632] axis [-1.0, 0.0, -0.0]
+D 3.400 length 4.500 sweep 360.0 center [-591.371, 85.57, 173.518] axis [-1.0, 0.0, -0.0]
+D 3.400 length 4.500 sweep 360.0 center [-591.371, 60.456, 166.789] axis [-1.0, 0.0, -0.0]
+D 3.400 length 4.500 sweep 360.0 center [-591.371, 53.726, 191.903] axis [-1.0, 0.0, -0.0]
+D 5.000 length 4.500 sweep 90.0 center [-587.871, 85.594, 173.493] axis [1.0, -0.0, 0.0]
+D 5.000 length 4.500 sweep 90.0 center [-587.871, 78.85, 198.666] axis [1.0, -0.0, 0.0]
+D 5.000 length 4.500 sweep 90.0 center [-587.871, 53.702, 191.927] axis [1.0, -0.0, 0.0]
+D 5.000 length 4.500 sweep 90.0 center [-587.871, 60.447, 166.755] axis [1.0, -0.0, 0.0]
+Dummy-B v2/J5:1<J5>/35-20Motor Assembly:1<35-20Motor Assembly>/35-20步进电机:1<35-20步进电机>
+D 3.000 length 4.500 sweep 360.0 center [-562.571, 53.726, 191.903] axis [1.0, -0.0, 0.0]
+D 3.000 length 4.500 sweep 360.0 center [-562.571, 60.456, 166.789] axis [1.0, -0.0, 0.0]
+D 3.000 length 4.500 sweep 360.0 center [-562.571, 78.84, 198.632] axis [1.0, -0.0, 0.0]
+D 3.000 length 4.500 sweep 360.0 center [-562.571, 85.57, 173.518] axis [1.0, -0.0, 0.0]
+D 5.000 length 17.000 sweep 360.0 center [-534.071, 69.648, 182.71] axis [-1.0, 0.0, -0.0]
+Dummy-B v2/J6:1<J6>/35-20Motor Assembly-1:1<35-20Motor Assembly-1>/35Motor Driver-2:1<35Motor Driver-2>/Dummy-0020:3<Dummy-0020>
+Dummy-B v2/J6:1<J6>/35-20Motor Assembly-1:1<35-20Motor Assembly-1>/35Motor Driver-2:1<35Motor Driver-2>/Dummy-0021:3<Dummy-0021>
+D 3.400 length 4.500 sweep 360.0 center [-552.671, -9.252, 175.028] axis [0.0, 0.966, 0.259]
+D 3.400 length 4.500 sweep 360.0 center [-552.671, -2.523, 149.914] axis [0.0, 0.966, 0.259]
+D 3.400 length 4.500 sweep 360.0 center [-578.671, -2.523, 149.914] axis [0.0, 0.966, 0.259]
+D 3.400 length 4.500 sweep 360.0 center [-578.671, -9.252, 175.028] axis [0.0, 0.966, 0.259]
+D 5.000 length 4.500 sweep 90.0 center [-552.654, -5.896, 148.979] axis [-0.0, -0.966, -0.259]
+D 5.000 length 4.500 sweep 90.0 center [-552.654, -12.64, 174.151] axis [-0.0, -0.966, -0.259]
+D 5.000 length 4.500 sweep 90.0 center [-578.689, -12.64, 174.151] axis [-0.0, -0.966, -0.259]
+D 5.000 length 4.500 sweep 90.0 center [-578.689, -5.896, 148.979] axis [-0.0, -0.966, -0.259]
+Dummy-B v2/J6:1<J6>/35-20Motor Assembly-1:1<35-20Motor Assembly-1>/35-20步进电机:2<35-20步进电机>
+D 3.000 length 4.500 sweep 360.0 center [-578.671, -37.071, 167.574] axis [-0.0, -0.966, -0.259]
+D 3.000 length 4.500 sweep 360.0 center [-578.671, -30.341, 142.46] axis [-0.0, -0.966, -0.259]
+D 3.000 length 4.500 sweep 360.0 center [-552.671, -37.071, 167.574] axis [-0.0, -0.966, -0.259]
+D 3.000 length 4.500 sweep 360.0 center [-552.671, -30.341, 142.46] axis [-0.0, -0.966, -0.259]
+D 5.000 length 17.000 sweep 360.0 center [-565.671, -61.235, 147.64] axis [0.0, 0.966, 0.259]

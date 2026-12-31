@@ -1,0 +1,28 @@
+{
+  "stats": {
+    "total_inputs": 1573,
+    "accepted_frames": 1573,
+    "accepted_by_camera": {
+      "cam_top": 1051,
+      "cam_wrist": 522
+    },
+    "paired_count": 519,
+    "expired_dropped": 535,
+    "duplicate_dropped": 0,
+    "bad_data_dropped": 0,
+    "drop_reasons": {
+      "skew_exceeded": 370,
+      "superseded": 163,
+      "flush_unpaired": 2
+    },
+    "buffered_by_camera": {
+      "cam_top": 0,
+      "cam_wrist": 0
+    },
+    "time_source": "host_received_ns_software_nearest",
+    "hardware_synced": false
+  },
+  "median_ms": 10.2445,
+  "p95_ms": 17.9528,
+  "max_ms": 20.8355
+}

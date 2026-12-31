@@ -1,0 +1,59 @@
+{
+  "origin": "UNMEASURED",
+  "unit": "",
+  "address_audited": false,
+  "boot_disarmed": false,
+  "no_auto_home": false,
+  "contact_tested": false,
+  "voltage_tested": false,
+  "limit_tested": false,
+  "heartbeat_tested": false,
+  "direction_tested": false,
+  "physical_cutoff": false,
+  "current_38_verified": false,
+  "no_wrap": false,
+  "motor_ma": null,
+  "contact_ma": null,
+  "cut_ma": null,
+  "heartbeat_ms": null,
+  "rpm": null,
+  "min_mv": null,
+  "max_mv": null,
+  "model_dlc": null,
+  "fw": null,
+  "knots": [
+    [
+      0,
+      null
+    ],
+    [
+      1100,
+      null
+    ],
+    [
+      2200,
+      null
+    ],
+    [
+      3300,
+      null
+    ],
+    [
+      4400,
+      null
+    ],
+    [
+      5500,
+      null
+    ],
+    [
+      6600,
+      null
+    ]
+  ],
+  "joint_system_verified": false,
+  "j6_reverse": null,
+  "j6_ratio": null,
+  "j6_lo": null,
+  "j6_hi": null
+}

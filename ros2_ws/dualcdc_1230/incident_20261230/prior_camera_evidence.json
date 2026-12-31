@@ -1,0 +1,27 @@
+[
+ {
+  "utc": "2026-12-27T15:40:24.808Z",
+  "source": "local camera validation output",
+  "diagnostic": "RuntimeError: cam_top (COM15) 启动超时：RuntimeError(\"cam_top 相机启动失败：b'OKfind sensor ov5647_csi2, type 11, output 1920x1080@30\\\\r\\\\n'\")"
+ },
+ {
+  "utc": "2026-12-27T15:40:45.062Z",
+  "source": "local camera validation output",
+  "diagnostic": "existing 0 b'' response 0 b''"
+ },
+ {
+  "utc": "2026-12-27T15:41:19.139Z",
+  "source": "local camera validation output",
+  "diagnostic": "HardwarePorts(cam_wrist_repl='COM11', cam_wrist_ctrl='COM9', cam_top_otg='COM15', cam_top_ctrl='COM10', leader_arm=None) 0 b'' 0 b'' 0 b''"
+ },
+ {
+  "utc": "2026-12-27T15:42:22.981Z",
+  "source": "local camera validation output",
+  "diagnostic": "SERIAL-A CH342 (COM10)  2026年12月26日 23:44:35 USB 串行设备 (COM15) 2026年12月27日 7:42:18"
+ },
+ {
+  "utc": "2026-12-27T15:43:42.146Z",
+  "source": "local camera validation output",
+  "diagnostic": "USB prompt returned after interpreter restart"
+ }
+]

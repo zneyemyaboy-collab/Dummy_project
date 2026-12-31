@@ -1,0 +1,21 @@
+{
+  "compared_to_archived": true,
+  "run_id": "20261231T032345_125744",
+  "paired_trajectories": 14,
+  "physical_inputs_copied": true,
+  "board_access": false,
+  "lab_release": false,
+  "init_input": "archived only; no new read on the isolated rebuild",
+  "matched_models": true,
+  "matched_369_sample_sweeps": true,
+  "matched_m4_bin": true,
+  "matched_synthetic_checks": true,
+  "matched_supervisor_tests": true,
+  "matched_witness_edges": true,
+  "matched_joint_histories": true,
+  "firmware_digests": [
+    "1e4db81f4f31924ff91438075a894267118cb0cf49fd60089ec32580d925ab22",
+    "1e4db81f4f31924ff91438075a894267118cb0cf49fd60089ec32580d925ab22"
+  ],
+  "compiler_output_note": "Debug paths and time stamps may change host files and ELF metadata. Compare executable ARM payload and decoded results separately."
+}

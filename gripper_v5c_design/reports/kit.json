@@ -1,0 +1,100 @@
+{
+  "K01-Saddle": {
+    "bounds": [
+      -25.649,
+      27.651,
+      5.761,
+      44.161,
+      6.08,
+      19.78
+    ],
+    "mm3": 3560.413,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 7068,
+      "bad_directed_edges": 0,
+      "mm3": 3560.4081
+    }
+  },
+  "K02-B-Yoke": {
+    "bounds": [
+      -14.2,
+      14.2,
+      -57.362,
+      -15.8,
+      -5.6938,
+      10.1938
+    ],
+    "mm3": 3304.5322,
+    "step_readback": true,
+    "delta_mm3": -0.0,
+    "mesh": {
+      "triangles": 7036,
+      "bad_directed_edges": 0,
+      "mm3": 3304.565
+    }
+  },
+  "00-Pilot56": {
+    "bounds": [
+      -16.6021,
+      16.6021,
+      -16.6021,
+      16.6021,
+      -34.7631,
+      -27.4869
+    ],
+    "mm3": 3982.545,
+    "step_readback": true,
+    "delta_mm3": 0.0,
+    "mesh": {
+      "triangles": 3056,
+      "bad_directed_edges": 0,
+      "mm3": 3983.4089
+    }
+  },
+  "00-J6-pocket-56": {
+    "triangles": 3056,
+    "bad_directed_edges": 0,
+    "mm3": 3983.4089
+  },
+  "01-Mini8-pilot": {
+    "triangles": 4992,
+    "bad_directed_edges": 0,
+    "mm3": 2167.6803
+  },
+  "03-B-28-Pilot": {
+    "triangles": 4072,
+    "bad_directed_edges": 0,
+    "mm3": 1827.8545
+  },
+  "05-B-MGN05": {
+    "triangles": 1540,
+    "bad_directed_edges": 0,
+    "mm3": 690.2122
+  },
+  "kit": {
+    "file": "K230-B-44deg.step",
+    "count": 58,
+    "delta_mm3": 7e-06,
+    "names_match": true,
+    "all_valid": true,
+    "passed": true
+  },
+  "hand": {
+    "file": "GV5C-B-K230.step",
+    "count": 157,
+    "delta_mm3": 0.06651,
+    "names_match": true,
+    "all_valid": true,
+    "passed": true
+  },
+  "unit": {
+    "file": "CAN28D-tail.step",
+    "count": 38,
+    "delta_mm3": 0.0,
+    "names_match": true,
+    "all_valid": true,
+    "passed": true
+  }
+}

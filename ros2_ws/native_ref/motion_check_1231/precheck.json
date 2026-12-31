@@ -1,0 +1,154 @@
+{
+  "source_usb": "awake_check_003113\\feedback.json",
+  "source_swd": "awake_check_003113\\proof.json",
+  "samples": 12,
+  "current_power": 0,
+  "gate": "首拍限速异常",
+  "target": [
+    7e-05,
+    -75.0,
+    180.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "axes": [
+    {
+      "name": "J1",
+      "actual": -2.0077,
+      "rest": 0.0,
+      "delta_from_last_sleep_deg": 0.0,
+      "offset_from_rest": -2.0077,
+      "within_pose_window": false,
+      "window": 0.1,
+      "stored_motor_rps": 0.69444,
+      "cap_rps": 0.5,
+      "within_speed_window": false
+    },
+    {
+      "name": "J2",
+      "actual": -77.6841,
+      "rest": -75.0,
+      "delta_from_last_sleep_deg": 0.0,
+      "offset_from_rest": -2.6841,
+      "within_pose_window": true,
+      "window": 3.2,
+      "stored_motor_rps": 0.69444,
+      "cap_rps": 0.5,
+      "within_speed_window": false
+    },
+    {
+      "name": "J3",
+      "actual": 182.8097,
+      "rest": 180.0,
+      "delta_from_last_sleep_deg": 0.0,
+      "offset_from_rest": 2.8097,
+      "within_pose_window": true,
+      "window": 3.1,
+      "stored_motor_rps": 0.69444,
+      "cap_rps": 0.5,
+      "within_speed_window": false
+    },
+    {
+      "name": "J4",
+      "actual": 1.0439,
+      "rest": 0.0,
+      "delta_from_last_sleep_deg": 0.0,
+      "offset_from_rest": 1.0439,
+      "within_pose_window": false,
+      "window": 0.15,
+      "stored_motor_rps": 0.69444,
+      "cap_rps": 1.5,
+      "within_speed_window": true
+    },
+    {
+      "name": "J5",
+      "actual": 0.1669,
+      "rest": 0.0,
+      "delta_from_last_sleep_deg": 0.0004,
+      "offset_from_rest": 0.1669,
+      "within_pose_window": false,
+      "window": 0.15,
+      "stored_motor_rps": 0.69444,
+      "cap_rps": 1.5,
+      "within_speed_window": true
+    },
+    {
+      "name": "J6",
+      "actual": -8.7117,
+      "rest": 0.0,
+      "delta_from_last_sleep_deg": -6.9258,
+      "offset_from_rest": -8.7117,
+      "within_pose_window": false,
+      "window": 0.5,
+      "stored_motor_rps": 0.01389,
+      "cap_rps": 1.5,
+      "within_speed_window": true
+    }
+  ],
+  "matches_previous_stream_speed": true,
+  "max_swd_feedback_age_us": 9736,
+  "max_usb_age_plus_rtt_ms": 15.025500013493001,
+  "simulated_from_rest": {
+    "commands": 255,
+    "final_deg": [
+      0.0007,
+      -75.0,
+      180.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "peak_error_deg": 0.05273,
+    "max_gap_ms": 20.0,
+    "max_rtt_ms": 0.3,
+    "watchdog_ms": 250,
+    "stream_idle": true,
+    "peak_j1": 1.0
+  },
+  "actual_motion_commands_sent": 0,
+  "end_state": {
+    "power": 1,
+    "snapshot": {
+      "tick": 3277179324,
+      "seq": 256,
+      "flags": 0,
+      "state": 0,
+      "fault": 0,
+      "age_ms": 9,
+      "q": [
+        -2.0077,
+        -77.6841,
+        182.8097,
+        1.0439,
+        0.1669,
+        -8.7117
+      ]
+    },
+    "rgb": [
+      30,
+      0,
+      0,
+      1
+    ]
+  },
+  "power_cycle_comparison": {
+    "speed_unchanged": true,
+    "initial": [
+      -2.0077,
+      -77.6841,
+      182.8097,
+      1.0439,
+      0.1669,
+      -8.7117
+    ],
+    "awake": [
+      -2.0077,
+      -77.6841,
+      182.8097,
+      1.0439,
+      0.1669,
+      -8.7117
+    ]
+  }
+}

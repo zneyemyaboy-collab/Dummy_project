@@ -1,0 +1,136 @@
+{
+  "offline_only": true,
+  "results": {
+    "-O2": {
+      "synthetic_rejections": 113,
+      "injected_fault_scenarios": 122,
+      "archived_positions_refused": 140,
+      "math_only_duration_s": 11.509965,
+      "math_only_end_us": 11510000,
+      "hold_s": 1.845,
+      "blend_s": 1.145,
+      "verify_s": 1.64,
+      "max_ref_norm": 0.7906301,
+      "frames": 369,
+      "batch": 164,
+      "fastest": 1.5,
+      "slowest": 2.41115,
+      "peak_norm": 0.7995195,
+      "rejected_requests": 253,
+      "latched_fault_cases": 123,
+      "captured_mock_encodings": 379152,
+      "axes": [
+        {
+          "axis": "J1",
+          "first_deg": -0.0006,
+          "motor_cap_rps": 0.138888896,
+          "peak_planner_dps": 0.12417187
+        },
+        {
+          "axis": "J2",
+          "first_deg": -75.0,
+          "motor_cap_rps": 0.5,
+          "peak_planner_dps": 3.5999999
+        },
+        {
+          "axis": "J3",
+          "first_deg": 180.0,
+          "motor_cap_rps": 0.5,
+          "peak_planner_dps": 3.5999999
+        },
+        {
+          "axis": "J4",
+          "first_deg": 0.0325,
+          "motor_cap_rps": 0.138888896,
+          "peak_planner_dps": 0.24468748
+        },
+        {
+          "axis": "J5",
+          "first_deg": 0.0338,
+          "motor_cap_rps": 0.138888896,
+          "peak_planner_dps": 0.24468748
+        },
+        {
+          "axis": "J6",
+          "first_deg": 0.1898,
+          "motor_cap_rps": 0.002777778,
+          "peak_planner_dps": 0.99843746
+        }
+      ]
+    },
+    "-Ofast": {
+      "synthetic_rejections": 113,
+      "injected_fault_scenarios": 122,
+      "archived_positions_refused": 140,
+      "math_only_duration_s": 11.509965,
+      "math_only_end_us": 11510000,
+      "hold_s": 1.845,
+      "blend_s": 1.145,
+      "verify_s": 1.64,
+      "max_ref_norm": 0.7906377,
+      "frames": 369,
+      "batch": 164,
+      "fastest": 1.5,
+      "slowest": 2.41115,
+      "peak_norm": 0.7995197,
+      "rejected_requests": 253,
+      "latched_fault_cases": 123,
+      "captured_mock_encodings": 379152,
+      "axes": [
+        {
+          "axis": "J1",
+          "first_deg": -0.0006,
+          "motor_cap_rps": 0.138888896,
+          "peak_planner_dps": 0.12417187
+        },
+        {
+          "axis": "J2",
+          "first_deg": -75.0,
+          "motor_cap_rps": 0.5,
+          "peak_planner_dps": 3.5999999
+        },
+        {
+          "axis": "J3",
+          "first_deg": 180.0,
+          "motor_cap_rps": 0.5,
+          "peak_planner_dps": 3.5999999
+        },
+        {
+          "axis": "J4",
+          "first_deg": 0.0325,
+          "motor_cap_rps": 0.138888896,
+          "peak_planner_dps": 0.24468748
+        },
+        {
+          "axis": "J5",
+          "first_deg": 0.0338,
+          "motor_cap_rps": 0.138888896,
+          "peak_planner_dps": 0.24468748
+        },
+        {
+          "axis": "J6",
+          "first_deg": 0.1898,
+          "motor_cap_rps": 0.002777778,
+          "peak_planner_dps": 0.99843746
+        }
+      ]
+    }
+  },
+  "control_Hz": 200,
+  "planner_Hz": 20000,
+  "initial": [
+    -0.0006,
+    -77.8481,
+    182.6869,
+    0.0325,
+    0.0338,
+    0.1898
+  ],
+  "motor_sources": {
+    "Ctrl/Motor/motion_planner.h": "b7c234f7621e5f27c579fdac1ca17b19cfe4b8def07de4dce1f45f79db6096da",
+    "Ctrl/Motor/motion_planner.cpp": "c166987bbcc6815cb43ec4bc04dd28fdca474f5f7ebd460e17eb3c5db2189db1",
+    "Ctrl/Motor/motor.h": "9aa954cda66794d9fb204dc710df04163fe37f1ecb2b8234ca752f5b9a97da15",
+    "Ctrl/Motor/motor.cpp": "436259ba2df876bde87fec8e8927700adfcc35043fb0d8e369d7ec99857fb7f9",
+    "UserApp/protocols/interface_can.cpp": "48af81ca313c1ff243a248d4682940ef484a903b833403dcc3daafa711e0196f"
+  }
+}

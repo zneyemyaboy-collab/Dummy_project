@@ -1,0 +1,126 @@
+﻿工程,图纸,位号,标注,封装或位置,焊盘号,PCB网络
+ref-controller,REF-Controller.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A,1,VCC_IN
+ref-controller,REF-Controller.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A,2,VCC_IN
+ref-controller,REF-Controller.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A,3,CAN1_L_1
+ref-controller,REF-Controller.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A,4,CAN1_H_1
+ref-controller,REF-Controller.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A,5,GND
+ref-controller,REF-Controller.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A,6,GND
+ref-controller,REF-Controller.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,1,GND
+ref-controller,REF-Controller.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,2,SWCLK_1
+ref-controller,REF-Controller.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,3,SWDIO_1
+ref-controller,REF-Controller.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,4,GND
+ref-controller,REF-Controller.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,5,UART1_Tx_1
+ref-controller,REF-Controller.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,6,UART1_Rx_1
+ref-controller,REF-Controller.SchDoc,P3,Header 3,CONN-TH_HC-ZH1.5-3A-S,1,NetP3_1
+ref-controller,REF-Controller.SchDoc,P3,Header 3,CONN-TH_HC-ZH1.5-3A-S,2,PWM_A2_1
+ref-controller,REF-Controller.SchDoc,P3,Header 3,CONN-TH_HC-ZH1.5-3A-S,3,GND
+ref-controller,REF-Controller.SchDoc,U8,ME3116,SOT23-6,1,NetC8_2
+ref-controller,REF-Controller.SchDoc,U8,ME3116,SOT23-6,2,GND
+ref-controller,REF-Controller.SchDoc,U8,ME3116,SOT23-6,3,NetC11_2
+ref-controller,REF-Controller.SchDoc,U8,ME3116,SOT23-6,4,NetR16_2
+ref-controller,REF-Controller.SchDoc,U8,ME3116,SOT23-6,5,NetC16_2
+ref-controller,REF-Controller.SchDoc,U8,ME3116,SOT23-6,6,NetC8_1
+ref-controller,REF-Controller.SchDoc,D2,SS54,DO-214AC,1,VCC_IN
+ref-controller,REF-Controller.SchDoc,D2,SS54,DO-214AC,2,VCC
+ref-controller,REF-Controller.SchDoc,R27,0R,RES_0402_1,1,NetP3_1
+ref-controller,REF-Controller.SchDoc,R27,0R,RES_0402_1,2,3V3
+ref-controller,REF-Controller.SchDoc,R29,0R,RES_0402_1,1,NetP3_1
+ref-controller,REF-Controller.SchDoc,R29,0R,RES_0402_1,2,VCC_5V
+ref-controller,REF-Controller.SchDoc,U3,SY8089 2A,SOT23-5,1,NetR34_1
+ref-controller,REF-Controller.SchDoc,U3,SY8089 2A,SOT23-5,2,GND
+ref-controller,REF-Controller.SchDoc,U3,SY8089 2A,SOT23-5,3,NetL2_1
+ref-controller,REF-Controller.SchDoc,U3,SY8089 2A,SOT23-5,4,VCC_5V
+ref-controller,REF-Controller.SchDoc,U3,SY8089 2A,SOT23-5,5,NetC13_1
+ref-controller,REF-Controller.SchDoc,L1,6.8uH,IND-201612,1,NetC8_1
+ref-controller,REF-Controller.SchDoc,L1,6.8uH,IND-201612,2,VCC_5V
+ref-controller,REF-Controller.SchDoc,D5,???-5819W,SOD-323,1,VCC
+ref-controller,REF-Controller.SchDoc,D5,???-5819W,SOD-323,2,NetC16_2
+ref-controller,PCB,free-pad,PCB origin mm,(154.20 / 109.19),,GND
+ref-controller,PCB,free-pad,PCB origin mm,(163.60 / 104.72),,VCC_IN
+ref-controller,PCB,free-pad,PCB origin mm,(159.79 / 104.72),,GND
+motor35,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,1,VCC_IN
+motor35,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,2,VCC_IN
+motor35,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,3,CAN_L
+motor35,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,4,CAN_H
+motor35,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,5,PGND
+motor35,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,6,PGND
+motor35,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,1,VCC_IN
+motor35,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,2,VCC_IN
+motor35,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,3,CAN_L
+motor35,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,4,CAN_H
+motor35,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,5,PGND
+motor35,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,6,PGND
+motor35,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,1,GND
+motor35,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,2,SWCLK
+motor35,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,3,SWDIO
+motor35,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,4,GND
+motor35,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,5,UART1_TX
+motor35,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,6,UART1_RX
+motor35,Power.SchDoc,U6,ME3116,SOT23-6,1,NetC15_2
+motor35,Power.SchDoc,U6,ME3116,SOT23-6,2,GND
+motor35,Power.SchDoc,U6,ME3116,SOT23-6,3,NetC16_2
+motor35,Power.SchDoc,U6,ME3116,SOT23-6,4,NetR15_2
+motor35,Power.SchDoc,U6,ME3116,SOT23-6,5,NetC20_2
+motor35,Power.SchDoc,U6,ME3116,SOT23-6,6,NetC15_1
+motor35,Power.SchDoc,L1,6.8uH,IND-201612,1,NetC15_1
+motor35,Power.SchDoc,L1,6.8uH,IND-201612,2,VCC_5V
+motor35,Power.SchDoc,U7,LP2992 3V3,SOT23-5,1,VCC_5V
+motor35,Power.SchDoc,U7,LP2992 3V3,SOT23-5,2,GND
+motor35,Power.SchDoc,U7,LP2992 3V3,SOT23-5,3,VCC_5V
+motor35,Power.SchDoc,U7,LP2992 3V3,SOT23-5,4,NC
+motor35,Power.SchDoc,U7,LP2992 3V3,SOT23-5,5,VCC_3V3
+motor35,Power.SchDoc,D1,SS54,DO-214AC,1,VCC_IN
+motor35,Power.SchDoc,D1,SS54,DO-214AC,2,VCC
+motor35,Power.SchDoc,D2,SMBJ28CA,SMBJ-CA_MFG,1,PGND
+motor35,Power.SchDoc,D2,SMBJ28CA,SMBJ-CA_MFG,2,VCC
+motor35,Drive.SchDoc,R20,0R,1206-RES,1,GND
+motor35,Drive.SchDoc,R20,0R,1206-RES,2,PGND
+motor35,Power.SchDoc,D4,???-5819W,SOD-323,1,VCC
+motor35,Power.SchDoc,D4,???-5819W,SOD-323,2,NetC20_2
+motor35,Power.SchDoc,R13,10K,RES_0402,1,NetC16_2
+motor35,Power.SchDoc,R13,10K,RES_0402,2,VCC_5V
+motor35,Power.SchDoc,R14,1.8K,RES_0402,1,GND
+motor35,Power.SchDoc,R14,1.8K,RES_0402,2,NetC16_2
+motor42,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,1,VCC_IN
+motor42,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,2,VCC_IN
+motor42,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,3,CAN_L
+motor42,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,4,CAN_H
+motor42,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,5,PGND
+motor42,Port.SchDoc,P1,Header 6H,CONN-TH_HC-ZH1.5-6A-s,6,PGND
+motor42,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,1,VCC_IN
+motor42,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,2,VCC_IN
+motor42,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,3,CAN_L
+motor42,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,4,CAN_H
+motor42,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,5,PGND
+motor42,Port.SchDoc,P2,Header 6H,CONN-TH_HC-ZH1.5-6A-s,6,PGND
+motor42,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,1,GND
+motor42,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,2,SWCLK
+motor42,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,3,SWDIO
+motor42,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,4,GND
+motor42,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,5,UART1_TX
+motor42,Port.SchDoc,P3,Header 6H,CONN-TH_HC-ZH1.5-6A-s,6,UART1_RX
+motor42,Power.SchDoc,U6,ME3116,SOT23-6,1,NetC15_2
+motor42,Power.SchDoc,U6,ME3116,SOT23-6,2,GND
+motor42,Power.SchDoc,U6,ME3116,SOT23-6,3,NetC16_2
+motor42,Power.SchDoc,U6,ME3116,SOT23-6,4,NetR15_2
+motor42,Power.SchDoc,U6,ME3116,SOT23-6,5,NetC20_2
+motor42,Power.SchDoc,U6,ME3116,SOT23-6,6,NetC15_1
+motor42,Power.SchDoc,L1,6.8uH,IND-201612,1,NetC15_1
+motor42,Power.SchDoc,L1,6.8uH,IND-201612,2,VCC_5V
+motor42,Power.SchDoc,U7,LP2992 3V3,SOT23-5,1,VCC_5V
+motor42,Power.SchDoc,U7,LP2992 3V3,SOT23-5,2,GND
+motor42,Power.SchDoc,U7,LP2992 3V3,SOT23-5,3,VCC_5V
+motor42,Power.SchDoc,U7,LP2992 3V3,SOT23-5,4,NetC35_2
+motor42,Power.SchDoc,U7,LP2992 3V3,SOT23-5,5,VCC_3V3
+motor42,Power.SchDoc,D1,SS54,DO-214AC,1,VCC_IN
+motor42,Power.SchDoc,D1,SS54,DO-214AC,2,VCC
+motor42,Power.SchDoc,D2,SMBJ28CA,SMBJ-CA_MFG,1,PGND
+motor42,Power.SchDoc,D2,SMBJ28CA,SMBJ-CA_MFG,2,VCC
+motor42,Drive.SchDoc,R20,0R,1206-RES,1,GND
+motor42,Drive.SchDoc,R20,0R,1206-RES,2,PGND
+motor42,Power.SchDoc,D4,???-5819W,SOD-323,1,VCC
+motor42,Power.SchDoc,D4,???-5819W,SOD-323,2,NetC20_2
+motor42,Power.SchDoc,R13,10K,RES_0402,1,NetC16_2
+motor42,Power.SchDoc,R13,10K,RES_0402,2,VCC_5V
+motor42,Power.SchDoc,R14,1.8K,RES_0402,1,GND
+motor42,Power.SchDoc,R14,1.8K,RES_0402,2,NetC16_2

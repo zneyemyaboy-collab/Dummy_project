@@ -1,0 +1,101 @@
+{
+  "rebuild": "observe only, no programmer",
+  "scratch": "observer_20261229_001616_816054",
+  "changed_original_inputs": [],
+  "application_sha256": {
+    "firmware/bcan_controller.hpp": "fe6b5258c0ee4872af192ec6209eac0240d02d2a364d9ddd871b94efc375991d",
+    "firmware/bcan_wire.hpp": "fa4db6b0e5d7f01a87828a374c03ec148a437015b309a02f702e9a4c0a706245",
+    "ref/prepare.py": "0a4ae90a5c873906238b92736bb2cdc672da985a98a75fdc5a758c39efc33e01",
+    "ref/bcan_profile.hpp": "0ea3d816610cd25d2e8134b23445063777c038f4cf86eb4c960d106dad281ad9",
+    "ref/bcan_ref.cpp": "a3a185d8448a1527d192165e940b32276095eea87a12268a861725051a1c30be",
+    "ref/bcan_ref.hpp": "811a5552d284f09d831cef9ed47203fa7ddb795cb95d1e757e6beb0a5c625beb",
+    "ref/host.py": "5b2f3a42de73bf9cabfe2954ab758e5435cdc1b6a7d40d23c94e45c2f3d4da0d",
+    "ref/expected_descriptor.json": "496d9222c82bf3a3b715359a181dc52f2a3c90f5aea76d377fa260fa4e9ca230",
+    "firmware/test/run.py": "6d6291c521e8fc3bf8af77ad28c585522765b901ced7650b6f050a7aee131767",
+    "firmware/test/control_test.cpp": "a2288bbd020886cdd81fb51ea3de538f7a69645c97ef2d1ad91341e569bbd2ea",
+    "firmware/test/dispatcher.cpp": "d44248e89eb358d7bc2fa6d5c37d8fdfb8d7cea3cbebbfbe493ff1259fc70761"
+  },
+  "initial": {
+    "output/firmware/BCAN-REF-observe.bin": "b1605e8e268a85f0a92ebe7be74fb2d959498fd582bde1e35610039849f52f7d",
+    "output/calibration/28D-blank.json": "dabeafa32a1f0e7e5fbdc60811f5f6b544606961598febda3e5134ab518e1a04"
+  },
+  "source_inputs": {
+    "Robot/instances/dummy_robot.h": "27fba04e668dd7a8413c3cc7d1af7cb67291025c3b8301451b7b51f62a678d3a",
+    "Robot/instances/dummy_robot.cpp": "0b2a4abedb3c8cd8e3600f6b0b522c79f252e2d0ee4994d4f1c6c2f221a4040a",
+    "UserApp/protocols/can_protocol.cpp": "5e5e2252417f17b233a9d85ecb4d098b8fda681059ecc6d8ef6470314924e0a3",
+    "Bsp/communication/interface_can.cpp": "1849e810f40ffc8c03c877621b8c1b974f9bcf711e83c6ac1204b0b1089f23b1",
+    "UserApp/main.cpp": "13c44926b1097537675d43726691ab16c57f8e3faf68de2081768201764fe7b9",
+    "UserApp/protocols/ascii_protocol.cpp": "ae8bda557e891373443d48c31f0bac869a72359fd6aea34374e183f236bb0765",
+    "STM32F405RGTx_FLASH.ld": "f35bc55689c10e693f6878c05312c4b0b837d835107ff521e4a1af0189e95229",
+    "Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_can.c": "14ef75130ba8ea3c129e81537f2eaad19aed4b17e14016f01cb5f4f0ebe4b64b"
+  },
+  "image": {
+    "bytes": 350192,
+    "sha256": "b1605e8e268a85f0a92ebe7be74fb2d959498fd582bde1e35610039849f52f7d",
+    "arm_writes_blocked": true,
+    "gripper_writes_blocked": true,
+    "endpoint": "bcan_exchange",
+    "validated": [
+      "vector table",
+      "hex roundtrip",
+      "expected endpoint in image"
+    ],
+    "real_hardware": false
+  },
+  "matches_previously_built_byte_for_byte": true,
+  "tests": {
+    "source": "synthetic host simulator only",
+    "controller": "PASS checks=17369",
+    "dispatcher": "PASS actual dispatcher, all 2048 standard IDs, observer TX gate, Fibre vB7, standby and 15 read-only exchanges",
+    "emulator": {
+      "host_ns": 0,
+      "reply": "read",
+      "state": "idle",
+      "fault": "none",
+      "flags": 32767,
+      "token": 219,
+      "age_ms": 50,
+      "encoder": 8192,
+      "gap_mm": null,
+      "drive_ma": 120,
+      "voltage_mv": 22160,
+      "rpm": 0,
+      "limit_ma": 600,
+      "target_mm": null,
+      "model": 22,
+      "driver_enabled": false,
+      "stall": false,
+      "write_allowed": false,
+      "recent": true,
+      "motor_state": 1,
+      "missing_frames": 0,
+      "sequence": 15
+    },
+    "version_sample": {
+      "node": 1008,
+      "hw": 6,
+      "cal": 1,
+      "model_dlc": 7,
+      "fw": 65545,
+      "boot": 32,
+      "group": 1009,
+      "heartbeat_ms": 180,
+      "motor_ma": 600,
+      "response": 256,
+      "mode": 5,
+      "protect": 1,
+      "rate": 3,
+      "error_protect": 1,
+      "deviation_time": 100,
+      "deviation_count": 128,
+      "failed_or_missing": [],
+      "motion_build": false
+    },
+    "hashed_base_files": 8,
+    "PC_crc_flip_checks": 240,
+    "host_descriptor_bytes": 23635,
+    "host_descriptor_crc": "0x2fab",
+    "on_hardware": false
+  },
+  "hardware_connected": false
+}

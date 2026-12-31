@@ -1,0 +1,17 @@
+{
+  "kind": "unverified",
+  "axes": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+  ],
+  "same_clock": false,
+  "time_alignment_evidence": "",
+  "drive_image_sha256": {},
+  "fixture_record": "",
+  "independent_sensor_record": "",
+  "notes": "仅填已有记录的标识。来源、时基和责任人须另行核验。"
+}

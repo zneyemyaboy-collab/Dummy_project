@@ -1,0 +1,4 @@
+{
+  "-O2": "PASS 36110 checks, all six axes, 14-bit nominal resolution, previous logged endpoints",
+  "-Ofast": "PASS 36110 checks, all six axes, 14-bit nominal resolution, previous logged endpoints"
+}

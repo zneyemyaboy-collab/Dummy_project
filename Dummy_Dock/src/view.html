@@ -1,0 +1,93 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dummy Dock D1 · 停靠结构评审</title>
+<!-- @LICENSE@ -->
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f5f6f3;--ink:#17282d;--quiet:#57696d;--rule:#ced5d2;--accent:#006e63;--carrot:#b64a22;--mono:Consolas,'SF Mono',monospace}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 "Segoe UI","Microsoft YaHei UI","PingFang SC",sans-serif}
+button,input{font:inherit}button{color:inherit;border:0;background:none;cursor:pointer;padding:9px 12px;border-radius:5px;font-size:14px}button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}button:hover{background:#152f3610}
+a{color:var(--accent);text-underline-offset:4px}svg{vertical-align:middle}
+header{height:70px;border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:14px;padding:0 clamp(16px,3vw,50px);background:#fff}
+header b{font-size:23px;letter-spacing:-.8px}header .rev{font:600 14px var(--mono);color:#fff;background:var(--ink);padding:3px 7px;letter-spacing:1px;border-radius:3px}
+header small{color:var(--quiet);font-size:14px}header nav{margin-left:auto;display:flex;gap:6px;align-items:center}
+header a{font-size:14px;text-decoration:none;color:var(--ink);padding:8px}
+header .file{background:var(--ink);color:white;padding:8px 16px;border-radius:5px}
+main{max-width:2020px;margin:0 auto}
+.notice{display:flex;align-items:center;gap:12px;color:#81351d;padding:9px clamp(16px,3vw,50px);background:#fff0df;font-size:14px;border-bottom:1px solid #f3d9bd}
+.notice b{white-space:nowrap}
+.shell{display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,470px);border-bottom:1px solid var(--rule);background:white}
+#stage{position:relative;min-height:620px;height:clamp(646px,calc(100vh - 147px),1030px);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 45% 34%,#fcfcfb,#e6ebe8);border-right:1px solid var(--rule)}
+#view{position:absolute;inset:0;cursor:grab;touch-action:none;user-select:none;width:100%;height:100%}
+#view:active{cursor:grabbing}
+#img{pointer-events:none;object-fit:contain;width:100%;height:100%;position:absolute}
+#tags{position:absolute;inset:0;pointer-events:none}
+.pin{position:absolute;font-weight:650;color:#fff;background:#006f65;transform:translate(-50%,-50%);border:2px solid #fff;border-radius:50%;width:30px;height:30px;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 7px #14343530;cursor:pointer;pointer-events:auto;font-size:13px;line-height:1}
+.pin.amber{background:#a15717}.pin.dark{background:#263a45}
+#tabs{position:absolute;top:19px;left:22px;display:flex;background:#ffffffed;border:1px solid #d8dedc;padding:4px;border-radius:8px;gap:2px;max-width:calc(100% - 44px);overflow:auto;scrollbar-width:none}
+#tabs button{font-size:14px;padding:7px 15px;white-space:nowrap}
+button.sel,#tabs button.sel{background:var(--ink);color:white}
+#stamp{position:absolute;left:24px;top:85px;font:12px/1.55 var(--mono);letter-spacing:1.4px;color:#5c706c;pointer-events:none;padding:4px 9px;background:#fbfcf9db;border-radius:4px}
+#stamp strong{display:block;font:600 15px/1.5 "Microsoft YaHei";letter-spacing:0;color:#233e44}
+#projector{position:absolute;right:20px;bottom:61px;display:grid;gap:4px;background:white;border-radius:6px;border:1px solid var(--rule);padding:3px}
+#projector button{padding:5px 8px;min-width:40px}
+#bar{position:absolute;bottom:14px;left:20px;right:19px;display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#bar label,#bar button{white-space:nowrap;font-size:13px}
+#bar label{display:flex;align-items:center;gap:4px}input{accent-color:var(--accent)}#bar button{padding:6px 10px;border:1px solid #bac7c5;background:#f8faf9e8}
+#explode{max-width:110px;width:10vw}#bar .tip{font-size:12px;color:#5d6b6e;margin-left:auto}
+#load{position:absolute;top:44%;width:100%;text-align:center;color:#4b6164;pointer-events:none}
+aside{padding:32px clamp(22px,2.65vw,52px) 27px;display:flex;flex-direction:column}
+.k{font:600 12px/1.5 var(--mono);letter-spacing:1.65px;text-transform:uppercase;color:var(--accent)}
+h1{font-size:clamp(26px,2.3vw,40px);letter-spacing:-1.4px;line-height:1.23;margin:14px 0 16px}
+p{margin:0 0 18px;color:#405155;line-height:1.86}aside p{font-size:14px}
+.facts{margin:2px 0 20px;border-top:1px solid var(--ink)}.row{display:flex;gap:12px;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--rule);font-size:14px}.row span{color:#4d6063}.row b{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+#focus{border-left:3px solid #d97346;padding-left:13px;font-size:14px;color:#703720;line-height:1.8;margin-bottom:22px}aside .foot{margin-top:auto;display:flex;align-items:center;gap:6px;justify-content:space-between}
+.foot a{font-size:14px;font-weight:600}.foot button{min-width:75px;border-radius:5px;background:#eff2ef}
+.evid{padding:54px clamp(18px,5vw,92px) 58px;max-width:1570px;margin:auto}
+h2{font-size:28px;letter-spacing:-.75px;margin:6px 0 12px}h3{margin:17px 0 8px}
+.evid .cols{display:grid;grid-template-columns:1fr 1fr;gap:6vw;margin:10px 0 30px}.evid p{max-width:780px}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;line-height:1.4;font-size:14px}td,th{text-align:right;padding:9px;border-bottom:1px solid var(--rule)}td:first-child,th:first-child{text-align:left;padding-left:0}th{font-weight:600;border-top:1px solid var(--ink);color:#37565b}
+#sensor td:nth-child(n+2){font-family:var(--mono)}#sensor .sig{color:#006b60;font-weight:bold}.fine{color:#617074;font-size:13px;margin-top:10px}
+.note{border-top:1px solid var(--rule);padding:21px 0}.note a{display:inline-block;margin:1px 18px 8px 0}.note p{max-width:none}
+body.shot header,body.shot .notice,body.shot aside,body.shot .evid,body.shot #stage>:not(#view):not(#tags){display:none}
+body.shot .shell{display:block}body.shot #stage{height:100vh;min-height:0;border:none}body.shot{overflow:hidden}
+@media(max-width:1060px){#bar .tip{display:none}header small{display:none}#tabs button{padding:7px 9px}}
+@media(max-width:880px){header{gap:8px;height:57px}header b{font-size:19px}header .file{padding:6px 10px}header nav>a:not(.file){display:none}.shell{grid-template-columns:1fr}#stage{min-height:420px;height:min(65vh,650px);border-right:0}#tabs{top:11px;left:10px;max-width:calc(100% - 20px)}#tabs button{font-size:12px;padding:7px 6px}#stamp{left:15px;top:64px;font-size:10px}#stamp strong{font-size:13px}aside{padding:24px 22px}.notice{font-size:12.5px;line-height:1.55;align-items:flex-start}#bar{left:10px;right:8px;bottom:8px;gap:7px}#bar label,#bar button{font-size:12px}#bar button{padding:5px 7px}#projector{right:8px;bottom:65px}#projector button{min-width:33px;font-size:12px}#explode{width:14vw}.evid .cols{grid-template-columns:1fr;gap:16px}.evid{padding:34px 18px}h2{font-size:23px}header svg{width:27px}}
+</style>
+<body>
+<header><svg width="35" height="35" viewBox="0 0 36 36" fill="none"><path d="M3 31h30M8 29V18L23 8l6 10M8 18l14 4" stroke="#0b7168" stroke-width="4" stroke-linejoin="round"/><circle cx="23" cy="8" r="5" fill="#ebad50" stroke="#18282c" stroke-width="2.5"/><circle cx="8" cy="18" r="4" fill="white" stroke="#18282c" stroke-width="3"/></svg><b>Dummy Dock</b><span class="rev">D1</span><small>停靠机构与上电复核</small>
+<nav><a href="D1-side-check.html">侧照量角</a><a href="#proof">实机记录</a><a href="#signal">传感器计算</a><a class="file" href="#files">设计文件 ↓</a></nav></header>
+<div class="notice"><b>仅供评审</b><span>新增件与旧 Resting 姿态发生干涉。完成实物定基准、控制修改和路径验收前，禁止装机运行。</span></div>
+<main>
+<div class="shell">
+<div id="stage">
+<canvas id="view"></canvas><img id="img" hidden alt="总装静态预览">
+<div id="tags"></div><div id="load">正在读取本地装配模型…</div>
+<div id="tabs"><button>总装</button><button>A 肘托</button><button>B 折叠挡块</button><button>姿态复核</button><button>原机止挡</button></div>
+<div id="stamp"></div>
+<div id="projector"><button id="iso">斜视</button><button id="side">侧视</button><button id="plan">俯视</button><button id="reset">复位</button></div>
+<div id="bar"><button id="showarm">隐藏原臂</button><label><input id="ghost" type="checkbox">透视</label><label><input id="pins" type="checkbox" checked>标记</label><label>拆分<input id="explode" type="range" min="0" max="100" value="0"></label><span class="tip">拖动旋转　滚轮缩放　右键平移</span></div>
+</div>
+<aside><div id="key" class="k"></div><h1 id="title"></h1><p id="intro"></p><div id="facts" class="facts"></div><p id="action"></p><div id="focus"></div><div class="foot"><a id="open"></a><button id="next">下一处 →</button></div></aside>
+</div>
+<section class="evid" id="proof"><span class="k">01 / 现场与几何</span><h2>J2 每次落到几乎相同的位置</h2>
+<div class="cols"><div><p>12 月 27 日，工作台共留下 9 次停止回执和前后读数。J2 下垂中位数为 <b>2.88°</b>。按 146 mm 轴距换算，肘轴高度约下降 7.13 mm。此值用于识别量级，不可直接用作垫片厚度。</p>
+<table><thead><tr><th>停止回执</th><th>J2 前</th><th>J2 后</th><th>J3 后</th></tr></thead><tbody>@PAIRS@</tbody></table>
+<p class="fine">取回执之前最近的显示值及后 0.32～1.65 秒窗口内末次更新。记录并非独立角度计测量。08:02:41 之后工作台连接中断。<a href="E01-Stop-events.csv">六轴数据</a></p></div>
+<div><h3>先解释 0.025 mm 和 2.88° 的差异</h3><p>原版和改版 J1 的止挡凸台尺寸相同。按装配模型，J1 止挡顶面比 J23 对应平面低 0.025 mm。模型若继续转动 −2.88°，局部金属重叠约 140 mm³。真实刚体无法这样穿过彼此。应优先核实零位偏置、凸台是否保留、安装方向和接触痕迹。</p>
+<h3>电子读数另有一个问题</h3><p>08:56～08:58 的 64 次只读快照中，最旧关节回包年龄都达到 255 ms 饱和值。至少一轴时效存疑。必须先修复或定位反馈异常，再用实物基准核验角度。</p>
+<h3>停靠点为什么内收</h3><p>旧 J2、J3 已在行程边缘。D1 让两个关节各向内留 1°，两角之和仍为 105°。这是装配研究的接触基准。真实机械位置必须独立测定，不能照抄到控制器中。</p></div></div>
+<div id="signal" class="note"><span class="k">02 / 错圈甄别</span><h2>用独立参考核对电机圈数</h2>
+<div class="cols"><div><p>J1～J5 的传动比为 50∶1。电机输入轴错一圈，对应输出端约 7.2°。在静止停靠附近，用三块三轴加速度计测量各自坐标系里的重力方向。独立读取后与候选关节角推算值比对。</p>
+<table id="sensor"><thead><tr><th>单轴偏 7.2°</th><th>T1</th><th>T2</th><th>T3</th></tr></thead><tbody>
+<tr><td>J1</td><td>0°</td><td>0°</td><td>0°</td></tr>
+<tr><td>J2</td><td class="sig">7.20°</td><td class="sig">7.20°</td><td class="sig">7.20°</td></tr>
+<tr><td>J3</td><td>0°</td><td class="sig">7.20°</td><td class="sig">7.20°</td></tr>
+<tr><td>J4</td><td>0°</td><td class="sig">6.95°</td><td class="sig">6.95°</td></tr>
+<tr><td>J5</td><td>0°</td><td>0°</td><td class="sig">7.20°</td></tr>
+</tbody></table><p class="fine">方向差的大小不能单独判别 J3 和 J4。算法需比较三维方向向量。<a href="E02-Tilt-test.csv">80 组理想模型对照</a></p></div>
+<div><h3>独立检查了哪些误差</h3><p>三轴方向在 151 组姿态上与 URDF 交叉核算。再从 D1 姿态枚举 J2～J5 限位内全部 812,888 个非零整圈偏移组合，最大方向差的最小值为 6.95°。这是理想静态模型的区分能力，不能当成传感器实测精度。</p><h3>为什么还要一个光学基准</h3><p>J1 绕竖直轴转动时，重力方向不变。在肘托旁布置双反射头，读取 J23 下沿的黑白标记。偏一整圈时，标记相对探头横移约 11.6～11.9 mm。光学标记只判断是否对位，不能给出全程绝对角。</p>
+<h3>核验失败就保留锁定</h3><p>要求关节回包新鲜、确实在停靠位置、接触和光学信号可信、姿态静止、三处重力方向匹配。任何一项缺失或矛盾，停在只读复核。严禁让程序猜一圈后直接使能。J6 是直驱，另查线束绕圈。</p></div></div></div>
+<div id="files" class="note"><span class="k">03 / 文件</span><h2>实物复核通过后再定图</h2>
+<a href="D1-design.pdf">设计评审 PDF</a><a href="D1-footprint-1to1.pdf">1∶1 空台定位纸</a><a href="D1-side-check.html">独立侧照量角</a><a href="D1-on-Dummy-B.step">带机械臂的装配体 STEP</a><a href="D1-Dock-review.step">全部新增件 STEP</a><a href="A-Elbow-support.step">肘托 A</a><a href="B-Fold-stop.step">折叠挡块 B</a><a href="B-J23-study-only.step">J23 改孔研究副本</a><a href="D1-BOM.csv">用料明细</a><a href="engineering.md">验证记录与计算依据</a>
+<p class="fine">离线查看，无设备接口。三维预览包含原装 STEP 和估算的 K230、夹爪外观。整机 STEP 仅含原装机械主体与 D1 评审件。传感器为安装空间示意，未包含线束、桌板紧固件或布线设计。单独复制 HTML 仍可旋转查看，其他文件的相对链接需同目录。</p></div>
+</section></main>

@@ -1,0 +1,21 @@
+[
+  {
+    "board": "S62",
+    "nets": 45,
+    "copper_groups": 79,
+    "parts": 97,
+    "pins": 292,
+    "routed_paths": 260,
+    "track_mm": 981.02,
+    "vias": 162,
+    "filled_capped": 9,
+    "plane_area": {
+      "GND": 1440.7,
+      "3V3": 1394.3
+    },
+    "min_foreign_clearance_bounded_mm": 0.165,
+    "min_drill_separation_mm": 0.45184,
+    "min_trace_mm": 0.17,
+    "violations": []
+  }
+]

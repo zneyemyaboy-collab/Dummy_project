@@ -1,0 +1,26 @@
+[
+  {
+    "file": "GV5S-B-33.step",
+    "count": 88,
+    "delta_mm3": 0.066038,
+    "names_match": true,
+    "all_valid": true,
+    "passed": true
+  },
+  {
+    "file": "GV5S-B-00.step",
+    "count": 88,
+    "delta_mm3": 0.066038,
+    "names_match": true,
+    "all_valid": true,
+    "passed": true
+  },
+  {
+    "file": "GV5S-B-66.step",
+    "count": 88,
+    "delta_mm3": 0.066038,
+    "names_match": true,
+    "all_valid": true,
+    "passed": true
+  }
+]

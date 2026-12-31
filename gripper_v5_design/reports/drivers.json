@@ -1,0 +1,267 @@
+[
+  {
+    "process": "Rear",
+    "access": "HW-Rear-1",
+    "blocked": {}
+  },
+  {
+    "process": "Rear",
+    "access": "HW-Rear-2",
+    "blocked": {}
+  },
+  {
+    "process": "Rear",
+    "access": "HW-Rear-3",
+    "blocked": {}
+  },
+  {
+    "process": "Rear",
+    "access": "HW-Rear-4",
+    "blocked": {}
+  },
+  {
+    "process": "Servo",
+    "access": "HW-Servo-1",
+    "blocked": {}
+  },
+  {
+    "process": "Servo",
+    "access": "HW-Servo-2",
+    "blocked": {}
+  },
+  {
+    "process": "Servo",
+    "access": "HW-Servo-3",
+    "blocked": {}
+  },
+  {
+    "process": "Servo",
+    "access": "HW-Servo-4",
+    "blocked": {}
+  },
+  {
+    "process": "Tray",
+    "access": "HW-Tray-1",
+    "blocked": {}
+  },
+  {
+    "process": "Tray",
+    "access": "HW-Tray-2",
+    "blocked": {}
+  },
+  {
+    "process": "Tray",
+    "access": "HW-Tray-3",
+    "blocked": {}
+  },
+  {
+    "process": "Tray",
+    "access": "HW-Tray-4",
+    "blocked": {}
+  },
+  {
+    "process": "Disc",
+    "access": "HW-Disc-0",
+    "blocked": {}
+  },
+  {
+    "process": "Disc",
+    "access": "HW-Disc-1",
+    "blocked": {}
+  },
+  {
+    "process": "Disc",
+    "access": "HW-Disc-2",
+    "blocked": {}
+  },
+  {
+    "process": "Disc",
+    "access": "HW-Disc-3",
+    "blocked": {}
+  },
+  {
+    "process": "Roller",
+    "access": "HW-Roller-0",
+    "blocked": {}
+  },
+  {
+    "process": "Roller",
+    "access": "HW-Roller-1",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-1-R",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-2-R",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-3-R",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-4-R",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-1-L",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-2-L",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-3-L",
+    "blocked": {}
+  },
+  {
+    "process": "Slider",
+    "access": "HW-Slider-4-L",
+    "blocked": {}
+  },
+  {
+    "process": "Centre",
+    "access": "HW-Centre",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "-1 91 -5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "-1 97 -5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "-1 91 5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "-1 97 5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "1 91 -5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "1 97 -5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "1 91 5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Finger",
+    "access": "1 97 5.2",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "-52.5 gap=6",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "-37.5 gap=6",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "-22.5 gap=60",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "-7.5 gap=60",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "7.5 gap=60",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "22.5 gap=60",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "37.5 gap=6",
+    "blocked": {}
+  },
+  {
+    "process": "Rail",
+    "access": "52.5 gap=6",
+    "blocked": {}
+  },
+  {
+    "process": "Encoder",
+    "access": "0",
+    "blocked": {}
+  },
+  {
+    "process": "Encoder",
+    "access": "1",
+    "blocked": {}
+  },
+  {
+    "process": "Encoder",
+    "access": "2",
+    "blocked": {}
+  },
+  {
+    "process": "Encoder",
+    "access": "3",
+    "blocked": {}
+  },
+  {
+    "process": "Cover",
+    "access": "0",
+    "blocked": {}
+  },
+  {
+    "process": "Cover",
+    "access": "1",
+    "blocked": {}
+  },
+  {
+    "process": "Cover",
+    "access": "2",
+    "blocked": {}
+  },
+  {
+    "process": "Cover",
+    "access": "3",
+    "blocked": {}
+  },
+  {
+    "process": "Clamp",
+    "access": "pinch",
+    "blocked": {}
+  },
+  {
+    "process": "Clamp",
+    "access": "flat",
+    "blocked": {}
+  }
+]

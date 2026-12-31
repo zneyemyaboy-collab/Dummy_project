@@ -1,0 +1,39 @@
+{
+  "profile": "monitor",
+  "servo_drive_enabled": false,
+  "compiler": "arm-none-eabi-gcc.exe (Arm GNU Toolchain 12.3.Rel1 (Build arm-12.35)) 12.3.1 20230626",
+  "cmsis": "1.Dummy V2\u4efb\u540c\u5b66\u6574\u7406\\1.Dummy V2\u4efb\u540c\u5b66\u6574\u7406\\2.Firmware\\dummy-35motor-fw\\Drivers\\CMSIS",
+  "binary_bytes": 9288,
+  "size": [
+    "9284",
+    "0",
+    "1664",
+    "10948",
+    "2ac4"
+  ],
+  "sha256": {
+    "main.cpp": "38290df8de542bd70e197494a6d3c9700fab798856049ef7a5f5144020086b60",
+    "gv5_control.hpp": "15deded995eb95e98b25fb113f87a7053db665ec30f1f95aceaca0bb505666fc",
+    "gv5_sensor.hpp": "635695a7a4e8c219ef50f6d2b98f974bcfd0639c395f539103ef9178a769970c",
+    "gv5_wire.hpp": "c8c4af089abbea6049d6b4b66e68b559a382fed48a3f603f77ba74d498a23cd0",
+    "startup_stm32f103xb.s": "388d058717afcece53f21ce7e135349858173f5de11c42f35855a9bdaaf264fe",
+    "STM32F103CBTx_FLASH.ld": "22e180bccb7bed7bbd491070632953d94fca14744ea9a118ebee84ab685fabe0",
+    "board_profile.hpp": "0345ccd701ed958fb0702d479b55654000551f9d1172286becd33e856a7beb89",
+    "GV5-F103-monitor.elf": "d3c41171c93f4d6e70af70a8cf6f37f51beb829a5d3f913372c6f8eee63fcbda",
+    "GV5-F103-monitor.bin": "c394bc628053f30074d986faddd1d19ffc6c2a5c45cdf559a181f1b09f1c9b61",
+    "GV5-F103-monitor.hex": "e8188e0e9bd65062f3b5e4c2461c8c1aa909f85990ef589a157dbe399b35f341"
+  },
+  "passed": [
+    "ELF symbols",
+    "stack pointer",
+    "reset vector",
+    "HEX reimport"
+  ],
+  "not_tested": [
+    "board",
+    "CAN",
+    "actuator",
+    "encoder",
+    "power"
+  ]
+}

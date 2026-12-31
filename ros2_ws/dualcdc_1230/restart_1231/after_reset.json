@@ -1,0 +1,78 @@
+{
+  "top": {
+    "board": "top",
+    "port": "COM15",
+    "op": "status",
+    "time": "2026-12-30T23:13:35-08:00",
+    "low": false,
+    "cpu_hz": 1600000000,
+    "kpu_hz": 800000000,
+    "clocks": [
+      [
+        0,
+        0,
+        1600000000
+      ],
+      [
+        0,
+        0,
+        800000000
+      ]
+    ],
+    "auth": "cold_top_readonly",
+    "camera_only": false,
+    "camera_closed": null,
+    "cold_top_readonly": true
+  },
+  "wrist": {
+    "board": "wrist",
+    "port": "COM19",
+    "op": "status",
+    "time": "2026-12-30T23:13:35-08:00",
+    "low": false,
+    "cpu_hz": 1600000000,
+    "kpu_hz": 800000000,
+    "clocks": [
+      [
+        0,
+        0,
+        1600000000
+      ],
+      [
+        0,
+        0,
+        800000000
+      ]
+    ],
+    "auth": "camera_only",
+    "camera_only": true,
+    "camera_closed": true,
+    "cold_top_readonly": false
+  },
+  "main": {
+    "power": 1,
+    "snap": {
+      "tick": 2901712305,
+      "seq": 256,
+      "flags": 0,
+      "state": 0,
+      "fault": 0,
+      "age_ms": 8,
+      "q": [
+        -3.6001,
+        -77.6841,
+        182.8093,
+        1.0439,
+        0.1673,
+        0.3727
+      ]
+    }
+  },
+  "ports": {
+    "cam_top_otg": "COM15",
+    "cam_wrist_otg": "COM19",
+    "cam_top_ctrl": "COM10",
+    "cam_wrist_ctrl": "COM9",
+    "cam_wrist_repl": "COM11"
+  }
+}

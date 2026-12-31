@@ -1,0 +1,16 @@
+{
+  "parts": 102,
+  "triangles": 3375127,
+  "interactive": 800802,
+  "source": {
+    "step": "Dummy-B v2",
+    "chord_mm": 0.018,
+    "angle_rad": 0.095,
+    "inputTriangles": 7109614,
+    "fastenerInstances": 114,
+    "normal": "snorm16",
+    "ambientOcclusion": "link-local"
+  },
+  "buffer": 77043408,
+  "compressed": 36574284
+}

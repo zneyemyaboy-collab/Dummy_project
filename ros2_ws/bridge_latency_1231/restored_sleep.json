@@ -1,0 +1,75 @@
+{
+ "power": 1,
+ "snapshot": {
+  "tick": 2769178639,
+  "seq": 256,
+  "flags": 0,
+  "state": 0,
+  "fault": 0,
+  "age_ms": 9,
+  "q": [
+   -2.0077,
+   -77.6841,
+   182.8097,
+   1.0439,
+   0.1665,
+   -1.7859
+  ]
+ },
+ "rgb": [
+  30,
+  0,
+  0,
+  1
+ ],
+ "top": {
+  "board": "top",
+  "port": "COM15",
+  "op": "status",
+  "time": "2026-12-31T00:23:04-08:00",
+  "low": true,
+  "cpu_hz": 200000000,
+  "kpu_hz": 100000000,
+  "clocks": [
+   [
+    5,
+    0,
+    200000000
+   ],
+   [
+    3,
+    0,
+    100000000
+   ]
+  ],
+  "auth": null,
+  "camera_only": false,
+  "camera_closed": true,
+  "cold_top_readonly": false
+ },
+ "wrist": {
+  "board": "wrist",
+  "port": "COM19",
+  "op": "status",
+  "time": "2026-12-31T00:23:05-08:00",
+  "low": true,
+  "cpu_hz": 200000000,
+  "kpu_hz": 100000000,
+  "clocks": [
+   [
+    5,
+    0,
+    200000000
+   ],
+   [
+    3,
+    0,
+    100000000
+   ]
+  ],
+  "auth": "camera_only",
+  "camera_only": true,
+  "camera_closed": true,
+  "cold_top_readonly": false
+ }
+}
