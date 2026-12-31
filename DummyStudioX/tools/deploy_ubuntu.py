@@ -28,7 +28,7 @@ def deploy():
     guide=["试验台导览.html","试验台操作演示.mp4","试验台验收.md","离线自检.png","轨迹预检.png","虚拟控制.png",
            "冻结拦截.png","抓取特写.png","顶视复核.png","真机前复核.png","视觉抓取.png","策略对比.png","分段回收.png",
            "selfcheck.json","bench_tests.json","trial_ui.json","act_metrics.json","grasp_metrics.json","physics_grid.json",
-           "ros_trial.json","native_trial.json"]
+           "ros_trial.json","portable_ros.json","native_trial.json"]
     picked.extend(ROOT/"review"/name for name in guide if (ROOT/"review"/name).is_file())
     chunks=[]
     manifest=[]

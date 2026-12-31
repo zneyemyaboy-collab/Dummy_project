@@ -19,7 +19,16 @@ Windows 和 Ubuntu 共用的 Dummy V2B 工作台。默认离线启动，调姿�
 | 已部署的 Ubuntu | 运行 `~/DummyStudioX/start-linux.sh`，会在 Ubuntu 本机浏览器中打开。终端保持运行，按 Ctrl+C 结束 |
 | 只开本机服务 | 在本目录运行 `python -m dummy_studio --headless`，浏览器访问 [本机工作台](http://127.0.0.1:8792/) |
 
-Windows 桌面入口使用已装的 Python 3.11 和项目内 WebView2 窗口。需要调起 VirtualBox 时优先使用这个入口。当前测试环境里的便携程序运行权限较低，只通过了离线验收，调用 VirtualBox 时遇到 `0x80070005`。无需给它管理员权限。
+Windows 桌面入口使用已装的 Python 3.11 和项目内 WebView2 窗口。日常使用只需双击图标。便携版自带运行时、流式控制器和接触重算组件，移动时请保留同级 `_internal` 目录。
+
+| ROS 2 使用方式 | 操作 |
+| --- | --- |
+| Windows 需要自动启动 Ubuntu | 从桌面快捷方式打开，点右上角 **ROS 2 → 启动 MoveIt 2**。由该窗口从关机状态启动的虚拟机，在断开时可请求正常关闭 |
+| Ubuntu 已经在运行 | Windows 端点 **ROS 2 → 连接已启动的 Ubuntu**。只经已配置的本机 SSH 连接规划工作区，断开不操作虚拟机电源。桌面版和便携版都可选 |
+| Ubuntu 本机 | 直接使用已有的 ROS 2 Humble 工作区。无需再启动另一台虚拟机 |
+| 不需要 ROS 2 | 使用本地插值，或在左上角打开 [本次 MoveIt 小行程工程](examples/MoveIt六轴小行程.json)。文件中包含规划轨迹，断网也能回放和预检 |
+
+本机便携程序直接管理 VirtualBox 返回 `0x80070005`。只连接模式已通过规划和模拟执行验证。它依赖本机现有的 OpenSSH 身份、主机密钥与 SSH 转发，未把密钥复制到软件目录。不要给便携版提权。Windows 图形启动可能提示确认打开文件，请仅使用自己核实过的本地构建。
 
 ## 试验台
 
@@ -43,6 +52,8 @@ Windows 桌面入口使用已装的 Python 3.11 和项目内 WebView2 窗口。�
 **实验假设**　MuJoCo 接触模型使用 URDF 的惯量与凸包、简化的平移夹指、假定的摩擦和重力补偿。自由方块由接触力驱动。定位来自合成俯视图。存档顶视验证只覆盖标定板平面。ACT 的夹爪数值保留原始标量，三维开口固定 25 mm。没有将这些实验数据作为可执行命令。
 
 日常操作无需手写程序。若要从已有脚本访问，见 [虚拟台架示例](examples/虚拟台架.py)。`with Dummy().bench() as bench` 创建一个独立的仿真会话。`Dummy().experiment("gate")` 可直接读回位复核，另外支持 `grasp`、`plane`、`policy`、`recovery`。`Dummy().simulate_grasp(x=195,y=-55,grams=42)` 在有物理组件的本机重算，不请求摄像头。
+
+`Dummy().selfcheck()` 复跑离线自检。要从脚本连接已经启动的 Ubuntu，可先创建 `arm = Dummy(engine="moveit")`，再调用 `arm.connect_planner(existing_ubuntu=True)`。用完调用 `arm.disconnect_planner()`。规划服务由当前应用进程内的窗口共享。
 
 ## 手机横屏同步
 

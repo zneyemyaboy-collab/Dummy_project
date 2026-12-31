@@ -55,7 +55,7 @@
     "execution_allowed": false,
     "scope": "local-only",
     "version": "1.2.0",
-    "ran_at": "2026-12-31T09:55:36-08:00",
+    "ran_at": "2026-12-31T09:58:13-08:00",
     "passed": 10,
     "count": 10,
     "items": [
@@ -63,64 +63,64 @@
         "name": "模拟库校验",
         "ok": true,
         "detail": "本机控制器、描述与小行程记录一致",
-        "ms": 5
+        "ms": 8
       },
       {
         "name": "轨迹约束",
         "ok": true,
         "detail": "拦住 11 项，降速副本峰速 4.994°/s",
-        "ms": 563
+        "ms": 543
       },
       {
         "name": "六轴往返",
         "ok": true,
         "detail": "232 帧 · 峰差 0.266° · 退出已确认",
-        "ms": 683
+        "ms": 630
       },
       {
         "name": "MoveIt 存档",
         "ok": true,
         "detail": "48 帧 · 峰差 0.260° · 退出已确认",
-        "ms": 152
+        "ms": 158
       },
       {
         "name": "反馈冻结",
         "ok": true,
         "detail": "第 11 帧中止 · 退出已确认",
-        "ms": 256
+        "ms": 1083
       },
       {
         "name": "确认延迟",
         "ok": true,
         "detail": "第 6 帧中止 · 退出已确认",
-        "ms": 260
+        "ms": 701
       },
       {
         "name": "反馈过期",
         "ok": true,
         "detail": "第 7 帧中止 · 未确认退出，保持锁定",
-        "ms": 263
+        "ms": 1012
       },
       {
         "name": "错误应答",
         "ok": true,
         "detail": "第 7 帧中止 · 未确认退出，保持锁定",
-        "ms": 237
+        "ms": 613
       },
       {
         "name": "看门狗",
         "ok": true,
         "detail": "第 6 帧中止 · 未确认退出，保持锁定",
-        "ms": 241
+        "ms": 512
       },
       {
         "name": "实验记录",
         "ok": true,
         "detail": "5 组接触、8 张标定、9 段策略及回位数据",
-        "ms": 102
+        "ms": 86
       }
     ],
-    "elapsed": 2.764
+    "elapsed": 5.346
   },
   "physics": {
     "version": "3.17.0",
@@ -135,5 +135,19 @@
       "unexpected": []
     }
   },
-  "control_lift_mm": 0.01
+  "control_lift_mm": 0.01,
+  "ros_ubuntu": {
+    "phase": "ready",
+    "source": "moveit",
+    "frames": 41,
+    "peak": 0.36726,
+    "connection": {
+      "phase": "ready",
+      "note": "已连接现有 Ubuntu。断开只会停止本次规划进程，不会关闭虚拟机。",
+      "backend": "vm",
+      "owned": false,
+      "attached": true
+    },
+    "automatic": "当前进程无权管理 VirtualBox。可连接已启动的 Ubuntu，或用桌面快捷方式自动启动"
+  }
 }

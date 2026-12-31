@@ -1,4 +1,14 @@
 {
-  "phase": "unavailable",
-  "reason": "当前进程无权连接 VirtualBox。请使用桌面 Dummy Studio X 快捷方式，或切回本地插值"
+  "phase": "ready",
+  "source": "moveit",
+  "frames": 41,
+  "peak": 0.36726,
+  "connection": {
+    "phase": "ready",
+    "note": "已连接现有 Ubuntu。断开只会停止本次规划进程，不会关闭虚拟机。",
+    "backend": "vm",
+    "owned": false,
+    "attached": true
+  },
+  "automatic": "当前进程无权管理 VirtualBox。可连接已启动的 Ubuntu，或用桌面快捷方式自动启动"
 }
