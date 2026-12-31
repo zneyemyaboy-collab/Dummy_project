@@ -1,0 +1,8 @@
+{
+  "archive": "offline import and virtual replay",
+  "receipt": "执行通过 · 41 帧\n峰差 0.367°\n\n已确认退出流式 · 连续到位且已退出流式",
+  "transport": "UI mock only, see portable_ros.json for real SSH",
+  "attach_calls": 1,
+  "auto_started": false,
+  "errors": []
+}
